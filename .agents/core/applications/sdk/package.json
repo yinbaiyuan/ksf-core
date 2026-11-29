@@ -1372,7 +1372,13 @@
     "./component-examples/time-picker-confirmation": "./src/component-examples/time-picker-confirmation.tsx",
     "./component-examples/time-picker-direct": "./src/component-examples/time-picker-direct.tsx",
     "./component-examples/date-picker-range-draft": "./src/component-examples/date-picker-range-draft.tsx",
-    "./component-examples/navigation-list-branch-selection": "./src/component-examples/navigation-list-branch-selection.tsx"
+    "./component-examples/navigation-list-branch-selection": "./src/component-examples/navigation-list-branch-selection.tsx",
+    "./markdown-editor": "./src/markdown-editor.tsx",
+    "./component-examples/markdown-editor-basic": "./src/component-examples/markdown-editor-basic.tsx",
+    "./component-examples/markdown-editor-tables": "./src/component-examples/markdown-editor-tables.tsx",
+    "./component-examples/markdown-editor-images": "./src/component-examples/markdown-editor-images.tsx",
+    "./component-examples/markdown-editor-multiple": "./src/component-examples/markdown-editor-multiple.tsx",
+    "./component-examples/markdown-editor-large": "./src/component-examples/markdown-editor-large.tsx"
   },
   "peerDependencies": {
     "@radix-ui/react-dialog": "*",
@@ -1414,7 +1420,21 @@
     "motion": "12.23.25",
     "postcss": "8.5.32",
     "qrcode": "1.5.4",
-    "tailwind-merge": "3.7.0"
+    "tailwind-merge": "3.7.0",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.2",
+    "@lezer/markdown": "1.8.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "rehype-sanitize": "6.0.0",
+    "katex": "0.19.1",
+    "mermaid": "12.2.0",
+    "dompurify": "3.4.17"
   },
   "scripts": {
     "test": "node --test tests/*.test.*",

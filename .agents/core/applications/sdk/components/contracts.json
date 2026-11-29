@@ -23214,5 +23214,171 @@
       }
     ],
     "unsupported": []
+  },
+  {
+    "schemaVersion": 1,
+    "documentStatus": "sdk-contract",
+    "id": "EXT-10",
+    "name": "MarkdownEditor",
+    "kind": "component",
+    "delivery": "available",
+    "purpose": "以Markdown原文组织连续写作、源码、分栏、阅读、表格与图片交互。",
+    "binding": {
+      "module": "@ksf/sdk/markdown-editor",
+      "export": "MarkdownEditor",
+      "framework": "react"
+    },
+    "bindings": [
+      {
+        "module": "@ksf/sdk/markdown-editor",
+        "exports": [
+          "MarkdownEditor",
+          "MarkdownEditorProps",
+          "MarkdownEditorMode",
+          "MarkdownEditorResources",
+          "MarkdownEditorHandle",
+          "MarkdownEditorAction"
+        ],
+        "runtimeExports": [
+          "MarkdownEditor"
+        ]
+      }
+    ],
+    "sourceFiles": [
+      "src/markdown-editor.tsx",
+      "src/markdown/clipboard.ts",
+      "src/markdown/commands.ts",
+      "src/markdown/editor.css",
+      "src/markdown/engine.tsx",
+      "src/markdown/search-panel.ts",
+      "src/markdown/model.ts",
+      "src/markdown/preview.tsx",
+      "src/markdown/table-widget.ts",
+      "src/apps/document-model.ts",
+      "src/apps/diagram-input.ts",
+      "src/apps/diagram-style.ts"
+    ],
+    "prerequisites": [
+      "在View或应用主题边界内渲染；pane布局由调用方提供高度。",
+      "使用稳定documentId；onChange回填value。保存、版本和关闭保护由应用承担。",
+      "图片资源接口仅使用应用授权的目录或服务；失败结果不得伪装成已保存。"
+    ],
+    "responsibilities": {
+      "component": [
+        "原文编辑、选区、撤销、格式命令、四模式、大纲、查找替换、表格和资源交互。"
+      ],
+      "application": [
+        "数据与并发、版本采用、AI候选、文件导入与存储、关闭保护。"
+      ],
+      "host": [
+        "应用窗口、主题及已声明的文件服务。"
+      ]
+    },
+    "releasedApi": [
+      {
+        "name": "documentId",
+        "type": "string",
+        "defaultValue": "必需",
+        "description": "稳定的文档身份；改变时隔离历史并终止旧异步结果。"
+      },
+      {
+        "name": "value / onChange",
+        "type": "string / (value: string) => void",
+        "defaultValue": "必需",
+        "description": "受控Markdown原文，应用负责持久化。"
+      },
+      {
+        "name": "mode / defaultMode / onModeChange",
+        "type": "MarkdownEditorMode / MarkdownEditorMode / (mode) => void",
+        "defaultValue": "live",
+        "description": "即时、源码、分栏、阅读。切换不重建编辑器。"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "defaultValue": "false",
+        "description": "禁止修改和异步插入，保留阅读、查找。"
+      },
+      {
+        "name": "layout",
+        "type": "'flow' | 'pane'",
+        "defaultValue": "flow",
+        "description": "页面流自然增高；面板占满调用方限定的高度。"
+      },
+      {
+        "name": "resources",
+        "type": "MarkdownEditorResources",
+        "defaultValue": "无",
+        "description": "图片上传/解析及本地链接由应用注入；不默认访问宿主。"
+      },
+      {
+        "name": "onSaveRequest / onCompositionChange / onPendingResourcesChange",
+        "type": "callbacks",
+        "defaultValue": "无",
+        "description": "应用接续保存、组合输入和未完成资源操作的关闭保护。"
+      },
+      {
+        "name": "actions",
+        "type": "readonly MarkdownEditorAction[]",
+        "defaultValue": "无",
+        "description": "文档操作数据；操作显示在编辑区下方，保留键盘及在途防重，不进入编辑工具栏。应用提供保存版本/版本/AI等行为。"
+      },
+      {
+        "name": "heading / toolbarExtra",
+        "type": "ReactNode",
+        "defaultValue": "无",
+        "description": "可选独立大标题位于编辑器上方，兼容文档操作插槽位于下方。模式及格式工具始终直接显示，窄窗换行。查找面板锚定图标下方，替换按需展开，沿CodeMirror查询/替换及撤销。"
+      },
+      {
+        "name": "label / placeholder / styleNonce / className",
+        "type": "string",
+        "defaultValue": "默认标签/提示",
+        "description": "编辑器标签、提示、CSP样式nonce与范围类名。"
+      }
+    ],
+    "examples": [
+      {
+        "id": "markdown-editor.basic",
+        "title": "基础写作与四种模式",
+        "file": "src/component-examples/markdown-editor-basic.tsx",
+        "effects": "即时编辑、源码、分栏和阅读共享同一正文与编辑历史。",
+        "layout": "wide"
+      },
+      {
+        "id": "markdown-editor.tables",
+        "title": "直接编辑Markdown表格",
+        "file": "src/component-examples/markdown-editor-tables.tsx",
+        "effects": "改单元格、行列和对齐；支持表格粘贴与撤销，可查看实际Markdown。",
+        "layout": "wide"
+      },
+      {
+        "id": "markdown-editor.images",
+        "title": "图片失败、取消及文档切换",
+        "file": "src/component-examples/markdown-editor-images.tsx",
+        "effects": "内存模拟图片导入，提供失败、只读及切换文档的保护示例，不上传。",
+        "layout": "wide"
+      },
+      {
+        "id": "markdown-editor.multiple",
+        "title": "多编辑器与只读",
+        "file": "src/component-examples/markdown-editor-multiple.tsx",
+        "effects": "同页工作稿与只读内容隔离，快捷键和编辑历史独立。",
+        "layout": "wide"
+      },
+      {
+        "id": "markdown-editor.large",
+        "title": "长文与面板布局",
+        "file": "src/component-examples/markdown-editor-large.tsx",
+        "effects": "载入1万、10万、100万字符样本，记录本窗口插入及绘制耗时。",
+        "layout": "wide"
+      }
+    ],
+    "defaults": {},
+    "ref": "MarkdownEditorHandle: focus, getSelection, insertText, scrollToHeading",
+    "unsupported": [
+      "实时多人协作与编辑器内Agent对话。",
+      "任意HTML/脚本执行、合并单元格的无损Markdown表示。",
+      "版本采用与业务保存不是编辑器内置行为。"
+    ]
   }
 ]
