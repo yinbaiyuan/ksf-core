@@ -5,7 +5,7 @@ import {useWindowContext} from '../window-context';
 import {useSurfaceScope} from '../surface-context';
 import {followTheme} from '../primitives/layer';
 import {isMenuCommand, type MenuCommand, type MenuItem} from './menu-types';
-import {menuIndex, menuMatch, placeMenu} from './menu-model';
+import {menuIndex, menuMatch, placeMenu, placeSubmenu} from './menu-model';
 import './menu.css';
 
 export type MenuFocus = 'first' | 'last' | 'none';
@@ -104,7 +104,7 @@ function MenuLevel({anchor, owner, point, initialFocus, label, items, host, root
       element.style.maxWidth = `${Math.max(0, area.width - 16)}px`; element.style.maxHeight = `${Math.max(0, area.height - 16)}px`;
       element.style.minWidth = !submenu&&!point?`${Math.min(box.width,Math.max(0,area.width-16))}px`:'0px';
       element.style.left = '0px'; element.style.top = '0px';
-      const computed=view.getComputedStyle(element),matrix=new view.DOMMatrix(computed.transform==='none'?undefined:computed.transform),[ox=0,oy=0]=computed.transformOrigin.split(' ').map(parseFloat),origin=floatingLayoutBox(element.getBoundingClientRect(),element.offsetWidth,element.offsetHeight,matrix,{x:ox,y:oy}),desired = submenu?positionFloating({...box,top:box.top-4},origin,area,computed.direction==='rtl'?'left-start':'right-start',4):!point&&placement?positionFloating(box,origin,area,placement,arrow?10:4):placeMenu(area, box, origin.width, origin.height, point, false);element.dataset.menuSide='side' in desired?String(desired.side):'bottom';element.style.setProperty('--ksf-menu-arrow-x',`${Math.max(12,Math.min(origin.width-12,box.left+box.width/2-desired.left))}px`);element.style.setProperty('--ksf-menu-arrow-y',`${Math.max(12,Math.min(origin.height-12,box.top+box.height/2-desired.top))}px`);
+      const parentSide=submenu?anchor.closest('[role="menu"]')?.getAttribute('data-menu-side'):null,computed=view.getComputedStyle(element),matrix=new view.DOMMatrix(computed.transform==='none'?undefined:computed.transform),[ox=0,oy=0]=computed.transformOrigin.split(' ').map(parseFloat),origin=floatingLayoutBox(element.getBoundingClientRect(),element.offsetWidth,element.offsetHeight,matrix,{x:ox,y:oy}),desired = submenu?placeSubmenu(box,origin,area,parentSide==='left'||parentSide!=='right'&&computed.direction==='rtl'):!point&&placement?positionFloating(box,origin,area,placement,arrow?10:4):placeMenu(area, box, origin.width, origin.height, point, false);element.dataset.menuSide='side' in desired?String(desired.side):'bottom';element.style.setProperty('--ksf-menu-arrow-x',`${Math.max(12,Math.min(origin.width-12,box.left+box.width/2-desired.left))}px`);element.style.setProperty('--ksf-menu-arrow-y',`${Math.max(12,Math.min(origin.height-12,box.top+box.height/2-desired.top))}px`);
       element.style.left = `${desired.left - origin.left}px`; element.style.top = `${desired.top - origin.top}px`;
     };
     const stopTheme=followTheme(anchor,element);measure();

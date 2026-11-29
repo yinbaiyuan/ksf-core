@@ -9773,6 +9773,41 @@
       "notCovered": [
         "组件不调用v0、上传代码或连接外部AI服务。"
       ]
+    },
+    "EXT-10": {
+      "target": [
+        {
+          "library": "CodeMirror",
+          "package": "@codemirror/view",
+          "component": "EditorView",
+          "version": "6.43.15",
+          "versionType": "release",
+          "sourceUrl": "https://registry.npmjs.org/@codemirror/view/-/view-6.43.15.tgz",
+          "documentationUrl": "https://codemirror.net/docs/ref/",
+          "license": "MIT"
+        }
+      ],
+      "adopted": [
+        {
+          "library": "CodeMirror",
+          "package": "@codemirror/view",
+          "component": "EditorView",
+          "version": "6.43.15",
+          "versionType": "release",
+          "sourceUrl": "https://registry.npmjs.org/@codemirror/view/-/view-6.43.15.tgz",
+          "documentationUrl": "https://codemirror.net/docs/ref/",
+          "license": "MIT"
+        }
+      ],
+      "differences": [
+        "以现有KSF项目编辑交互为基线提取；KSF工具栏、原文和窗口边界由公共组件实现。",
+        "借鉴MDXEditor工具栏及异步图片保护实践，不采用其Lexical文档模型。https://mdxeditor.dev/editor/docs/images"
+      ],
+      "notCovered": [
+        "实时多人协作与编辑器内Agent对话。",
+        "任意HTML/脚本执行、合并单元格的无损Markdown表示。",
+        "版本采用与业务保存不是编辑器内置行为。"
+      ]
     }
   },
   "libraries": {

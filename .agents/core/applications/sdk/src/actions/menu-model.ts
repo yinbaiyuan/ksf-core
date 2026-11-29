@@ -1,4 +1,9 @@
 import {isMenuCommand, type MenuItem} from './menu-types.ts';
+import {positionFloating,type FloatingBox} from '../primitives/position-model.ts';
+/** DOMRect fields are inherited accessors, so spreading a DOMRect loses its coordinates. */
+export function placeSubmenu(anchor:FloatingBox,panel:{width:number;height:number},area:FloatingBox,rtl=false){
+  return positionFloating({left:anchor.left,top:anchor.top-4,width:anchor.width,height:anchor.height},panel,area,rtl?'left-start':'right-start',4);
+}
 export function menuIndex(items: readonly MenuItem[], current: number, key: string) {
   const enabled = items.map((item, i) => isMenuCommand(item) && !item.disabled ? i : -1).filter(i => i >= 0);
   if (!enabled.length) return -1;

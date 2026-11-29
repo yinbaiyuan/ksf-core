@@ -3052,6 +3052,22 @@
         "kind": "pattern",
         "delivery": "planned",
         "aliases": []
+      },
+      {
+        "id": "EXT-10",
+        "name": "MarkdownEditor",
+        "label": "Markdown编辑器",
+        "purpose": "以Markdown原文组织连续写作、源码、分栏、阅读、表格与图片交互。",
+        "delivery": "available",
+        "kind": "component",
+        "aliases": [
+          "markdown-editor",
+          "底稿编辑器"
+        ],
+        "available": {
+          "section": "markdown-editor",
+          "entry": "@ksf/sdk/markdown-editor"
+        }
       }
     ]
   }

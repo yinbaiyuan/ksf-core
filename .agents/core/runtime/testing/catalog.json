@@ -181,6 +181,36 @@
   ],
   "tests": [
     {
+      "id": "sdk:markdown-editor",
+      "path": ".agents/core/applications/sdk/tests/markdown-editor.test.mjs",
+      "owner": "sdk",
+      "covers": ["sdk"],
+      "suite": "quick",
+      "platforms": ["darwin", "win32", "linux"],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/sdk/src/markdown",
+        ".agents/core/applications/sdk/src/apps/document-model.ts",
+        ".agents/core/applications/sdk/package.json",
+        ".agents/core/applications/sdk/package-lock.json",
+        ".agents/core/applications/sdk/tests/markdown-editor.test.mjs"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {"darwin": 1, "win32": 1, "linux": 1},
+      "timingBasis": "Conservative one-second estimate for the new parser/model tests; no hosted CI duration is claimed.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic Markdown source mapping, outline/table parsing, TSV and link validation; browser input and native resource lifecycle require separate evidence."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/markdown",
+        ".agents/core/applications/sdk/src/apps/document-model.ts",
+        ".agents/core/applications/sdk/tests/markdown-editor.test.mjs"
+      ]
+    },
+    {
       "id": "app:com.ksf.activity-monitor:model",
       "path": ".agents/core/applications/activity-monitor/tests/model.test.ts",
       "owner": "app:com.ksf.activity-monitor",

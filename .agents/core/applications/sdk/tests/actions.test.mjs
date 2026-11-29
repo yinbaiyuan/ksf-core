@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
-import {menuIndex, menuMatch, placeMenu} from '../src/actions/menu-model.ts';
+import {menuIndex, menuMatch, placeMenu, placeSubmenu} from '../src/actions/menu-model.ts';
 import {fitToolbar} from '../src/actions/toolbar-model.ts';
 import {buildApplication} from '../build.mjs';
 import {decodePackage} from '../server/protocol.js';
@@ -28,6 +28,17 @@ test('root and submenu placement flips and clamps inside offset window bounds',(
   assert.deepEqual(placeMenu(area,{left:420,top:200,width:40,height:30},200,160,undefined,true),{left:216,top:196});
   const pointer=placeMenu(area,{left:0,top:0,width:0,height:0},220,240,{x:490,y:375});
   assert.deepEqual(pointer,{left:272,top:132});
+});
+test('submenus retain inherited DOMRect coordinates and flip at window edges',()=>{
+  class Rect {get left(){return 394}get top(){return 433}get width(){return 122}get height(){return 32}}
+  const anchor=new Rect(),area={left:188,top:88,width:1278,height:672},panel={width:105,height:104};
+  assert.deepEqual({...anchor},{});
+  assert.deepEqual(placeSubmenu(anchor,panel,area),{left:520,top:429,side:'right'});
+  assert.deepEqual(placeSubmenu(anchor,panel,area,true),{left:285,top:429,side:'left'});
+  const edge={left:1350,top:700,width:100,height:32},flipped=placeSubmenu(edge,panel,area);
+  assert.equal(flipped.side,'left');assert.equal(flipped.left,1241);assert.equal(flipped.top+panel.height,752);
+  const third=placeSubmenu({left:520,top:470,width:105,height:32},panel,area);
+  assert.equal(third.left,629);assert.equal(third.top,466);
 });
 test('toolbar fitting preserves source order and groups while removing lowest-priority actions',()=>{
   const items=[{id:'a',group:'file',priority:100},{id:'b',group:'file',priority:20},{id:'c',group:'edit',priority:10},{id:'d',group:'view',priority:30}];

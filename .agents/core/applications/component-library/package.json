@@ -1,6 +1,6 @@
 {
   "name": "@ksf/component-library",
-  "version": "0.9.0",
+  "version": "0.10.4",
   "private": true,
   "type": "module",
   "scripts": {

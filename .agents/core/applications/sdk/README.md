@@ -153,3 +153,36 @@ SDK自带 `ksf-app components search|read|example` 离线只读查询。准备�
 Toolbar是应用内部工具栏：items的group分隔，priority高者优先保留，溢出进入更多；左右/Home/End在单一Tab入口内移动。Menubar只处理应用内部常驻菜单，宿主顶栏/OS菜单与全局命令仍沿原SDK服务。旧components/ui/context-menu、WindowToolbar等入口不迁移或删除。新项属于1.2.0未发布开发候选，以正式元数据摘要和目标SDK类型核对为准；平台API版本和最低Core不变。
 
 WindowToolbar默认使用20px单色图标、统一线宽和中性选中底；文字操作及导航保留可见标签，图标操作的中文名称在悬停约300ms或键盘聚焦时显示，相邻图标连续查看时即时切换。提示包括当前状态及已提供的快捷键，支持Escape关闭、移入提示阅读和窄窗避让；更多菜单保留完整中文。SDK与宿主共享样式及提示实现，同时适配已安装应用的旧结构，不新增组件属性或快捷键。
+
+## Markdown 编辑器（EXT-10）
+
+通过独立入口 `@ksf/sdk/markdown-editor` 导入 `MarkdownEditor`、`MarkdownEditorProps`、`MarkdownEditorResources`、`MarkdownEditorMode` 和 `MarkdownEditorHandle`。不从 SDK 根入口预加载编辑器、图表或公式。旧 `@ksf/sdk/apps/markdown-editor` 保持兼容，项目页面未迁移。
+
+```tsx
+import {useState} from 'react';
+import {MarkdownEditor} from '@ksf/sdk/markdown-editor';
+
+export function Manuscript() {
+  const [text, setText] = useState('# 主题\n\n当前判断。\n');
+  return <MarkdownEditor documentId="stable-document-id" value={text}
+    onChange={setText} layout="flow" heading="共用底稿" />;
+}
+```
+
+正文完全受控，调用方在 `onChange` 同步更新工作稿；异步保存、并发版本、关闭保护和业务采用另由调用方承担。切换文档必须更换 `documentId`；同一文档的普通重渲染不重建 CodeMirror。`value` 保留原始 BOM、换行和未知 Markdown；组件仅把实际修改映射回原文，模式切换不会重新序列化全文。
+
+`mode` / `defaultMode` / `onModeChange` 对应 `live`（默认即时）、`source`、`split`、`preview`。`layout="flow"` 随页面滚动，`pane` 由父级提供高度。窄窗分栏以编辑/预览切换呈现，宽窗偏好保留。`heading` 为工具栏外的可选独立大标题，`actions` 与兼容的 `toolbarExtra` 位于编辑区下方；应用可以在组件外维护文档操作。即时/源码/分栏/阅读和全部格式工具直接显示，窄窗自然换行，不折叠到菜单。`actions` 为 `readonly MarkdownEditorAction[]`，应用提供行为，组件负责直接展示、键盘导航及在途防重。保存状态不由组件编造。 查找面板锚定于搜索图标下方；替换按需展开，支持匹配选项、全选匹配、Enter/Shift+Enter及Esc。查找条件属于当前文档，不写入正文；替换沿原撤销与保存链。可通过 CSS 变量 `--ksf-md-sticky-offset` 指定所在页面已有吸顶导航的高度。
+
+`readOnly` 禁止正文、表格及异步插入；`onCompositionChange` 通知输入法组合状态；`onSaveRequest` 响应所属编辑器内的 Cmd/Ctrl+S；`onPendingResourcesChange` 表示尚有图片、表格转换或外部正文待处理，调用方应纳入关闭保护。关闭或切换文档会取消所属异步结果。外部更新恰好撞上组合输入时保留当前输入并提供人工核对，不静默覆盖。
+
+资源适配器 `resources` 可提供：
+
+- `uploadImage(file, {signal}) => Promise<{href, alt?}>`：调用方负责文件生命周期、幂等、归属与授权。支持 PNG/JPEG/GIF/WebP，单张最多20 MiB。成功只插入 Markdown 引用；撤销/删除引用不删除文件。失败可以重试或取消，插入锚点跟随正文修改。
+- `resolveImage(href, {signal}) => Promise<string|null>`：调用方明确解析后才加载图片，包括外链；未提供适配时仅显示地址。返回值需符合调用方的 CSP。必须响应 AbortSignal；组件仍会拒绝取消、切文档、只读和卸载后的旧结果。
+- `openLink(href)`：受控打开链接。正文链接仍经过协议过滤；不接受活动脚本、协议相对 URL 等地址。组件不读取会话、工作区路径或保存业务文件。
+
+ref 只提供 `focus()`、`getSelection()`（CodeMirror 的 LF 规范化 UTF-16 位置）、`insertText(text)`、`scrollToHeading(key)`。格式、表格和图片与打字共用撤销历史。大纲键由标题生成，重复标题带序号。查找替换使用 CodeMirror，格式工具栏支持单一 Tab 入口及左右/Home/End 导航，Alt+F10进入工具栏，Escape返回编辑区。
+
+表格支持普通 GFM 矩形表格和 TSV；选中单元格可增删行列、改对齐，Tab/Shift+Tab移动，末格 Tab增行。合并格、跨行内容等不能忠实表达时先预览再确认。不提供富文本格式与 Markdown 的双向整篇转换。图表与公式按需加载；渲染失败显示原文及错误。长文成本取决于文本结构，完整阅读预览仍需解析全文；实测样本与环境由应用验收记录单独给出，不承诺固定延迟。
+
+组件库提供基础、表格、图片故障模拟、多实例/只读和1万/10万/100万字符五个可操作示例。React/ReactDOM使用消费方实例，CodeMirror及预览依赖在 SDK 中精确声明并锁定。交互来源为既有 KSF 项目编辑器，装饰机制参考 [CodeMirror](https://codemirror.net/examples/decoration/)，组合工具栏与图片保护参考 [MDXEditor](https://mdxeditor.dev/editor/docs/customizing-toolbar)，键盘参考 [WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/)。不复制其编辑器业务或引入第二份文档格式。
