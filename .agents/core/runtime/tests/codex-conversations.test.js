@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Frames, frame, parse, stringify, DesktopIPC, requestRef } from '../src/codex-conversations/protocol.js';
-import { createDraft, desktopProjectForRoot } from '../src/codex-conversations/app-server.js';
+import { createDraft, desktopProjectForRoot, checkQueuedDesktop } from '../src/codex-conversations/app-server.js';
 import { questionsOf, messagesOf, activeTurn, pageMessages, turnsOf,toolsOf,outcomeOf,summaryOf } from '../src/codex-conversations/state.js';
 import { createCodexConversations } from '../src/services/codex-conversations.js';
 import { sessionKey } from '../src/routing/storage.js';
@@ -14,6 +14,7 @@ import {createCodexConversationsClient} from '../../applications/sdk/src/codex-c
 import {createDesktopRunAdapter} from '../../applications/sdk/src/controllers/run-adapters.ts';
 import {RunController} from '../../applications/sdk/src/controllers/run-controller.ts';
 import {createStore} from '../src/codex-conversations/store.js';
+import {digest as digestForTest} from '../src/codex-conversations/state.js';
 const caller = { appId: 'example.projects', version: '1.0.0' };
 const threadId = 'thread-00000001', turnId = 'turn-000000001';
 const delay = ms => new Promise(r => setTimeout(r, ms));
@@ -280,4 +281,70 @@ test('a restricted public answer rechecks the owning app and current grant befor
  const wrong=await finish(service,service.answer(caller,{...params,operationId:'answer-wrong-owner'}));assert.equal(wrong.status,'failed');assert.equal(wrong.error.code,'CODEX_EXECUTION_GRANT');
  const revoked=await finish(service,service.answer(owner,{...params,operationId:'answer-revoked-grant'}),owner);assert.equal(revoked.status,'failed');assert.equal(revoked.error.code,'AI_EXECUTION_GRANT_REVOKED');
  assert.equal(effects(),before);assert.equal(state.requests.length,1);
+});
+
+test('durable Desktop queue writes the exact prompt without a model turn or metadata message, then exits',async t=>{
+  const root=await fixture(t),executable=join(root,'queue-codex'),log=join(root,'queue-log');
+  writeNodeExecutable(executable,`#!${process.execPath}\nconst fs=require('fs'),rl=require('readline').createInterface({input:process.stdin});rl.on('close',()=>{fs.appendFileSync(${JSON.stringify(log)},'closed\\n');process.exit(0)});rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},JSON.stringify(m)+'\\n');if(!m.id)return;let result={};if(m.method==='project/list')result={data:[{id:'native-project',roots:[{path:${JSON.stringify(root)}}]}]};if(m.method==='thread/start')result={thread:{id:'${threadId}',projectId:'native-project'}};if(m.method==='thread/queue/add')result={queuedSubmission:{id:'queued-1',clientUserMessageId:m.params.clientUserMessageId,input:m.params.input}};process.stdout.write(JSON.stringify({id:m.id,result})+'\\n')});`);
+  const text='请读完即可。\r\n  等待安排。\n',events=[];
+  assert.equal(await createDraft({root,name:'准备上班',executable,submission:{id:'queue-operation-1',text},onCreated(){events.push('created')},onQueueing(){events.push('queueing')},onQueued(id){events.push(id)}}),threadId);
+  const lines=(await readFile(log,'utf8')).trim().split('\n');assert.equal(lines.at(-1),'closed');assert.equal(lines.filter(x=>x==='closed').length,2);assert.ok(lines.findIndex(x=>x==='closed')<lines.findIndex(x=>x.includes('thread/queue/add')));const requests=lines.filter(x=>x!=='closed').map(JSON.parse);
+  assert.deepEqual(events,['created','queueing','queued-1']);assert.ok(!requests.some(r=>['turn/start','thread/inject_items'].includes(r.method)));
+  assert.deepEqual(requests.find(r=>r.method==='thread/queue/add').params,{threadId,clientUserMessageId:'queue-operation-1',input:[{type:'text',text,text_elements:[]}]});
+});
+
+test('create-only check falls back from an offline legacy socket, preserves normal live checks and never hides protocol failures',async t=>{
+  const root=await fixture(t),ipc=new DesktopIPC('unused');let checked=0;
+  ipc.connect=async()=>{throw Object.assign(Error('socket refused'),{code:'CODEX_OFFLINE'})};
+  const service=createCodexConversations(root,{isolated:true,platform:'darwin',ipc,locateCLI:async()=>'/synthetic/codex',checkQueuedDesktop:async()=>{checked++;return {transport:'desktop-queue'}}});t.after(()=>service.close());
+  assert.equal((await service.check(caller)).available,false);assert.equal(checked,0);
+  assert.equal((await service.check(caller,{intent:'create'})).transport,'desktop-queue');assert.equal(checked,1);
+  ipc.connect=async()=>{throw Object.assign(Error('bad handshake'),{code:'CODEX_INCOMPATIBLE'})};
+  assert.equal((await service.check(caller,{intent:'create'})).available,false);assert.equal(checked,1);
+});
+
+test('queued Desktop creation persists identity before dispatch, wakes only after writer closes and never duplicates an unknown submission',async t=>{
+  const root=await fixture(t),ipc=new DesktopIPC('unused'),events=[];let submitted,creates=0,openFails=true,wrongRoot=false;
+  ipc.connect=async()=>{throw Object.assign(Error('socket refused'),{code:'CODEX_OFFLINE'})};
+  const service=createCodexConversations(root,{isolated:true,platform:'darwin',ipc,locateCLI:async()=>'/synthetic/codex',checkQueuedDesktop:async()=>{},
+    createDraft:async({onCreated,onQueueing,onQueued,submission})=>{
+      creates++;await onCreated(threadId,{desktopProjectId:'native-project'});await onQueueing(threadId);
+      const stored=createStore(root).read().operations[caller.appId+'/'+createParams.operationId];assert.equal(stored.status,'dispatching');assert.equal(stored.threadId,threadId);assert.equal(stored.clientUserMessageId,createParams.operationId);
+      submitted=submission;events.push('saved');await onQueued('queued-1');events.push('closed');return threadId;
+    },openDesktop:async(id,options)=>{assert.equal(events.at(-1),'closed');assert.equal(options.wake,true);assert.equal(id,threadId);if(openFails)throw Error('open reply lost');events.push('opened')},
+    readQueuedDesktop:async()=>({thread:{id:threadId,cwd:wrongRoot?tmpdir():root,projectId:'native-project',turns:[]},queued:[{id:'queued-1',clientUserMessageId:submitted.id,input:[{type:'text',text:submitted.text}]}]})
+  });t.after(()=>service.close());
+  let result=await finish(service,service.create(caller,createParams));assert.equal(result.status,'unknown');assert.equal(result.error.outcomeUnknown,true);assert.equal(creates,1);
+  assert.ok(submitted.text.includes(createParams.text));assert.equal(createStore(root).read().operations[caller.appId+'/'+createParams.operationId].inputDigest,digestForTest(submitted.text));
+  service.create(caller,createParams);assert.equal(creates,1);openFails=false;wrongRoot=true;
+  assert.equal((await service.operation(caller,{operationId:createParams.operationId})).status,'unknown');assert.equal(creates,1);wrongRoot=false;
+  result=await service.operation(caller,{operationId:createParams.operationId});assert.equal(result.status,'accepted');assert.equal(creates,1);assert.deepEqual(events,['saved','closed','opened']);
+  const stored=await readFile(join(root,'.agents/user-data/codex-conversations/v1/state.json'),'utf8');assert.ok(!stored.includes('保留原文'));
+});
+
+test('queue availability recognizes the standalone client identity and verifies home/project without creating any thread',async t=>{
+  const root=await fixture(t),executable=join(root,'check-codex'),log=join(root,'check-log'),codexDirectory=join(root,'codex-home');
+  await mkdir(codexDirectory);
+  const script=`#!${process.execPath}\nconst fs=require('fs'),os=require('os'),path=require('path'),rl=require('readline').createInterface({input:process.stdin});rl.on('close',()=>process.exit(0));rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},m.method+'\\n');if(!m.id)return;let result={};if(m.method==='initialize')result={userAgent:'ksf_workbench/0.173.0-alpha.4.1',codexHome:process.env.CODEX_HOME||path.join(os.homedir(),'.codex')};if(m.method==='project/list')result={data:[{id:'native-project',roots:[{path:${JSON.stringify(root)}}]}]};process.stdout.write(JSON.stringify({id:m.id,result})+'\\n')});`;
+  writeNodeExecutable(executable,script);
+  assert.equal((await checkQueuedDesktop({root,executable,codexDirectory})).transport,'desktop-queue');
+  writeNodeExecutable(executable,script.replace('codexHome:process.env.CODEX_HOME','codexHome:'+JSON.stringify(root)+'||process.env.CODEX_HOME'));
+  await assert.rejects(()=>checkQueuedDesktop({root,executable,codexDirectory}),{code:'CODEX_HOME_MISMATCH'});
+  const logText=await readFile(log,'utf8');assert.ok(logText.includes('project/list'));assert.ok(!logText.includes('thread/'));
+});
+
+test('restricted execution never falls back to a queue that cannot enforce its resume boundary',async t=>{
+  const root=await fixture(t),ipc=new DesktopIPC('unused');let checks=0,creates=0;
+  ipc.connect=async()=>{throw Object.assign(Error('socket refused'),{code:'CODEX_OFFLINE'})};
+  const service=createCodexConversations(root,{isolated:true,platform:'darwin',ipc,locateCLI:async()=>'/synthetic/codex',prepareDesktopExecution:async()=>({workingDirectory:root,workspaceRoots:[root],permissionProfile:':read-only'}),checkQueuedDesktop:async()=>{checks++},createDraft:async()=>{creates++}});t.after(()=>service.close());
+  const result=await finish(service,service.create(caller,{...createParams,executionGrant:{id:'test-grant'}}));assert.equal(result.status,'failed');assert.equal(result.error.code,'CODEX_OFFLINE');assert.equal(checks,0);assert.equal(creates,0);
+});
+
+test('a caller-supplied complete prompt is dispatched verbatim without repeating the project preamble',async t=>{
+  const {service,peer}=await serviceFixture(t),params={...createParams,includeProjectContext:false};
+  assert.equal((await finish(service,service.create(caller,params))).status,'accepted');
+  const start=peer.requests.find(r=>r.method==='thread-follower-start-turn');assert.equal(start.params.turnStart.request.input[0].text,params.text);
+  service.create(caller,params);assert.equal(peer.starts,1);
+  assert.throws(()=>service.create(caller,{...params,includeProjectContext:true}),{code:'CODEX_OPERATION_CONFLICT'});
+  assert.throws(()=>service.create(caller,{...params,includeProjectContext:'false'}),{code:'CODEX_ARGUMENT'});
 });

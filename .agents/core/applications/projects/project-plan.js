@@ -135,7 +135,7 @@ export function createProjectPlanEditor({draft,record,getRecord,state,labels,fie
   }
   function plan(){
     const basic=section('basic','基本信息','',body=>{
-      values(body,[['项目名称',m.name],['项目状态',labels[m.status]],['当前管理阶段',labels[m.phase]],['负责人',m.owner],['项目规模',labels[m.level]],['推进类型',labels[m.mode]],['同时推进上限',m.wip_limit+' 项任务'],['上级项目',projectLink(m.parent_project)]]);
+      values(body,[['项目名称',m.name],['项目状态',labels[m.status]],['当前管理阶段',labels[m.phase]],['负责人',m.owner],['项目规模',labels[m.level]],['推进类型',labels[m.mode]],['上级项目',projectLink(m.parent_project)]]);
       const stateRows=[];
       if(m.status_reason)stateRows.push(['状态原因',m.status_reason,true]);if(m.blocker)stateRows.push(['阻塞原因',m.blocker,true]);
       if(m.resume_condition)stateRows.push(['恢复条件',m.resume_condition,true]);if(m.status==='paused')stateRows.push(['恢复后回到',labels[m.resume_status]]);
@@ -145,7 +145,7 @@ export function createProjectPlanEditor({draft,record,getRecord,state,labels,fie
       const grid=el('div','pg-plan-field-grid');field(grid,'项目名称',m.name,v=>m.name=v);field(grid,'负责人',m.owner,v=>m.owner=v||null);
       statusFields(grid);
       field(grid,'项目规模',m.level,v=>m.level=v,{options:['A','B','C','D']});field(grid,'推进类型',m.mode,v=>m.mode=v,{options:['finite','ongoing']});
-      const capacity=field(grid,'同时推进上限',m.wip_limit,v=>m.wip_limit=Number(v));capacity.type='number';capacity.min='1';capacity.max='50';parentField(grid);body.append(grid);
+      parentField(grid);body.append(grid);
       statusDetails(body,{includeNextAction:true});
       const related=el('div','pg-plan-related');related.append(el('span','pg-plan-caption','子项目'));children(related);body.append(related);
     });
@@ -247,7 +247,7 @@ export function createProjectPlanEditor({draft,record,getRecord,state,labels,fie
       [['风险','title',false],['影响','impact',true],['应对措施','response',true]],'暂无已记录风险');
     listSection('decisions','重要决定','','decisions','决定',
       [['决定','title',false],['依据','rationale',true]],'暂无已记录决定');
-    origin(panel,'管理活动、下一步及人工关注来自项目和里程碑原件；关注不等于启动。实际在制按任务的进行中、待验收状态统计。下一批读取承诺记录，可开始条件由 Core 核对负责人、依赖、条件、父级状态及容量。任务完成数不是目标达成率；阶段验收以正式复盘和有效证据为准。');
+    origin(panel,'管理活动、下一步及人工关注来自项目和里程碑原件；关注不等于启动。实际在制按任务的进行中、待验收状态统计。下一批读取承诺记录，可开始条件由 Core 核对负责人、依赖、条件及父级状态。任务完成数不是目标达成率；阶段验收以正式复盘和有效证据为准。');
   }
   function workList(target,items,emptyText,readiness=false){
     if(!items.length){if(emptyText)empty(target,emptyText);return;}

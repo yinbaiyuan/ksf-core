@@ -186,7 +186,7 @@ async function main(){
   const matrix=plan.groups.filter(g=>g.prepared),linux=plan.groups.filter(g=>!g.prepared);
   const preparations=[...new Map(matrix.map(g=>[g.prepared,{os:g.os,prepared:g.prepared,toolchains:g.toolchains,groups:JSON.stringify({include:matrix.filter(item=>item.prepared===g.prepared)})}])).values()];
   const preparedGroups=Object.fromEntries(preparations.map(p=>[p.prepared,p.groups]));
-  appendFileSync(process.env.GITHUB_OUTPUT,`prepared_groups=${JSON.stringify(preparedGroups)}\nfull=${plan.full}\nactive=${plan.groups.length>0}\nmatrix=${JSON.stringify({include:matrix.length?matrix:[{id:'none',os:'xcode-27'}]})}\npreparations=${JSON.stringify({include:preparations.length?preparations:[{os:'xcode-27',prepared:'none'}]})}\nlinux=${JSON.stringify({include:linux.length?linux:[{id:'none',os:'ubuntu-24.04'}]})}\nhas_native=${matrix.length>0}\nhas_linux=${linux.length>0}\n`);
+  appendFileSync(process.env.GITHUB_OUTPUT,`prepared_groups=${JSON.stringify(preparedGroups)}\nfull=${plan.full}\nactive=${plan.groups.length>0}\nmatrix=${JSON.stringify({include:matrix.length?matrix:[{id:'none',os:'macos-26'}]})}\npreparations=${JSON.stringify({include:preparations.length?preparations:[{os:'macos-26',prepared:'none'}]})}\nlinux=${JSON.stringify({include:linux.length?linux:[{id:'none',os:'ubuntu-24.04'}]})}\nhas_native=${matrix.length>0}\nhas_linux=${linux.length>0}\n`);
  }else if(command==='prepare-groups'){
   if(args.length)fail('TEST_CI_PREPARATION_INVALID','Preparation selection accepts only its explicit job environment.');
   const boolean=name=>{const value=process.env[name];if(!['true','false'].includes(value))fail('TEST_CI_PREPARATION_INVALID','Missing explicit preparation mode.');return value==='true';};

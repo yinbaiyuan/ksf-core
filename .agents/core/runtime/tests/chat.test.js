@@ -97,7 +97,7 @@ test('all four capability types count only explicit participation and continue i
   f.start('three'); f.use(a, 'three');
   assert.equal(f.read({ objectId: a }).system.abilityTurnNumber, 2);
   assert.equal(f.read({ objectId: b }).system.abilityTurnNumber, 1);
-  for (const id of ['cooperation.test.w', 'data-package.test.d']) assert.equal(f.use(id, 'three').system.abilityTurnNumber, 1);
+  for (const id of ['assistant.test.w', 'data-package.test.d']) assert.equal(f.use(id, 'three').system.abilityTurnNumber, 1);
   assert.throws(() => f.use(a, 'one'), { code: 'CHAT_TURN_CONFLICT' });
 });
 test('variables use arbitrary runtime keys and types, preserve null and isolate scopes', t => {

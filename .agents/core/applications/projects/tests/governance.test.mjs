@@ -1,4 +1,11 @@
 import test from 'node:test';
+test('sequential tasks remain visible and numerically ordered alongside legacy stage groups',async()=>{
+ const {taskGroups}=await import('../hierarchy-model.js');
+ const tasks=[['T10','00task.md'],['B1','task.md'],['T02','00task.md']].map(([code,file])=>({path:'项目/示例/M01-交付/'+code+'-具体工作/'+file,metadata:{id:code,task_code:code,name:'具体工作',status:'planned'}}));
+ const milestone={metadata:{task_stages:[{code:'B',name:'原实施阶段'}],tasks:tasks.map(d=>({id:d.metadata.id,path:d.path}))}};
+ const groups=taskGroups(milestone,tasks);assert.deepEqual(groups.map(g=>g.tasks.map(t=>t.metadata.task_code)),[['T02','T10'],['B1']]);
+ const sequential=taskGroups({metadata:{...milestone.metadata,task_stages:[]}},tasks.filter(t=>t.path.endsWith('/00task.md')));assert.deepEqual(sequential[0].tasks.map(t=>t.metadata.task_code),['T02','T10']);
+});
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';

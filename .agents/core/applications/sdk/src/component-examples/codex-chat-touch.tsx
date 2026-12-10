@@ -1,0 +1,3 @@
+import {AgentSummonButton} from '@ksf/sdk/codex-chat-button';
+import {useCodexChatDemo} from '@ksf/sdk/component-examples/codex-chat-demo';
+export function CodexChatTouchExample(){const {controller,prepare}=useCodexChatDemo();return <div style={{display:'flex',gap:20,alignItems:'center',flexWrap:'wrap'}}><AgentSummonButton size="xs" touchTarget controller={controller} contextKey="touch-icon" prepare={()=>prepare()} contextSummary="14px图标，44px触屏点击区域"/><AgentSummonButton size="s" touchTarget presentation="label" controller={controller} contextKey="touch-label" prepare={()=>prepare()} contextSummary="小号图标加文字，至少44px点击区域"/><small>图形大小与点击区域独立。</small></div>;}

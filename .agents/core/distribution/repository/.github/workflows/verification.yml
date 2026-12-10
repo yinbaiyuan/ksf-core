@@ -73,7 +73,7 @@ jobs:
     if: inputs.full && github.repository == 'yinbaiyuan/ksf-core'
     uses: ./.github/workflows/verification-prepare.yml
     with:
-      os: xcode-27
+      os: macos-26
       prepared: macOS-runtime
       toolchains: false
       full: true
@@ -82,7 +82,7 @@ jobs:
     needs: [plan, prepare-mac-runtime]
     uses: ./.github/workflows/verification-platform.yml
     with:
-      os: xcode-27
+      os: macos-26
       prepared: macOS-runtime
       groups: ${{ fromJSON(needs.plan.outputs.prepared_groups)['macOS-runtime'] }}
       base: ${{ inputs.base }}
@@ -93,7 +93,7 @@ jobs:
     if: inputs.full && github.repository == 'yinbaiyuan/ksf-core'
     uses: ./.github/workflows/verification-prepare.yml
     with:
-      os: xcode-27
+      os: macos-26
       prepared: macOS
       toolchains: true
       full: true
@@ -102,7 +102,7 @@ jobs:
     needs: [plan, prepare-mac]
     uses: ./.github/workflows/verification-platform.yml
     with:
-      os: xcode-27
+      os: macos-26
       prepared: macOS
       groups: ${{ fromJSON(needs.plan.outputs.prepared_groups)['macOS'] }}
       base: ${{ inputs.base }}
@@ -189,6 +189,9 @@ jobs:
           dirname "$ksf_node" >> "$GITHUB_PATH"
       - name: Install locked SDK build dependencies for Core app lifecycle
         working-directory: .agents/core/applications/sdk
+        run: npm ci --prefer-offline --ignore-scripts
+      - name: Install locked project-reader dependencies
+        working-directory: .agents/core/applications/projects
         run: npm ci --prefer-offline --ignore-scripts
       - name: Exact planned Linux core group
         id: tests

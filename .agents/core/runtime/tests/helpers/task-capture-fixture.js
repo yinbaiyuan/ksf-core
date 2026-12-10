@@ -10,7 +10,7 @@ import { parseTranscript } from '../../src/task-capture/codex.js';
 
 export function taskCaptureFixture(t, { activatedAt = '2026-01-01T00:00:00Z', metadata = {} } = {}) {
   const f = routingFixture(t), identity = { host: 'codex', sessionId: 'capture-fixture' }, env = { CODEX_THREAD_ID: identity.sessionId, CODEX_HOME: join(f.root, 'host') };
-  f.add('partner.ksf.runtime', 'system'); f.add('partner.test.executor'); f.add('competency.test.reviewed');
+  f.add('assistant.ksf.entry', 'system'); f.add('partner.test.executor'); f.add('competency.test.reviewed');
   f.addProject('primary'); f.addProject('reference-only');
   enableChat({ root: f.root, at: activatedAt }); enableCapture({ root: f.root, at: activatedAt });
   const path = join(env.CODEX_HOME, 'sessions/rollout-capture.jsonl'); mkdirSync(join(env.CODEX_HOME, 'sessions'), { recursive: true });

@@ -219,15 +219,15 @@ test('qualified Core files share runtime workers without moving frontend or unqu
  for(const id of ['core:application-open-ui','core:eval'])assert.equal(runtimeOnlyTest(catalog.tests.find(t=>t.id===id)),false);
  assert.equal(runtimeOnlyTest({id:'core:new-native-file',owner:'core',requirements:[]}),false);
  for(const [target,count] of [['mac-runtime',4],['mac',1],['win-runtime',10],['win',2]])assert.equal(plan.groups.filter(g=>g.target===target).length,count);
- // The new shared Markdown model file adds one execution to the 549-file baseline.
- assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),550);
+ // The complete registered M10/M11/M12 set and native assistant migration retain 580 host obligations.
+ assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),580);
  assert.deepEqual(plan.groups.filter(g=>g.files.includes('.agents/core/applications/sdk/tests/markdown-editor.test.mjs')).map(g=>g.target),['shared-linux']);
 });
 
 
 test('full platform preparation overlaps planning without cross-platform readiness barriers',()=>{
  const directory=repositoryWorkflows(),workflow=YAML.parse(readFileSync(join(directory,'verification.yml'),'utf8')),native=YAML.parse(readFileSync(join(directory,'verification-platform.yml'),'utf8'));
- const expected=[['shared-linux','Linux','ubuntu-24.04',true],['mac-runtime','macOS-runtime','xcode-27',false],['mac','macOS','xcode-27',true],['win-runtime','Windows-runtime','windows-2025',false],['win','Windows','windows-2025',true]];
+ const expected=[['shared-linux','Linux','ubuntu-24.04',true],['mac-runtime','macOS-runtime','macos-26',false],['mac','macOS','macos-26',true],['win-runtime','Windows-runtime','windows-2025',false],['win','Windows','windows-2025',true]];
  for(const [id,prepared,os,toolchains] of expected){
   const producer=workflow.jobs['prepare-'+id],consumer=workflow.jobs['full-'+id];
   assert.equal(producer.needs,undefined);assert.match(producer.if,/inputs.full/);assert.equal(producer.uses,'./.github/workflows/verification-prepare.yml');assert.deepEqual(producer.with,{os,prepared,toolchains,full:true});

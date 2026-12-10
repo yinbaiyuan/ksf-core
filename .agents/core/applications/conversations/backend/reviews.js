@@ -1,6 +1,6 @@
 import { suggestionUpdate, suggestionHandoff } from './suggestion-delivery.js';
 import { desktopRequest, desktopStep } from './review-desktop.js';
-import { resolveReviewCapability } from './review-capability.js';
+import { resolveReviewMethod, methodPrompt } from './review-method.js';
 import { createReviewDB } from './review-db.js';
 import { workPeriods } from './work-stats.js';
 import { POLICY_VERSION, digest, problem, check, shiftDay, localClock, instant, validDate, extractionSchema, reportSchema, extractInstruction, reportInstruction, validateCitations, archiveBlockers } from './review-model.js';
@@ -11,7 +11,7 @@ const sourceId = (turn, message) => 's-' + digest([turn.taskId, turn.turnId, tur
 const terminal = ['failed', 'cancelled', 'reconciling'];
 const safeError = error => ({ code: error.code ?? 'REVIEW_FAILED', message: error.message ?? '工作回顾失败，已有记录已保留。' });
 
-export function createReviews(context, { now = Date.now, timerMs = 2000, userDB, runtimeDB } = {}) {
+export function createReviews(context, { now = Date.now, timerMs = 2000, userDB, runtimeDB, reviewMethod = resolveReviewMethod } = {}) {
   const user = userDB ?? createReviewDB(context.dataDirectory), runtime = runtimeDB ?? createReviewDB(context.runtimeDataDirectory, 'review-runs.sqlite');
   const call = (service, method, ...params) => context.services.call(service, method, params);
   let running = null, ticking = false, disposed = false, timer, scheduledAt = -Infinity;
@@ -25,7 +25,13 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
     return [...saved.values()];
   }
   const bounds = (date, zone) => workPeriods(Date.parse(instant(date, '12:00', zone)), zone).today;
-  async function sources(input = {}) {
+  const pendingSources = new Map();
+  function sources(input = {}) {
+    const key = JSON.stringify(input);
+    if (!pendingSources.has(key)) pendingSources.set(key, collectSources(input).finally(() => pendingSources.delete(key)));
+    return pendingSources.get(key);
+  }
+  async function collectSources(input) {
     const records = [], chats = new Map(), errors = new Map(); let offset = 0, capture;
     do {
       const page = await call('tasks', 'reviewSources', { ...input, offset, limit: 100 });
@@ -55,7 +61,7 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
       desktopProject = { name: input.desktopProject.name, scope: input.desktopProject.scope };
       const selected = await call('projects', 'read', desktopProject);
       check(selected.data?.project && !selected.errors?.length, '所选项目当前不可读取。', 'REVIEW_PROJECT_REQUIRED');
-      await resolveReviewCapability(call);
+      methodPrompt(reviewMethod(), 'configure');
     } else {
       if (input.enabled) check(input.profileId, '请先选择 AI 执行配置。', 'REVIEW_PROFILE_REQUIRED');
       if (input.profileId) { const available = await call('ai', 'describe'); check(available.profiles.some(p => p.id === input.profileId), '所选 AI 执行配置当前不可用。', 'REVIEW_PROFILE_REQUIRED'); }
@@ -76,7 +82,7 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
     }
     if (!saved) {
       const request = { contractVersion: 'ai-task-v1', idempotencyKey: 'review:' + digest([run.id, id, POLICY_VERSION]), profileId: run.profileId,
-        instruction, inputs: [{ kind: 'text', name: id, text: JSON.stringify(input) }], outputSpec: { format: 'json', schema }, context: { businessRunId: run.id, stepId: id } };
+        instruction: methodPrompt(run.method ?? reviewMethod(), id.startsWith('extract-') ? 'extract' : id==='synthesis' ? 'synthesis' : 'reduce') + '\n' + instruction, inputs: [{ kind: 'text', name: id, text: JSON.stringify(input) }], outputSpec: { format: 'json', schema }, context: { businessRunId: run.id, stepId: id } };
       saved = { id: stepKey, request, aiTaskId: null, state: 'prepared', output: null }; runtime.put('step', stepKey, saved);
     }
     if (saved.state === 'succeeded') return saved.output;
@@ -113,15 +119,16 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
     const period = bounds(date, settings.timeZone), daily = await sources({ startAt: period.startAt, endAt: period.endAt, ...(taskId?{taskId}:{}) });
     if (taskId) check(daily.chats.some(c => c.taskId === taskId), '指定聊天当前没有允许回顾的来源。', 'REVIEW_SOURCE_UNAVAILABLE');
     const scope = taskId ? { taskId, title: daily.chats.find(c => c.taskId === taskId).title } : null;
-    const capability = settings.executionKind === 'desktop' ? await resolveReviewCapability(call) : null;
-    const inputDigest = digest([date, settings.timeZone, settings.executionKind === 'desktop' ? {kind:'desktop',project:settings.desktopProject,capability} : settings.profileId, POLICY_VERSION, daily.records.map(t => [t.taskId, t.turnId, t.digest]), daily.errors, ...(taskId?[{taskId}]:[])]);
+    const method = reviewMethod();
+    methodPrompt(method, 'prepare');
+    const inputDigest = digest([date, settings.timeZone, settings.executionKind === 'desktop' ? {kind:'desktop',project:settings.desktopProject,method} : {profileId:settings.profileId,method}, POLICY_VERSION, daily.records.map(t => [t.taskId, t.turnId, t.digest]), daily.errors, ...(taskId?[{taskId}]:[])]);
     if(force)check(manual&&typeof operationId==='string'&&operationId.length>0&&operationId.length<160,'重新核对需要稳定操作编号。');
     const id = date + ':' + inputDigest.slice(0, 24)+(force?':refresh-'+digest(operationId).slice(0,12):''), existing = user.get('report', id), priorRun = runtime.get('run', id);
     if (existing || priorRun) return { id, state: existing ? 'ready' : priorRun.state, existing: true };
     const outstanding = runtime.list('run').find(r => r.date === date && (r.scope?.taskId??null) === (taskId??null) && ['preparing', 'extracting', 'synthesizing', 'reconciling'].includes(r.state));
     if (outstanding) return { id: outstanding.id, state: outstanding.state, existing: true };
     if (daily.records.length) check(settings.executionKind === 'desktop' ? settings.desktopProject : settings.profileId, '请先在回顾设置中选择 AI 执行配置。', 'REVIEW_PROFILE_REQUIRED');
-    const run = { id, date, manual, inputDigest, ...(scope?{scope}:{}), profileId: settings.profileId, executionKind: settings.executionKind, desktopProject: settings.desktopProject, capability, timeZone: settings.timeZone, startAt: period.startAt, endAt: period.endAt,
+    const run = { id, date, manual, inputDigest, ...(scope?{scope}:{}), profileId: settings.profileId, executionKind: settings.executionKind, desktopProject: settings.desktopProject, method, timeZone: settings.timeZone, startAt: period.startAt, endAt: period.endAt,
       state: 'preparing', createdAt: stamp(), updatedAt: stamp(), chats: daily.chats, selectedTurns: daily.records.map(keyFor),
       turns: [], packets: [], sourceMap: {}, targets: {}, artifacts: [], gaps: daily.errors, capture: daily.capture, dayChatCount:daily.chats.length, error: null };
     runtime.put('run', id, run); return { id, state: run.state, existing: false };
@@ -146,7 +153,7 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
         run.targets[key] ??= { key, name: target.name ?? key, kind: target.kind ?? 'ability', path: target.path, current: null, version: null, unavailable: null };
       }
       run.turns.push({ taskId: turn.taskId, turnId: turn.turnId, digest: turn.digest, revision: turn.revision });
-      for (const [index, messages] of chunks.entries()) run.packets.push({ key: digest([POLICY_VERSION, run.executionKind === 'desktop' ? {kind:'desktop',project:run.desktopProject,...(run.capability?{capability:run.capability}:{})} : run.profileId, turn.digest, index, messages]), turnKey: keyFor(turn), taskId: turn.taskId, messages, route: record.route, status: record.status });
+      for (const [index, messages] of chunks.entries()) run.packets.push({ key: digest([POLICY_VERSION, run.executionKind === 'desktop' ? {kind:'desktop',project:run.desktopProject,...(run.method?{method:run.method}:{}),...(run.capability?{capability:run.capability}:{})} : {profileId:run.profileId,...(run.method?{method:run.method}:{})}, turn.digest, index, messages]), turnKey: keyFor(turn), taskId: turn.taskId, messages, route: record.route, status: record.status });
       if (!chunks.length || record.messages.some(m => !m.timeKnown)) run.gaps.push({ taskId: turn.taskId, turnId: turn.turnId, code: 'REVIEW_SOURCE_INCOMPLETE', message: '正文或消息时间缺失，保留日期不确定提示。' });
     }
     for (const target of Object.values(run.targets)) {
@@ -244,7 +251,7 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
     });
     const previous = reportMetas().filter(r => r.date === run.date && (r.scope?.taskId??null) === (run.scope?.taskId??null)).sort((a, b) => a.edition - b.edition);
     const report = { ...output, id: run.id, revision: 1, edition: previous.length + 1, supplementTo: previous.findLast(r => r.reviewedAt)?.id ?? null,
-      execution: { kind: run.executionKind ?? 'task', profileId: run.profileId, project: run.desktopProject ?? null, ...(run.capability?{capability:run.capability}:{}) }, executionReceipts: [...new Map([...runtime.list('step').filter(s => s.id.startsWith(run.id + ':') && s.receipt).map(s => s.receipt), ...run.packets.map(p=>runtime.get('extraction-receipt',p.key)).filter(Boolean)].map(r=>[r.operationId,r])).values()],
+      execution: { kind: run.executionKind ?? 'task', profileId: run.profileId, project: run.desktopProject ?? null, ...(run.method?{method:{...run.method,body:undefined}}:{}), ...(run.capability?{capability:run.capability}:{}) }, executionReceipts: [...new Map([...runtime.list('step').filter(s => s.id.startsWith(run.id + ':') && s.receipt).map(s => s.receipt), ...run.packets.map(p=>runtime.get('extraction-receipt',p.key)).filter(Boolean)].map(r=>[r.operationId,r])).values()],
       date: run.date, ...(run.scope?{scope:run.scope}:{}), createdAt: stamp(), reviewedAt: null, state: 'ready', startAt: run.startAt, endAt: run.endAt, inputDigest: run.inputDigest, policyVersion: POLICY_VERSION,
       sourceMap: run.sourceMap, turns: run.turns, chats: run.chats, coverage, closures, artifacts: run.artifacts, targets: run.targets, gaps: run.gaps, capture: run.capture, suggestionIds: [],
       activity: { chats: run.dayChatCount??run.chats.length, turns: run.selectedTurns.length },
@@ -335,7 +342,7 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
     const versions=chat.turns.filter(t=>t.allowed).map(turn=>{const reviewed=user.get('reviewed-turn',keyFor(turn));return{turnId:turn.turnId,revision:turn.revision,captureComplete:turn.status==='completed',reviewed:reviewed?.digest===turn.digest,reportId:reviewed?.digest===turn.digest?reviewed.reportId:null};});
     return{taskId,state:user.get('chat',taskId)?.state??'active',total:versions.length,captureComplete:versions.filter(t=>t.captureComplete).length,reviewed:versions.filter(t=>t.reviewed).length,versions,errors:snapshot.errors};
   }
-  async function chatList({ target = '', q = '', state = 'active', limit = 30, offset = 0 } = {}) {
+  async function chatList({ target = '', q = '', state = 'active', limit = 30, offset = 0 } = {}, all = false) {
     check(['active', 'archived', 'all'].includes(state) && Number.isSafeInteger(limit) && limit > 0 && limit <= 10000 && Number.isSafeInteger(offset) && offset >= 0 && typeof q === 'string', '聊天筛选无效。');
     await reconcileChats();
     const snapshot = await sources({ includeWorkTargets: true }), records = [];
@@ -362,12 +369,10 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
         targetContext: target ? contextFor(target, match) : undefined });
     }
     records.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
-    return { records: records.slice(offset, offset + limit), total: records.length, nextOffset: offset + limit < records.length ? offset + limit : null, capture: snapshot.capture, errors: snapshot.errors };
+    return { records: all ? records : records.slice(offset, offset + limit), total: records.length, nextOffset: !all && offset + limit < records.length ? offset + limit : null, capture: snapshot.capture, errors: snapshot.errors };
   }
   async function allChatRecords(params) {
-    const records = []; let offset = 0, result;
-    do { result = await chatList({ ...params, offset, limit: 100 }); records.push(...result.records); offset = result.nextOffset; } while (offset !== null);
-    return { ...result, records, total: records.length, nextOffset: null };
+    return chatList(params, true);
   }
   async function catalog(params) {
     const list = await allChatRecords(params), targets = new Map();
@@ -406,8 +411,9 @@ export function createReviews(context, { now = Date.now, timerMs = 2000, userDB,
   async function invoke(method, params = {}) {
     if (method === 'review.overview') return overview();
     if (method === 'review.profiles') {
-      const [tasks, desktop, projects, capability] = await Promise.allSettled([call('ai', 'describe'), call('codex-conversations', 'check'), call('projects', 'list', {scope:'all'}), resolveReviewCapability(call)]);
-      return { profiles: tasks.status === 'fulfilled' ? tasks.value.profiles : [], desktop: desktop.status === 'fulfilled' ? desktop.value : {available:false,message:desktop.reason.message}, capability: capability.status === 'fulfilled' ? capability.value : null, capabilityIssue: capability.status === 'rejected' ? safeError(capability.reason) : null, projects: projects.status === 'fulfilled' ? projects.value.data.projects : [], issues: [tasks, projects].filter(r=>r.status==='rejected').map(r=>safeError(r.reason)) };
+      const [tasks, desktop, projects] = await Promise.allSettled([call('ai', 'describe'), call('codex-conversations', 'check'), call('projects', 'list', {scope:'all'})]);
+      const method=reviewMethod();methodPrompt(method,'profiles');
+      return { profiles: tasks.status === 'fulfilled' ? tasks.value.profiles : [], desktop: desktop.status === 'fulfilled' ? desktop.value : {available:false,message:desktop.reason.message}, method:{...method,body:undefined}, projects: projects.status === 'fulfilled' ? projects.value.data.projects : [], issues: [tasks, projects].filter(r=>r.status==='rejected').map(r=>safeError(r.reason)) };
     }
     if (method === 'review.configure') return configure(params);
     if (method === 'review.generate') { const accepted = await prepare(params.date, true, params); void pump(); return accepted; }

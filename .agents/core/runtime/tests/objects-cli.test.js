@@ -150,3 +150,16 @@ test('CLI ordinary text output is readable and preserves old commands', t => {
   const hello = spawnSync(process.execPath, [join(runtime, 'src/cli.js'), 'hello', '--json'], { encoding: 'utf8' });
   assert.equal(hello.status, 0);assert.equal(JSON.parse(hello.stdout).message, 'Hello, KSF!');
 });
+
+test('assistant migration help is handled by the public dispatcher without accessing instance data', async () => {
+  const { runAssistantCommand } = await import('../src/commands/assistant.js');
+  for (const flag of ['--help', '-h']) {
+    const result = await runAssistantCommand(['migrate', flag], '/');
+    assert.equal(result.exitCode, 0);
+    assert.match(result.stdout, /ksf assistant migrate/);
+    assert.match(result.stdout, /--dry-run.*--apply/);
+  }
+  const invalid = await runAssistantCommand(['migrate', '--help', '--apply'], '/');
+  assert.equal(invalid.exitCode, 2);
+  assert.equal(JSON.parse(invalid.stdout).errors[0].code, 'INVALID_ARGUMENTS');
+});

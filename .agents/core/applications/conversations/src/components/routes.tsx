@@ -17,7 +17,7 @@ export function markOrigin(element: HTMLElement) { element.closest('[data-window
 const targetIcon = (target: Target) => ({ project: BriefcaseBusiness, knowledge: BookOpen, ability: Compass, archive: Archive, inbox: Inbox, persona: UserRound })[target.kind];
 const targetKinds = ['project', 'knowledge', 'ability', 'archive', 'inbox', 'persona'] as const;
 const relatedLabel = { project: '关联项目', knowledge: '关联知识', ability: '关联能力', archive: '关联档案', inbox: '关联收件', persona: '关联人设' };
-const icons = { cooperation: GitBranch, partner: Sparkles, competency: Compass, 'data-package': Box };
+const icons = { assistant: GitBranch, partner: Sparkles, competency: Compass, 'data-package': Box };
 export function Freshness({ item, context = false }: { item: { freshness?: string; effectiveChanged?: boolean }; context?: boolean }) {
   return changed(item) ? <span className="warning-label"><TriangleAlert size={12} />{context ? item.freshness === 'unavailable' ? '来源现状：不可用' : '来源现状：已变化' : item.freshness === 'unavailable' ? '来源不可用' : '来源已变化'}</span> : null;
 }
@@ -47,7 +47,7 @@ export function RouteOverview({ route, reason, at, onDetail }: { route: Route; r
       <Connector />
       <div className="task-node"><div className="task-node-icon"><CircleDot size={23} /></div><span className="task-node-label">本轮任务</span><h3>{route.summary}</h3><span className="agent-status"><span className="status-dot" />Agent 上报：{agentNames[route.status] ?? route.status}</span></div>
       <Connector />
-      <div className="map-group ability-group"><h3><Layers3 size={14} />能力采用 <span className="count">{visible.length}</span></h3><div className="ability-stack">{['cooperation', 'partner', 'competency', 'data-package'].map(type => {
+      <div className="map-group ability-group"><h3><Layers3 size={14} />能力采用 <span className="count">{visible.length}</span></h3><div className="ability-stack">{['assistant', 'partner', 'competency', 'data-package'].map(type => {
         const items = visible.filter(a => abilityType(a) === type);
         return items.length ? <div className="ability-type" key={type}><div className="group-label">{typeNames[type]}</div>{items.map(abilityButton)}</div> : null;
       })}{!visible.length && <div className="ability-empty"><Compass size={22} /><p>{professional.length ? '暂未采用专业能力' : '尚未上报专业能力'}</p><span>{professional.length ? '开启“全部阶段”查看已选择和已读取的能力' : '仅展示 Agent 明确上报的安排'}</span></div>}</div>{visible.length > 6 && <p className="ability-scroll-hint">上下滚动查看更多能力</p>}</div>
@@ -122,7 +122,7 @@ function SnapshotFacts({ event, onDetail }: { event: RouteEvent; onDetail?: (d: 
   return <dl className="route-facts snapshot-facts">
     <div><dt>主归属</dt><dd><OwnershipState ownership={ownershipOf(route)} event={event} onDetail={onDetail} /></dd></div>
     {targetKinds.map(kind => { const items = related.filter(t => t.kind === kind); return items.length ? <div key={kind}><dt>{relatedLabel[kind]}</dt><dd>{items.map(target => <TargetValue key={targetIdentity(target)} target={target} event={event} label="关联对象" onDetail={onDetail} />)}</dd></div> : null; })}
-    <div><dt>能力安排</dt><dd>{abilities.length ? <div className="route-ability-groups">{['cooperation', 'partner', 'competency', 'data-package'].map(type => {
+    <div><dt>能力安排</dt><dd>{abilities.length ? <div className="route-ability-groups">{['assistant', 'partner', 'competency', 'data-package'].map(type => {
       const items = abilities.filter(a => abilityType(a) === type);
       return items.length ? <div className="route-ability-group" key={type}><span className="route-type-label">{typeNames[type]}</span><div>{items.map(a => <div className="snapshot-ability" key={a.id}><AbilityValue ability={a} event={event} onDetail={onDetail} definition={!onDetail} /><Stage value={a.stage} /></div>)}</div></div> : null;
     })}</div> : <span className="route-fact-empty">尚未上报专业能力</span>}</dd></div>
@@ -172,7 +172,7 @@ function WorkFacts({ evidence, onDetail }: { evidence: WorkEvidence; onDetail?: 
     ...[...arranged.entries()].map(([key, ability]) => ({ key, id: ability.id, ability, adopted: byId.get(ability.id) === 1 && abilityIds.includes(ability.id) })),
     ...abilityIds.filter(id => byId.get(id) !== 1).map(id => ({ key: id, id, ability: null, adopted: true })),
   ];
-  const group = (id: string) => id.startsWith('data-package.') ? 'data-package' : id.split('.')[0];
+  const group = (id: string) => abilityType({ id } as Ability);
   function projectValue(target: Target, label: string) {
     const name = <><BriefcaseBusiness size={13} /><strong>{target.displayName ?? target.name}{target.scope === 'archived' ? '（已归档）' : target.lifecycle === 'planned' ? '（待创建）' : ''}</strong></>;
     return onDetail ? <button className="route-value-link" title={target.path ?? target.name} onClick={e => {
@@ -183,8 +183,8 @@ function WorkFacts({ evidence, onDetail }: { evidence: WorkEvidence; onDetail?: 
     {project !== undefined && <div><dt>{evidence.projectLabel ?? '工作项目'}</dt><dd>{project ? projectValue(project, '工作项目') : change && change.projectChanged !== false ? '退出项目工作安排' : '无工作项目'}</dd></div>}
     {arrangement?.relatedProjects.length ? <div><dt>关联项目</dt><dd>{arrangement.relatedProjects.map(related => <span key={targetIdentity(related)}>{projectValue(related, '关联项目')}</span>)}</dd></div> : null}
     {rows.length > 0 && <div><dt>能力安排</dt><dd><div className="route-ability-groups">
-      {['cooperation', 'partner', 'competency', 'data-package', 'other'].map(type => {
-        const items = rows.filter(item => type === 'other' ? !['cooperation', 'partner', 'competency', 'data-package'].includes(group(item.id)) : group(item.id) === type);
+      {['assistant', 'partner', 'competency', 'data-package', 'other'].map(type => {
+        const items = rows.filter(item => type === 'other' ? !['assistant', 'partner', 'competency', 'data-package'].includes(group(item.id)) : group(item.id) === type);
         return items.length ? <div className="route-ability-group" key={type}><span className="route-type-label">{typeNames[type] ?? '能力'}</span><div>{items.map(({ key, id, ability, adopted }) => <div className="snapshot-ability" key={key}>
           {ability && onDetail ? <button className="route-value-link ability-value" onClick={e => {
             markOrigin(e.currentTarget); onDetail({ kind: 'ability', ability: { ...ability, stage: 'selected', fixed: false }, reason, at });

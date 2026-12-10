@@ -184,9 +184,15 @@
       "id": "sdk:markdown-editor",
       "path": ".agents/core/applications/sdk/tests/markdown-editor.test.mjs",
       "owner": "sdk",
-      "covers": ["sdk"],
+      "covers": [
+        "sdk"
+      ],
       "suite": "quick",
-      "platforms": ["darwin", "win32", "linux"],
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
       "cacheable": true,
       "inputs": [
         ".agents/core/applications/sdk/src/markdown",
@@ -197,7 +203,11 @@
       ],
       "requirements": [],
       "timeoutMs": 120000,
-      "seconds": {"darwin": 1, "win32": 1, "linux": 1},
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
       "timingBasis": "Conservative one-second estimate for the new parser/model tests; no hosted CI duration is claimed.",
       "verification": {
         "lane": "shared",
@@ -4221,8 +4231,8 @@
       ]
     },
     {
-      "id": "core:cooperation-migration",
-      "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
+      "id": "core:assistant-migration",
+      "path": ".agents/core/runtime/tests/assistant-migration.test.js",
       "owner": "core",
       "covers": [
         "core"
@@ -4254,24 +4264,20 @@
       "requirements": [],
       "timeoutMs": 120000,
       "seconds": {
-        "darwin": 1.45,
-        "win32": 3.22,
-        "linux": 0.82
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
       },
-      "timingBasis": "Observed current-platform file durations from successful PR37 run 45247360703 (head db7670e98e8620ebe150cd117a11945f58018f10), with 15 percent scheduling margin. Estimates do not certify the next source.",
+      "timingBasis": "加入旧入口拒绝guard并明确原生宿主义务后的保守排程估计；不以本机结果认证其他平台。",
       "verification": {
-        "lane": "shared",
+        "lane": "native",
         "kind": "integration",
-        "reason": "Business/protocol and policy combinations execute once; native persistence, transport, launcher and transaction boundaries have independent coverage.",
-        "nativeContracts": [
-          "core:metadata",
-          "core:application-data"
-        ]
+        "reason": "实际文件迁移、原件保留、崩溃接续和原生CLI拒绝旧接口，在每个目标宿主分别执行。"
       },
       "selectionInputs": [
         ".agents/core/runtime/src/chat-state/storage.js",
-        ".agents/core/runtime/src/commands/cooperation.js",
-        ".agents/core/runtime/src/migrations/cooperation.js",
+        ".agents/core/runtime/src/commands/assistant.js",
+        ".agents/core/runtime/src/migrations/assistant.js",
         ".agents/core/runtime/src/objects/legacy.js",
         ".agents/core/runtime/src/objects/schema.js",
         ".agents/core/runtime/src/platform/index.js",
@@ -9103,8 +9109,8 @@
       ]
     },
     {
-      "id": "web:cooperation",
-      "path": ".agents/core/runtime/web/tests/cooperation.test.ts",
+      "id": "web:assistant-display",
+      "path": ".agents/core/runtime/web/tests/assistant-display.test.ts",
       "owner": "web",
       "covers": [
         "web"
@@ -9129,11 +9135,11 @@
         "win32": 0.24,
         "linux": 0.22
       },
-      "timingBasis": "Observed current-platform file durations from successful PR37 run 45247360703 (head db7670e98e8620ebe150cd117a11945f58018f10), with 15 percent scheduling margin. Estimates do not certify the next source.",
+      "timingBasis": "沿原显示逻辑测试的保守调度估计；本轮重命名后的托管耗时尚未确认。",
       "verification": {
         "lane": "shared",
         "kind": "logic",
-        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+        "reason": "助理层更名后的当前和历史ID显示分组逻辑，保留历史ID不改写；实际CLI及迁移由原生Core测试承担。"
       },
       "selectionInputs": [
         ".agents/core/applications/conversations/src/model.ts",
@@ -13970,6 +13976,42 @@
       ]
     },
     {
+      "id": "web:frontend-lease",
+      "path": ".agents/core/runtime/web/tests/frontend-lease.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web/src/ui-runtime/lease-model.ts",
+        ".agents/core/runtime/web/tests/frontend-lease.test.ts"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 0.3,
+        "win32": 1,
+        "linux": 0.3
+      },
+      "timingBasis": "Conservative estimate for isolated lease recovery decisions; native HTTP snapshot verification remains covered by core:frontend-http.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Injected lease requests verify original-release recovery and terminal versus retryable failures; no browser or native filesystem claim."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/ui-runtime/lease-model.ts",
+        ".agents/core/runtime/web/src/ui-runtime/client.ts"
+      ]
+    },
+    {
       "id": "web:document-reload",
       "path": ".agents/core/runtime/web/tests/document-reload.test.ts",
       "owner": "web",
@@ -16339,6 +16381,427 @@
         ".agents/core/distribution/repository/.github/workflows/verification-platform.yml"
       ],
       "timingBasis": "PR57 successful full native run 45350947957, head 45ef1e7fc2beae5a7d20a2ce18aeff8b7fa69a3f; Mac/Windows per-file duration plus 15 percent placement margin. Runtime pool eligibility is explicitly qualified; no platform, scenario, assertion, isolation or timeout changes. Mac runtime placement refreshed from the larger passed-file duration in PR58 run 45360554879 and diagnostic run 45386910586, plus 15 percent margin. The diagnostic failed overall; its timed-out application-data result is excluded and retains the prior valid sample. Placement only; not full proof or a timeout change."
+    },
+    {
+      "id": "sdk:plantuml",
+      "path": ".agents/core/applications/sdk/tests/plantuml.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk",
+        "app:com.ksf.projects"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk/server/plantuml.mjs",
+        ".agents/core/applications/sdk/tests/plantuml.test.mjs",
+        ".agents/core/applications/sdk/tests/fixtures/plantuml-four-diagrams.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 10,
+        "win32": 10,
+        "linux": 10
+      },
+      "timingBasis": "本机三项含四图实际Java渲染约4秒，给调度保守10秒估计；不声称托管或其他平台已运行。",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "输入与外部资源保护始终执行；Java及本地jar可用时实际spawn四图和语法错误，不可用时明确条件跳过，不冒充实际渲染通过。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/server/plantuml.mjs",
+        ".agents/core/applications/sdk/tests/plantuml.test.mjs",
+        ".agents/core/applications/sdk/tests/fixtures/plantuml-four-diagrams.md"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:context-open",
+      "path": ".agents/core/applications/projects/tests/context-open.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/context-open.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/context-open.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:lifecycle-model",
+      "path": ".agents/core/applications/projects/tests/lifecycle-model.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/lifecycle-model.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/lifecycle-model.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:lifecycle-service",
+      "path": ".agents/core/applications/projects/tests/lifecycle-service.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/lifecycle-service.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "使用真实临时文件、版本替换、存储或项目归档服务，保留各声明平台原生验证。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/lifecycle-service.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-catalog-hierarchy",
+      "path": ".agents/core/applications/projects/tests/project-catalog-hierarchy.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-catalog-hierarchy.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-catalog-hierarchy.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-catalog-summary",
+      "path": ".agents/core/applications/projects/tests/project-catalog-summary.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-catalog-summary.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-catalog-summary.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-discovery",
+      "path": ".agents/core/applications/projects/tests/project-discovery.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-discovery.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "使用真实临时文件、版本替换、存储或项目归档服务，保留各声明平台原生验证。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-discovery.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-layout",
+      "path": ".agents/core/applications/projects/tests/project-layout.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-layout.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "使用真实临时文件、版本替换、存储或项目归档服务，保留各声明平台原生验证。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-layout.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-summary-loader",
+      "path": ".agents/core/applications/projects/tests/project-summary-loader.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-summary-loader.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-summary-loader.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-summary-reader",
+      "path": ".agents/core/applications/projects/tests/project-summary-reader.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-summary-reader.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "使用真实临时文件、版本替换、存储或项目归档服务，保留各声明平台原生验证。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-summary-reader.test.mjs"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:project-switcher",
+      "path": ".agents/core/applications/projects/tests/project-switcher.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-switcher.test.mjs",
+        ".agents/core/runtime/src/projects",
+        ".agents/core/runtime/src/services/project-context-files.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 5,
+        "win32": 5,
+        "linux": 5
+      },
+      "timingBasis": "本机新增回归的保守5秒调度估计；跨平台及托管耗时尚未确认。",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "注入调用与确定性模型覆盖项目布局/身份/层级/调度或审阅逻辑；文件与平台边界另由原生用例承担。"
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/projects/tests/project-switcher.test.mjs"
+      ]
     }
   ],
   "timingBaseline": {

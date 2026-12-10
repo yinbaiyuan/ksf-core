@@ -1,5 +1,5 @@
 import type { ApplicationBackendContext } from './application-sdk';
-export type AssetType = 'cooperation'|'partner'|'competency'|'data-package';
+export type AssetType = 'assistant'|'partner'|'competency'|'data-package';
 export interface AssetReference {type:AssetType;ref:string;source?:string}
 export interface AssetDefinition {id:string;source:string;path:string;directory:string;source_root?:string;version:string;user_revision:number|null;definition_digest:string;protected:boolean;metadata:Record<string,unknown>;body:string}
 export interface ReferencedTextFile {source:string;path:string;source_root?:string;state:'present'|'missing'|'unavailable';sha256:string|null;content:string|null}

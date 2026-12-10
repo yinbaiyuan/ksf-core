@@ -1,0 +1,5 @@
+import {AgentSummonButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
+import {useCodexChatDemo,type DemoMode} from '@ksf/sdk/component-examples/codex-chat-demo';
+function Scenario({mode,title}:{mode:DemoMode;title:string}){const {controller,prepare}=useCodexChatDemo(mode);return <div style={{display:'grid',gap:8,justifyItems:'start'}}><strong>{title}</strong><AgentSummonButton controller={controller} contextKey={mode} prepare={()=>prepare(title)} contextSummary="本地模拟；不会创建真实聊天"/><CodexChatStatus controller={controller} contextKey={mode}/></div>;}
+export function CodexChatStatesExample(){return <div style={{display:'grid',gap:24}}><Scenario mode="slow" title="星芒闪烁等待 → 成功（点击后约2秒）"/><Scenario mode="lost" title="回执丢失 → 再次点击核对原请求"/><Scenario mode="failed" title="明确失败 → 可再次创建"/><Scenario mode="offline" title="不可用 → 保留业务内容"/><CodexChatDisabledExample/></div>;}
+export function CodexChatDisabledExample(){const {controller,prepare}=useCodexChatDemo();return <AgentSummonButton disabled controller={controller} contextKey="disabled" prepare={()=>prepare()} contextSummary="开发者指定当前对象不可创建"/>;}

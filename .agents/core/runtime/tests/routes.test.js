@@ -73,10 +73,10 @@ test('project assignment, references, no project and unresolved are explicit ful
 
 test('all four types, exact definitions, stages, fixed entries and changed sources are represented', t => {
   const f = routingFixture(t);
-  for (const type of ['cooperation', 'partner', 'competency', 'data-package']) f.add(`${type}.test.method`);
-  f.add('partner.ksf.runtime', 'system');
-  const abilities = ['cooperation', 'partner', 'competency', 'data-package'].map((type, i) => f.ability(`${type}.test.method`, 'effective', i === 0 ? 'selected' : i === 1 ? 'read' : 'adopted'));
-  abilities.push(f.ability('partner.ksf.runtime', 'system'));
+  for (const type of ['assistant', 'partner', 'competency', 'data-package']) f.add(`${type}.test.method`);
+  f.add('assistant.ksf.entry', 'system');
+  const abilities = ['assistant', 'partner', 'competency', 'data-package'].map((type, i) => f.ability(`${type}.test.method`, 'effective', i === 0 ? 'selected' : i === 1 ? 'read' : 'adopted'));
+  abilities.push(f.ability('assistant.ksf.entry', 'system'));
   const record = f.start({ abilities }).record;
   assert.equal(record.current.abilities.length, 5); assert.equal(record.current.abilities.at(-1).fixed, true);
   assert.ok(record.current.abilities.every(a => a.freshness === 'current'));

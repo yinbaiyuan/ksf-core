@@ -25,7 +25,7 @@ export function objectHelp(type, operation) {
   };
   return `KSF ${type}${operation ? ` ${operation}` : ''}\n\nUsage:\n` +
     (operation ? [lines[operation]] : Object.values(lines)).map(line => `  ksf ${type} ${line}`).join('\n') + '\n\n' +
-    (type === 'cooperation' ? '  ksf cooperation migrate (--dry-run | --apply) [--json]\n\n' : '') +
+    (type === 'assistant' ? '  ksf assistant migrate (--dry-run | --apply) [--json]\n\n' : '') +
     'Defaults: --source effective; read --part all. --help or -h shows help.\n' +
     'Metadata references accept exact ID@version or ./, ../, / file paths with optional +/#; body/all reads return typed expansions.\n' +
     'write input: {"metadata":{...},"body":"..."}; omitted parts are retained.\n' +

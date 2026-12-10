@@ -4,17 +4,19 @@
 
 - [project.md](project.md)
 - [milestone.md](milestone.md)
-- [task.md](task.md)
+- [00task.md](00task.md)
 - [milestone-review.md](milestone-review.md)
 - [project-review.md](project-review.md)
 - [inspiration.md](inspiration.md)
 
-模板是起点，必须经公共 check/apply 校验。普通任务建目录、task.md 和灵感闪现.md。用户主动要求留存材料时，才创建对应的编号上下文。
+模板是起点，必须经公共 check/apply 校验。普通任务建目录、00task.md 和灵感闪现.md。用户主动要求留存材料时，才创建任务内实际所需的编号上下文。
 
-项目根目录放 project.md、成果/、M1-阶段结果/、项目复盘.md 和经用户要求创建的 P 编号材料。里程碑目录放 milestone.md、A1-工作/、复盘.md 和经用户要求创建的 M 编号材料。任务的 00、10、20 等编号上下文与 task.md 同级。三层都在主文同级放 [灵感闪现](inspiration.md)，供用户记录本层想法。
+项目根放project.md、成果/、M01-阶段结果/及项目复盘.md；里程碑放milestone.md、T00-具体工作/及复盘.md。00task.md承担任务00顶层，其他编号材料与它同级，编号后不加点号或空格；项目、里程碑不新增对应上下文体系。三层都在主文同级放 [灵感闪现](inspiration.md)，供用户记录本层想法。
 
-新任务目录采用B1-具体工作等字母阶段编号；task_code与目录一致。milestone.md只保留实际需要的task_stages，名称、目的和推进判断由用户定义；模板A/B/Z可按实际简化。旧任务改号须走公共renumber预览与提交，不能直接改目录名。
+新任务目录采用T00-具体工作，按T01、T02顺排，task_code与目录一致；不新设字母任务阶段。旧任务改号须走公共renumber预览与提交，不能直接改目录名。
 
-新任务使用公共 create-task 按模板职责生成。传入阶段和业务信息，编号、稳定 ID、路径、milestone.tasks 索引和 task_counters 由程序维护。预览不占号。
+新任务使用公共 create-task 按模板职责生成。传入所属里程碑和业务信息，不传stage，编号、稳定 ID、路径、milestone.tasks 索引和 task_counters 由程序维护。预览不占号。
 
-成果目录由公共建档创建为空目录，不放占位文件。结果可以直接是代码能力或运行入口，不强制每个任务另出文件；需要本地交付时再保存或导出并以result_refs引用。工作草稿持续维护，重要基线、交付、回退及验收依据固定版本，具体判据只由[治理定义](../references/governance.md)持有。过程和历史证据保留原处，旧项目不自动整理。
+成果目录由公共建档创建为空目录，不放占位文件。结果可以直接是代码能力或运行入口，不强制每个任务另出文件；只有用户主动明确要求保存、生成文件、导出或更新成果文件时，才在授权范围内保存并以result_refs引用；日常推进、任务完成及阶段通过不授权成果文件写入。获明确文件授权的工作草稿持续维护，重要基线、交付、回退及验收依据固定版本，具体判据只由[治理定义](../references/governance.md)持有。过程和历史证据保留原处，旧项目不自动整理。
+
+编号材料模板：[组统领](context-group.md)、[子文档](context-document.md)。完整机制由[document-context.md](../../../competencies/project-control/references/document-context.md)持有；模板不触发文件生成。

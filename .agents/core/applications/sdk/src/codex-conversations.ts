@@ -15,8 +15,8 @@ export interface ConversationHistory {version:string;total:number;nextOffset:num
 export function createCodexConversationsClient(context:Pick<ApplicationBackendContext,'services'>) {
   function call<T>(method:string,params:unknown={}):Promise<T>{if(!context.services)throw new Error('Codex 会话需要 SDK v1 公共服务桥。');return context.services.call<T>('codex-conversations',method,[params]);}
   return {
-    check:()=>call<{available:boolean;message?:string;code?:string;contractVersion:'codex-conversations-v1'}>('check'),
-    create:(params:{operationId:string;project:ConversationProject;text:string;title?:string;executionGrant?:ConversationExecutionGrant})=>call<ConversationOperation>('create',params),
+    check:(params:{intent?:'create'}={})=>call<{available:boolean;message?:string;code?:string;transport?:'desktop-ipc'|'desktop-queue';contractVersion:'codex-conversations-v1'}>('check',params),
+    create:(params:{operationId:string;project:ConversationProject;text:string;title?:string;executionGrant?:ConversationExecutionGrant;includeProjectContext?:boolean})=>call<ConversationOperation>('create',params),
     attach:(params:{taskId:string;project:ConversationProject})=>call<{attached:boolean;threadId?:string;reason?:string}>('attach',params),
     read:(threadId:string)=>call<ConversationSnapshot>('read',{threadId}),
     history:(params:{threadId:string;offset?:number;limit?:number;version?:string})=>call<ConversationHistory>('history',params),

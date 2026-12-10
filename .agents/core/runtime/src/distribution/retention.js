@@ -3,7 +3,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { gitExecutable, removePathSync as rmSync } from '../platform/index.js';
-import { assertNoCooperationMigration } from '../migrations/guard.js';
+import { assertNoAssistantMigration } from '../migrations/guard.js';
 import { writeAtomic, walkFiles, readRegular, fileMode, checkedPath } from './files.js';
 import { developmentPath } from './paths.js';
 import { fail } from './errors.js';
@@ -45,8 +45,8 @@ function tree(root, path) {
   visit(full); return { bytes, fingerprint: digest(JSON.stringify(rows)) };
 }
 function assertIdle(root) {
-  assertNoCooperationMigration(root);
-  for (const path of [`${home}/service/deployment.json`, `${home}/system/transaction`, `${home}/cooperation-migration/active.json`])
+  assertNoAssistantMigration(root);
+  for (const path of [`${home}/service/deployment.json`, `${home}/system/transaction`, `${home}/assistant-migration/active.lock`])
     if (existsSync(safe(root, path))) fail('CLEANUP_BUSY', 'An installation or recovery is active; its artifacts were preserved.', { path });
 }
 // Age and a completed receipt prove that a rollback is obsolete, not that its

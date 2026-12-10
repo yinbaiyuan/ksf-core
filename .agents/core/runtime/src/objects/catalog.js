@@ -85,7 +85,6 @@ export function catalog(root, { linked = true, sourceFilter, extraSources = [] }
       }
     }
   }
-  if (existsSync(join(root, 'AGENTS.md'))) load(join(root, 'AGENTS.md'), 'cooperation', 'system');
   let entries = [];
   if (linked) {
     try { const record=readStore(root); entries = [...configuredSources(root).filter(s=>!record.state.adopted.includes(s.id)),...installedScopes(root,record)]; }

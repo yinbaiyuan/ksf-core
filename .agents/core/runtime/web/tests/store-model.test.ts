@@ -16,10 +16,10 @@ test('CLI badge follows the displayed candidate or the installed active release,
  assert.equal(storeListManifest({...candidate,display:entry},'apps',{...installed,active:{...installed.active,manifest:{...manifest,cli}}}).cli,undefined);
 });
 
-test('local installation ignores source updates and is independent of optional associations',()=>{
+test('local installation offers explicit source updates and remains independent of optional associations',()=>{
  const update={...app,candidate:{...entry,manifest:{...manifest,version:'2.0.0'}}};
  const local={...installed,installationType:'local' as const,local:{sequence:3}};
- assert.equal(storeAction(update,local).kind,'open');assert.equal(hasStoreUpdate(update,local),false);
+ assert.equal(storeAction(update,local).kind,'update');assert.equal(hasStoreUpdate(update,local),true);assert.equal(storeAction(app,local).kind,'open');assert.equal(storeAction({...update,candidate:{...entry,manifest:{...manifest,version:'0.9.0'}}},local).kind,'open');
  assert.equal(storeAction(update,installed).kind,'update');
 });
 
@@ -27,3 +27,5 @@ test('paged summaries preserve pending state and installation origin across sour
 test('Core installations ignore catalog candidates and pending local builds in source update counts',()=>{
  const builtin={...installed,distribution:'core' as const,installationType:'builtin' as const},candidate={...app,candidate:{...entry,manifest:{...manifest,version:'9.0.0'}}};assert.equal(storeAction(candidate,builtin).kind,'open');assert.equal(storeAction(candidate,{...builtin,enabled:false}).kind,'enable');assert.equal(hasStoreUpdate(candidate,builtin),false);assert.equal(hasStoreUpdate(candidate,{...builtin,installationType:'local',pending:installed.active}),false);
 });
+
+test('local pages retain the official summary across pagination while showing the installed version separately',()=>{const local={...installed,installationType:'local' as const,active:{...installed.active,source:{id:'local-app',name:'本地应用',url:'local-app:'}}},official={...app,summary:true,candidate:null,display:{...entry,source:{id:'ksf-apps',name:'Official',url:'https://example.invalid/index.json',default:true},manifest:{...manifest,version:'1.1.0'}}},fallback={...app,display:{manifest:local.active.manifest,source:local.active.source},candidate:null};assert.equal(storeAction(official,local).kind,'update');assert.equal(mergeStorePages([official],[fallback],[local])[0].display.manifest.version,'1.1.0');assert.equal(mergeStorePages([fallback],[official],[local])[0].display.source.id,'ksf-apps');assert.equal(storeListManifest(official,'installed',local).version,'1.0.0');});

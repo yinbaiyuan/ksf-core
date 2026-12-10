@@ -18,9 +18,9 @@
 | items | 稳定事项身份、关联目标/阶段、产物、承诺、优先级及理由、负责人、依赖、下一行动、验收和来源 |
 | risks | 风险、影响、应对、负责人、状态与复核条件 |
 | decisions | 决定/待决问题、理由、影响、采用状态及重评条件 |
-| wipLimit | 项目约定的在制工作上限；运行进程上限由执行宿主另行管理 |
+| 在制统计 | 统计进行中及待验收事项，不限制同时推进数量；旧wipLimit字段仅保留兼容，不参与判断 |
 
-事项状态为 backlog、ready、in_progress、blocked、paused、review、completed、cancelled；承诺为 candidate、next、now。状态与承诺分别表达。`ready` 仍须通过依赖、阻塞、阶段和容量检查；可做不产生新的执行授权。父子/阶段归属不是硬阻塞，硬依赖由 `dependsOn` 显式表达。循环、失效关联与重复身份拒绝保存。
+事项状态为 backlog、ready、in_progress、blocked、paused、review、completed、cancelled；承诺为 candidate、next、now。状态与承诺分别表达。`ready` 仍须通过依赖、阻塞、阶段和输入检查；可做不产生新的执行授权。父子/阶段归属不是硬阻塞，硬依赖由 `dependsOn` 显式表达。循环、失效关联与重复身份拒绝保存。
 
 验收条件为 `{id,text,result,evidence,reviewer,reviewedAt}`，result 为 pending、passed、failed。证据为实际本地相对路径或 HTTP(S) 来源；passed 记录复核者与时间。completed 事项/阶段必须有条件、全部 passed 且有证据。程序只校验结构与入口，不能代替内容真实性、用户验收或实际操作。
 
@@ -41,3 +41,5 @@ risks 为 `{id,title,impact,response,owner,state,reviewTrigger}`，state 为 ope
 本地 evidence、links 与 source.path 均为当前 KSF 根相对路径；证据不自动联网取回。来源原件或验收证据在保存后变化/缺失时，读取保留管理内容并警告；修订时重读来源、补齐有效入口再保存，不能把来源缺失当作原成果从未发生。
 
 只有最近一次写入操作回执保存在主件中；后续写入之后重试更早操作将受旧 ifMatch 拒绝。应用保留草稿、基线及操作号，重新读取后按稳定 ID 三方合并，不自动覆盖重叠修改。此机制防止丢失更新，不是完整历史版本库。跨项目相对引用在归档后按原 project referenceReview 复核，不批量改写历史材料。
+
+项目任务数量不设上限，只保留实际在制及状态统计；旧上限字段不再参与可开始判断，界面不展示上限设置。

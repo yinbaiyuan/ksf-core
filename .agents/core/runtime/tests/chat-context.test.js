@@ -64,7 +64,7 @@ test('native Hook injects public and continuing ability values and versions with
   assert.throws(() => mutateChat({ ...f.options, objectId: id, operation: 'write', values: { x: 1 }, ifMatch: ability.version.etag }), { code: 'CHAT_CONFLICT' });
 });
 test('continuation follows the latest actual participating set and survives turns without adoption', t => {
-  const f = fixture(t), a = 'partner.test.a', b = 'competency.test.b', c = 'cooperation.test.c', candidate = 'data-package.test.unused';
+  const f = fixture(t), a = 'partner.test.a', b = 'competency.test.b', c = 'assistant.test.c', candidate = 'data-package.test.unused';
   f.start('one'); f.use(a, 'one'); f.use(b, 'one'); f.write({ candidateOnly: true }, candidate);
   f.start('two'); f.use(c, 'two');
   assert.deepEqual(f.context().abilities.map(s => s.objectId), [b, a, c].sort((x, y) => x.localeCompare(y)));

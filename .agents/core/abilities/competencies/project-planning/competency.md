@@ -1,13 +1,15 @@
 ---
 id: "competency.ksf.project-planning"
-name: "项目拆计划"
+name: "项目计划"
 description: "沿已确认方案分解子项目、里程碑和任务，通过阶段式引导明确成果、依赖、责任和当前一小批行动，形成滚动计划。"
-version: 0.3.3
+version: 0.3.4
 status: active
-references: []
+references:
+  - ../project-control/references/document-context.md
+  - ../../partners/project-manager/references/governance.md
 ---
 
-# 项目拆计划
+# 项目计划
 
 ## 结果与使用
 
@@ -25,20 +27,32 @@ references: []
 
 [模板入口](templates/README.md)提供当前正式文件模板；[完整交互样例](examples/guided-project.md)和[评估案例](evals/cases.json)用于检查实际过程。只读当前所需资源，不逐轮全包加载。
 
+## 专业成果与接手条件
+
+按可检查成果及单独管理的必要性安排任务，明确实际主责方、输入原件及版本、返回成果、接收方需要作出的决定与接手条件。角色参与不自动成为独立任务，一张图也不自动成为一项任务；同一成果的修订、检查和返工保持原任务连续。
+
+只为真实不可缺少的结果设置硬依赖。某部分专业输入已足够时可先处理该部分，其余缺口明确待补；方案来源、背景引用和参与关系不直接等于执行前置。需求或约束变化后，沿真实使用关系调整受影响任务及验收，不机械重排所有任务，也不擅自取消尚未解除的硬依赖。
+
+交接信息沿现有context_refs、result_refs、任务正文及编号原件引用；版本与接手结论写在需要它的任务摘要，不新增字段、独立交接状态表或专业定义副本。具体接收、退回与变化复核由项目执行承接。
+
+## 文档组织的衔接
+
+涉及任务材料组织时，读取[文档上下文机制](../project-control/references/document-context.md)的组谱、命名与双生成模式。按当前任务明确0x背景边界、1—8业务组及9组复盘，组号表达推导顺序，X0统领与X1—X9展开互为汇总；组谱和依赖链写入00task.md。规划组谱不创建材料占位，不把文档组依赖自动扩大成任务硬依赖。
+
 ## 保存、恢复与边界
 
 持有计划与分解，不代替定方案作重要价值取舍，不把任务目录数当进展。用户已要求实际工程交付且缺工作区时，可沿repository create/link的预览、执行和check安排工程；不因建计划顺带提交Git或创建远程。
 
-当前进度和业务事实保存在项目原件；未结束的引导使用guidance:{method,step,pending_questions}保存当前步骤、已确认结论入口和待问问题，不记录隐藏推理或另一份对话史。next_action只在所属对象维护。原件/状态、读写与冲突规则见[公共治理接口](../../partners/project-manager/references/governance.md)。
+本步骤的进度记录、个人设置读取、条件写入和证据区分沿[进度记录与条件写入](../../partners/project-manager/references/governance.md#进度记录与条件写入)执行。
 
-采用前读取本对象user-data；本版没有必须初始化的独立偏好或跨项目状态。写入使用读取基线和operationId，先预览再实际保存，最后读回；并发冲突保留草稿再合并。阶段结果和必要接续信息已检查时结束；模拟走查、程序回归和真实用户效果分别记录。
-
-新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，阶段由本方法引导确定，最终任务号、文档和索引由程序生成。只支持新版字母阶段，旧项目迁移另行处理。
+新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
 
 ## 项目成果
 
-先明确结果及实际入口；需要本地交付文件时再确定成果路径、对应源文件和导出文件。引用已有工程或制品入口，按交付或回退需要导出，不要求每项工作生成文档或每次构建另存成果。草稿与固定版本的选择统一沿[治理定义](../../partners/project-manager/references/governance.md)。
+成果保存范围、管理记录与成果文件的边界沿[成果文件与保存授权](../../partners/project-manager/references/governance.md#项目成果目录与产物归位)执行。
 
-## 阶段确认、标准质量与执行占用
+先明确结果及实际入口；取得用户明确的成果文件保存或更新要求后，再确定成果路径、对应源文件和导出文件。引用已有工程或制品入口，在明确授权范围内按交付或回退需要导出，不要求每项工作生成文档或每次构建另存成果。草稿与固定版本的选择统一沿[治理定义](../../partners/project-manager/references/governance.md)。
 
-完成标准沿现有criteria表达可观察结果、核对办法及判断责任，尽量一句话说清适用场景和结果。已有标准清楚时直接执行，不另设例行确认；文件存在、摘要一致、程序成功分别支持对应结论。需要用户体验、业务判断或外部结果的条件，缺少真实依据时保持review并注明谁核对、还差什么，不由Agent自评代替。实质变更标准沿现有摘要失效与重新核验，不事后降标。
+## 阶段确认、标准质量与多窗口协作
+
+本步骤涉及完成标准与体验确认时，沿[完成标准与阶段确认](../../partners/project-manager/references/governance.md#阶段确认标准质量与多窗口协作)核对。

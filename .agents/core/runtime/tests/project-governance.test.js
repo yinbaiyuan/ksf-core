@@ -133,7 +133,7 @@ test('unknown formats, malformed metadata, traversal and symlink targets do not 
   const outside=join(f.root,'outside');mkdirSync(outside);const link=dirname(f.tp)+'/10-link';try{symlinkSync(outside,join(f.root,link),'dir');}catch(e){if(e.code==='EPERM')return;throw e;}
   assert(f.apply([{path:link+'/data.txt',ifMatch:'missing',body:'bad'}]).errors.length);assert(!existsSync(join(outside,'data.txt')));
 });
-test('explicit dependencies, capacity and pause/block triggers constrain readiness',t=>{
+test('explicit dependencies and pause/block triggers constrain readiness',t=>{
   const f=fixture(t);f.initialize();assert.deepEqual(f.apply([f.change(f.tp,{status:'planned'})]).errors,[]);assert.equal(f.read().projection.ready[0],'t1');
   assert(f.apply([f.change(f.tp,{depends_on:[{id:'t1',path:f.tp}]})]).errors.length);assert(f.apply([f.change(f.tp,{status:'active',blocker:'缺输入'})]).errors.length);
   assert.deepEqual(f.apply([f.change(f.tp,{status:'active'})]).errors,[]);
@@ -172,7 +172,7 @@ test('corrupted collections and unsafe context URLs produce diagnostics rather t
   const f=fixture(t);f.initialize();assert(f.apply([f.change(f.tp,{context_refs:[{url:'javascript:alert(1)'}]})]).errors.length);
   const path=join(f.root,f.pp);writeFileSync(path,encodeDocument(readFileSync(path),{path:f.pp,metadata:{milestones:{bad:true}}}));const r=f.call();assert.deepEqual(r.errors,[]);assert.equal(r.data.format,'documents');assert.equal(r.data.valid,false);assert(r.data.errors.length);assert(r.data.project.body.includes('方案与约束'));
 });
-test('readiness needs completion criteria and direct execution checks blockers and capacity without counting itself twice',t=>{
+test('readiness needs completion criteria and direct execution checks blockers without a task quantity limit',t=>{
   const f=fixture(t);f.initialize();
   assert.deepEqual(f.apply([f.change(f.tp,{criteria:[]})]).errors,[]);
   assert(!f.read().projection.ready.includes('t1'));
@@ -219,15 +219,15 @@ test('schema2 has one six-state set and rejects legacy state values without muta
   const bytes=readFileSync(join(f.root,f.tp));for(const status of ['backlog','ready','in_progress','blocked'])assert(f.apply([f.change(f.tp,{status})]).errors.length);
   assert.deepEqual(readFileSync(join(f.root,f.tp)),bytes);assert(state.projection.ready.includes('t1'));
 });
-test('active and review work retain capacity while blocked; explicit pause frees capacity and resumes the saved step',t=>{
+test('active and review work are statistics; blocked work does not prevent other starts or resumes',t=>{
   const f=fixture(t);f.initialize();assert.deepEqual(f.apply([f.change(f.tp,{status:'active'})]).errors,[]);
   assert.deepEqual(f.apply([f.change(f.tp,{blocker:'设备未到',resume_condition:'设备到位',next_action:'取得设备'})]).errors,[]);assert.equal(f.read().projection.activeCount,1);
   const t2={id:'t2',path:dirname(f.tp).replace('/T1-验证','/T2-其他')+'/task.md'},m=f.read().documents.find(d=>d.path===f.mp);
   assert.deepEqual(f.apply([f.change(f.mp,{tasks:[...m.metadata.tasks,t2]}),f.change(t2.path,{...f.task,id:'t2',name:'其他'},'# 其他')]).errors,[]);
-  assert(f.apply([f.change(t2.path,{status:'active'})]).errors.length);
+  assert.deepEqual(f.apply([f.change(t2.path,{status:'active'})]).errors,[]);
   assert.deepEqual(f.apply([f.change(f.tp,{status:'paused',status_reason:'先推进独立工作',resume_condition:'设备到位后恢复'})]).errors,[]);
-  assert.equal(f.read().documents.find(d=>d.path===f.tp).metadata.resume_status,'active');assert.equal(f.read().projection.activeCount,0);
-  assert.deepEqual(f.apply([f.change(t2.path,{status:'active'})]).errors,[]);assert(f.apply([f.change(f.tp,{status:'active',blocker:null})]).errors.length);
+  assert.equal(f.read().documents.find(d=>d.path===f.tp).metadata.resume_status,'active');assert.equal(f.read().projection.activeCount,1);
+  assert.deepEqual(f.apply([f.change(t2.path,{status:'active'})]).errors,[]);assert.deepEqual(f.apply([f.change(f.tp,{status:'active',blocker:null})]).errors,[]);
   assert.deepEqual(f.apply([f.change(t2.path,{status:'cancelled',status_reason:'当前决定不再继续',next_action:null})]).errors,[]);
   assert.deepEqual(f.apply([f.change(f.tp,{status:'active',blocker:null})]).errors,[]);
   assert.deepEqual(f.apply([f.change(f.tp,{status:'review'})]).errors,[]);assert.equal(f.read().projection.activeCount,1);
@@ -279,9 +279,9 @@ test('schema1 stays readable and read-only; reviewed migration requires explicit
 test('business definitions and templates are owned outside docs, and the lifecycle runs with no docs directory',t=>{
   const abilities=fileURLToPath(new URL('../../abilities/',import.meta.url));
   const dirs=['partners/project-manager','competencies/project-definition','competencies/project-planning','competencies/project-control','competencies/project-acceptance'];
-  const walk=dir=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())walk(p);else if(p.endsWith('.md')){const text=readFileSync(p,'utf8');for(const match of text.matchAll(/\]\(([^)]+)\)/g)){const target=match[1].replace(/^<|>$/g,'').split('#')[0];if(!target||/^https?:/.test(target))continue;assert(!target.includes('/docs/'),'Business definition links to explanatory docs: '+p);assert(existsSync(join(dirname(p),target)),'Missing capability-owned resource: '+target);}}}};
+  const walk=dir=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())walk(p);else if(p.endsWith('.md')){const text=readFileSync(p,'utf8').replace(/```[\s\S]*?```/g,'').replace(/`[^`\n]+`/g,'');for(const match of text.matchAll(/\]\(([^)]+)\)/g)){const target=match[1].replace(/^<|>$/g,'').split('#')[0];if(!target||/^https?:/.test(target))continue;assert(!target.includes('/docs/'),'Business definition links to explanatory docs: '+p);assert(existsSync(join(dirname(p),target)),'Missing capability-owned resource: '+target);}}}};
   for(const dir of dirs)walk(join(abilities,dir));
-  const templates=join(abilities,'partners/project-manager/templates');for(const name of ['project','milestone','task','milestone-review','project-review'])assert.deepEqual(validateMetadata(document('',name+'.md',readFileSync(join(templates,name+'.md')))),[]);
+  const templates=join(abilities,'partners/project-manager/templates');for(const name of ['project','milestone','00task','milestone-review','project-review'])assert.deepEqual(validateMetadata(document('',name+'.md',readFileSync(join(templates,name+'.md')))),[]);
   const f=fixture(t);assert(!existsSync(join(f.root,'.agents/core/docs')));assert.deepEqual(f.initialize().errors,[]);
   const ev=dirname(f.tp)+'/10-结果.txt',text='独立于说明文档的真实程序样例';
   assert.deepEqual(f.apply([{path:ev,ifMatch:'missing',body:text},f.change(f.tp,{status:'completed',next_action:null,verification:f.proof(f.task,ev,text)})]).errors,[]);

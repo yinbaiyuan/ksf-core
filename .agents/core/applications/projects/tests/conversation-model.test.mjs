@@ -60,3 +60,52 @@ test('result conflicts keep the current service result and local draft until an 
 test('an incompatible persisted result is preserved and cannot be reported as saved or overwritten',async()=>{
  const store=storage(),service=peer(store),model=workspace(store,service);try{await model.select(project);await submit(model);service.complete();await model.reconcile();const result=entry(model).run.observation.result.record,key='projects-run-result-'+encodeURIComponent(result.runId)+':'+encodeURIComponent(result.version);store.records.set(key,{exists:true,etag:'incompatible',record:{key,recordVersion:1,value:{unrecognized:true}}});await model.saveResult();assert.equal(entry(model).save.ready,false);assert.equal(entry(model).save.status,'failed');assert.equal(store.records.get(key).record.value.unrecognized,true);assert.equal(entry(model).run.observation.phase,'succeeded');assert.match(entry(model).issue,/尚未读取成功/);}finally{model.dispose();}
 });
+
+// The task-header launcher has an independent durable request, never the composer draft.
+import {createTaskReadyLauncher} from '../task-ready.js';
+function readyLauncher(store,{lost=false,unknown=false,offline=false,surface='ready-window'}={}){
+ const requests=[],operations=new Map();let seq=0,lose=lost;
+ const sdk={surfaceId:surface,durableSession:store,async call(method,input){requests.push({method,input:structuredClone(input)});
+  if(method==='conversation.check')return{available:!offline,message:'Codex离线'};
+  if(method==='conversation.prepareTask')return{text:'只读取'+input.task.path+'后待命，不修改项目文件',title:'示例·M01·T00 工作'};
+  if(method==='conversation.prepareObject')return{text:'只读取'+input.object.path+'及上级主文后待命，不修改项目文件',title:'示例·'+input.object.id};
+  if(method==='conversation.create'){
+   assert([...store.records.values()].some(r=>r.record.value.pending?.operationId===input.operationId),'request must be durable before dispatch');
+   if(!operations.has(input.operationId))operations.set(input.operationId,{operationId:input.operationId,status:unknown?'unknown':'accepted',threadId:'native-'+operations.size});
+   if(lose){lose=false;throw Error('创建回执丢失');}return structuredClone(operations.get(input.operationId));
+  }
+  if(method==='conversation.openDesktop'){assert.equal(input.name,project.name);assert.equal(input.scope,project.scope);return{opened:true};}
+  if(method==='conversation.operation'){assert.equal(input.name,project.name);assert.equal(input.scope,project.scope);const op=operations.get(input.operationId);if(!op)throw Object.assign(Error('missing'),{code:'CODEX_OPERATION_MISSING'});return structuredClone(op);}
+  throw Error('Unexpected '+method);
+ }};
+ const model=createTaskReadyLauncher(sdk,{SaveController,createSessionSaveAdapter,randomId:()=>surface+'-request-'+(++seq),wait:async()=>{}});return{model,requests,operations,sdk};
+}
+const readyTask={id:'ready-task',path:'项目/fixture/M01-阶段/T00-工作/00task.md'};
+test('project, milestone and task summons keep independent durable requests and recovery',async()=>{
+ const f=readyLauncher(storage(),{unknown:true});
+ const objects=[{id:'ready-project',path:'项目/fixture/project.md',kind:'project'},{id:'ready-milestone',path:'项目/fixture/M01-阶段/milestone.md',kind:'milestone'},{...readyTask,kind:'task'}];
+ try{
+  for(const object of objects)await f.model.launch(project,object);
+  assert.equal(f.operations.size,3);assert.equal(new Set(objects.map(o=>f.model.key(project,o))).size,3);
+  assert.equal(f.requests.filter(r=>r.method==='conversation.prepareObject').length,2);assert.equal(f.requests.filter(r=>r.method==='conversation.prepareTask').length,1);
+  for(const object of objects){assert.equal(f.model.getSnapshot().entries[f.model.key(project,object)].status,'unknown');await f.model.launch(project,object);}
+  assert.equal(f.requests.filter(r=>r.method==='conversation.create').length,3);
+  assert(f.requests.filter(r=>r.method==='conversation.create').every(r=>r.input.includeProjectContext===false));
+ }finally{f.model.dispose();}
+});
+test('task-header launches create distinct native chats and leave the existing conversation draft intact',async()=>{
+ const store=storage();store.records.set('existing-composer',{exists:true,etag:'old',record:{value:{draft:'未发送的原文'}}});
+ const f=readyLauncher(store);try{await f.model.launch(project,readyTask);await f.model.launch(project,readyTask);assert.equal(f.operations.size,2);assert.equal(f.requests.filter(r=>r.method==='conversation.create').length,2);assert.equal(f.requests.find(r=>r.method==='conversation.create').input.includeProjectContext,false);assert.equal(f.model.getSnapshot().entries[f.model.key(project,readyTask)].status,'opened');assert.equal(store.records.get('existing-composer').record.value.draft,'未发送的原文');}finally{f.model.dispose();}
+});
+test('lost task-header creation acknowledgement survives reopen and reconciles without creating another chat',async()=>{
+ const store=storage(),f=readyLauncher(store,{lost:true});await f.model.launch(project,readyTask);assert.equal(f.model.getSnapshot().entries[f.model.key(project,readyTask)].status,'unknown');f.model.dispose();
+ const restored=createTaskReadyLauncher(f.sdk,{SaveController,createSessionSaveAdapter,randomId:()=>{throw Error('must retain original operation');},wait:async()=>{}});
+ try{await restored.launch(project,readyTask);assert.equal(f.requests.filter(r=>r.method==='conversation.create').length,1);assert.equal(restored.getSnapshot().entries[restored.key(project,readyTask)].status,'opened');}finally{restored.dispose();}
+});
+test('task-header unknown outcomes and rapid double clicks never dispatch a second creation',async()=>{
+ const store=storage(),f=readyLauncher(store,{unknown:true});try{await Promise.all([f.model.launch(project,readyTask),f.model.launch(project,readyTask)]);await f.model.launch(project,readyTask);assert.equal(f.requests.filter(r=>r.method==='conversation.create').length,1);assert.equal(f.model.getSnapshot().entries[f.model.key(project,readyTask)].status,'unknown');}finally{f.model.dispose();}
+});
+test('offline Codex and failed recovery storage do not dispatch task-header creation',async()=>{
+ const f=readyLauncher(storage(),{offline:true});try{await f.model.launch(project,readyTask);assert.equal(f.requests.some(r=>r.method==='conversation.create'),false);}finally{f.model.dispose();}
+ const store=storage();store.failed=true;const denied=readyLauncher(store);try{await denied.model.launch(project,readyTask);assert.equal(denied.requests.some(r=>r.method==='conversation.create'),false);store.failed=false;await denied.model.launch(project,readyTask);assert.equal(denied.requests.filter(r=>r.method==='conversation.create').length,1);}finally{denied.model.dispose();}
+});

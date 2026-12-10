@@ -23,5 +23,5 @@ export function suggestionUpdate(old, input, at) {
 
 export function suggestionHandoff(suggestion) {
   const evidence = suggestion.evidence.map(e => `${e.taskId}/${e.turnId} · ${e.messageId} · ${e.sourceId}`).join('\n');
-  return `请核对并处理 KSF飞轮建议 ${suggestion.id}（修订 ${suggestion.revision}）。\n目标：${suggestion.targetLabel ?? suggestion.targetKey}\n位置：${suggestion.targetPath ?? '尚无正式原件，请先确定候选身份与落点'}\n发现：${suggestion.problem}\n建议差异：${suggestion.change}\n理由：${suggestion.reason}\n验证办法：${suggestion.validation}\n来源：\n${evidence}\n先遵循当前 KSF 固定入口，核对最新原件、版本、必要来源和本次实际授权。采用对应的项目、知识或能力专业方法；确认目标后优先完善现有原件，保留已有改动。应用的建议状态不替代授权，不自动创建新能力。只在本次明确授权内落实。完成后返回实际差异、成果入口、验证方法/结果/范围、未决与后续观察；飞轮的落实记录另行读回核对。本文是待发送草稿，不表示已启动执行，不包含提交、推送或公开发行。`;
+  return `请核对并处理 KSF飞轮建议 ${suggestion.id}（修订 ${suggestion.revision}）。\n目标：${suggestion.targetLabel ?? suggestion.targetKey}\n位置：${suggestion.targetPath ?? '尚无正式原件，请先确定候选身份与落点'}\n发现：${suggestion.problem}\n建议差异：${suggestion.change}\n理由：${suggestion.reason}\n验证办法：${suggestion.validation}\n来源：\n${evidence}\n先遵循当前 KSF 固定入口，核对最新原件、版本、必要来源和本次实际授权。总助理按明确目标交给对应的项目、知识、能力、人设、档案或收件箱职责；确认目标后优先完善现有原件，保留已有改动。应用的建议状态不替代授权，不自动创建新能力。只在本次明确授权内落实。完成后返回实际差异、成果入口、验证方法/结果/范围、未决与后续观察；飞轮的落实记录另行读回核对。本文是待发送草稿，不表示已启动执行，不包含提交、推送或公开发行。`;
 }

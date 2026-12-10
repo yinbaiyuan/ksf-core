@@ -56,8 +56,8 @@ async function startHTTPServer({ port = WEB_PORT, listenFD, root = fileURLToPath
       response.writeHead(status, {
         'Content-Type': type, 'Content-Length': bytes.length, 'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
-        // Packaged images, lens maps and bundled library fonts may use data URLs; remote origins stay blocked.
-        'Content-Security-Policy': `default-src 'none'; script-src 'self'${assets?.uiRuntime?.importMapHash ? ` 'sha256-${assets.uiRuntime.importMapHash}'` : ''}; style-src 'self' 'nonce-${workbench.nonce}'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
+        // Local diagram previews use sanitized SVG blob URLs; remote image origins stay blocked.
+        'Content-Security-Policy': `default-src 'none'; script-src 'self'${assets?.uiRuntime?.importMapHash ? ` 'sha256-${assets.uiRuntime.importMapHash}'` : ''}; style-src 'self' 'nonce-${workbench.nonce}'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
         ...extra,
       });
       response.end(request.method === 'HEAD' ? undefined : bytes);

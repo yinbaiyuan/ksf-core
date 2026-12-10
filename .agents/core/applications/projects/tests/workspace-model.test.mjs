@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {workspaceTarget,workspaceProjects,workspaceReadState,workspaceDomainFacts,workspaceContext,workspaceFileReference} from '../workspace-model.js';
+import {workspaceTarget,workspaceProjects,workspaceReadState,workspaceDomainFacts,workspaceContext,workspaceFileReference,projectContentContext} from '../workspace-model.js';
 import {createWorkspaceSession} from '../workspace-session.js';
 import {SaveController} from '../../sdk/src/controllers/save-controller.ts';
 import {createSessionSaveAdapter} from '../../sdk/src/controllers/session-adapter.ts';
@@ -24,6 +24,19 @@ function memorySession(){
   async write(key,input){writeCount++;const old=records.get(key);if((old?.etag??null)!==input.ifMatch)throw Object.assign(Error('CAS conflict'),{code:'APP_DATA_CONFLICT'});const item={etag:String(++revision),record:{key,recordVersion:input.recordVersion,value:structuredClone(input.value)}};records.set(key,item);if(lost){lost=false;throw Error('reply lost');}return structuredClone(item);}};
 }
 const session=(storage,surfaceId)=>createWorkspaceSession({durableSession:storage,surfaceId},{SaveController,createSessionSaveAdapter});
+test('旧项目对话视图仍可读取，恢复为项目内容且保留任务文件位置，不触碰历史会话草稿',async()=>{
+ const storage=memorySession(),view=session(storage,'retired-chat');
+ const old=workspaceContext({selected:'current:alpha',pane:'detail',objectPath:'项目/alpha/task.md',objectScroll:223,projectView:'chats',aiSessionKey:'projects-ai-old',fileView:{objectPath:'项目/alpha/task.md',path:'项目/alpha/note.md',kind:'file',scroll:80}});
+ storage.records.set('projects-workspace-retired-chat',{etag:'old',record:{key:'projects-workspace-retired-chat',recordVersion:1,value:old}});
+ storage.records.set('projects-ai-old',{etag:'draft',record:{value:{text:'保留的旧会话草稿'}}});
+ try{
+  const loaded=await view.load();assert.equal(loaded.projectView,'chats');
+  const content=projectContentContext(loaded);assert.equal(content.projectView,undefined);assert.equal(content.aiSessionKey,undefined);
+  assert.equal(content.objectPath,old.objectPath);assert.deepEqual(content.fileView,old.fileView);assert.equal(content.objectScroll,223);assert.equal(old.projectView,'chats');
+  view.update(content);assert.equal(await view.flush(),true);assert.equal(storage.records.get('projects-workspace-retired-chat').record.value.projectView,undefined);
+  assert.deepEqual(storage.records.get('projects-ai-old').record.value,{text:'保留的旧会话草稿'});
+ }finally{view.dispose();}
+});
 test('window recovery stays independent and a closed locator copies only after an explicit restore',async()=>{
  const storage=memorySession(),first=session(storage,'window-one'),second=session(storage,'window-two');
  try{await first.load();await second.load();first.update(workspaceContext({selected:'current:alpha',query:'  Alpha  ',pane:'detail',objectPath:'项目/alpha/task.md',objectScroll:233,projectTab:'materials'}));second.update(workspaceContext({selected:'current:beta',scope:'archived'}));assert.equal(await first.flush({closed:true}),true);assert.equal(await second.flush(),true);

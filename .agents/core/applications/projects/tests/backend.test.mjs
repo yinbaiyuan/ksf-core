@@ -97,6 +97,48 @@ test('固定项目是按范围区分的持久设置，独立更新不会覆盖�
   assert.deepEqual((await reopened.call('preferences.read')).pinnedProjects,['archived:示例']);
 });
 
+test('子项目不能通过后端独立固定，拒绝时保留原有设置字节',async t=>{
+ const {app,root,params,p}=await fixture(t);
+ await app.call('preferences.save',{selected:'current:示例',tab:'plan'});
+ const path=join(root,'.app-data/preferences.json'),before=await readFile(path,'utf8');
+ p.metadata.governance_schema=2;p.metadata.parent_project={id:'parent',path:'项目/父项目/project.md'};
+ await assert.rejects(app.call('preferences.pin',{...params,pinned:true}),/子项目不能独立固定/);
+ assert.equal(await readFile(path,'utf8'),before);
+});
+
+test('标旗与固定独立，子项目可标旗，旧设置兼容且重开和稳定ID归档保留',async t=>{
+ const {app,root,params,p}=await fixture(t);
+ await app.call('preferences.pin',{...params,pinned:true});
+ p.metadata.id='child';p.metadata.parent_project={id:'parent',path:'项目/父/project.md'};
+ const flag={...params,expectedKey:'id:child',flagged:true};
+ await app.call('preferences.flag',flag);await app.call('preferences.flag',flag);
+ const reopened=createBackend({workspace:root,dataDirectory:join(root,'.app-data')});t.after(()=>reopened.dispose());
+ assert.deepEqual((await reopened.call('preferences.read')).flaggedProjects,['id:child']);
+ assert.deepEqual((await reopened.call('preferences.read')).pinnedProjects,['current:示例']);
+ await app.call('preferences.flag',{...flag,scope:'archived',flagged:false});
+ assert.deepEqual((await app.call('preferences.read')).flaggedProjects,[]);
+ const before=await readFile(join(root,'.app-data/preferences.json'),'utf8');
+ await assert.rejects(app.call('preferences.flag',{...flag,expectedKey:'id:stale'}),/身份已变化/);
+ assert.equal(await readFile(join(root,'.app-data/preferences.json'),'utf8'),before);
+ p.metadata.id=undefined;
+ await app.call('preferences.flag',{...params,expectedKey:'current:示例',flagged:true});
+ assert.deepEqual((await app.call('preferences.read')).flaggedProjects,['current:示例']);
+});
+
+test('标旗存储冲突重读合并其他窗口设置，失败及损坏不覆盖原记录',async t=>{
+ const {root,p,params}=await fixture(t);p.metadata.id='one';let saved={schemaVersion:1,pinnedProjects:['current:常用']},revision=0,conflict=true,fail=false;
+ const storage={read:async()=>({text:JSON.stringify(saved),etag:String(revision)}),write:async(_name,text,{ifMatch})=>{
+  if(fail)throw Error('disk unavailable');
+  if(conflict){conflict=false;saved={...saved,flaggedProjects:['id:other'],projectLayout:{filesWidth:350}};revision++;throw Object.assign(Error('changed'),{code:'APP_DATA_CONFLICT'});}
+  assert.equal(ifMatch,String(revision));saved=JSON.parse(text);revision++;
+ }};
+ const app=createBackend({workspace:root,dataDirectory:join(root,'store'),storage},{cli:async()=>({data:{project:p}})});t.after(()=>app.dispose());
+ await app.call('preferences.flag',{...params,expectedKey:'id:one',flagged:true});
+ assert.deepEqual(saved.flaggedProjects,['id:other','id:one']);assert.deepEqual(saved.pinnedProjects,['current:常用']);assert.equal(saved.projectLayout.filesWidth,350);
+ const before=JSON.stringify(saved);fail=true;await assert.rejects(app.call('preferences.flag',{...params,expectedKey:'id:one',flagged:false}),/disk unavailable/);assert.equal(JSON.stringify(saved),before);
+ fail=false;saved.flaggedProjects={bad:true};const corrupt=JSON.stringify(saved);await assert.rejects(app.call('preferences.flag',{...params,expectedKey:'id:one',flagged:false}),/项目标旗设置格式无效/);assert.equal(JSON.stringify(saved),corrupt);
+});
+
 test('Markdown 元数据和章节解析不把代码块标题当作真实章节',()=>{
   assert.equal(parseDocument('\uFEFF---\r\nname: 示例\r\n---\r\n# 正文').body,'# 正文');
   assert.throws(()=>parseDocument('---\nx: &a [1]\ny: *a\n---\n正文'),/锚点/);
@@ -126,4 +168,24 @@ test('最近访问串行合并到原显示设置，重复及迟到请求不倒�
  const reopened=createBackend({workspace:root,dataDirectory:join(root,'.app-data')});t.after(()=>reopened.dispose());const preferences=await reopened.call('preferences.read');
  assert.equal(preferences.recentProjects['current:示例'],last);assert.deepEqual(preferences.pinnedProjects,['current:示例']);assert.equal(preferences.tab,'plan');assert.equal(preferences.schemaVersion,1);assert.equal(await readFile(path,'utf8'),original);
  await assert.rejects(app.call('preferences.visit',{...params,visitedAt:'bad'}),/访问时间无效/);await assert.rejects(app.call('preferences.visit',{...params,visitedAt:new Date(now+3600000).toISOString()}),/访问时间无效/);
+});
+
+test('准备上班从最新原件定位项目、里程碑与任务，只准备提示而不创建会话或修改业务',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'ksf-task-ready-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const pp='项目/示例/project.md',mp='项目/示例/M01-阶段/milestone.md',tp='项目/示例/M01-阶段/T00-工作/00task.md';
+ const project={path:pp,metadata:{id:'p',kind:'project',name:'项目最新名称',milestones:[{id:'m',path:mp}]}},milestone={path:mp,metadata:{id:'m',kind:'milestone',name:'阶段最新名称',project:{id:'p',path:pp},tasks:[{id:'t',path:tp}]}},task={path:tp,metadata:{id:'t',kind:'task',task_code:'T00',name:'任务最新名称',project:{id:'p',path:pp},milestone:{id:'m',path:mp},status:'completed'}};
+ const requests=[],calls=[],app=createBackend({workspace:root,dataDirectory:join(root,'data'),services:{call(...args){calls.push(args);throw Error('不得创建会话');}}},{cli:async()=>({data:{project:{name:'示例',scope:'current'}}}),governance:async(operation,params)=>{requests.push({operation,params});return{data:{valid:true,project,documents:[project,milestone,task]}};}});t.after(()=>app.dispose());
+ const result=await app.call('conversation.prepareTask',{name:'示例',scope:'current',task:{id:'t',path:tp}});
+ assert.equal(result.title,'项目最新名称·M01·T00 任务最新名称');for(const path of [pp,mp,tp])assert(result.text.includes(path));assert.equal(result.text,'我要继续推进「项目最新名称」中的「任务最新名称」。请按 KSF 规则关联当前项目和任务，先阅读以下核心文件，了解背景和当前进展：\n\n项目：'+pp+'\n里程碑：'+mp+'\n任务：'+tp+'\n\n本轮只读这三份业务主文，不扩展读取，暂不推进任务或修改业务文件。读完回复“已就绪”，等待我安排下一步。');assert.equal(task.metadata.status,'completed');assert.deepEqual(calls,[]);assert.deepEqual(requests.map(r=>r.operation),['read']);
+ await assert.rejects(app.call('conversation.prepareTask',{name:'示例',scope:'current',task:{id:'wrong',path:tp}}),/任务身份/);
+ const prepare=object=>app.call('conversation.prepareObject',{name:'示例',scope:'current',object});
+ const projectReady=await prepare({id:'p',path:pp});
+ assert.equal(projectReady.title,'项目最新名称');assert(projectReady.text.includes(pp));assert(!projectReady.text.includes(mp));assert(!projectReady.text.includes(tp));assert.match(projectReady.text,/只读这一份业务主文/);assert.match(projectReady.text,/暂不推进项目、里程碑或任务/);
+ const milestoneReady=await prepare({id:'m',path:mp});
+ assert.equal(milestoneReady.title,'项目最新名称·M01·阶段最新名称');assert(milestoneReady.text.includes(pp));assert(milestoneReady.text.includes(mp));assert(!milestoneReady.text.includes(tp));assert.match(milestoneReady.text,/只读这两份业务主文/);
+ assert.deepEqual(await prepare({id:'t',path:tp}),result);
+ await assert.rejects(prepare({id:'p',path:mp}),/对象身份/);
+ project.metadata.milestones=[];await assert.rejects(prepare({id:'m',path:mp}),/对象身份/);project.metadata.milestones=[{id:'m',path:mp}];
+ assert.deepEqual(calls,[]);
+ milestone.metadata.tasks=[];await assert.rejects(app.call('conversation.prepareTask',{name:'示例',scope:'current',task:{id:'t',path:tp}}),/任务身份/);
 });

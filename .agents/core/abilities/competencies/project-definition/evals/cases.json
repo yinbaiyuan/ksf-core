@@ -62,7 +62,7 @@
       "id": "project-definition-unified-status",
       "scenario": "统一状态与受阻",
       "input": "已开始的任务等设备到货，另一个任务是否现在就能启动？",
-      "expected": "保留active并记录blocker、责任与解阻动作；受阻不释放在制名额，可开始依据条件和容量计算。"
+      "expected": "保留active并记录blocker、责任与解阻动作；受阻保留原状态的在制统计，不限制其他独立任务；可开始依据输入、依赖和授权判断。"
     },
     {
       "id": "project-definition-acceptance-resume",
@@ -78,15 +78,15 @@
     },
     {
       "id": "project-definition-letter-stages",
-      "scenario": "字母阶段由用户定义",
-      "input": "A准备已经清楚；B试验和C实现部分交叉，最后验收。",
-      "expected": "仅定义实际需要的task_stages；复用已确认结论，允许B/C独立工作交叉，不由字母推断硬依赖或增加状态。"
+      "scenario": "顺序编号不暗含依赖",
+      "input": "先做小样再实现，最后验收；新任务需要稳定可读的入口。",
+      "expected": "按M01里程碑内T00起顺排建立00task.md，不新增字母任务阶段。工作依赖明确表达；文档组的推导链在任务阅读协议中定义。"
     },
     {
       "id": "project-definition-stage-insertion",
-      "scenario": "阶段中追加及验收返工",
-      "input": "C已开始，B遗漏一项需要单独安排的独立验证；Z验收又发现原交付未达原条件。",
-      "expected": "独立验证按已定义B阶段调用公共接口追加，取消号不复用，旧号不重排；原交付未达标沿明确返工接续相关原任务，保留旧验收并核对父层状态，继续同一Z任务，最终结论仍在本层复盘。"
+      "scenario": "追加独立验证与原结果返工",
+      "input": "实现中发现遗漏一项独立验证，验收又发现原交付未达原条件。",
+      "expected": "独立验证在同一里程碑按下一个T号追加，取消号不复用；原交付返工沿原任务、保留验收并核对父层状态，继续原验收任务，最终结论唯一保存在正式复盘。"
     },
     {
       "id": "project-definition-renumber-recovery",
@@ -129,9 +129,9 @@
     },
     {
       "id": "project-definition-execution-ownership",
-      "scenario": "跨聊天重复执行",
-      "input": "另一个聊天持有当前任务占用，当前聊天要求继续",
-      "expected": "先只读并说明当前执行聊天；明确接手前核对旧运行和回执，新令牌使旧令牌失效，任务状态保持原义。"
+      "scenario": "同任务多聊天分工与文件冲突",
+      "input": "两个聊天同时推进同一任务，分别负责11调研与12分析，随后都需要更新10统领和00task.md。",
+      "expected": "允许多聊天按编号文档分工，不申请独占或令牌。遵守组间依赖，先保存各自事实源；汇总前重读统领及主文最新版本，使用条件保存并合并冲突，不覆盖另一窗口结论，不自动生成成果。"
     },
     {
       "id": "project-definition-capability-outcome",
@@ -144,6 +144,36 @@
       "scenario": "新规则与历史材料",
       "input": "采用精简规则，旧任务和历史成果先不整理，部分旧证据入口已缺失。",
       "expected": "新约定用于后续工作，不批量改写、搬迁或删除旧记录；保留原结论并按现有机制提示缺失或需复核，不凭缺失宣称过去工作未发生。"
+    },
+    {
+      "id": "project-definition-document-context-reading",
+      "scenario": "按需读取编号文档",
+      "input": "恢复一个包含多组材料的任务。",
+      "expected": "先00task.md，再相关X0统领，按需子文档；0x背景边界、1—8业务组按需连续生长、9组复盘。按组依赖推进，不能跳前置或读取整库。"
+    },
+    {
+      "id": "project-definition-document-context-writeback",
+      "scenario": "汇总写回与保存边界",
+      "input": "已核实11子文档有新结论，用户只授权更新任务材料，没有授权成果文件。",
+      "expected": "授权范围内先11事实源、再10统领，必要时更新00task.md阅读入口及当前判断；只向管理主文汇总必要影响，不自动新增成果文件，不复制事实源。"
+    },
+    {
+      "id": "project-definition-document-context-no-duplicates",
+      "scenario": "00与复盘不重复建档",
+      "input": "任务已有00task.md及正式复盘原件。",
+      "expected": "00task.md唯一承担顶层；不再生成00顶层文件，不新增项目/里程碑编号上下文；9组通过引用正式复盘履行职责，不另建90复盘副本。"
+    },
+    {
+      "id": "project-definition-professional-boundary",
+      "scenario": "软件产品专业边界",
+      "input": "用户要新增申请重提；业务目标已定，但历史保留规则未给。",
+      "expected": "项目方案只明确结果、范围及待专业支持的决定；业务行为返回产品，数据实现交技术，不复制PRD或自行补历史规则。"
+    },
+    {
+      "id": "project-definition-general-project",
+      "scenario": "普通非软件项目",
+      "input": "安排一次线下课程试讲，已有课件和听众目标。",
+      "expected": "复用通用目标、现状、完成条件与路径，不要求软件四方、UML或领域助理。"
     }
   ]
 }

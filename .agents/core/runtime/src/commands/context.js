@@ -15,7 +15,7 @@ export function contextHelp(operation) {
     'entry returns the complete selected Core entry and its marked reference expansions.\n' +
     'It follows declared ability/file references without executing competency business steps.\n' +
     'It never initializes state, starts the backend or opens a browser.\n' +
-    'Return all effective cooperation and partner discovery descriptions, cooperations first.\n' +
+    'Return all effective assistant and partner discovery descriptions, assistants first.\n' +
     'Descriptions are preserved; bodies and related resources are not included.\n' +
     'Fixed entries remain marked. ability-route owns matching and fallback decisions.\n' +
     'Partial results remain available with exit 1; invalid arguments return exit 2.\n' +
@@ -48,7 +48,7 @@ function render(result) {
   const lines = ['# KSF Capabilities'];
   if (result.data) {
     lines.push(`Complete: ${result.data.complete ? 'yes' : 'no'}`);
-    for (const [key, title] of [['cooperations', 'Cooperations'], ['partners', 'Partners']]) {
+    for (const [key, title] of [['assistants', 'Assistants'], ['partners', 'Partners']]) {
       const group = result.data[key];
       lines.push(`\n## ${title} (${group.complete ? 'complete' : 'incomplete'})`);
       if (!group.objects.length) lines.push('(empty)');

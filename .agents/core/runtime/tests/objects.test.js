@@ -45,7 +45,7 @@ test('dependency prefixes are exact metadata syntax, not object selectors or YAM
 });
 
 test('mixed prefixes expand definitions in depth-first order and preserve parent/part contracts', t => {
-  const f = fixture(t), a = 'partner.test.a', b = 'cooperation.test.b', c = 'competency.test.c',
+  const f = fixture(t), a = 'partner.test.a', b = 'assistant.test.b', c = 'competency.test.c',
     d = 'partner.test.d', e = 'data-package.test.e', g = 'data-package.test.g', ignored = 'competency.test.ignored';
   const add = (id, references = []) => f.add(id.split('.')[0], 'user', id, { references }, id + '\n[resource](not-loaded.md)\n');
   const original = add(a, ['#' + b + '@0.1.0']);
@@ -116,7 +116,7 @@ for (const type of Object.keys(types)) test(`${type}: prefixes preserve effectiv
 
 test('capability scopes and exact references accept only the four supported types', t => {
   const f = fixture(t);
-  assert.deepEqual(Object.keys(types), ['cooperation', 'partner', 'competency', 'data-package']);
+  assert.deepEqual(Object.keys(types), ['assistant', 'partner', 'competency', 'data-package']);
   const current = catalog(f.root);
   assert.equal(current.scopes.length, 8);
   assert.deepEqual(current.errors, []);
@@ -366,7 +366,7 @@ test('wrong entry filenames are rejected as invalid rather than exposed as usabl
   const f = fixture(t);
   const object = f.add('partner', 'system');
   const bytes = readFileSync(object.path);rmSync(object.path);
-  writeFileSync(join(object.folder, 'cooperation.md'), bytes);
+  writeFileSync(join(object.folder, 'assistant.md'), bytes);
   const listed = f.query('partner', 'list', undefined, { source: 'all' });
   assert.equal(listed.data.complete, false);assert.deepEqual(listed.data.objects, []);
   assert.ok(listed.errors.some(e => e.code === 'OBJECT_ENTRY_INVALID'));

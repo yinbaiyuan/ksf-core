@@ -1,4 +1,11 @@
+import {createPlantUMLRenderer} from '../sdk/server/plantuml.mjs';
 import {validRecentProjects,recordProjectVisit} from './project-catalog-model.js';
+import {validProjectDiscovery,observeProjectDiscovery,recordProjectOpened,discoveryId} from './project-discovery.js';
+import {legacyCatalogSummary} from './project-catalog-summary.js';
+import {readIndexedProjectSummary} from './project-summary-reader.mjs';
+import {createLifecycleService} from './lifecycle-service.mjs';
+import {validProjectLayout,validCatalogCollapsed} from './project-layout.js';
+import {projectFlagKey,validProjectFlags} from './project-flags.js';
 import { readFile, readdir, lstat, realpath, open, mkdir, writeFile, rename, rm } from 'node:fs/promises';
 import { resolve, relative, join, dirname, sep, extname, isAbsolute } from 'node:path';
 import { randomUUID,createHash } from 'node:crypto';
@@ -8,6 +15,7 @@ import { createCodexConversationsClient } from '@ksf/sdk/codex-conversations';
 import { filePolicy } from '../sdk/server/workspace.js';
 import {evidenceReferences,criteriaContent} from './governance-model.js';
 import {projectPlanReferences} from './project-plan-model.js';
+import {taskReadyRequest,objectReadyRequest} from './task-ready.js';
 import {createProjectBrief} from './project-brief.mjs';
 
 const MAX_TEXT = 2 * 1024 * 1024;
@@ -42,40 +50,47 @@ export function sections(body) {
   return result.map(({lines,...item})=>({...item,body:lines.join('\n').trim()}));
 }
 
-export function createBackend(context, {cli: injectedCLI, management: injectedManagement, governance: injectedGovernance,lifecycle:injectedLifecycle} = {}) {
+export function createBackend(context, {cli: injectedCLI, management: injectedManagement, governance: injectedGovernance,lifecycle:injectedLifecycle,catalogTimeoutMs=15000} = {}) {
   let disposed = false; const children = new Set(); let writes = Promise.resolve();
   const reviewSessions=new Set();
   const root = resolve(context.workspace), data = resolve(context.dataDirectory);
   const conversations = createCodexConversationsClient(context);
+  const diagrams=createPlantUMLRenderer({workspace:context.workspace});
   const briefs=createProjectBrief(context,{readGovernance:params=>governance('read',params),readContext:path=>textFile(path)});
   const requireLive = () => assert(!disposed, '应用已关闭。');
 
-  async function readPreferences() {
+  async function readPreferencesSnapshot() {
     try {
-      const text = context.storage
-        ? (await context.storage.read('preferences.json')).text
-        : await readFile(join(data,'preferences.json'),'utf8');
+      const saved=context.storage?await context.storage.read('preferences.json'):{text:await readFile(join(data,'preferences.json'),'utf8'),etag:null};
+      const text=saved.text;
       const value = JSON.parse(text ?? '{"schemaVersion":1}');
       assert(value?.schemaVersion === 1, '应用显示设置格式不受支持。');
       assert(value.pinnedProjects === undefined || (Array.isArray(value.pinnedProjects)
         && value.pinnedProjects.every(key => typeof key === 'string')), '固定项目设置格式无效。');
       assert(validRecentProjects(value.recentProjects),'最近访问设置格式无效。');
-      return value;
+      assert(validProjectFlags(value.flaggedProjects),'项目标旗设置格式无效，请保留原记录后核对。');
+      assert(validProjectDiscovery(value.projectDiscovery),'新项目提示记录格式无效，请保留原记录后核对。');
+      assert(value.projectLayout===undefined||validProjectLayout(value.projectLayout),'布局显示设置格式无效。');
+      assert(validCatalogCollapsed(value.projectCatalogCollapsed),'项目展开设置格式无效，请保留原记录后核对。');
+      return {value,etag:saved.etag};
     } catch (error) {
-      if (error.code === 'ENOENT') return {schemaVersion:1};
+      if (error.code === 'ENOENT') return {value:{schemaVersion:1},etag:null};
       throw error;
     }
   }
+  async function readPreferences(){return (await readPreferencesSnapshot()).value;}
 
   function updatePreferences(update) {
     const pending = writes.catch(() => {}).then(async () => {
       requireLive();
-      const current = await readPreferences();
+      for(let attempt=0;attempt<3;attempt++){
+      const {value:current,etag} = await readPreferencesSnapshot();
       const value = update(current);
       if (value === current) return value;
       const text = JSON.stringify(value) + '\n';
       if (context.storage) {
-        await context.storage.write('preferences.json', text);
+        try{await context.storage.write('preferences.json', text,{ifMatch:etag});}
+        catch(error){if(error.code==='APP_DATA_CONFLICT'&&attempt<2)continue;throw error;}
       } else {
         await mkdir(data, {recursive:true});
         const temp = join(data, `.preferences-${randomUUID()}.tmp`);
@@ -85,15 +100,16 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
         } finally { await rm(temp, {force:true}); }
       }
       return value;
+      }
     });
     writes = pending;
     return pending;
   }
 
   async function lifecycle(operation,input){
-    const result=injectedLifecycle?await injectedLifecycle(operation,input):await context.services.call('projects',operation,[input]);
+    let result;try{result=injectedLifecycle?await injectedLifecycle(operation,input):await context.services.call('projects',operation,[input]);}catch(e){e.recoveryId??=e.details?.recoveryId??e.details?.data?.recoveryId??e.data?.recoveryId;throw e;}
     assert(result&&typeof result==='object'&&result.data!==undefined,'当前Core未提供归档恢复接口，请使用配套Core。');
-    if(result.errors?.length){const e=new Error(result.errors.flatMap(e=>e.issues??[e]).map(e=>e.message).join('\n'));e.code=result.errors[0].code;e.recoveryId=result.data?.recoveryId;throw e;}
+    if(result.errors?.length){const e=new Error(result.errors.flatMap(e=>e.issues??[e]).map(e=>e.message).join('\n'));e.code=result.errors[0].code;e.recoveryId=result.data?.recoveryId??result.errors[0]?.data?.recoveryId??result.errors[0]?.recoveryId;throw e;}
     return result.data;
   }
   async function relocatedLinks(refs){
@@ -103,13 +119,13 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     const method='governance'+operation.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('');
     const result=injectedGovernance?await injectedGovernance(operation,params):await context.services.call('projects',method,[params]);
     assert(result&&typeof result==='object','当前Core不支持项目治理服务，请更新配套Core。');
-    if(result.errors?.length){const issues=result.errors.flatMap(x=>x.issues??[x]),e=new Error(issues.map(x=>(x.path?x.path+'：':'')+x.message).join('\n'));e.code=result.errors[0].code;e.issues=issues;e.recoveryId=result.data?.recoveryId;throw e;}
+    if(result.errors?.length){const issues=result.errors.flatMap(x=>x.issues??[x]),e=new Error(issues.map(x=>(x.path?x.path+'：':'')+x.message).join('\n'));e.code=result.errors[0].code;e.issues=issues;e.recoveryId=result.data?.recoveryId??result.errors[0]?.data?.recoveryId??result.errors[0]?.recoveryId;throw e;}
     return result.data;
   }
   async function cli(args) {
     requireLive(); if (injectedCLI) return injectedCLI(args);
     const operation=args[0]==='project'?args[1]:'tasks';
-    const input=operation==='read'?{name:args[2],scope:args[4]}:operation==='list'?{scope:args[3]}:{target:args[3],limit:Number(args[5]),offset:Number(args[7])};
+    const input=operation==='read'?{name:args[2],scope:args[4],...(args.includes('--part')?{part:args[args.indexOf('--part')+1]}:{})}:operation==='list'?{scope:args[3]}:{target:args[3],limit:Number(args[5]),offset:Number(args[7])};
     return context.services.call('projects',operation,[input]);
   }
 
@@ -121,6 +137,36 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     let cursor=root; for(const part of relative(root,target).split(sep)){cursor=join(cursor,part);assert(!(await lstat(cursor)).isSymbolicLink(),'不读取符号链接，请从原文件位置打开。');}
     assert(inside(await realpath(root),await realpath(target)), '文件实际位置超出当前 KSF。'); return target;
   }
+  const metadataCache=new Map();
+  const stamp=s=>[s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs].join(':');
+  async function readSummaryMetadata(path){
+    const target=await safePath(path),handle=await open(target,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
+    try{
+      const before=await handle.stat();assert(before.isFile()&&before.size<=MAX_TEXT,'统计原件须为2 MB以内的普通文件。');
+      const version=stamp(before),cached=metadataCache.get(path);let metadata=cached?.version===version?cached.metadata:undefined;
+      if(!metadata){
+        const chunks=[];let length=0,header=null;
+        while(length<256*1024){
+          const buffer=Buffer.alloc(Math.min(4096,256*1024-length)),{bytesRead}=await handle.read(buffer,0,buffer.length,length);
+          if(!bytesRead)break;chunks.push(buffer.subarray(0,bytesRead));length+=bytesRead;
+          const bytes=Buffer.concat(chunks),latin=bytes.toString('latin1');
+          if(!/^(?:\xef\xbb\xbf)?---\r?\n/.test(latin)){metadata={};break;}
+          const closing=/^---[ \t]*\r?$/gm;closing.lastIndex=latin.indexOf('\n')+1;const match=closing.exec(latin);
+          if(match){header=bytes.subarray(0,match.index+match[0].length);break;}
+        }
+        if(length===0)metadata={};
+        if(!metadata){assert(header,'统计原件的元数据未结束或超过256 KB。');metadata=parseDocument(new TextDecoder('utf-8',{fatal:true}).decode(header)).metadata;}
+        assert(stamp(await handle.stat())===version,'统计原件在读取时变化，请重试。');
+        metadata=Object.fromEntries(['governance_schema','kind','id','status','milestones','tasks','project','milestone','checkpoint_schema','task_id','state','name','updated'].filter(key=>Object.hasOwn(metadata,key)).map(key=>[key,metadata[key]]));
+        metadataCache.set(path,{version,metadata});if(metadataCache.size>512)metadataCache.delete(metadataCache.keys().next().value);
+      }
+      return{path,metadata,version};
+    }finally{await handle.close();}
+  }
+  async function verifySummaryMetadata(snapshot){
+    try{return stamp(await lstat(await safePath(snapshot.path)))===snapshot.version;}
+    catch(error){if(['ENOENT','ENOTDIR'].includes(error.code))return false;throw error;}
+  }
   async function textFile(path) {
     const target=await safePath(path); const file=await open(target,'r');
     try { const stat=await file.stat(); assert(stat.isFile()&&stat.size<=MAX_TEXT,'只能预览 2 MB 以内的文本文件。'); const bytes=await file.readFile(); assert(bytes.length<=MAX_TEXT,'文件过大，请在文档中打开。'); return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
@@ -130,9 +176,54 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     assert(params && typeof params.name === 'string' && params.name.length && !/[\/\\\x00-\x1f]/.test(params.name) && !['.','..'].includes(params.name),'请选择有效项目。');
     assert(['current','archived'].includes(params.scope),'项目范围无效。'); return params;
   }
-  async function project(params) {
-    key(params); const result=await cli(['project','read',params.name,'--scope',params.scope]);
+  async function project(params,part) {
+    key(params); const result=await cli(['project','read',params.name,'--scope',params.scope,...(part?['--part',part]:[])]);
     if(!result?.data?.project)throw Object.assign(Error(result?.errors?.[0]?.message??'项目记录不存在。'),{code:result?.errors?.[0]?.code??(result?.data&&Object.hasOwn(result.data,'project')?'PROJECT_NOT_FOUND':'PROJECT_READ_FAILED')});return result.data.project;
+  }
+  let discoveryScan=null;
+  function discoverCatalog(){
+    if(discoveryScan)return discoveryScan;
+    discoveryScan=(async()=>{
+      const result=await cli(['project','list','--scope','all']);
+      assert(Array.isArray(result?.data?.projects)&&!result.errors?.length,'项目目录尚未完整读取，请稍后重试新项目提示。');
+      const entries=result.data.projects,enriched=new Array(entries.length);let next=0;
+      await Promise.all(Array.from({length:Math.min(4,entries.length)},async()=>{
+        while(next<entries.length){const index=next++,p=entries[index];let timer;
+          try{const root=await Promise.race([project(p,'metadata'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('项目身份读取超时，请重试新项目提示。')),catalogTimeoutMs);})]);
+            enriched[index]={...p,...(discoveryId(root.metadata?.id)?{id:root.metadata.id}:{}),wasArchived:!!root.metadata?.archive_history?.length,...(root.metadata?.governance_schema===2&&root.metadata.kind==='project'?{parentProject:root.metadata.parent_project??null,childProjects:root.metadata.child_projects??[]}:{})};
+          }finally{clearTimeout(timer);}
+        }
+      }));
+      const ids=enriched.map(p=>p.id).filter(Boolean);assert(new Set(ids).size===ids.length,'项目身份重复，已保留原提示记录，请先核对重复项目。');
+      const value=await updatePreferences(current=>observeProjectDiscovery(current,enriched,new Date().toISOString()));
+      return {projects:enriched,discovery:value.projectDiscovery};
+    })().finally(()=>{discoveryScan=null;});
+    return discoveryScan;
+  }
+  let summaryActive=0;const summaryQueue=[],summaryJobs=new Map();
+  function catalogSummary(params){
+    key(params);const identity=JSON.stringify([params.scope,params.name,params.expectedId??null]);
+    if(summaryJobs.has(identity))return summaryJobs.get(identity);
+    const job=(async()=>{
+      if(summaryActive>=3)await new Promise(resolve=>summaryQueue.push(resolve));
+      else summaryActive++;
+      let timer;
+      try{
+        requireLive();
+        return await Promise.race([
+          (async()=>{
+            const p=await project(params,'metadata');assert(!params.expectedId||p.metadata?.id===params.expectedId,'项目身份已变化，请刷新后重试');
+            if(p.metadata?.governance_schema!==undefined)return readIndexedProjectSummary(p,{readMetadata:readSummaryMetadata,verify:verifySummaryMetadata});
+            const input={name:params.name,scope:params.scope};
+            const [managed,scan]=await Promise.all([injectedManagement?injectedManagement('read',input):context.services.call('projects','managementRead',[input]),scanTasks(p,{metadataOnly:true})]);
+            assert(managed?.data&&!managed.errors?.length,'旧项目清单尚未完整读取，请重试');
+            return {...legacyCatalogSummary(managed.data,scan),projectId:p.metadata?.id??null};
+          })(),
+          new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('项目统计读取超时，请重试')),catalogTimeoutMs);})
+        ]);
+      }finally{clearTimeout(timer);const next=summaryQueue.shift();if(next)next();else summaryActive--;}
+    })().finally(()=>summaryJobs.delete(identity));
+    summaryJobs.set(identity,job);return job;
   }
   async function projectContextList(params) {
     const p=await project(params);
@@ -189,7 +280,7 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     }
     return [...found.values()];
   }
-  async function scanTasks(p) {
+  async function scanTasks(p,{metadataOnly=false}={}) {
     const tasks=[],warnings=[]; const directory=slash(join(p.directory,'任务'));let visited=0;
     async function walk(dir,depth=0){
       let entries;try{entries=await readdir(await safePath(dir),{withFileTypes:true});}catch(e){if(e.code==='ENOENT')return;warnings.push(`${dir}：${e.message}`);return;}
@@ -201,7 +292,7 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
         if(entry.isDirectory()){if(depth<3)await walk(path,depth+1);continue;}
         if(!entry.isFile()||!path.endsWith('.md'))continue;
         try{
-          const parsed=parseDocument(await textFile(path)),m=parsed.metadata;
+          const parsed=metadataOnly?{metadata:(await readSummaryMetadata(path)).metadata,body:''}:parseDocument(await textFile(path)),m=parsed.metadata;
           const recognized=m.checkpoint_schema===1;
           const state=recognized&&states.has(m.state)?m.state:'unknown';
           const title=string(m.name)||/^#\s+(.+)$/m.exec(parsed.body)?.[1]||entry.name.replace(/\.md$/,'');
@@ -218,6 +309,7 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     const p=await project(params);const metadata=p.metadata??{};
     if(metadata.governance_schema!==undefined){
       const g=await governance('read',params);assert(g.format==='documents','项目治理格式不可用，保留原件并核对Core版本。');
+      assert(!g.project?.metadata?.id||g.project.metadata.id===metadata.id,'项目身份在读取期间已变化，请重新打开项目。');
       if(!g.valid)return {...p,title:string(metadata.name)||p.name,description:string(metadata.description),status:string(metadata.status),updated:string(metadata.updated),topics:[],sections:sections(p.body),tasks:[],warnings:[...(g.errors??[]),...(g.warnings??[])].map(x=>(x.path?x.path+'：':'')+x.message),resources:links(p.body,p.path),resourcesTruncated:false,repositories:[],governance:g};
       const own=g.documents.filter(d=>d.metadata.id===metadata.id||d.metadata.project?.id===metadata.id||d.metadata.subject?.id===metadata.id);
       const tasks=own.filter(d=>d.metadata.kind==='task').map(d=>({path:d.path,name:(d.metadata.task_code?d.metadata.task_code+' · ':'')+d.metadata.name,taskId:d.metadata.id,state:d.metadata.status,updated:d.metadata.updated,schema:'governance',next:[{title:'下一步',body:d.metadata.next_action??''}]}));
@@ -234,12 +326,17 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     }
     return {...p,title:string(metadata.name)||p.name,description:string(metadata.description),status:string(metadata.status),updated:string(metadata.updated),topics:Array.isArray(metadata.topics)?metadata.topics.filter(x=>typeof x==='string'):[],sections:sections(p.body),...scan,resources:refs.slice(0,600),resourcesTruncated:refs.length>600,repositories:(Array.isArray(metadata.repositories)?metadata.repositories:[]).filter(x=>typeof x==='string').map(path=>({path,title:path.split('/').at(-1)}))};
   }
+  const lifecycleService=createLifecycleService({workspace:root,readProject:project,transition:lifecycle,governance});
   async function call(method,params={},caller={}) {
     requireLive();
+    if(method==='diagram.render')return diagrams.render(params);
     if(['brief.profiles','brief.read','brief.generate'].includes(method))return briefs.call(method,params);
-    if(method==='lifecycle.archive'||method==='lifecycle.restore'){
-      key(params);const operation=method.slice(10);assert(params.scope===(operation==='archive'?'current':'archived'),'操作与所选范围不一致。');
-      return lifecycle(operation,{name:params.name,data:params.data,dryRun:params.dryRun===true});
+    if(['lifecycle.preview','lifecycle.pause','lifecycle.archive','lifecycle.restore'].includes(method)){
+      key(params);const operation=method.slice(10);if(operation==='pause')assert(params.scope==='current','仅当前项目可暂停。');
+      if(['archive','restore'].includes(operation))assert(params.scope===(operation==='archive'?'current':'archived'),'操作与所选范围不一致。');
+      // Retain the public dry-run entry used by existing clients and package checks.
+      if(params.dryRun&&['archive','restore'].includes(operation))return lifecycle(operation,{name:params.name,data:params.data,reason:params.data?.reason,dryRun:true});
+      return lifecycleService.call(operation,params);
     }
     if(method.startsWith('governance.')){
       key(params);await project(params);const operation=method.slice('governance.'.length);
@@ -295,8 +392,13 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     }
     if(method.startsWith('conversation.')) {
       const action=method.slice('conversation.'.length);
-      if(action==='check')return conversations.check();
+      if(action==='check')return conversations.check(params.intent?{intent:params.intent}:{});
       key(params); await project(params);
+      if(action==='prepareTask'||action==='prepareObject'){
+        const record=await governance('read',{name:params.name,scope:params.scope});
+        assert(record.valid!==false,'项目原件尚有错误，请刷新并核对后再准备。');
+        return action==='prepareTask'?taskReadyRequest(record,params.task):objectReadyRequest(record,params.object);
+      }
       const selectionPath=join(data,'conversations.json'),selectedKey=`${params.scope}:${params.name}`,surface=caller.surfaceId??'legacy';
       async function selections(){try{const value=JSON.parse(context.storage?(await context.storage.read('conversations.json')).text??'{"schemaVersion":1,"projects":{}}':await readFile(selectionPath,'utf8'));assert(value.schemaVersion===1&&value.projects,'会话选择记录格式不支持。');return value;}catch(e){if(e.code==='ENOENT')return{schemaVersion:1,projects:{}};throw e;}}
       async function remember(patch){
@@ -305,7 +407,7 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
       if(action==='resume'){const value=await selections();return value.surfaces?.[surface]?.[selectedKey]??value.projects[selectedKey]??{};}
       if(action==='create'){
         await remember({operationId:params.operationId,threadId:null});
-        const result=await conversations.create({operationId:params.operationId,project:{name:params.name,scope:params.scope},text:params.text,...(params.title?{title:params.title}:{})});
+        const result=await conversations.create({operationId:params.operationId,project:{name:params.name,scope:params.scope},text:params.text,...(params.title?{title:params.title}:{}),...(params.includeProjectContext!==undefined?{includeProjectContext:params.includeProjectContext}:{})});
         if(result.threadId)await remember({threadId:result.threadId});return result;
       }
       if(action==='attach'){
@@ -333,6 +435,8 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
       return {projects:result.data.projects??[],warnings:(result.errors??[]).map(e=>`${e.target??''}：${e.message}`)};
     }
     if(method==='detail')return detail(params);
+    if(method==='catalog.discovery')return discoverCatalog();
+    if(method==='catalog.summary')return catalogSummary(params);
     if(method==='context-files'){
       if(params.action!=='endReview')key(params);
       if(params.reviewSession)reviewSessions.add(params.reviewSession);
@@ -380,6 +484,11 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
       return {path,body:parsed.body,metadata:parsed.metadata,links:refs,historical};
     }
     if(method==='preferences.read')return readPreferences();
+    if(method==='preferences.layout'){
+      assert(validProjectLayout(params),'布局显示设置无效。');
+      const {catalogCollapsed,...columns}=params;
+      return updatePreferences(value=>{const nextCollapsed={...value.projectCatalogCollapsed,...catalogCollapsed};assert(validCatalogCollapsed(nextCollapsed),'项目展开设置数量过多，请先核对原记录。');return {...value,...(Object.keys(columns).length?{projectLayout:{...value.projectLayout,...columns}}:{}),...(catalogCollapsed?{projectCatalogCollapsed:nextCollapsed}:{})};});
+    }
     if(method==='preferences.save'){
       assert(typeof params.selected==='string'&&params.selected.length<500&&['overview','plan','work','governance','tasks','chats','resources'].includes(params.tab),'显示设置无效。');
       return updatePreferences(value=>({...value,selected:params.selected,tab:params.tab}));
@@ -387,13 +496,28 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
     if(method==='preferences.visit'){
       const {name,scope,visitedAt}=key(params);
       assert(typeof visitedAt==='string'&&Number.isFinite(Date.parse(visitedAt))&&new Date(visitedAt).toISOString()===visitedAt&&Date.parse(visitedAt)<=Date.now()+60000,'访问时间无效。');
-      await project({name,scope});
-      return updatePreferences(value=>recordProjectVisit(value,scope+':'+name,visitedAt));
+      const root=await project({name,scope});
+      const expected=Object.hasOwn(params,'expectedId'),id=discoveryId(root.metadata?.id);
+      if(expected)assert(params.expectedId===id,'项目身份已变化，请重新打开项目后再确认访问。');
+      return updatePreferences(value=>recordProjectOpened(params.recordRecent===false?value:recordProjectVisit(value,scope+':'+name,visitedAt),expected?id:null,visitedAt));
+    }
+    if(method==='preferences.flag'){
+      const {name,scope,flagged}=key(params);
+      assert(typeof flagged==='boolean','请选择标旗或取消标旗。');
+      const selected=await project({name,scope},'metadata');
+      const target=projectFlagKey({name,scope,id:selected.metadata?.id});
+      assert(params.expectedKey===target,'项目身份已变化，请刷新后再设置标旗。');
+      return updatePreferences(value=>{
+        const flaggedProjects=new Set(value.flaggedProjects??[]);
+        if(flaggedProjects.has(target)===flagged)return value;
+        if(flagged)flaggedProjects.add(target);else flaggedProjects.delete(target);
+        return {...value,flaggedProjects:[...flaggedProjects]};
+      });
     }
     if(method==='preferences.pin'){
       const {name,scope,pinned}=key(params);
       assert(typeof pinned==='boolean','请选择固定或取消固定。');
-      if(pinned)await project({name,scope});
+      if(pinned){const selected=await project({name,scope},'metadata');assert(!selected.metadata?.parent_project,'子项目不能独立固定，请固定其父项目。');}
       return updatePreferences(value=>{
         const target=scope+':'+name;
         const pinnedProjects=new Set(value.pinnedProjects??[]);

@@ -24,16 +24,16 @@ test('isolated lifecycle: older assistant entry -> runtime -> rollback -> upgrad
   assert.equal(existsSync(join(f.workspace, '.agents/core/abilities/partners/ksf-assistant/partner.md')), false);
   assert.throws(() => objectQuery({ root: f.workspace, type: 'partner', operation: 'read', reference: 'partner.ksf.assistant' }), { code: 'OBJECT_NOT_FOUND' });
   assert.throws(() => objectQuery({ root: f.workspace, type: 'competency', operation: 'read', reference: 'competency.ksf.task-route' }), { code: 'OBJECT_NOT_FOUND' });
-  const route = objectQuery({ root: f.workspace, type: 'partner', operation: 'read', reference: 'partner.ksf.runtime' }).data.references.find(r => r.id === 'competency.ksf.ability-route');
+  const route = objectQuery({ root: f.workspace, type: 'assistant', operation: 'read', reference: 'assistant.ksf.entry' }).data.references.find(r => r.id === 'competency.ksf.ability-route');
   // Routing is loaded on demand; the base entry is covered by minimal-runtime.
   assert.equal(route.reference, route.id + '@' + route.version);
   assert.equal(objectQuery({ root: f.workspace, type: 'competency', operation: 'check', reference: route.id + '@' + route.version, source: route.source }).data.valid, true);
   const capabilities = contextCapabilities(f.workspace);
   assert.equal(capabilities.data.complete, true, JSON.stringify(capabilities.errors));
   const partners = capabilities.data.partners.objects;
-  assert.equal(partners.find(p => p.id === 'partner.ksf.runtime').protected, true);
+  assert.equal(capabilities.data.assistants.objects.find(p => p.id === 'assistant.ksf.entry').protected, true);
   assert.equal(partners.find(p => p.id === 'partner.ksf.maintainer').protected, false);
-  const entry = objectQuery({ root: f.workspace, type: 'partner', operation: 'check', reference: 'partner.ksf.runtime' });
+  const entry = objectQuery({ root: f.workspace, type: 'assistant', operation: 'check', reference: 'assistant.ksf.entry' });
   assert.equal(entry.data.valid, true, JSON.stringify(entry.errors));
   assert.equal(f.launch(['runtime', 'verify', '--json']).status, 0);
   assert.equal(f.launch(['context', 'capabilities', '--json']).status, 0);
@@ -60,5 +60,5 @@ test('maintenance remains discoverable and derivable; runtime resists user takeo
   assert.equal(selected.data.object.source, 'user');
   assert.equal(selected.data.object.version, system.version);
   assert.equal(contextCapabilities(f.workspace).data.partners.objects.find(p => p.id === 'partner.ksf.maintainer').protected, false);
-  assert.throws(() => objectMutation({ root: f.workspace, type: 'partner', operation: 'write', id: 'partner.ksf.runtime', input: { body: 'replace' } }), { code: 'OBJECT_PROTECTED' });
+  assert.throws(() => objectMutation({ root: f.workspace, type: 'assistant', operation: 'write', id: 'assistant.ksf.entry', input: { body: 'replace' } }), { code: 'OBJECT_PROTECTED' });
 });

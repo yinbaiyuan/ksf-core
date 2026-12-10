@@ -23,10 +23,10 @@ function directories(root,path) {
 export function migrateAbilityManager({root,apply=false}) {
   const actions=[],review=[];
   // User definitions and their original upstream snapshots are never rewritten.
-  for(const scope of ['能力/协同','能力/搭档','能力/基本功','能力/数据包']) {
+  for(const scope of ['能力/助理','能力/搭档','能力/基本功','能力/数据包']) {
     for(const name of directories(root,scope)) {
       const base=`${scope}/${name}`;
-      for(const entry of ['cooperation.md','partner.md','competency.md','datapackage.md']) {
+      for(const entry of ['assistant.md','partner.md','competency.md','datapackage.md']) {
         const p=`${base}/${entry}`;if(!existsSync(safePath(root,p)))continue;
         const text=readConfigFile(root,p,{text:true}).document,meta=parseFrontmatter(Buffer.from(text),p).values;
         if(meta.id===oldManagerId || meta.references?.some(r=>{

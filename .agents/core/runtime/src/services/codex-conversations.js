@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { DesktopIPC, failure, sameRef, refValue } from '../codex-conversations/protocol.js';
-import { createDraft, locateCLI, openDesktop, codexHome } from '../codex-conversations/app-server.js';
+import { createDraft, locateCLI, openDesktop, codexHome, checkQueuedDesktop, readQueuedDesktop } from '../codex-conversations/app-server.js';
 import { createStore } from '../codex-conversations/store.js';
 import { workbenchPermissions } from '../codex-conversations/permissions.js';
 import { digest, activeTurn, turnsOf, messagesOf, summaryOf, pageMessages, questionsOf, planOf } from '../codex-conversations/state.js';
@@ -41,6 +41,11 @@ export function createCodexConversations(root, options = {}) {
   const store = createStore(root), instance = randomUUID(), observations = new Map(), subscriptions = new Map(), jobs = new Set(), serial = new Map(), refreshes = new Map();
   const platform = options.platform ?? process.platform, draft = options.createDraft ?? createDraft, open = options.openDesktop ?? openDesktop;
   let catalog, catalogAt = 0, closed = false;
+  const checkQueue=options.checkQueuedDesktop??checkQueuedDesktop, readQueue=options.readQueuedDesktop??readQueuedDesktop;
+  async function creationTransport(executable) {
+    try {await ipc.connect();return 'desktop-ipc';}
+    catch(error){if(error.code!=='CODEX_OFFLINE'||process.env.CODEX_DESKTOP_IPC_PATH)throw error;await checkQueue({root,executable});return 'desktop-queue';}
+  }
   const monitored=new Map();let monitorIssues=[],monitorRefresh,monitorAt=0;
   function supported() { assert(['darwin','win32'].includes(platform), 'CODEX_PLATFORM_UNSUPPORTED', '当前平台没有受支持的 Codex Desktop 接入。'); assert(!closed, 'CODEX_SERVICE_CLOSED', '会话服务已关闭。'); }
   function callerOK(caller) { assert(caller?.appId && /^[a-z][a-z0-9.-]{1,79}$/.test(caller.appId), 'CODEX_CALLER', '调用需要受信任的应用身份。'); }
@@ -156,26 +161,38 @@ export function createCodexConversations(root, options = {}) {
     },
     async monitorInterrupt(input){const b=binding(input.threadId),observed=await observe(input.threadId,true);assert(observed.version===input.version,'MONITOR_STALE','对话状态已经变化，请刷新。');return service.interrupt({appId:b.appId},{operationId:input.operationId,threadId:input.threadId,expectedTurnId:input.turnId});},
     async check(caller, params = {}) {
-      callerOK(caller); keys(params, []);
-      try { supported(); const permissions = workbenchPermissions(root), executable = await (options.locateCLI ?? locateCLI)(); await ipc.connect(); return { available: true, contractVersion: 'codex-conversations-v1', executable, platform, permissions }; }
+      callerOK(caller); keys(params, ['intent']);assert(params.intent===undefined||params.intent==='create','CODEX_ARGUMENT','连接检查用途无效。');
+      try { supported(); const permissions = workbenchPermissions(root), executable = await (options.locateCLI ?? locateCLI)(); const transport=params.intent==='create'?await creationTransport(executable):(await ipc.connect(),'desktop-ipc'); return { available: true, contractVersion: 'codex-conversations-v1', executable, platform, permissions,transport }; }
       catch (error) { return { available: false, contractVersion: 'codex-conversations-v1', code: error.code ?? 'CODEX_OFFLINE', message: error.message, platform }; }
     },
     create(caller, params) {
-      keys(params, ['operationId', 'project', 'text', 'title','executionGrant']); textInput(params.text);
+      keys(params, ['operationId', 'project', 'text', 'title','executionGrant','includeProjectContext']); textInput(params.text);
+      assert(params.includeProjectContext===undefined||typeof params.includeProjectContext==='boolean','CODEX_ARGUMENT','项目定位提示选项无效。');
       const p = checkedProject(params.project); const title = params.title ?? params.text.trim().split('\n')[0].slice(0, 80);
       assert(typeof title === 'string' && title.trim().length && title.length <= 200, 'CODEX_ARGUMENT', '对话名称需要 1 至 200 个字符。');
       return queue(caller, 'create', params, async key => {
         const execution=params.executionGrant?await (options.prepareDesktopExecution??prepareDesktopExecution)(root,caller,params.executionGrant,await (options.locateCLI??locateCLI)(),p):null;
-        await ipc.connect();
-        const threadId = await draft({ root, name: title,execution, async onCreated(id, metadata = {}) {
+        // Restricted execution grants still require the live Desktop transport:
+        // a wake URI cannot enforce their exact runtime workspace on resume.
+        const executable=await (options.locateCLI??locateCLI)(),transport=execution?(await ipc.connect(),'desktop-ipc'):await creationTransport(executable);
+        const text = execution||params.includeProjectContext===false?params.text:`KSF 项目定位（不是另一套运行规则）：\n${JSON.stringify({ name: p.name, scope: p.scope, projectCard: p.path, workingDirectory: root })}\n本轮操作范围以以下用户原文为准；请通过当前 KSF 的 AGENTS.md 与总助理处理项目、能力路由和会话状态。\n\n--- 用户原文开始 ---\n${params.text}\n--- 用户原文结束 ---`;
+        const queued=transport==='desktop-queue';
+        const threadId = await draft({ root, name: title,execution,executable,...(queued?{
+          submission:{id:params.operationId,text},
+          onQueueing(id){update(key,{status:'dispatching',transport,threadId:id,inputDigest:digest(text),clientUserMessageId:params.operationId});},
+          onQueued(queuedSubmissionId){update(key,{queuedSubmissionId});},
+        }:{}),async onCreated(id, metadata = {}) {
           update(key, { threadId: id });
           store.change(state => { state.bindings[id] = { schemaVersion: 1, threadId: id, project: { name: p.name, scope: p.scope, path: p.path }, desktopProjectId: metadata.desktopProjectId ?? null, appId: caller.appId, createdAt: new Date().toISOString(), pendingRoute: true,...(execution?{execution}:{}), permissionProfile: metadata.permissionProfile ?? null }; });
         } });
+        if(queued){
+          catalogAt=0;await open(threadId,{wake:true});
+          update(key,{status:'accepted',transport,threadId});return;
+        }
         update(key, { status: 'opening', threadId }); catalogAt = 0;
         await open(threadId); await ipc.owner(threadId, { waitMs: 10000 });
         const snapshot = await ipc.load(threadId, { fresh: true });
         assert(!turnsOf(snapshot.state).length, 'CODEX_DRAFT_CHANGED', '草稿已在 Desktop 开始，请在原会话接续。');
-        const text = execution?params.text:`KSF 项目定位（不是另一套运行规则）：\n${JSON.stringify({ name: p.name, scope: p.scope, projectCard: p.path, workingDirectory: root })}\n本轮操作范围以以下用户原文为准；请通过当前 KSF 的 AGENTS.md 与 ksf-runtime 处理项目、能力路由和会话状态。\n\n--- 用户原文开始 ---\n${params.text}\n--- 用户原文结束 ---`;
         await dispatch(key, threadId, snapshot, 'thread-follower-start-turn', 2, startParams(threadId, text), text);
       });
     },
@@ -271,6 +288,18 @@ export function createCodexConversations(root, options = {}) {
       // Reconcile only a new canonical native message with the exact dispatched text.
       if (op.status === 'unknown' && op.threadId && op.inputDigest) {
         try {
+          if(op.transport==='desktop-queue'){
+            const linked=store.read().bindings[op.threadId];
+            const {thread,queued}=await readQueue({root,executable:await (options.locateCLI??locateCLI)(),threadId:op.threadId});
+            assert(thread?.id===op.threadId&&typeof thread.cwd==='string'&&realpathSync(thread.cwd)===(linked.execution?.workingDirectory??root)&&thread.projectId===linked.desktopProjectId,'CODEX_WORKSPACE_MISMATCH','原生队列不属于当前项目。');
+            const pending=queued.filter(q=>q.clientUserMessageId===op.clientUserMessageId&&q.input?.length===1&&q.input[0].type==='text'&&digest(q.input[0].text)===op.inputDigest);
+            const sent=messagesOf(thread).filter(m=>m.role==='user'&&digest(m.text)===op.inputDigest);
+            if(pending.length===1||sent.length===1){
+              await open(op.threadId,{wake:true});
+              op=store.change(state=>{const value=state.operations[key];value.status='accepted';value.turnId=sent[0]?.turnId??null;value.error=null;return value;});
+            }
+            return operationView(op);
+          }
           const observed = await observe(op.threadId, true);
           const matches = observed.messages.filter(m => m.role === 'user' && !(op.beforeItems ?? []).includes(m.id) && digest(m.text) === op.inputDigest);
           if (matches.length === 1) op = store.change(state => { const value = state.operations[key]; value.status = 'accepted'; value.turnId = matches[0].turnId; value.error = null; return value; });

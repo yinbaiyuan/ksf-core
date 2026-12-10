@@ -3,7 +3,7 @@ import DOMPurify from 'dompurify';
 import './asset-library.css';
 import {mountAbilityPackage} from './ability-package.js';
 
-const typeNames = { cooperation: '协同', partner: '搭档', competency: '基本功', 'data-package': '数据包' };
+const typeNames = { assistant: '助理', partner: '搭档', competency: '基本功', 'data-package': '数据包' };
 const stateNames = { draft: '草稿', active: '参与使用', archived: '已归档' };
 const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
 const button = (text, action, cls = '') => { const node = el('button', 'ka-button ' + cls, text); node.type = 'button'; node.addEventListener('click', action); return node; };
@@ -169,7 +169,7 @@ export async function mountLibrary(container, sdk, kind) {
     const heading = el('header', 'ka-heading'), title = el('div'); title.append(el('p', 'ka-eyebrow', editing ? creation ? 'Create' : 'Revise' : ability ? 'Capability definition' : 'Knowledge original'), el('h1', '', editing ? creation ? ability ? '建立一项能力' : '写下一条记录' : '修订现有内容' : file ? ability ? file.metadata.name : file.text.match(/^#\s+(.+)$/m)?.[1] ?? file.path.split('/').at(-1).replace(/\.md$/i, '') : ability ? '方法有出处，使用有边界' : '从原文，走到自己的认识'));
     const actions = el('div', 'ka-actions'); heading.append(title, actions); main.append(heading);
     if (editing && draft) { renderEditor(actions); return; }
-    if (!file) { main.append(el('p', 'ka-empty', ability ? '从左侧选择协同、搭档、基本功或数据包。查看有效来源、定义和依赖，也可以建立用户能力。' : '沿左侧目录打开知识原文，或搜索当前范围。内容、组织规则和来源仍保存在现有 Markdown 中。')); return; }
+    if (!file) { main.append(el('p', 'ka-empty', ability ? '从左侧选择助理、搭档、基本功或数据包。查看有效来源、定义和依赖，也可以建立用户能力。' : '沿左侧目录打开知识原文，或搜索当前范围。内容、组织规则和来源仍保存在现有 Markdown 中。')); return; }
     const readonly = ability && (file.protected || !['user', 'system'].includes(file.source));
     if(ability&&!file.protected)actions.append(button('打包此能力',()=>void openPackage({id:file.id,name:file.metadata.name,source:file.source,version:file.version})));
     actions.append(button('修订', startEdit)); actions.lastChild.disabled = readonly || busy;

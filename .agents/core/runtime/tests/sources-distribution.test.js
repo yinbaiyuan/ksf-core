@@ -52,7 +52,7 @@ test('Core update and rollback retain source associations and reject incompatibl
   assert.ok(existsSync(s.directory));
   const route = '.agents/core/abilities/competencies/ability-route/competency.md';
   const incompatible = await f.next('0.1.2', { [route]: readFileSync(join(f.root, route), 'utf8').replace(/^version: \d+\.\d+\.\d+/m, 'version: 0.9.0'),
-    '.agents/core/abilities/partners/ksf-runtime/partner.md': readFileSync(join(f.root, '.agents/core/abilities/partners/ksf-runtime/partner.md'), 'utf8').replace(/competency\.ksf\.ability-route@\d+\.\d+\.\d+/, 'competency.ksf.ability-route@0.9.0') });
+    '.agents/core/abilities/assistants/ksf-entry/assistant.md': readFileSync(join(f.root, '.agents/core/abilities/assistants/ksf-entry/assistant.md'), 'utf8').replace(/competency\.ksf\.ability-route@\d+\.\d+\.\d+/, 'competency.ksf.ability-route@0.9.0') });
   await assert.rejects(systemUpdate({ root: f.workspace, from: incompatible.coreArchive, dryRun: true }), { code: 'SOURCE_CORE_INCOMPATIBLE' });
   await assert.rejects(systemUpdate({ root: f.workspace, from: incompatible.coreArchive }), { code: 'SOURCE_CORE_INCOMPATIBLE' });
   assert.deepEqual(readFileSync(association), before);

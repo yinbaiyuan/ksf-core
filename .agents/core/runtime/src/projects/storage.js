@@ -6,7 +6,7 @@ import { MetadataError, invalid } from '../metadata/errors.js';
 import { readSnapshot } from '../metadata/files.js';
 import { parseFrontmatter } from '../metadata/frontmatter.js';
 import { withExclusiveLock } from '../shared/files.js';
-import { assertNoCooperationMigration } from '../migrations/guard.js';
+import { assertNoAssistantMigration } from '../migrations/guard.js';
 const fail = (code, message, details) => { throw new MetadataError(code, message, details); };
 export function assertNoPending(root) {
   const path = join(root, '.agents/runtime-data/projects/pending.json');
@@ -71,7 +71,7 @@ export function load(root, name, { optional = false, scope = 'current' } = {}) {
 }
 
 export function withProjectLock(root, action, { allowPending = false, recoverStale = false } = {}) {
-  assertNoCooperationMigration(root);
+  assertNoAssistantMigration(root);
   directory(join(root, '.agents'), { create: true });
   const runtime = join(root, '.agents/runtime-data');
   directory(runtime, { create: true });
@@ -89,7 +89,7 @@ export function withProjectLock(root, action, { allowPending = false, recoverSta
   }
   if (!allowPending) assertNoPending(root);
   return withExclusiveLock(lock, { pid: process.pid }, () => {
-    assertNoCooperationMigration(root);
+    assertNoAssistantMigration(root);
     if (!allowPending) assertNoPending(root);
     return action();
   }, {

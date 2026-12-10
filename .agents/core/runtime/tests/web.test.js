@@ -154,7 +154,7 @@ test('Web serves only verified bundled chunks with a restrictive CSP', async t =
   const map=page.body.match(/<script type="importmap" id="ksf-ui-import-map">([\s\S]*?)<\/script>/)?.[1];
   const scriptPolicy="script-src 'self'"+(map?" 'sha256-"+createHash('sha256').update(map).digest('base64')+"'":'');
   assert.equal(page.headers['content-security-policy'].split(';').map(value=>value.trim()).find(value=>value.startsWith('script-src ')),scriptPolicy);
-  assert.match(page.headers['content-security-policy'], /style-src 'self' 'nonce-[A-Za-z0-9+/=]+'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'/);
+  assert.match(page.headers['content-security-policy'], /style-src 'self' 'nonce-[A-Za-z0-9+/=]+'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'/);
   assert.doesNotMatch(page.headers['content-security-policy'], /img-src[^;]*(?:https:|http:|\*)/);
   assert.doesNotMatch(page.headers['content-security-policy'], /unsafe-inline|unsafe-eval/);
   assert.doesNotMatch(script.body, /\beval\(/);

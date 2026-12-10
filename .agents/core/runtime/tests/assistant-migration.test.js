@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {mergeAssistantRecords,migrateAssistant,migrationDirectory} from '../src/migrations/assistant.js';
+import {sha256} from '../src/shared/hash.js';
+const entry='cooperation.ksf.entry',runtime='partner.ksf.runtime',target='assistant.ksf.entry';
+test('retired workflow-to-cooperation interface stays absent and old CLI names reject with assistant migration guidance',()=>{
+  const repo=fileURLToPath(new URL('../../../../',import.meta.url));
+  assert.equal(existsSync(join(repo,'.agents/core/runtime/src/migrations/cooperation.js')),false);
+  for(const name of ['workflow','cooperation']){
+    const result=spawnSync(process.execPath,[join(repo,'.agents/core/runtime/src/cli.js'),name,'list','--json'],{cwd:repo,encoding:'utf8',timeout:15000});
+    assert.equal(result.status,2,result.stderr+result.stdout);
+    const body=JSON.parse(result.stdout);
+    assert.equal(body.ok,false);assert.equal(body.errors[0].code,'COMMAND_RENAMED');
+    assert.match(body.errors[0].message,/ksf assistant/);
+    assert.match(body.errors[0].message,/migrate --dry-run/);
+  }
+});
+const scope=(id,turnIds,values={})=>({schemaVersion:1,kind:'scope',chatId:'a'.repeat(64),revision:2,objectId:id,runId:id.replaceAll('.','-'),turnIds,values});
+function fixture(t){const root=mkdtempSync(join(tmpdir(),'ksf-assistant-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const put=(p,d)=>{mkdirSync(dirname(join(root,p)),{recursive:true});writeFileSync(join(root,p),JSON.stringify(d)+'\n');};const path=id=>`.agents/user-data/chats/${'a'.repeat(64)}/abilities/${sha256(id)}.json`;put(`.agents/user-data/chats/${'a'.repeat(64)}/turns.json`,{turnIds:['t1','t2','t3']});put(path(entry),scope(entry,['t1','t3']));put(path(runtime),scope(runtime,['t1','t2'],{keep:{value:5}}));return {root,put,path};}
+test('merge deduplicates by native turn ledger, preserves sole turn, values and runtime runId',()=>{const a=scope(entry,['t1','t3']),b=scope(runtime,['t1','t2'],{keep:7});const n=mergeAssistantRecords([a,b],['t1','t2','t3']);assert.deepEqual(n.turnIds,['t1','t2','t3']);assert.equal(n.runId,b.runId);assert.equal(n.objectId,target);assert.deepEqual(n.values,{keep:7});assert.equal(n.revision,3);});
+test('conflicting variables and missing ledger turns are rejected',()=>{assert.throws(()=>mergeAssistantRecords([scope(entry,['t1'],{x:1}),scope(runtime,['t1'],{x:2})],['t1']),{code:'MIGRATION_CONFLICT'});assert.throws(()=>mergeAssistantRecords([scope(entry,['t1'])],[]),{code:'MIGRATION_DATA_INVALID'});});
+test('dry-run preserves records; migration preserves originals in journal; replay does not increment',t=>{const f=fixture(t),before=readFileSync(join(f.root,f.path(entry)));assert.ok(migrateAssistant({root:f.root}).files>=3);assert.deepEqual(readFileSync(join(f.root,f.path(entry))),before);migrateAssistant({root:f.root,apply:true});assert.ok(!existsSync(join(f.root,f.path(entry))));const bytes=readFileSync(join(f.root,f.path(target)));assert.deepEqual(JSON.parse(bytes).turnIds,['t1','t2','t3']);const journal=JSON.parse(readFileSync(join(f.root,migrationDirectory,'state.json')));assert.equal(journal.actions.find(a=>a.path===f.path(entry)).before,before.toString('base64'));assert.equal(migrateAssistant({root:f.root,apply:true}).replayed,true);assert.deepEqual(readFileSync(join(f.root,f.path(target))),bytes);});
+test('existing destination and settings collisions preserve source',t=>{const f=fixture(t);f.put(f.path(target),scope(target,['t2']));assert.throws(()=>migrateAssistant({root:f.root,apply:true}),{code:'MIGRATION_CONFLICT'});assert.ok(existsSync(join(f.root,f.path(entry))));});
+test('interrupted action resumes without double counting',t=>{const f=fixture(t);assert.throws(()=>migrateAssistant({root:f.root,apply:true},{afterAction(i){if(i===0)throw Error('injected');}}),/injected/);migrateAssistant({root:f.root,apply:true});assert.deepEqual(JSON.parse(readFileSync(join(f.root,f.path(target)))).turnIds,['t1','t2','t3']);});
+test('concurrent changes after interruption stop recovery and preserve later data',t=>{const f=fixture(t);assert.throws(()=>migrateAssistant({root:f.root,apply:true},{afterAction(){throw Error('injected');}}));f.put(f.path(runtime),scope(runtime,['t2'],{newValue:99}));assert.throws(()=>migrateAssistant({root:f.root,apply:true}),{code:'MIGRATION_CONFLICT'});assert.equal(JSON.parse(readFileSync(join(f.root,f.path(runtime)))).values.newValue,99);});
+test('raw chat and accepted evidence are not migration inputs',t=>{const f=fixture(t);f.put('.agents/user-data/task-capture/original.json',{objectId:entry,text:entry});const before=readFileSync(join(f.root,'.agents/user-data/task-capture/original.json'));migrateAssistant({root:f.root,apply:true});assert.deepEqual(readFileSync(join(f.root,'.agents/user-data/task-capture/original.json')),before);});
+test('settings collision blocks all writes and dry-run creates no migration journal',t=>{const f=fixture(t);f.put('.agents/user-data/abilities/'+sha256(entry)+'.json',{schema_version:1,object_id:entry,revision:1,values:{x:1}});f.put('.agents/user-data/abilities/'+sha256(runtime)+'.json',{schema_version:1,object_id:runtime,revision:2,values:{x:2}});assert.throws(()=>migrateAssistant({root:f.root}),{code:'MIGRATION_CONFLICT'});assert.equal(existsSync(join(f.root,migrationDirectory)),false);assert.ok(existsSync(join(f.root,f.path(entry))));});
+test('existing completed target cannot be overwritten by newly arrived legacy records',t=>{const f=fixture(t);migrateAssistant({root:f.root,apply:true});const before=readFileSync(join(f.root,f.path(target)));f.put(f.path(entry),scope(entry,['t3']));assert.throws(()=>migrateAssistant({root:f.root,apply:true}),{code:'MIGRATION_CONFLICT'});assert.deepEqual(readFileSync(join(f.root,f.path(target))),before);});
+test('empty category placeholder is removed so completed migration replays cleanly',t=>{const f=fixture(t);mkdirSync(join(f.root,'能力/协同'),{recursive:true});writeFileSync(join(f.root,'能力/协同/.gitkeep'),'');migrateAssistant({root:f.root,apply:true});assert.equal(existsSync(join(f.root,'能力/协同/.gitkeep')),false);assert.equal(existsSync(join(f.root,'能力/助理/.gitkeep')),true);assert.equal(migrateAssistant({root:f.root,apply:true}).replayed,true);});
+test('installed tool dependencies are outside migration scope and are not followed',t=>{const f=fixture(t);const dir=join(f.root,'能力/基本功/competency.test.tool/runtime/node_modules');mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'foreign-data'),'cooperation.test.external');migrateAssistant({root:f.root,apply:true});assert.equal(readFileSync(join(dir,'foreign-data'),'utf8'),'cooperation.test.external');});

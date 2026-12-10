@@ -59,7 +59,7 @@ test('write validates new routing syntax before creating a project or locks', t 
     { partners: ['partner.test.p@0.1.0'] }, { partners: [{ ref: 'partner.test.p' }] },
     { partners: [{ ref: 'competency.test.p@0.1.0' }] }, { partners: [{ ref: 'partner.test.p@0.1.0', source: 'all' }] },
     { partners: [{ ref: 'partner.test.p@0.1.0', source: null }] }, { partners: [{ ref: 'partner.test.p@0.1.0', extra: 1 }] },
-    { cooperations: [{ ref: 'cooperation.ksf.entry@0.1.0' }] }, { competencies: [{ ref: 'competency.ksf.ability-route@0.1.0' }] },
+    { assistants: [{ ref: 'assistant.ksf.entry@0.1.0' }] }, { competencies: [{ ref: 'competency.ksf.ability-route@0.1.0' }] },
     ...['/tmp/secret.md', 'C:/secret.md', '../../outside.md', '../../知识/../outside.md', '../../知识/a.txt', '../../知识/a\\b.md', '../../知识/a\n.md']
       .map(path => ({ knowledge: [path] }))];
   for (const routing of invalid) assert.throws(() => f.create(routing), { code: 'PROJECT_ROUTING_INVALID', exitCode: 2 });
@@ -69,7 +69,7 @@ test('write validates new routing syntax before creating a project or locks', t 
 
 test('all four preference types resolve without any knowledge tree or settings loading', t => {
   const f = fixture(t), routing = {};
-  for (const [field, type] of [['cooperations', 'cooperation'], ['partners', 'partner'], ['competencies', 'competency'], ['data_packages', 'data-package']]) {
+  for (const [field, type] of [['assistants', 'assistant'], ['partners', 'partner'], ['competencies', 'competency'], ['data_packages', 'data-package']]) {
     const id = `${type}.test.example`; f.add('user', id); routing[field] = [{ ref: `${id}@0.1.0`, source: 'user' }];
   }
   f.create(routing);
@@ -133,12 +133,12 @@ test('exact version mismatch and explicit archived source cannot silently select
   assert.ok(checked.data.routing.entries.every(entry => !entry.valid));
 });
 
-test('project preferences leave the global cooperation and partner candidate sets intact', t => {
-  const f = fixture(t); f.add('system', 'partner.test.preferred'); f.add('system', 'partner.test.other'); f.add('system', 'cooperation.test.global');
+test('project preferences leave the global assistant and partner candidate sets intact', t => {
+  const f = fixture(t); f.add('system', 'partner.test.preferred'); f.add('system', 'partner.test.other'); f.add('system', 'assistant.test.global');
   const before = contextCapabilities(f.root);
   f.create({ partners: [{ ref: 'partner.test.preferred@0.1.0' }] }); f.run('check');
   assert.deepEqual(contextCapabilities(f.root), before);
-  assert.equal(before.data.cooperations.objects.length, 1); assert.equal(before.data.partners.objects.length, 2);
+  assert.equal(before.data.assistants.objects.length, 1); assert.equal(before.data.partners.objects.length, 2);
 });
 
 test('source selection resolves one preset without filtering other sources or changing source dependency bindings', t => {

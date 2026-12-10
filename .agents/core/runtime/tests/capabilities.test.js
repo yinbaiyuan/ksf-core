@@ -9,7 +9,7 @@ import {createApplicationManager} from './helpers/application-catalog.js';
 import {checksum,encodePackage} from '../src/applications/protocol.js';
 async function fixture(t){
   const root=await mkdtemp(join(tmpdir(),'ksf-capability-'));t.after(()=>rm(root,{recursive:true,force:true}));
-  for(const dir of ['.agents/core/abilities/cooperations','.agents/core/abilities/partners','.agents/core/abilities/data-packages','能力/协同','能力/搭档','能力/基本功','能力/数据包'])await mkdir(join(root,dir),{recursive:true});
+  for(const dir of ['.agents/core/abilities/assistants','.agents/core/abilities/partners','.agents/core/abilities/data-packages','能力/助理','能力/搭档','能力/基本功','能力/数据包'])await mkdir(join(root,dir),{recursive:true});
   const dir=join(root,'.agents/core/abilities/competencies/review');await mkdir(dir,{recursive:true});
   await writeFile(join(root,'.agents/core/manifest.yaml'),'name: KSF\nversion: 0.0.1\n');
   await writeFile(join(dir,'competency.md'),'---\nid: competency.example.review\nname: Review\ndescription: Synthetic method\nversion: 0.1.0\nstatus: active\nreferences: []\n---\nOriginal method\n');

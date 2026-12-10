@@ -64,25 +64,25 @@ test('old chat bindings resolve the merged project and task without rewriting th
  const f=setup(t),options={root:f.root,identity:{host:'codex',sessionId:'merge-resume-test'}},current={schemaVersion:1,goal:'接续原任务',status:'active',ownership:{state:'bound',target:{kind:'project',name:'子项',scope:'current'}},relatedTargets:[],executor:null,methods:[],files:[],taskRef:f.tp};
  bindCurrentWork({...options,current,ifMatch:'missing'});const before=readCurrentWork(options);assert.deepEqual(f.merge('merge-child',f.data).errors,[]);
  const after=readCurrentWork(options);assert.equal(after.etag,before.etag);assert.deepEqual(after.current,before.current);assert(!after.executionBlocked);assert(after.lifecycle.some(e=>e.code==='PROJECT_WORK_MERGED'));
- const actual=resolveExistingTarget(definitionContext(f.root),current.ownership.target);assert.equal(actual.name,'父项');assert.equal(actual.path,f.ppParent);assert.equal(after.execution.task.id,'t1');
+ const actual=resolveExistingTarget(definitionContext(f.root),current.ownership.target);assert.equal(actual.name,'父项');assert.equal(actual.path,f.ppParent);assert.equal(after.execution,null);
 });
-test('stale material and parent baselines, occupied codes, unsafe paths and active child claims reject without mutation',t=>{
+test('stale material and parent baselines, occupied codes, unsafe paths reject without mutation; retired claims do not block merging',t=>{
  const f=setup(t),request=structuredClone(f.data);writeFileSync(join(f.root,'项目/子项/新资料.txt'),'并发');assert.equal(f.merge('merge-child',request).errors[0].code,'PROJECT_MERGE_CONFLICT');
  assert.deepEqual(f.apply([f.change(f.tp,{status:'active'})]).errors,[]);
  const p=f.merge('merge-child',{...request,ifMatch:undefined},true);const current={...request,ifMatch:p.data.ifMatch};
  for(const directory of ['M2-已占用','../逃逸','M5-交付/下层']){const data={...current,milestones:[{id:'m1',directory},{id:'m2',directory:'M6-后续'}]};assert(f.merge('merge-child',data,true).errors.length);}
- const claim=taskExecution(f.root,{chatId:'another-chat',action:'acquire',taskRef:f.tp});assert(claim);assert.equal(f.merge('merge-child',current).errors[0].code,'PROJECT_EXECUTION_BUSY');assert(existsSync(join(f.root,f.pp)));assert(!existsSync(join(f.root,f.data.snapshotPath)));
+ const claim=taskExecution(f.root,{chatId:'another-chat',action:'acquire',taskRef:f.tp});assert(claim);assert.equal(claim.mode,'parallel');assert.deepEqual(f.merge('merge-child',current).errors,[]);assert(!existsSync(join(f.root,f.pp)));assert(existsSync(join(f.root,f.data.snapshotPath)));
 });
 test('parent edits between validation and writing reject without overwriting them',t=>{
  const f=setup(t),out=f.merge('merge-child',f.data,false,{beforeCheck:()=>writeFileSync(join(f.root,f.ppParent),Buffer.concat([readFileSync(join(f.root,f.ppParent)),Buffer.from('\n并发编辑\n')]))});assert.equal(out.errors[0].code,'PROJECT_MERGE_CONFLICT');assert(readFileSync(join(f.root,f.ppParent),'utf8').endsWith('并发编辑\n'));assert(existsSync(join(f.root,f.pp)));
 });
-test('parent dependencies relocate while another parent task and its execution claim stay byte-identical',t=>{
+test('parent dependencies relocate while another parent task stays byte-identical without chat ownership',t=>{
  const f=setup(t),mp='项目/父项/M3-并行/milestone.md',linked=dirname(mp)+'/T1-引用/task.md',busy=dirname(mp)+'/T2-并行/task.md',parent={id:'parent1',path:f.ppParent},stage={...defaultMetadata('milestone','parent_stage','并行'),status:'active',project:parent,next_action:'继续并行',criteria:[{id:'parent_stage_done',text:'完成并行结果'}],tasks:[{id:'linked_task',path:linked},{id:'busy_task',path:busy}]};
  const task=id=>({...defaultMetadata('task',id,id),project:parent,milestone:{id:stage.id,path:mp},owner:'测试',next_action:'继续任务',criteria:[{id:'done',text:'取得结果'}],commitment:'now'});
  let s=f.merge('read').data;assert.deepEqual(f.merge('apply',{operationId:'prepare-parent-references',ifMatch:s.etag,changes:[{path:f.ppParent,ifMatch:s.project.etag,metadata:{milestones:[{id:stage.id,path:mp}]}},{path:mp,ifMatch:'missing',metadata:stage,body:'# 保持原位\n'},{path:linked,ifMatch:'missing',metadata:{...task('linked_task'),depends_on:[{id:'m1',path:f.mp}]},body:'# 原引用正文\n'},{path:busy,ifMatch:'missing',metadata:{...task('busy_task'),status:'active'},body:'# 其他聊天正在执行\n'}]}).errors,[]);
  const before=readFileSync(join(f.root,busy)),claim=taskExecution(f.root,{chatId:'other-parent-chat',action:'acquire',taskRef:busy});
  const p=f.merge('merge-child',{...f.data,ifMatch:undefined},true);assert.deepEqual(p.errors,[]);assert.deepEqual(f.merge('merge-child',{...f.data,ifMatch:p.data.ifMatch}).errors,[]);
- s=f.merge('read').data;assert.equal(s.documents.find(d=>d.metadata.id==='linked_task').metadata.depends_on[0].path,'项目/父项/M5-交付/milestone.md');assert(readFileSync(join(f.root,busy)).equals(before));assert.equal(executionStatus(f.root,busy,'other-parent-chat').claim.token,claim.claim.token);
+ s=f.merge('read').data;assert.equal(s.documents.find(d=>d.metadata.id==='linked_task').metadata.depends_on[0].path,'项目/父项/M5-交付/milestone.md');assert(readFileSync(join(f.root,busy)).equals(before));assert.equal(executionStatus(f.root,busy,'other-parent-chat').claim,null);assert.equal(claim.mode,'parallel');
 });
 test('each interrupted publication boundary supports read-only recovery preview and exact rollback',async t=>{
  for(const phase of ['backed-up','material-written','document-written','validated','retired'])await t.test(phase,t=>{

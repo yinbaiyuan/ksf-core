@@ -26,3 +26,5 @@ export {conversationAnchor} from './controllers/run-projections.ts';
 export {afterOverlayCommit} from './controllers/overlay-commit.ts';
 
 export {FileOperationState} from './controllers/file-operation-state.ts';
+export {createCodexChatController} from './controllers/codex-chat-controller.ts';
+export type {CodexChatController,CodexChatControllerOptions,CodexChatClient,CodexChatRequest,CodexChatSubmission,CodexChatSnapshot,CodexChatEntry} from './controllers/codex-chat-controller.ts';

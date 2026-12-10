@@ -51,7 +51,7 @@ KSF 系统版本以 [manifest.yaml](../../manifest.yaml) 为准，随包 Node.js
 | `build` | 校验构建输入和各平台包，生成 manifest | 是，`build --json` | 原子替换 `.agents/core/manifest.yaml` |
 | `test` | 使用随包 Node 的内置测试运行器执行 JavaScript 测试 | 否 | 测试创建独立临时目录并在结束后清理 |
 | `eval check/run/read` | 显式的独立Agent自然语言项目、能力与资料采用评测，运行与判分分开 | 是 | check仅临时探针；run调用Codex并保存隔离材料与报告；read只读历史 |
-| `context capabilities` | 一次组织完整有效的协同、搭档发现描述 | 是 | 命令自身只读，不生成索引 |
+| `context capabilities` | 一次组织完整有效的助理、搭档发现描述 | 是 | 命令自身只读，不生成索引 |
 | `project list/read/write/remove/check` | 项目根卡与目录的基础管理 | 是 | write 创建或更新根卡；remove 删除整个项目目录；修改支持预览 |
 | `repository create/link/unlink/list/check` | 独立本地 Git 工程与项目关联 | 是 | create 初始化工程；link/unlink 只改根卡；修改支持预览 |
 | `instance init` | 校验 Core 来源、补齐用户种子、新建个人 main 并隔离推送目标 | 是 | 支持预览；不提交、推送或改 origin |
@@ -63,7 +63,7 @@ KSF 系统版本以 [manifest.yaml](../../manifest.yaml) 为准，随包 Node.js
 | `user-data list/read/write/remove/check` | 系统命名空间及四类对象持久数据；支持 --object / --objects | 是 | 写入用户专属目录；支持预览和 etag 冲突检查 |
 | `config list/read/check/write/reset/apply/export` | [统一配置中心](../configuration-center.md)：工作台与 CLI 共用领域规则 | 是 | 静态读取零初始化；写入需要版本，运行设置按需连接后台 |
 | `metadata read/write/remove/check` | 任意 Markdown 的 YAML frontmatter 管理 | 是，各操作支持 --json | write/remove 可能更新明确指定文件，支持 --dry-run |
-| `cooperation / partner / competency / data-package` | 各自提供 list/read/write/remove/check | 是 | 只写用户对象；首次修改系统对象派生完整目录；删除包含附件及基线；支持预览 |
+| `assistant / partner / competency / data-package` | 各自提供 list/read/write/remove/check | 是 | 只写用户对象；首次修改系统对象派生完整目录；删除包含附件及基线；支持预览 |
 
 `--json` 是上述指定命令的选项，不是全局选项。project、context、metadata 与四类对象的参数及统一结果协议见各自说明；现有其他命令保持原协议。当前不支持自定义 manifest 输出路径、测试过滤参数、自动递增版本或其他未列出的参数。多余参数、重复选项及未知命令会返回参数错误。
 
@@ -230,7 +230,7 @@ project、context、metadata 与四类对象的业务成功与失败 JSON 都进
 ## 四类能力对象
 
 ```sh
-.agents/ksf cooperation list --json
+.agents/ksf assistant list --json
 .agents/ksf partner read partner.ksf.ability-manager --part all --json
 .agents/ksf competency check competency.ksf.partner-design --json
 ```
@@ -239,7 +239,7 @@ project、context、metadata 与四类对象的业务成功与失败 JSON 都进
 
 read 可选 metadata/body/all，默认 all；不展开附属资源。write 只修改用户区，系统对象首次修改时派生完整承载目录和 .upstream/ 基线；user_revision 记录实际用户变更，派生版保留来源 version。remove 物理删除整个用户目录。发布前检查引用与并发，预览不发布变化。
 
-公共输入输出、错误、目录与文件影响见[对象命令公共规则](objects.md)，各类型入口见[命令索引](index.md)。对象管理不运行 Agent 或执行对象正文，程序契约检查不评价正文专业质量。基本功统一承载专业方法与具体执行操作，按需直接使用程序和资料。`context capabilities` 已组合有效协同与搭档摘要，供 Agent 新路由时一次取得。
+公共输入输出、错误、目录与文件影响见[对象命令公共规则](objects.md)，各类型入口见[命令索引](index.md)。对象管理不运行 Agent 或执行对象正文，程序契约检查不评价正文专业质量。基本功统一承载专业方法与具体执行操作，按需直接使用程序和资料。`context capabilities` 已组合有效助理与搭档摘要，供 Agent 新路由时一次取得。
 
 ## 能力上下文
 
@@ -248,9 +248,9 @@ read 可选 metadata/body/all，默认 all；不展开附属资源。write 只�
 .agents/ksf context capabilities --json
 ```
 
-一次组织全部有效 Cooperation、Partner 的名称、原始 description、ID、定义路径和固定入口标记，按两类分组。覆盖、归档及身份解析由对象服务处理；可用--source明确限定能力源，不改写摘要或展开正文。固定入口保留，ability-route 在下游匹配时排除。
+一次组织全部有效 Assistant、Partner 的名称、原始 description、ID、定义路径和固定入口标记，按两类分组。覆盖、归档及身份解析由对象服务处理；可用--source明确限定能力源，不改写摘要或展开正文。固定入口保留，ability-route 在下游匹配时排除。
 
-各组保留完整性及错误。部分失败返回退出码 1，仍需读取 stdout；缺口不能被当作“无匹配”。程序组织数据，明确指定、有效安排、适用项目预设优先，全局协同/搭档及通用 Agent 承接仍由 ability-route 判断；项目预设不改变全局发现集合。完整协议见 [context](context.md)。
+各组保留完整性及错误。部分失败返回退出码 1，仍需读取 stdout；缺口不能被当作“无匹配”。程序组织数据，明确指定、有效安排、适用项目预设优先，全局助理/搭档及通用 Agent 承接仍由 ability-route 判断；项目预设不改变全局发现集合。完整协议见 [context](context.md)。
 
 ## 输出和错误处理
 
@@ -323,7 +323,7 @@ read 可选 metadata/body/all，默认 all；不展开附属资源。write 只�
 | 四类对象专业正文契约与质量判断 | 公共对象契约及本地精确引用已实现；专业适用仍由 Agent 判断，质量需真实任务验证 |
 | 路由记录与逐轮声明 | route及task declare已实现；语义交接仍由Agent履责 |
 
-理解用户目标、判断协同适用性和澄清歧义属于 Agent 的判断职责。对象 CLI 已提供确定性列举与校验支持，不把程序检查成功等同于业务路由适用。
+理解用户目标、判断助理适用性和澄清歧义属于 Agent 的判断职责。对象 CLI 已提供确定性列举与校验支持，不把程序检查成功等同于业务路由适用。
 
 ## 后续维护方法
 

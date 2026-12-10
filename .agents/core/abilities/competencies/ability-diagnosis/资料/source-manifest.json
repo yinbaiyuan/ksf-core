@@ -139,37 +139,14 @@
   },
   "adaptation": {
     "objectId": "competency.ksf.ability-diagnosis",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "entry": "../competency.md",
     "contract": "../references/ksf-adaptation.md",
     "sourceEntry": "upstream/SKILL.md",
-    "preservedMetadata": [
-      "description"
-    ],
-    "versionFrom": "upstream/MANIFEST.json",
-    "addedMetadata": [
-      "id",
-      "version",
-      "status",
-      "references"
-    ],
-    "prependedBody": "> KSF 接入：本文件对应原仓库的 `SKILL.md`；原文资源路径以 [资料/upstream/](资料/upstream/) 为根目录，裸文件名位于其中的 `references/`。对象格式与运行接入见 [KSF 接入说明](references/ksf-adaptation.md)。\n\n",
-    "sourceBodyEdits": [
-      {
-        "from": "# Better Skill · Skill 工艺定版标准（技能医生）",
-        "to": "# 能力诊断",
-        "reason": "用户指定 KSF 显示名称"
-      }
-    ],
+    "source": "system",
     "sourceBodyPreservedVerbatim": false,
-    "resources": "Upstream resource paths resolve relative to 资料/upstream/; bare reference filenames resolve inside its references/ directory.",
-    "renamedMetadata": {
-      "name": {
-        "from": "better-skill",
-        "to": "能力诊断"
-      }
-    },
-    "sourceBodyPreservedExceptListedEdits": true,
-    "source": "system"
+    "sourceBodyPreservedExceptListedEdits": false,
+    "resources": "All 23 pinned upstream files remain byte-identical; KSF entry routes by question and separates structural, method and actual effect evidence.",
+    "KSFEntryDigest": "2e43b4b9e94cf91f9e5a15893cf47f1a7b95987ab797970613dcaffb173172b2"
   }
 }

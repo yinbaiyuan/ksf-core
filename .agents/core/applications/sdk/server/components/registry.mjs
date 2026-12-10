@@ -83,7 +83,8 @@ export async function registryFiles(root, contracts) {
       }
     }
     if (!/\.(?:[cm]?[jt]sx?|css)$/.test(file)) continue;
-    const specs = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*|@import\s*)['"]([^'"]+)['"]/g)].map(match => match[1]);
+    const specs = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*|@import\s*)['"]([^'"]+)['"]/g),
+      ...source.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]/g)].map(match => match[1]);
     for (const spec of specs) {
       if (spec.startsWith('@ksf/sdk/')) {const entry=publicEntry(pkg,spec);if(!entry)throw fail('COMPONENT_SOURCE_MISSING','组件引用的公共SDK入口不存在：'+spec);queue.push(entry.replace(/^\.\//,''));continue;}
       if (!spec.startsWith('.')) continue;

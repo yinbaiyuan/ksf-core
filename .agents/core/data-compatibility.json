@@ -286,8 +286,8 @@
       "recursive": false
     },
     {
-      "id": "cooperation-migration",
-      "root": ".agents/runtime-data/cooperation-migration",
+      "id": "assistant-migration",
+      "root": ".agents/runtime-data/assistant-migration",
       "pattern": "^state\\.json$",
       "versionField": "schemaVersion",
       "versions": [

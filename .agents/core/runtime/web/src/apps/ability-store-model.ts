@@ -1,5 +1,5 @@
-export type AbilityType='cooperation'|'partner'|'competency'|'data-package';
-export const abilityTypeNames:Record<string,string>={cooperation:'协同',partner:'搭档',competency:'基本功','data-package':'数据包'};
+export type AbilityType='assistant'|'partner'|'competency'|'data-package';
+export const abilityTypeNames:Record<string,string>={assistant:'助理',partner:'搭档',competency:'基本功','data-package':'数据包'};
 export interface AbilityVersion{id:string;name:string;description:string;status:string;version:string;digest:string;path?:string;explicit?:boolean;canRollback?:boolean;distribution?:{entry:boolean;owners:string[];members?:{id:string;name:string;type:AbilityType;version:string}[]}}
 export interface StoreAbility{withdrawalNotice?:string;key:string;id:string;type:AbilityType;sourceId:string;sourceName:string;available?:AbilityVersion;installed?:AbilityVersion;personal?:AbilityVersion|null;updateAvailable:boolean;dependencies:{id?:string;version?:string;source?:string;reference?:string;error?:{message:string}}[]}
 export interface AbilitySource{id:string;name:string;description?:string;path:string;location?:string;kind:'local'|'git'|'http';locked?:boolean;default?:boolean;enabled:boolean;valid:boolean;checkedAt?:string;error?:{message:string};refreshError?:{message:string}}

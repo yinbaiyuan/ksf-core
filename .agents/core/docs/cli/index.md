@@ -40,7 +40,7 @@
 | contribute | HEAD 已提交系统修改的审查与 Core PR | [contribute](contribute.md) |
 | commit-message | 提交信息格式检查与填写模板 | [commit-message](commit-message.md) |
 | pr-description | PR 标题、正文格式检查与模板 | [pr-description](pr-description.md) |
-| cooperation | 协同对象管理 | [cooperation](cooperation.md) |
+| assistant | 助理对象管理 | [assistant](assistant.md) |
 | partner | 搭档对象管理 | [partner](partner.md) |
 | competency | 基本功对象管理 | [competency](competency.md) |
 | data-package | 数据包对象管理 | [data-package](data-package.md) |
@@ -56,7 +56,7 @@ CLI 适配、对象服务、目录/契约/解析/发布模块分开。对象层�
 
 ## 后续能力
 
-`context entry` 按实例孵化状态返回固定 Core 工作要求；`context capabilities` 复用对象服务，一次提供完整有效的协同和搭档摘要。项目基础命令与 Codex 聊天任务归档已实现；知识管理命令尚未形成确定接口。
+`context entry` 按实例孵化状态返回固定 Core 工作要求；`context capabilities` 复用对象服务，一次提供完整有效的助理和搭档摘要。项目基础命令与 Codex 聊天任务归档已实现；知识管理命令尚未形成确定接口。
 
 ## 调用与维护
 

@@ -22,7 +22,7 @@ function fixture(t) {
   cpSync(join(repository,'.agents/core/abilities'),join(root,'.agents/core/abilities'),{recursive:true});
   cpSync(join(repository,'AGENTS.md'),join(root,'AGENTS.md'));
   writeFileSync(join(root,'.agents/core/manifest.yaml'),'version: 0.5.1\n');
-  for (const path of ['能力/协同','能力/搭档','能力/基本功','能力/数据包','知识/测试','项目/示例']) mkdirSync(join(root,path),{recursive:true});
+  for (const path of ['能力/助理','能力/搭档','能力/基本功','能力/数据包','知识/测试','项目/示例']) mkdirSync(join(root,path),{recursive:true});
   writeFileSync(join(root,'知识/knowledge.md'),'# 知识\n\n[测试](测试/原文.md)\n');
   writeFileSync(join(root,'知识/测试/原文.md'),'# 原文\n\n尚未验证的认识。\n[项目](../../项目/示例/project.md)\n');
   writeFileSync(join(root,'项目/示例/project.md'),'# 示例\n');
@@ -115,7 +115,7 @@ test('打包预览失效、固定入口与符号链接会明确阻止下载',t=>
   assert.throws(()=>api.previewAbilityPackage({...input,name:'invalid:name'}),{code:'INVALID_ARGUMENTS'});
   writeFileSync(join(root,item.directory,'later.txt'),'changed');assert.throws(()=>api.downloadAbilityPackage({...input,planDigest:p.planDigest}),{code:'ABILITY_PACKAGE_CHANGED'});
   assert.throws(()=>api.downloadAbilityPackage(input),{code:'INVALID_ARGUMENTS'});
-  assert.throws(()=>api.previewAbilityPackage({items:[{id:'partner.ksf.runtime',source:'system'}]}),{code:'OBJECT_PROTECTED'});
+  assert.throws(()=>api.previewAbilityPackage({items:[{id:'assistant.ksf.entry',source:'system'}]}),{code:'OBJECT_PROTECTED'});
   symlinkSync(join(root,'USER.md'),join(root,item.directory,'link'));assert.throws(()=>api.previewAbilityPackage(input));
 });
 

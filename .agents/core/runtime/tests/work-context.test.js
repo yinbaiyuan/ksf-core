@@ -15,7 +15,7 @@ function fixture(t) {
  enableChat({root:f.root,at:'2026-01-01T00:00:00Z'});
  const add=(id,refs=[],body=id,source='system')=>{const path=f.add(id,source);writeFileSync(path,'---\n'+JSON.stringify({id,name:id,description:'temporary method',version:'0.1.0',status:'active',references:refs,...(source==='user'?{user_revision:1}:{})})+'\n---\n'+body+'\n');return path;};
  add('competency.test.persona',['+/USER.md','+/BOT.md']);
- add('partner.ksf.runtime',['#competency.test.persona@0.1.0']);
+ add('assistant.ksf.entry',['#competency.test.persona@0.1.0']);
  add('competency.test.common');add('competency.test.a',['+competency.test.common@0.1.0']);add('competency.test.b',['+competency.test.common@0.1.0']);
  writeFileSync(join(f.root,'USER.md'),'\ufeff# User\r\nUSER_FULL_CANARY\r\n');writeFileSync(join(f.root,'BOT.md'),'# Bot\nBOT_FULL_CANARY\n');
  const current=()=>({schemaVersion:1,goal:'work A',status:'active',ownership:{state:'none'},executor:{ref:'competency.test.a@0.1.0',source:'system'},methods:[],files:[],taskRef:null});
@@ -169,13 +169,13 @@ test('old taskRef resolves numbered task after migration without rewriting anoth
  const packet=f.get();assert(packet.complete);assert(packet.active.some(x=>x.path?.includes('/B1-执行/task.md')));assert.equal(readCurrentWork(f.o).etag,before.etag);assert.equal(readCurrentWork(f.o).current.taskRef,tp);f.accept(packet);assert(f.get().complete);
 });
 
-test('execution ownership is separate from binding and clears only the same chat on pause or exit',async t=>{
+test('multiple chat bindings to one task remain independent without execution ownership',async t=>{
  const {defaultMetadata}=await import('../src/projects/governance/model.js'),{projectGovernance}=await import('../src/services/project-governance.js');const f=fixture(t);f.addProject('demo');const pp='项目/demo/project.md',mp='项目/demo/M1-交付/milestone.md',tp='项目/demo/M1-交付/B1-执行/task.md';
  const p={...defaultMetadata('project','p1','demo'),status:'active',criteria:[{id:'p',text:'取得结果'}],milestones:[{id:'m1',path:mp}]},m={...defaultMetadata('milestone','m1','交付'),status:'active',criteria:[{id:'m',text:'阶段结果'}],task_stages:[{code:'B',name:'执行',purpose:'取得结果',exit_criteria:'可核验'}],project:{id:'p1',path:pp},tasks:[{id:'t1',path:tp}]},task={...defaultMetadata('task','t1','执行'),task_code:'B1',status:'active',owner:'Agent',next_action:'实际执行',criteria:[{id:'t',text:'取得结果'}],commitment:'now',project:{id:'p1',path:pp},milestone:{id:'m1',path:mp}};
  const initial=projectGovernance({root:f.root,name:'demo'}).data;assert.deepEqual(projectGovernance({root:f.root,name:'demo',operation:'apply',data:{operationId:'claim-context-seed',ifMatch:initial.etag,changes:[[pp,p],[mp,m],[tp,task]].map(([path,metadata])=>({path,ifMatch:path===pp?initial.project.etag:'missing',metadata,body:'# 原件'}))}}).errors,[]);
- f.bind({...f.current(),taskRef:tp});assert.equal(readCurrentWork(f.o).execution.claim,null);
- const a=executeCurrentTask({...f.o,input:{action:'acquire'}});assert(a.claim.owned);
- const second={...f.o,identity:{host:'codex',sessionId:randomUUID()}};bindCurrentWork({...second,current:readCurrentWork(f.o).current,ifMatch:readCurrentWork(second).etag});assert(readCurrentWork(second).executionBlocked);assert(currentWorkContext(second).complete);assert.throws(()=>executeCurrentTask({...second,input:{action:'acquire'}}),{code:'PROJECT_EXECUTION_BUSY'});
- f.bind({...readCurrentWork(f.o).current,status:'paused'});assert.equal(readCurrentWork(second).execution.claim,null);const b=executeCurrentTask({...second,input:{action:'acquire'}});assert(b.claim.owned);f.bind(null);assert.equal(readCurrentWork(second).execution.claim.token,b.claim.token);
+ f.bind({...f.current(),taskRef:tp});assert.equal(readCurrentWork(f.o).execution,null);
+ const a=executeCurrentTask({...f.o,input:{action:'acquire'}});assert.equal(a.mode,'parallel');assert.equal(a.claim,null);
+ const second={...f.o,identity:{host:'codex',sessionId:randomUUID()}};bindCurrentWork({...second,current:readCurrentWork(f.o).current,ifMatch:readCurrentWork(second).etag});assert(!readCurrentWork(second).executionBlocked);assert(currentWorkContext(second).complete);assert.equal(executeCurrentTask({...second,input:{action:'acquire'}}).mode,'parallel');
+ f.bind({...readCurrentWork(f.o).current,status:'paused'});assert.equal(readCurrentWork(second).execution,null);const b=executeCurrentTask({...second,input:{action:'acquire'}});assert.equal(b.mode,'parallel');f.bind(null);assert.equal(readCurrentWork(second).execution,null);
  bindCurrentWork({...second,current:null,ifMatch:readCurrentWork(second).etag});assert.equal(projectGovernance({root:f.root,name:'demo'}).data.executionClaims.t1,undefined);
 });

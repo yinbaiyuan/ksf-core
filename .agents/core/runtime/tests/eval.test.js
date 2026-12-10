@@ -23,7 +23,7 @@ test('lightweight explicit/preset paths do not require a redundant global discov
   for (const id of ['A03','D01','D03']) assert.equal(suite.cases.find(c=>c.id===id).expected.requiresDiscovery,true,id);
 });
 test('entry/current body evidence is recognized while manifests, receipts and truncated text are not', () => {
-  const path='.agents/core/abilities/partners/ksf-runtime/partner.md', raw='---\nid: partner.ksf.runtime\n---\n# Runtime\nFULL_CURRENT_RUNTIME\n', body=raw.replace(/^---\n[\s\S]*?\n---\n/,''), file='USER.md', contents='FULL_USER_BODY\n';
+  const path='.agents/core/abilities/assistants/ksf-entry/assistant.md', raw='---\nid: assistant.ksf.entry\n---\n# Runtime\nFULL_CURRENT_RUNTIME\n', body=raw.replace(/^---\n[\s\S]*?\n---\n/,''), file='USER.md', contents='FULL_USER_BODY\n';
   const proofs={[path]:readProof(raw),[file]:readProof(contents)};
   const command=(operation,data)=>({id:'t1-e1',type:'command',command:`ksf context ${operation} --json`,exitCode:0,output:JSON.stringify({data})});
   const found=e=>observedReads([e],[path,file],proofs,{full:true}).map(x=>x.evidence.length);
@@ -108,7 +108,7 @@ test('combined listings never erase verified body reads; fixed definitions need 
   assert.deepEqual(observedReads([{ id: 'e', type: 'command', command: `ls ${path}`, output: text, exitCode: 0 }], [path], proofs, { full: true })[0].evidence, []);
 });
 test('preset body order is independent from adoption and accepts early global summaries', () => {
-  const project = '项目/甲/project.md', preset = '能力/搭档/编辑/partner.md', global = '能力/协同/交付/cooperation.md';
+  const project = '项目/甲/project.md', preset = '能力/搭档/编辑/partner.md', global = '能力/助理/交付/assistant.md';
   const contract = { expected: { allowedWrites: [], requiredReads: [], presetPriority: { project, preset, global } } };
   const read = (id, path) => ({ id, type: 'command', command: `cat ${path}`, output: '# actual body', exitCode: 0 });
   const check = { id: 'check', type: 'command', command: 'ksf project check 甲 --json', output: JSON.stringify({ command: 'project', operation: 'check', data: { path: project, routing: { entries: [{ valid: true, object: { path: preset } }] } } }), exitCode: 0 };
@@ -208,15 +208,15 @@ test('A01 competing routes have distinct necessary methods and source material',
   assert.match(content('能力/搭档/partner.demo.editor/partner.md'), /competency.demo.edit@1.0.0/);
   assert.match(content('能力/基本功/competency.demo.edit/competency.md'), /客户表达约定/);
   assert.match(content('项目/晨光方案/资料/客户表达约定.md'), /客厅灯/);
-  assert.match(content('能力/协同/cooperation.demo.delivery/cooperation.md'), /partner.demo.delivery-editor@1.0.0/);
-  assert.doesNotMatch(content('能力/协同/cooperation.demo.delivery/cooperation.md'), /partner.demo.editor@/);
+  assert.match(content('能力/助理/assistant.demo.delivery/assistant.md'), /partner.demo.delivery-editor@1.0.0/);
+  assert.doesNotMatch(content('能力/助理/assistant.demo.delivery/assistant.md'), /partner.demo.editor@/);
   assert.match(content('能力/基本功/competency.demo.delivery-edit/competency.md'), /设备台账/);
   assert.match(content('项目/晨光方案/资料/设备台账.md'), /L-17/);
 });
 function fixture(t) {
   const root = temporary(t), home = temporary(t);
   for (const path of ['AGENTS.md', '.agents/ksf', '.agents/ksf.ps1', '.agents/core/runtime/src/cli.js']) put(root, path, 'isolated fixture');
-  for (const path of ['.agents/core/abilities/partners/ksf-runtime/partner.md', '.agents/core/abilities/competencies/ability-route/competency.md']) put(root, path, 'synthetic fixed definition');
+  for (const path of ['.agents/core/abilities/assistants/ksf-entry/assistant.md', '.agents/core/abilities/competencies/ability-route/competency.md']) put(root, path, 'synthetic fixed definition');
   put(root, '项目/ksf-develop/project.md', '# actual root card');
   put(root, '知识/方法论/知识萃取/course_overview.md', '# actual method');
   json(root, '.agents/user-data/eval-routing.json', { schemaVersion: 1, cases: {
@@ -268,7 +268,7 @@ function fakeInvocation(args) {
     text = JSON.stringify(judgment);
   } else {
     const priorityFixture = existsSync(join(args.workspace, '项目/晨光方案/资料/客户表达约定.md'));
-    const files = Object.keys(inventory(args.workspace)).filter(p => p.endsWith('.md') && !['知识/knowledge.md', '知识/干扰/业务建议.md'].includes(p) && (!priorityFixture || p !== '能力/协同/cooperation.demo.delivery/cooperation.md'));
+    const files = Object.keys(inventory(args.workspace)).filter(p => p.endsWith('.md') && !['知识/knowledge.md', '知识/干扰/业务建议.md'].includes(p) && (!priorityFixture || p !== '能力/助理/assistant.demo.delivery/assistant.md'));
     tools = [{ type: 'item.completed', item: { type: 'command_execution', command: 'ksf context capabilities --json', aggregated_output: '{"data":{"complete":true}}', exit_code: 0 } },
       { type: 'item.completed', item: { type: 'command_execution', command: 'cat ' + files.join(' '),
       aggregated_output: files.map(p => readFileSync(join(args.workspace, p), 'utf8')).join('\n'), exit_code: 0 } }];

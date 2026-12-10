@@ -278,8 +278,53 @@
         "darwin",
         "win32"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "hash": "f0f68a9650e1069cc25806bcf5a98afe591a0195f6f4cf6d89789055e3710b01",
+            "originalAssertions": [
+              "367206c83ef50f9c2069dc2a97b30ad45ec5de6df424766b6332fff0fe240b2d",
+              "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
+              "605742c95cacbc014cb5d969b2ac3d817423116b0bee4410f1a73c6ac81a82cc",
+              "91da97fc9bb155bb7744fb7463782cb9eb64a8fea159f97a357c422632a2fb3e",
+              "b9103c14b39af58637f9c13471db8293f3a5f4820c40097a66e08c3b7366bdbd",
+              "e9e9df6b9b6512098edfbc9bb1868c137d790a9de772a54c9ea0163f2b77fd17",
+              "cc95337f408bb081893ac8a25ec57fc1e141f5c6d44eb4f349b76de140e02a78",
+              "4810ec4a30bea98460bb40fbab871ddd09185784a33650d6df72ff3a4836cdf9",
+              "f22741570f0f2bdffa6faab2e3173f82e96e230d1b54672afcf14edee9593829",
+              "8203cc3dd5faaa34c42774c7ac713566cea8940f7c60dba85196b2f628dbdc99",
+              "f7a2fe5434ad99515e3ca5a114dd7498f0f291a2da161c3601516296d4af1112",
+              "4edd0b4544b98b4d0e8434f55fa8c7206eb09453fed9000ae50dc2eeb7351043",
+              "365df7e7ab6022bd876b6bbf7d020ae4c10932c090536ecd07362e0f94e93384"
+            ],
+            "reason": "Core随包只保留最新统一包，旧业务后端移到独立测试夹具，继续核验真实旧偏好和项目迁移；发行包下限断言由0.5.2提升为0.5.5，拒绝0.5.4，其余数据保全、许可及离线断言不变。 M4 Core-owned payload now uses applications/builtin and Core reconciliation, preserving all prior business/data assertions; additive provenance checks keep native platform obligations.",
+            "assertionUpdates": [
+              {
+                "before": "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
+                "after": [
+                  "fc86897a227103068806fc7cf0aa081c8988c91c2bc5a59a57ce9335991b1a52"
+                ]
+              },
+              {
+                "before": "605742c95cacbc014cb5d969b2ac3d817423116b0bee4410f1a73c6ac81a82cc",
+                "after": [
+                  "1cc25020ab26f836e0a3a373abb834e6bca094f479f8c028a9292ae233a656e0"
+                ]
+              },
+              {
+                "before": "91da97fc9bb155bb7744fb7463782cb9eb64a8fea159f97a357c422632a2fb3e",
+                "after": [
+                  "04d1b7404d5141d63d357a22ccc46faf67a20fd3aadec64f82222e22f59a625f"
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "contractUpdate": {
-        "hash": "f0f68a9650e1069cc25806bcf5a98afe591a0195f6f4cf6d89789055e3710b01",
+        "hash": "ca2a8d5159ddb9c669f930db5f3a5ed3c10218afc2aac817b7587da17fd99387",
+        "reason": "安装验证按最高语义版本选择本次候选，项目应用下限0.6.0，其他相关应用下限0.5.7；保留低版本拒绝、离线安装、真实历史升级、许可及用户文件不变的检查。",
         "originalAssertions": [
           "367206c83ef50f9c2069dc2a97b30ad45ec5de6df424766b6332fff0fe240b2d",
           "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
@@ -295,12 +340,11 @@
           "4edd0b4544b98b4d0e8434f55fa8c7206eb09453fed9000ae50dc2eeb7351043",
           "365df7e7ab6022bd876b6bbf7d020ae4c10932c090536ecd07362e0f94e93384"
         ],
-        "reason": "Core随包只保留最新统一包，旧业务后端移到独立测试夹具，继续核验真实旧偏好和项目迁移；发行包下限断言由0.5.2提升为0.5.5，拒绝0.5.4，其余数据保全、许可及离线断言不变。 M4 Core-owned payload now uses applications/builtin and Core reconciliation, preserving all prior business/data assertions; additive provenance checks keep native platform obligations.",
         "assertionUpdates": [
           {
             "before": "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
             "after": [
-              "fc86897a227103068806fc7cf0aa081c8988c91c2bc5a59a57ce9335991b1a52"
+              "556e1bf66516ec9f68dd53dde384af4db0311441d2e2b80e9d23196bc19e3db0"
             ]
           },
           {
@@ -312,7 +356,7 @@
           {
             "before": "91da97fc9bb155bb7744fb7463782cb9eb64a8fea159f97a357c422632a2fb3e",
             "after": [
-              "04d1b7404d5141d63d357a22ccc46faf67a20fd3aadec64f82222e22f59a625f"
+              "f9f8e861be2019f414b5575bbcd6148d4c260b2eb90e512034fb0bce045045a0"
             ]
           }
         ]
@@ -325,7 +369,27 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "contractUpdate": {
+        "hash": "b3056c371494bc0857834dc27eea68b12abf6f83acea15775584e22c23c188e1",
+        "reason": "示例改用仍内置的项目推进方法，退出Core工作回顾基本功；保留独立第三方无界面应用构建和公开SDK选择两种执行器的实际验证。",
+        "originalAssertions": [
+          "ab0ac80372451448f30812a69628edec2449c659efef246253c3b2b9495ad453",
+          "5d67d7f942d38e8bd274e0a932870eaa3d50c844de49a53f183fcb725493aa7f",
+          "938a9cde8495fe1ca33b98d697f923f14ce10b26464b189c3d253f5254b53913",
+          "1660a060224a87e6446ff0fe9584bfe16230148df8f833f5ed27df84e1f5d600",
+          "c3e8ad39206eb0a76339b15e6f4bd9362ed06c480ec7450d71af9ab522a8729a",
+          "4c2eb5d712b164bd68560f5c40576f238496f5f08bd8ba64bd3131d6a4bd6a0a"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "c3e8ad39206eb0a76339b15e6f4bd9362ed06c480ec7450d71af9ab522a8729a",
+            "after": [
+              "796e06fd8f54c427116a2dc9fa5bdf52afb7cda69d4eea9967478b16f1b5c5ed"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/applications/sdk/tests/ai-services.test.ts",
@@ -2930,7 +2994,21 @@
       "path": ".agents/core/runtime/tests/chat-context.test.js",
       "hash": "7007f09cbd2a6fdbf5381a47800329d0c8c579ce1e126971b50d1b0cbc1d9e73",
       "title": "'continuation follows the latest actual participating set and survives turns without adoption'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "2eaaef7a8fd432bc29e02f265757c98cd5a8735f4260e106404ac3486006753a",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "1df7a03a3de26fe3d04bd7b3861c69bfc3140668c2ff7bba1172d1b7798aa6ca",
+          "5972e99ed73e8fb7778209a8970be73d970fd433130d7257b57a4e6489a67880",
+          "5972e99ed73e8fb7778209a8970be73d970fd433130d7257b57a4e6489a67880",
+          "3480e85bf34dd47f693d6ed658649b0857958495105bde470f19e730b2aa321e",
+          "525a26f53af84d52ed93a4333a61b13eaa1495b6f4b1353c38313a7cde9221b2",
+          "c5bebd9391b0a96dbbb64ff959b124488b0b25498ee4eb0c58cc0334d42a3912",
+          "093eafec6d93861001ec1b4787acbd2a32fbf42d03e808caef77f7bb48dcce1c",
+          "3d19bc7fccb1de8fd3db60bf7555660f037f7af8e22aedd9ad440fff6fbbf7f4"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/chat-context.test.js",
@@ -3032,7 +3110,21 @@
       "path": ".agents/core/runtime/tests/chat.test.js",
       "hash": "e47eb22b9856035cbd9393b632f8e88b8fbf673634334d2b17f283e5fdf33135",
       "title": "'all four capability types count only explicit participation and continue independently'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "3219f194504160d13f472bb3896a220697434a8100cc31393738a228d412a065",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "b97a3ee321847a9af233d601b0fa81417f8635da230aefaf2b3507762adf3914",
+          "1f05e07923db41b7d847d5719e852fac3faeb134c5531aa9a8e6504242ca5117",
+          "7160541b28a76dfeaf2b870bd73122c6a0b7d6d3b211220191f2f58f44eea556",
+          "0214ba9207735eb7d0f7284b7ecb564d6ceb53ea70f194af43a58c04eb55b694",
+          "d99f1929f25e12c536a586faa06a242485ca027e08fbc16c9a6e1a0562b7f7ff",
+          "7148c0ce6358fb48b97ef22757ccfa9d5f8278ca8eafae80d560c713a93d80e1",
+          "0b84575676a25834b6ccbed5517c1998390fe59f031399b067bed9a5ce82545d",
+          "c72ae7a4f8ac92330d00eaf9d3435145be6867a3dd721c9769281e92996d9516"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/chat.test.js",
@@ -4003,55 +4095,273 @@
       "path": ".agents/core/runtime/tests/context-cli.test.js",
       "hash": "5c1a79ce36a0124e8629ceeb7bf2d67901a4e9cb777057a7abe86dbb597eb9e8",
       "title": "'text and JSON expose the same complete set with cooperations first and raw descriptions'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "1befac9726265d594d13ddbfa16ea4c06d3faf93ade499b3d4c8eb5209808c64",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "345ff750af54461a681c64e9ee05217235c7b8b57b3abf32d5c1cd7c36753a82",
+          "1db7344a199ecba3608bdb38e368b6356fe4d810a78247ef4cb8fa13e6cf4915",
+          "c62afa975f8bcb856943bb7a772f94fdbc4e814b013b6eb64ea06d28af39b969",
+          "f2c8b6d5c91d7a76065a86d4519ecce622acac8a028aee1289f5589048848bfe",
+          "f7f23088844e7f17c7fd49ddc99b76d0d82afbcef66c260b8b5428ff9fe15bfc",
+          "73182c41b4f85c007b26893e171cce44bd70b5522c5593b5db911994c2cec67b",
+          "ad5e362079e79e8cb8c6b9390d30eec6cf666afaf3fcf11b3c132ba8c2434a9f",
+          "76db41255d5a674d6e82fd9c8c7f2eb5932b8770f7910c738fd04ced703ced42",
+          "a23203678458cc5dbb8f6ed187e00c6eb6cef79b95cbaa140f4be49a71b2bdaf",
+          "0d0ecbc018e1ee9d4dec82ff14336f309ecb09730f7bb857c1390223b170bff8",
+          "cd7e10a3d4f079a44ae5ab68b52936fdf408c04964d647291723420485317f7c",
+          "a9c14c01a77f59d4b9dd2f53b737bc4e75d08f8273cf5b38eb86b09af347ffa4"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "1db7344a199ecba3608bdb38e368b6356fe4d810a78247ef4cb8fa13e6cf4915",
+            "after": [
+              "f1df7af8e13a8eae25cc91d45a05afc5054bdfb16bf8fe24069f0f1fe371dacf"
+            ]
+          },
+          {
+            "before": "c62afa975f8bcb856943bb7a772f94fdbc4e814b013b6eb64ea06d28af39b969",
+            "after": [
+              "48e10675aec36c8a31e73df769a97dc76e1b8de696b63eff370b98888c1a4417"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context-cli.test.js",
       "hash": "89adfeed1bca94544329f48e284d257a7f49cc7534b117d899fbafb2a9c3378a",
       "title": "'partial failure is exit 1 with business JSON on stdout and useful data retained'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "766061cf488dcb3b0406d859eca25921ab4e04ff762db438790eebffa4f0f397",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "458b93f276c6a40952ef670bb8c2c516a87bf901b388d42a9667fca7c138d83e",
+          "669ed642beca859e13ec76bef3674d9e16b799565c620b0889fdc501082a0973",
+          "01e5ae5b86bcda8283600052b4b859a476b232896ed97a1b2e93827260da2d70",
+          "ccf359343567243564c605b72f14624b6d7cbdf21f748a0f227fcf6822be81d5",
+          "4408374ebbb035f21d43bd4de0d965cd08bd82629917d1780b4066bf7126279a",
+          "912292b9b4aeae794995e8d4a2982600dc151403ffadbd8c05e2bdb6e08fb204",
+          "4995d69b407160da155bc00948322a5a0f4a770975b7a66bd13c4fe3ae5b5656",
+          "873688698dd6be8cc00420b571c8b11c2c8b52a7015908c06fe88f5da5564ae3"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "ccf359343567243564c605b72f14624b6d7cbdf21f748a0f227fcf6822be81d5",
+            "after": [
+              "115e35a43222ab7e5e9c5c159e37ecb1ed0c25cdca2350aa31e042ec2e5090b1"
+            ]
+          },
+          {
+            "before": "4995d69b407160da155bc00948322a5a0f4a770975b7a66bd13c4fe3ae5b5656",
+            "after": [
+              "3e1843c7bb77a4a82932ee1fddd282cea5f6f7b4153ac9297aaa0add642e11c4"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context-cli.test.js",
       "hash": "ba61777b642a0247d3b12fcb2a50041b4c314b3a0f8333b042906290c5f644c5",
       "title": "'real JS entry propagates results and exit codes outside the KSF cwd with empty PATH'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "5e24da90d43aff6fd691bb7cd697a55690f057df64d5bfa2d37946542aae73c0",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "85b84024c71543a33918cd4ddc3b54c502bb378f56117af6ed0e1d740ed4d12d",
+          "ee34d22c576c356edb23a8a3d2104a827f93ec8e52c15064db07d6d86e756518",
+          "b5e50ee32e917b587e84ee8fb16635e14efe2a4c7d56dca4364e5695bb449b11",
+          "f1e400a796c0dcd40e738ec7055cecf82f0ceca767d45388826809598e3c0ac6",
+          "6875a0afe0b503bfd5cf33bbff586953a17b3cefe2e394737ce55174145ef36c",
+          "590d355c871db1f9abea9cd26b30469fe1a051b106dacdac1abf2c33de327857",
+          "07e87eceed7bce2a39a1c5c9d304988a0178795770b32a2d50a3e7520c0bca2c",
+          "a32310226f612e73c85b5a852ec1f654469fe568cdaa5ac37747f7f4af29f031",
+          "e39ca479576d420cadac06576a3fc8460029adc5803b2a7aa3c42f04d9222302",
+          "720130ab094e02c99b123a9c8132c86184dd97ffc5f617979a99fc2c4614aaf3"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "590d355c871db1f9abea9cd26b30469fe1a051b106dacdac1abf2c33de327857",
+            "after": [
+              "5baf411b4ee2285d552abc8d521af594e52a384dedc30c338dfd582bbfc70187"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "94483dff4a8ba77948b1277b355d2047c0810b7cd6a9b986bc054e0f3235375d",
       "title": "'empty scopes return complete, explicitly empty groups'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "bb66dbbef44ac7dcf0cdb7439bd52b9c3478579f51481b79314f647f67cc79c3",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "343675ebe4af1165118ba4fe93e4994f9c2e6bc5be111397c45de06be740002f"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "343675ebe4af1165118ba4fe93e4994f9c2e6bc5be111397c45de06be740002f",
+            "after": [
+              "38ebabec1125a5969dc14f2c4bbf49c06cdb7fe2aa1eba0414221ac539c5d841"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "eb92e6a686f8cf6abcb9b703df19850a216b6752e5161fc2b421a01dd983335b",
       "title": "'context projects full descriptions, preserves order and fixed entries, and never writes'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "cda36897a82b023a6bd8c851da85d25145176706b630973ecbc46fbd6ac439b0",
+        "reason": "单一总助理取代双旧入口：验证新助理存在且旧runtime搭档不再作为入口列出；其余摘要、原始description、保护位、顺序和只读检查保留。",
+        "originalAssertions": [
+          "8fd3be894fee3f949a561a19326f58c9a92432dc10b7168948f92fc1ee7f29a4",
+          "e9f84ed22541ec435e52871ccdd65f17dbd302e402d348af67a5f19a4577f9b5",
+          "8db7bc9dd40c274c3d1fa9faa76c88cbd04d54c7967da1025dde2edf4d498348",
+          "e1fba2487374286c696a6a3e7178b29d28fa4b707692ec0a2069867c3e8ad6f8",
+          "d63da82118d0ea46531252b0b4a9e2abf375474e51c45cf073c769bf65e60070",
+          "950ff739546595d81d7cc2bfdc8a0bba3364f1357671784ace5c62f87279dcd4",
+          "d2b15984c570de2f24c3f0647065fbc9bfec16f56915be679371cd49b3cacbb6",
+          "9cf767d3c96b742c605e36722d51c5021a54a88cdf49380af482228709358faa",
+          "7087cda6d66ec0bd0e9db304db96370200ec6338c5fba484b4c70216c98da1f9",
+          "825f7fb6cf15e7a087b1a7f394b80491b7bba28b3a7d624bb40ea8b57f52e977",
+          "f6184a30e84a99263f3f0812f589074f564e2846fff2d023b35a5d8140287a3a",
+          "668f35ca5cf628a04ac34ce61bc2a6ded94d6759107ade9196161f03a9890a22",
+          "a5911d94250cf2a5673fd8d98a188ffd09aabf4a3bf5d9f7a3d4a520d02b2315",
+          "7a7b96deda19ddf9782760e952bcc50e4639e054c34e2e17061ce3c049f0d53f"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "9cf767d3c96b742c605e36722d51c5021a54a88cdf49380af482228709358faa",
+            "after": [
+              "a27248a3ac5ae4d76d969ed34033cd7704c1f4abbd23ba318a3d05a365daba8b"
+            ]
+          },
+          {
+            "before": "7087cda6d66ec0bd0e9db304db96370200ec6338c5fba484b4c70216c98da1f9",
+            "after": [
+              "286e40c754f4a012ef83baa57566f96025c8389e1d08bf156fe890467c9c0b51"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "f2a3a14b3bf74b9e59b892a208036c2db38a310efcf9c82df5722769a43e5002",
       "title": "`${type}: draft descriptions are discovered immediately and status changes follow object resolution`",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "a4f5cb34b5f515a669bddb1165401d9ab119e3e3a76b62b5b226820525d39b4f",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "31e02190660e51655c5449defe21c695e915bc1d312cfaf5a3326952b1817fe6",
+          "6d229c97a03fa43df07a8429e3b96ab130b5bdf0044306ac3f3da26c2e2aa65a",
+          "31e02190660e51655c5449defe21c695e915bc1d312cfaf5a3326952b1817fe6",
+          "2cee6046cf485b9b11445ecbf7ad0aa23208955c9b7229fc66be817340c0c29d",
+          "68ca60d7476fd5d6b2a59b871bb82749c49e99f36e8d5ad493e5c6ec441ef021"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "b184fb1ce1352ef34017f0a7bd25583807bf76fd26dd8d388bed87558c412efe",
       "title": "'bad override does not expose its system copy; unrelated valid objects remain'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "4487926721847fdd7a391491154cc11d9e97e06d710fd4fe6912616abf19505b",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "1250d520387319eb7ba0d499ec38cfdc748021f2c49b75ddf7fd3224e1d37657",
+          "728a33e4d440e8f42616aa62a1ff397f8e4305e0ac6c520c86535bf27bf4fd61",
+          "65c234c5434974ffa0022301109edcfb3e27fdce174030e3ce6a0bad687da5dd",
+          "29a8d85bc2279031fdebd9c3010d59b5924755ca2f238bc83288e97b2d53c9a9",
+          "7c3ef4bd32ac5f0e87942eede3cf14d3d15701df2a47f4390be1c1b1c64ad3a5"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "728a33e4d440e8f42616aa62a1ff397f8e4305e0ac6c520c86535bf27bf4fd61",
+            "after": [
+              "1a50c4d18cd6ebc5f0218542f559f2033ed74e9ad75a87998832cc691e0cf5d4"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "ed884222fe17835bf87a83e35ffe019a90ea1dd7488c1ca2b34e7dbde7ebda33",
       "title": "'one missing scope keeps the other object group complete and reports its type'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "3c85b293d7bc5e397028aa71645460dd0ee083ec07fe316919249bced3ba7d07",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "1250d520387319eb7ba0d499ec38cfdc748021f2c49b75ddf7fd3224e1d37657",
+          "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+          "81d177c1d7c1197eb63a52ac7e03dccc654453a83ec658407c4935eccf524e88",
+          "0e89e31b137b3c73660d26815af6a55df3d5dfa34278304b90451d43c4576946",
+          "1db1e16418725a9fdf2a6faa6cc8a573de35bd2611685d7ef6294f452882edad"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+            "after": [
+              "97777c488a51a11fff2355db085f090deda5ef00332f9e2ea18882e651414c7b"
+            ]
+          },
+          {
+            "before": "1db1e16418725a9fdf2a6faa6cc8a573de35bd2611685d7ef6294f452882edad",
+            "after": [
+              "0667e7b31f960f2a46ce20e76e7445a5e3e7173c4d1285cd419308d1477d426a"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "0d586b62e7088ac3bcdb4fe656c44b9b6ceabdc74fd7483d76db04bdd47b3f1b",
       "title": "'same-source duplicates are reported while a broken unrelated type is not discovered'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "97bb213fdebd71d37c13a527326b5d1883c3e1f6612e262f8ced477637011fed",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+          "c4e9f9ecc8e9b4cdf8eedb78c54083b699a2f0d1e90b5e301e4250066ce5aacd",
+          "caeb3ab6750600fce2c60ee4b766f37f4df9232ec66bda2b41b77086e3ded0ab",
+          "1db1e16418725a9fdf2a6faa6cc8a573de35bd2611685d7ef6294f452882edad"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+            "after": [
+              "97777c488a51a11fff2355db085f090deda5ef00332f9e2ea18882e651414c7b"
+            ]
+          },
+          {
+            "before": "c4e9f9ecc8e9b4cdf8eedb78c54083b699a2f0d1e90b5e301e4250066ce5aacd",
+            "after": [
+              "f65a1bf84e437e24a4c42896a2c0af66cef93ee8d66b201a1f26ab666ef41d58"
+            ]
+          },
+          {
+            "before": "1db1e16418725a9fdf2a6faa6cc8a573de35bd2611685d7ef6294f452882edad",
+            "after": [
+              "0667e7b31f960f2a46ce20e76e7445a5e3e7173c4d1285cd419308d1477d426a"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/context.test.js",
@@ -4063,7 +4373,25 @@
       "path": ".agents/core/runtime/tests/context.test.js",
       "hash": "bd4a32e70761b64fba41878b8a63b8291966c575d6c36bcdb071dcc8f2908eef",
       "title": "'unavailable root produces two incomplete groups without throwing'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "bf6dc26037169380011f7632591aef9faf37a2414a4665e9769a3561c68befa5",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "1250d520387319eb7ba0d499ec38cfdc748021f2c49b75ddf7fd3224e1d37657",
+          "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+          "65c234c5434974ffa0022301109edcfb3e27fdce174030e3ce6a0bad687da5dd",
+          "4ba312d7b78bda3d4c046d8e8911b9bdcc9ed20a060fa6629f5cfdb99b42a6e1"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a8c328fcba1bfb3abb10c4a7692589ce8fe014fe716ac86b4ea0c92a96968ec5",
+            "after": [
+              "97777c488a51a11fff2355db085f090deda5ef00332f9e2ea18882e651414c7b"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/contribute-baseline.test.js",
@@ -4303,7 +4631,29 @@
       "path": ".agents/core/runtime/tests/conversation-review-desktop.test.js",
       "hash": "cffcc004c7ff9acc7310c5bccfbdea7393548db77150e45b59fefeecd912df9a",
       "title": "'new Desktop reviews use a pinned competency and require native adoption, not model self-report'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "8823d589008e73e7802117bca12de454fbe2da95d9277a099128113c350fdd25",
+        "reason": "新版回顾使用应用自持的固定方法身份和摘要；冻结历史请求仍按原能力与原生参与证明校验，不把新方法变动改写进历史请求。保存、重开、关联结果和不自动回退的断言保留。",
+        "originalAssertions": [
+          "d495575be15ea7f3aad191d1fc8d3fa7939c80c9be4031501c16b78eb284b291",
+          "0bcce348b1e7c73d41ad69e8107eaa8c394a921e8c0634cc02bcde274a0149ec",
+          "6d5f4511cd2feae29d882ada355418791652731371ee12ca5cd585350c8aff4e",
+          "a029b99d60a1e3569f4b4c88c515ecd0890bbcb47d8f849eb09f8a2ae98a9890",
+          "75d6e5adef48a1dfa2b1bf11fc8f61587e079de51884d929b922f9ce4307888f",
+          "75d161d17b357022dbbd616b5b1351e21e970cb76a56042ee458efbff25e383e",
+          "70ed11ad86333269968cf7046a34d2f3212da86ebc76f083e0af6118fcf179b1"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "d495575be15ea7f3aad191d1fc8d3fa7939c80c9be4031501c16b78eb284b291",
+            "after": [
+              "beac27bc7167f4e29aac3e6201d9c3b2e5841fada342adc2d2ce7388cfc4b3d8",
+              "e4ca3c3f320db16758ba54ecc2afe738708ca1fc69ebebfe806f466a53a270c4"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/conversation-review-desktop.test.js",
@@ -4351,7 +4701,34 @@
       "path": ".agents/core/runtime/tests/conversation-review-desktop.test.js",
       "hash": "4f7b794db2b622db8cd596918f5dea6c8f048465e6a44ba979ba2bd1ebf4e6b0",
       "title": "'application runs both Desktop steps, saves report provenance and resumes after a process restart without task fallback'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "0c0bef8fc454c760ac77924e126e7c74500ea77332d9ae57c077a0f95555e563",
+        "reason": "新版回顾使用应用自持的固定方法身份和摘要；冻结历史请求仍按原能力与原生参与证明校验，不把新方法变动改写进历史请求。保存、重开、关联结果和不自动回退的断言保留。",
+        "originalAssertions": [
+          "cd44164ffed030cd2b87f5c7cad4b6338e7b916ccaa04a05a29a15e775f359a8",
+          "271c5775bd20841d214acf18f5340d4e27c7e094c92ddf8ea1dd4ddd7f75c7b6",
+          "dc93913f3caa23d53befce7d035bad20bcbfbb7f173909a6a5fce688c35ce1f7",
+          "387b19249331f7bdb67a69c030251bc0f2f7c582668fef3d46a8860fe2e0d4b1",
+          "39d8594cd33fd06f5ab813becba023da0e033e80c717cdb0ea31e3df2d27392f",
+          "244329e4eee046f4403c0334beaf63e7bc082a3b5b0f8c9e766c95f95a8af659",
+          "5abf33524069f13073dd8fa147f502648d1f1fc9a1fc7c175048c61b209ccf31",
+          "85350297038135f7d86add9189b6be88ded625f790483d14040d83ac8d141c6d",
+          "271c5775bd20841d214acf18f5340d4e27c7e094c92ddf8ea1dd4ddd7f75c7b6",
+          "e43463c827c64381a2fbd773bc8bade5d82f6ff1b13f5d8934fa47a7f867b419",
+          "c88ecbb4dba22344347232c4b586bd811233d3cfe57f7ad1f22921c33e981ca2",
+          "3657790c95189df28a7497b81474c130bd9edd3d54bed7212a468b3de7b66923",
+          "04442cc85ae2f8768162d86f5db3bc2d302992e62373ed5cb6dc84f4f4552151"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "3657790c95189df28a7497b81474c130bd9edd3d54bed7212a468b3de7b66923",
+            "after": [
+              "ede2fea99c175a02bdd54afb775cd8dd363eac30ae31e5a3dad484d05a7f1505"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/conversation-review-process.test.js",
@@ -4647,97 +5024,273 @@
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "95682e5627c51164f250b68bd83c5f657c42f5952e745a04556181b8fea1ec7d",
       "title": "'new CLI and discovery expose Cooperation; legacy inputs are rejected with migration guidance'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "d800c82e0bc8b12225a4038036a49f57051078f34ed8886a5bb8f981252db019",
       "title": "'preview publishes no directories, files, locks, counters or source changes'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "4c7796d55a59105979d52f3ed0ea97a5e1a2bfb30ad06a842635970984cfdf30",
       "title": "'migration preserves variables, run identity, native turns, assets and historical bytes; repeat is a no-op'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "28538f02a7fb2ea260c812203b9a251af946e518f539a248e8afd76278611f53",
       "title": "'interrupted application resumes without losing data or restarting completed operations'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "3c08a3ac8240aabdd3c2bfdc08cc9b99719d4f164f9ef00d0922a061d16e3550",
       "title": "'recovery detects edits to any remaining input before modifying other remaining files'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "a994e08ff5f9cbfbfae8458a81870da2addf8bc026ceda17b6ea28fd326ea23f",
       "title": "'old/new destination conflicts and preparation races preserve both sides'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "57fc7ace547a3dc93fdd06f57141f34fedd6f087490e7d7e58889d3943086d41",
       "title": "'symbolic links and corrupt scoped records fail before applying any planned changes'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "2c924a8ef82830540cb8b3c59e597bfc5e6decf6cf8738d6bfd7e140bacb6bd5",
       "title": "'source protocol 1, directory skeleton, references and project routing migrate explicitly'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "6dba2463e30a2a9e94b544419a91f759220040cc76df8736c0eac8287b5916e4",
       "title": "'both project routing spellings are a conflict rather than silently merging presets'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "7a6ea28f16a2bcd4bcf45700f802bd9b077c9be30a80fc3f525e73db957dc6b2",
       "title": "'derived baselines are rehashed and remain writable while originals are backed up'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "a0c65ee05cb68be2f61975118b76a7ca39bcae4afa901cff60aa78c91c4d1d09",
       "title": "'historical identity validation is separate from new writes and preserves the original digest'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "ffee1c1d1ab148cd3e32c9d37ee7f91f3da56eb0d5c1b14e0e2cbbdf1d23e60b",
       "title": "'empty directory trees migrate, while malformed definitions are preserved'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "6ff617b7a8267c86a3f00eacfdf18c79b95f6373a92d521d155164e1a3c1c11a",
       "title": "'pending migration blocks direct object mutations and altered staged files cannot overwrite originals'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "6c07c43b7de12c06abfb2667978f8ca02ec739e5f6f98d25506b034355728dbe",
       "title": "'migration refuses an active writer and keeps its lock and old definition intact'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "2d5715a5cb42e1d3ed9ab5f17b5fc305800ce611d88e9131aca4c68adeb08428",
       "title": "'concurrent directory additions are preserved and never silently merged into the new object'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/cooperation-migration.test.js",
       "hash": "c904b858e2b8e3d4ad4c5c5d2935342e9ce16e3f7257311cff682470fb5e45e4",
       "title": "'legacy stable target identities project to the current ability without rewriting their source records'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "retiredBy": {
+        "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+        "reason": "M12已统一总助理与assistant命名；旧workflow到cooperation迁移接口及其cooperation实现明确退役。这些场景计为退役，不声称保留覆盖；原生guard验证实现缺失及旧命令拒绝并给出新迁移入口。",
+        "removedPaths": [
+          ".agents/core/runtime/src/migrations/cooperation.js"
+        ],
+        "guard": {
+          "path": ".agents/core/runtime/tests/assistant-migration.test.js",
+          "hash": "43be8be7d9f8d6133105beb1118e7322970fc42c8d198d4aa3f9d8b73157edf7"
+        }
+      }
     },
     {
       "path": ".agents/core/runtime/tests/data-compatibility.test.js",
@@ -4882,9 +5435,35 @@
       "hash": "a220886bec8367ccae0538213dfd4bb8cf5eb08b0c7815f0e2cbf22c8a15cf13",
       "title": "'Core sources need no user directories while installed workspaces still validate their user scopes'",
       "nativePlatforms": [],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "hash": "ef762080e3bd7f13d6fedd04e8735de5b0f4a73e13385f7008864ab886bd7f78",
+            "reason": "The shipped object-designer role is migrated to ability-manager. Check the renamed shipped role and retain all source/user-scope and receipt assertions.",
+            "originalAssertions": [
+              "68e77da347fe4026bf6afeb0be215fcb5415bb0de8cb3062e2a0a5eabbfbeb74",
+              "416cc8366c708c97a39fcccfbd9155b150bf1eb85371bab48738e08b7ea422d5",
+              "706819a15d280c6ff7dca97a4dc59cf351063346c5e0eee57e215c3532dee151",
+              "40202f9d9fda53ebc0ae9c0f6f1ce5b45fb7a81b4bf93a65f3498684d0e02b63",
+              "f2552513b438a5608e55ec70bf2238280c7d7068a2284511c64a1492b79cb703",
+              "9c90b8c0de3fce7978ee8de3f39dbb3d525ffd91af32addcaeea9a9556239e09",
+              "44b357822331b6f5f321f1040e0ca8743eb8f61e7c070cd76544d4e60520169d"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "706819a15d280c6ff7dca97a4dc59cf351063346c5e0eee57e215c3532dee151",
+                "after": [
+                  "edd6a77a971c3a92f58b0a3df2d13272ca69614c4cfb38ec993253cc5cf96c32"
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "contractUpdate": {
-        "hash": "ef762080e3bd7f13d6fedd04e8735de5b0f4a73e13385f7008864ab886bd7f78",
-        "reason": "The shipped object-designer role is migrated to ability-manager. Check the renamed shipped role and retain all source/user-scope and receipt assertions.",
+        "hash": "1ab2360f59bfbf1469191ad0bb8f55d4078bd682afeaad4086be79a7d05ddef3",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
         "originalAssertions": [
           "68e77da347fe4026bf6afeb0be215fcb5415bb0de8cb3062e2a0a5eabbfbeb74",
           "416cc8366c708c97a39fcccfbd9155b150bf1eb85371bab48738e08b7ea422d5",
@@ -4899,6 +5478,18 @@
             "before": "706819a15d280c6ff7dca97a4dc59cf351063346c5e0eee57e215c3532dee151",
             "after": [
               "edd6a77a971c3a92f58b0a3df2d13272ca69614c4cfb38ec993253cc5cf96c32"
+            ]
+          },
+          {
+            "before": "9c90b8c0de3fce7978ee8de3f39dbb3d525ffd91af32addcaeea9a9556239e09",
+            "after": [
+              "8b2bb2eb5432ceacd2fc018b91225aeeacd726de6d2b315040f4b4e290dd0de1"
+            ]
+          },
+          {
+            "before": "44b357822331b6f5f321f1040e0ca8743eb8f61e7c070cd76544d4e60520169d",
+            "after": [
+              "8271447318ff5bf530e4bf33f62560c355d45a0244de089fc216644731cc58b1"
             ]
           }
         ]
@@ -5170,7 +5761,19 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "hash": "6b0075ca8ebb271024af4992c646db42dac01c5164997ff25c87b903087cf9b9",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "4f98dc96f3bd5d5bee304b0b7d016ec25b5c6f2b7ea95299183f304745f1dc7c",
+          "a0da4d34872e64a6eb7706ace198efe821019af4e39c9cd50ee028a921950af5",
+          "eca0cac46ac49523779c54eb890b02319dd4b3e1679f2615e0dd5e2aece12f33",
+          "3804c5dff87bde7cc3d42b3d47315da6e0d5b9e170624585d16b9e7bb101c155",
+          "745213bf31e5d56e87db35fc10a2196d8ac901b47472c49ed1837e66f402ba86",
+          "bbd04be738286d64e7be648d86758f52f33947e7794aaca62dbb93f863788488"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/eval.test.js",
@@ -5269,7 +5872,34 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "contractUpdate": {
+        "hash": "d4634bd6dceb5bfd27bce7d6d3a6b654735bc9fd2cb6675ad67e1f0157af3e70",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "67dd93e16ce5d55b17b96a823c91e69d84bec150a82f6f3ccd6fc3c98af3c874",
+          "6d04eea7d14631bea712d19d5f724147155a54277ddcd66b5ca668da8ca342ce",
+          "13af69ccc729a423a0e774bbd54991631dda9bf9279029a3b9afdb4fc3b2908a",
+          "6e55d0bf0ac95c4732f064c27e851f73a077fe099c13ce275ecc8b18070901b6",
+          "72a23384902e9533711942518868a418ce164833639cf8c8a72f4f16f2a7209e",
+          "a02ef081a302de2aeb855e1e8cf9fd2b2c52ccd1d26b6f57f703ce59d9aec3ec",
+          "58635b73899fc5721c8b66476559b437be66564aa71961a29036814393bd5465"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "6e55d0bf0ac95c4732f064c27e851f73a077fe099c13ce275ecc8b18070901b6",
+            "after": [
+              "568731f43b6fdc13121780a963d72726edc4897fce094d9c1ebed4a59e77dda0"
+            ]
+          },
+          {
+            "before": "72a23384902e9533711942518868a418ce164833639cf8c8a72f4f16f2a7209e",
+            "after": [
+              "d99f988671fdfbdd1a9a636a7ffcb7fb79f2620e7ba3670f8368cfc74b3d72ac"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/eval.test.js",
@@ -5998,13 +6628,73 @@
       "path": ".agents/core/runtime/tests/knowledge-organize.test.js",
       "hash": "15096710b04a01b2851ec10418a7c2876cd265209e4148d42d5cf6fe34cd5ada",
       "title": "'normal derived competency uses explicitly selected instance shared checker from unrelated cwd'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "c8d2e691d026e65edcb41c6ebf5c3fba2231ababe7e0bfbe56c32c3f403fcc91",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "75f0bfbbf111d4b02dc39224fcdae5aca70cc1014ccd0aff6d26db6a03f9f582",
+          "34d504e14b489285e383a5ed2e4f4b7a6df50d2376ad48dee14f9fc6b6cdb678",
+          "ab2fb09fca1f008f2b2bea5be3fac4668bcc1869989e4cb26e196de2c49ea0ca",
+          "01526029b97f617194132f891709831e12142f74b3558c4c7a74bef819087618",
+          "49b72a106d58a32db23447af18b4989de2b06fe95057e7b16400ea8c52316e50",
+          "33e3b8fec095f7afbbb4349809511a2c4c53b306f50d3299382a95871ec0fe5c",
+          "47ac92afc76f62d33e67938d81428a9d346e46a31c77562284825191e5c0d425",
+          "66843c2ac8b5101c0be1dcc3f2483c8258419878eb60a7951bc12cdb56c0f9d2"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/knowledge-route-retirement.test.js",
       "hash": "83a07607e94abcba9013f693cfa6bc8384bf98b45785b5fa8bcd2862aa05989d",
       "title": "'a synthetic previous fixed-entry graph upgrades without the retired route and rolls back with its own schema'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "d9cce4cd464c1762863903f400a6ccdfa641fccf3198c0ba9ceb7c6fc116f35c",
+        "reason": "当前知识路由承担显式数据包匹配，属于普通可维护方法；合成旧固定路由升级到新普通精确版本，拒绝旧版本引用并实际回退。保留用户值原文、运行入口和旧候选自身schema验证。",
+        "originalAssertions": [
+          "bbfc427dbb856cd6dfb9b8716ff2738e913a8bfb54a7b2f9bda1c9b1e9a6764d",
+          "8d7bf9ddf9ce426b375208e8c41b21d35dc58a3125d4e30b9564dcd38f4a8acf",
+          "37bc913b24dc409a6f7f27bb83e51c5f34b05d5251bf91f468420400e072eafa",
+          "8d7bf9ddf9ce426b375208e8c41b21d35dc58a3125d4e30b9564dcd38f4a8acf",
+          "108ddbf421e16712b3f44c2b2a54e3527b31abd5eea1b67902616293cdb35d50",
+          "dec1eed0944ba8b8853c0b0c4fb172293b83637b9cf8ef9b4a0aa8096de699d3",
+          "f7bce213939c1e0cb09166708553c85dda403fa4f30c6fc03ec9215e9ebcbab0",
+          "f0ce93ade8ca6a72357df6bd5ccb140b27f4cbacf354102ffc320ba38f6ecde7",
+          "fc45cea5e20980b18150aff944ddc647159e963345b258cb290e0723889904d7",
+          "37bc913b24dc409a6f7f27bb83e51c5f34b05d5251bf91f468420400e072eafa",
+          "f0ce93ade8ca6a72357df6bd5ccb140b27f4cbacf354102ffc320ba38f6ecde7",
+          "fc45cea5e20980b18150aff944ddc647159e963345b258cb290e0723889904d7"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "8d7bf9ddf9ce426b375208e8c41b21d35dc58a3125d4e30b9564dcd38f4a8acf",
+            "after": [
+              "37bc913b24dc409a6f7f27bb83e51c5f34b05d5251bf91f468420400e072eafa"
+            ]
+          },
+          {
+            "before": "8d7bf9ddf9ce426b375208e8c41b21d35dc58a3125d4e30b9564dcd38f4a8acf",
+            "after": [
+              "b2f7eb324dd5c7e8dce97aaebf003b7855de70fd885d158fcd4c0c5d29e0682c"
+            ]
+          },
+          {
+            "before": "dec1eed0944ba8b8853c0b0c4fb172293b83637b9cf8ef9b4a0aa8096de699d3",
+            "after": [
+              "32ae0c3d97ce355a14d97c4a9c13968198826a5516a83aa18f8c2dd7d1bdb296"
+            ]
+          },
+          {
+            "before": "f7bce213939c1e0cb09166708553c85dda403fa4f30c6fc03ec9215e9ebcbab0",
+            "after": [
+              "e9632288a8e9379779298d50f2d7153b89f080e1e3215a49ca71ff7660b80f99",
+              "903efb6f595a80ff8de19e4a7d0cfd75f2f031117e680a34e0655934a304ce32",
+              "37bc913b24dc409a6f7f27bb83e51c5f34b05d5251bf91f468420400e072eafa"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/launcher-windows.ps1",
@@ -6132,7 +6822,51 @@
         "darwin",
         "win32"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "originalAssertions": [
+              "a1ac91c4cef5d1f1ecca728122a8680a8fe926fe2dd7e38b6c66a3370674d553",
+              "b8d226d38e941c4962df991e7669bc8fdcb2f326e9f0db6f20207c0a26552aad",
+              "3eb3b2a6ded90c836cf6afe409b1a8fdc2aee4ef45ab3dde797d1261c013c027",
+              "3603c770e01c025ff5797fd2200c028da57886926c4de05d3cecce2d125e397d",
+              "4343a247d68d87835568b88e84d59906e1bacdc99cae0c6e7d4589c96ecc25af",
+              "ff60ba472ee08a0cafc73428ca67bc146a246b1b395daa39c86e22a5e96db621",
+              "f58a5a889026072dbd893d0dffe1e7ec9d66746535220b04bd89d014f4ccab39",
+              "285418f9aa4b5b65c4ea9da17478676f67b9ec79e4d184a595597c0495079244",
+              "54935ddac0f855ed7208a94090608d7c767dff29eb6be5ed857b4746e59f6096",
+              "487a9ac5bd6e818929d30f3018e0a1d0bd2c699b0f30e0aa215f04730a482c6f",
+              "8415e916786b41e662d7691e50e963f9fffbb716c066fedbd1ef2ea609e22fff",
+              "ab72d34c2767804bc0706ae725b7b7dc28cca55b5b0d6a935fa62c94ada4b3f7",
+              "7f6d446da1ea323f74c49e81b57bef5f949bc360fec7e305e2988cb96de2cdb0",
+              "4c303cde3b01e133352d86ba9073ae68ad6b95e99ff23f2034e9d2c689344df2",
+              "fc45cea5e20980b18150aff944ddc647159e963345b258cb290e0723889904d7",
+              "b8d226d38e941c4962df991e7669bc8fdcb2f326e9f0db6f20207c0a26552aad",
+              "76aa9bcbc908c9c2f29ee12baad961ce234d89cb10ccd040cb6ccc0a9f24e30f",
+              "6c7e8993b0e555ca3dcfccc7fee5cc1ae8a1f4a708beac633dc3df0d6e0c5730",
+              "16bcdb6085c8753332a529643385bc7e32fee400ec8d51ecc263032c77c72259",
+              "17b35de05dbd744856bccc209756a9267f4141c3da49fdb92cd803109029a2dd",
+              "a07989d42748cdc8da1c50a2fc0b7419711e843672680d8b18d28f1193b71be6",
+              "cf0d7d85059e1c5f1911a9120373fc5e7019ce68a62fb9b5163d3bc850df226c"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "54935ddac0f855ed7208a94090608d7c767dff29eb6be5ed857b4746e59f6096",
+                "after": [
+                  "bf4214a0751592830325ed4053a5be61518ff1bb0545b8addad035e90871b5f2",
+                  "ad0e6b9370167ae10d2fb5b6087366490179ddcf87bd762bf668125f41b2d78d"
+                ]
+              }
+            ],
+            "hash": "adc920f03c8692750893e30ab9f314d81028b569c970c78e112829526eb3b7a4",
+            "reason": "Mainline resolves on-demand routes by explicit ID, version and source; keep validity checks and add exact-reference assertion."
+          }
+        }
+      ],
       "contractUpdate": {
+        "hash": "c328811a84a7823d0e29161e1a9c9eb3e5343793ce5e05a0b403ab27342ae38f",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
         "originalAssertions": [
           "a1ac91c4cef5d1f1ecca728122a8680a8fe926fe2dd7e38b6c66a3370674d553",
           "b8d226d38e941c4962df991e7669bc8fdcb2f326e9f0db6f20207c0a26552aad",
@@ -6164,10 +6898,14 @@
               "bf4214a0751592830325ed4053a5be61518ff1bb0545b8addad035e90871b5f2",
               "ad0e6b9370167ae10d2fb5b6087366490179ddcf87bd762bf668125f41b2d78d"
             ]
+          },
+          {
+            "before": "8415e916786b41e662d7691e50e963f9fffbb716c066fedbd1ef2ea609e22fff",
+            "after": [
+              "e01f1e94ac8ead4056e7d71da616a37fe3f95041e71ab8d96ff0fb2b00a3e648"
+            ]
           }
-        ],
-        "hash": "adc920f03c8692750893e30ab9f314d81028b569c970c78e112829526eb3b7a4",
-        "reason": "Mainline resolves on-demand routes by explicit ID, version and source; keep validity checks and add exact-reference assertion."
+        ]
       }
     },
     {
@@ -6177,7 +6915,25 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "contractUpdate": {
+        "hash": "bf2dc216ef3eabb2ea1a677224d1e92289e84385abeac71a732aeb8bc9defb45",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "894569d5f5dd724d7542d4a529653f0e15abff6220bd0bfbcc93daedd10c1a81",
+          "24c919a30e68444976d126106110bd09491a99e9aee0b62cf6d0081205e1c70c",
+          "26fa3e0c04a45851c7cf5668ee49e90bfe77e3b52d94aa0159c1ca9d7e5e4872",
+          "8bd2860d52fc9cf18fc9b874c48a6ace7bc8526eec5fcdc3dc6be721aa26a794"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "8bd2860d52fc9cf18fc9b874c48a6ace7bc8526eec5fcdc3dc6be721aa26a794",
+            "after": [
+              "2382f49252d3bc082896d5af02071999890c94ee73f48f510a9d77c0375861e1"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/matched-switch.test.js",
@@ -6545,9 +7301,42 @@
         "win32",
         "linux"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "hash": "71fc1855136d14117b2de9e74b29ba96791553afd0b20e3abf601b6c757ca00f",
+            "reason": "The runtime has exactly the protected ability-route/project-route entry dependencies; asset-maintenance is retired in favor of domain management. Keep closure and fresh-instance assertions. Mainline runtime 2.0 expands persona-route and exact marked references while ability/project routes remain protected; preserve fresh-root and no-user-write assertions.",
+            "originalAssertions": [
+              "442e5c8d9f763a0a1edf0e7d98772a477d96f5ed64617e4c6129e717a8501db1",
+              "b35d79e5decb3bb6777d80b12afcb0ba1056fdbb22db04bf07b9256845c0e590",
+              "108ddbf421e16712b3f44c2b2a54e3527b31abd5eea1b67902616293cdb35d50",
+              "016f5c1a4046c6dbda3bf40fe300692876e95a6e838ab95031060f8d9274ce12",
+              "5590dd8a45c13db473e1caee888ece5b930848795937c2c2a9044793f37edcb0",
+              "98098d7852cf01dcf8386c0981882d1162a9005cf42107eb06f6115fd860c1c3",
+              "876c17f0576262860c796d42aeed5a2c0c24ddcc90864558f467f756e375b93c",
+              "d04e00c79a6fc568f16826326c8715bc32b6d90b47118a412342fe2f0bbb88b0",
+              "b5e68a063ba784d6b3884c6e41a6640833f96876838c043b1a367ae97217f71f",
+              "69f8fa40b656c42d6e1019c4aca225b96c252a783e226ab153089ac38f0bdbe2",
+              "69d419b915bd70a50eb69c6de9bc8fd6fdae19defc1b2a5a13a45eefcaf38191",
+              "2fcc69e4e5715013f57e3c62f1ddb195a0f12db6fbb157faede0119155b966ae"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "016f5c1a4046c6dbda3bf40fe300692876e95a6e838ab95031060f8d9274ce12",
+                "after": [
+                  "a81b000f2d2144e622b5d379080ca973685e033590592c347939e30d69a8a5cf",
+                  "17e1bf1bb4565f7822d578ca82cabbb469df1e7bc5e6b90795be76d9c88f4f99",
+                  "288575dc77aaabb93aeb6ab03d92438a0ddc839c8d6a66e935ba2b3edc9ceb33"
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "contractUpdate": {
-        "hash": "71fc1855136d14117b2de9e74b29ba96791553afd0b20e3abf601b6c757ca00f",
-        "reason": "The runtime has exactly the protected ability-route/project-route entry dependencies; asset-maintenance is retired in favor of domain management. Keep closure and fresh-instance assertions. Mainline runtime 2.0 expands persona-route and exact marked references while ability/project routes remain protected; preserve fresh-root and no-user-write assertions.",
+        "hash": "7cf4bf9a34acce1dfd1b5074355eb3675d98e16eadd6762a439a53290d089f86",
+        "reason": "单一总助理替代旧runtime搭档，从定义版本读取正式入口而非解析已简化的启动器；直接文件引用和三路由加人设维护依赖分列。缺失/版本失配必须以assistant类型真实触发，不接受类型错误导致的伪通过；仍不创建用户内容。",
         "originalAssertions": [
           "442e5c8d9f763a0a1edf0e7d98772a477d96f5ed64617e4c6129e717a8501db1",
           "b35d79e5decb3bb6777d80b12afcb0ba1056fdbb22db04bf07b9256845c0e590",
@@ -6566,9 +7355,10 @@
           {
             "before": "016f5c1a4046c6dbda3bf40fe300692876e95a6e838ab95031060f8d9274ce12",
             "after": [
-              "a81b000f2d2144e622b5d379080ca973685e033590592c347939e30d69a8a5cf",
+              "0399a1abdaa16f9accca8ce776ca217b1a4870367e554edca10f7b0773ae968e",
               "17e1bf1bb4565f7822d578ca82cabbb469df1e7bc5e6b90795be76d9c88f4f99",
-              "288575dc77aaabb93aeb6ab03d92438a0ddc839c8d6a66e935ba2b3edc9ceb33"
+              "af628bb49c790f91bd4ac035d8d55914a009a108b42009e32390ab903d20a4dc",
+              "c992368905d80ee476bede68b7a387068fb96ac6c227868f1f3524119b2f2fce"
             ]
           }
         ]
@@ -6603,7 +7393,24 @@
         "darwin",
         "win32",
         "linux"
-      ]
+      ],
+      "contractUpdate": {
+        "hash": "cac6cd9c2a20c83a1efe4d69de60588a9d71bc0ce381ed91df7cfc0b349f53f3",
+        "reason": "单一总助理替代旧runtime搭档，从定义版本读取正式入口而非解析已简化的启动器；直接文件引用和三路由加人设维护依赖分列。缺失/版本失配必须以assistant类型真实触发，不接受类型错误导致的伪通过；仍不创建用户内容。",
+        "originalAssertions": [
+          "d04e00c79a6fc568f16826326c8715bc32b6d90b47118a412342fe2f0bbb88b0",
+          "265c311ac6cc14d72cc985565ccafcc04612e7fc144956c19fee2fefa6161659",
+          "f6ca09f061ce22467211933ac11cf527389c0b8d0615ac93b0f0bb5d3c01db5a"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "f6ca09f061ce22467211933ac11cf527389c0b8d0615ac93b0f0bb5d3c01db5a",
+            "after": [
+              "1867b38bcf74e2598d96815b7b131bc350d65b7717bcaf5d1595fc0804fbacdc"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
@@ -6623,9 +7430,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
@@ -6645,9 +7462,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
@@ -6657,7 +7484,15 @@
         "darwin",
         "win32",
         "linux"
-      ]
+      ],
+      "amendment": {
+        "hash": "20e4f575fd89aaa9c3ca756f697c6ea4b284aefbb9e7f2094ae2f85477263556",
+        "reason": "单一总助理替代旧runtime搭档，从定义版本读取正式入口而非解析已简化的启动器；直接文件引用和三路由加人设维护依赖分列。缺失/版本失配必须以assistant类型真实触发，不接受类型错误导致的伪通过；仍不创建用户内容。",
+        "originalAssertions": [
+          "37e599f386f0a0132dfce662aa600addf79e3fb2c95e8ba8a766537d3a2673df",
+          "fa17e7d9052bd19cc0eac86664a20afa2b98bfff83b50900bb77cbda8a0c999f"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
@@ -6668,7 +7503,35 @@
         "win32",
         "linux"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "originalAssertions": [
+              "01526029b97f617194132f891709831e12142f74b3558c4c7a74bef819087618",
+              "c84876734ceccc5ff4a20642e953dbd249a9e8bae87b54efb4db3b1986a77452",
+              "ea739599f398f10639e956847a2d71b796ab1af1f4fb4ff5d02c537275e59969",
+              "657b8bf74ecefce37b270245501541053d9cbe2fe67cb1edf32de9fb557dbe47",
+              "69f8fa40b656c42d6e1019c4aca225b96c252a783e226ab153089ac38f0bdbe2",
+              "69d419b915bd70a50eb69c6de9bc8fd6fdae19defc1b2a5a13a45eefcaf38191",
+              "2fcc69e4e5715013f57e3c62f1ddb195a0f12db6fbb157faede0119155b966ae"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "657b8bf74ecefce37b270245501541053d9cbe2fe67cb1edf32de9fb557dbe47",
+                "after": [
+                  "156f33f651014be0d915416b47c58c3bf7e91b459b7df422409ed3aaf2d5f0f0"
+                ]
+              }
+            ],
+            "hash": "3ebcf207529e384641e02d2c9f47fd3e353c9069df82b0fd3b7626ea87e5d0c7",
+            "reason": "Mainline runtime 2.0 expands persona-route and exact marked references while ability/project routes remain protected; preserve fresh-root and no-user-write assertions."
+          }
+        }
+      ],
       "contractUpdate": {
+        "hash": "6ebfdfb025e33d28f01c64e8e3b12f45e66cf4da24e08416a542d796e7bfb8de",
+        "reason": "单一总助理替代旧runtime搭档，从定义版本读取正式入口而非解析已简化的启动器；直接文件引用和三路由加人设维护依赖分列。缺失/版本失配必须以assistant类型真实触发，不接受类型错误导致的伪通过；仍不创建用户内容。",
         "originalAssertions": [
           "01526029b97f617194132f891709831e12142f74b3558c4c7a74bef819087618",
           "c84876734ceccc5ff4a20642e953dbd249a9e8bae87b54efb4db3b1986a77452",
@@ -6682,12 +7545,10 @@
           {
             "before": "657b8bf74ecefce37b270245501541053d9cbe2fe67cb1edf32de9fb557dbe47",
             "after": [
-              "156f33f651014be0d915416b47c58c3bf7e91b459b7df422409ed3aaf2d5f0f0"
+              "e1fe4b89dfbb60f87ac03991cdd214a6034248da1f196f42c1d6c37a50184467"
             ]
           }
-        ],
-        "hash": "3ebcf207529e384641e02d2c9f47fd3e353c9069df82b0fd3b7626ea87e5d0c7",
-        "reason": "Mainline runtime 2.0 expands persona-route and exact marked references while ability/project routes remain protected; preserve fresh-root and no-user-write assertions."
+        ]
       }
     },
     {
@@ -6832,7 +7693,26 @@
       "path": ".agents/core/runtime/tests/objects.test.js",
       "hash": "208d6b1b7999e0886c7da7302c617379d2579a27f97efff2e86b19eab428f253",
       "title": "'capability scopes and exact references accept only the four supported types'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "03192533b14311f1ad9c501f699621fee3bfe995db211b64da62efe143e4274e",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "a45bdb6e32af88f27cc212bf7743254c42dc8bf03bc30019feafc014379ed47c",
+          "3606279b3653d2b54483d364dd96b18780779aa4b8c3632212248bb329983aa6",
+          "622c9c64ce1131684e4957cd0a3f4e55cc2d302ea862f4e849401a71bae75556",
+          "be313bd97d5d448e0c3234085988b0d6bda33c3471ec94724a910bd0be0d012b",
+          "c24a18096eaef108a7a73d508e631967a95184315fbc32505b573ac8350f1dc5"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a45bdb6e32af88f27cc212bf7743254c42dc8bf03bc30019feafc014379ed47c",
+            "after": [
+              "c96886b433a6e6ad562c80666c53aa9941759b6b95efaabb981b6082a207a55f"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/objects.test.js",
@@ -6940,7 +7820,17 @@
       "path": ".agents/core/runtime/tests/objects.test.js",
       "hash": "4ae0ec7f56204983fb2b49e9c55151c50f494576eed773821da20d3abeebf439",
       "title": "'wrong entry filenames are rejected as invalid rather than exposed as usable summaries'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "ef157c379ba4c215de3940b4bd4c7ee2eb24c46b4b3934ca70277b8b9f98451a",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "991bc3084106e7c4512bb8a344010a78fbd3363dc970333ef83ead7c64176ef3",
+          "a01710cafde568268b95c9f541805816cf17849206ee92efbedc7f8121b0c1d6",
+          "a4e3542870501cf081b870e42691ff576b4e9a41f9ddec96423d7c99448f505d",
+          "3d3326a5a7960cde67f4583790f5f6c024a1e5590c769e21cb9783b0973d7293"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/objects.test.js",
@@ -7193,9 +8083,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7214,9 +8114,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7235,9 +8145,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7256,9 +8176,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7277,9 +8207,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7298,9 +8238,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7319,9 +8269,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7340,9 +8300,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7361,9 +8331,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7382,9 +8362,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7403,9 +8393,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7424,9 +8424,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7445,9 +8455,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7466,9 +8486,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7487,9 +8517,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7508,9 +8548,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7529,9 +8579,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7550,9 +8610,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7571,9 +8641,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7592,9 +8672,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7613,9 +8703,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7634,9 +8734,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7655,9 +8765,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7676,9 +8796,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7697,9 +8827,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7718,9 +8858,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7739,9 +8889,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-intake.test.js",
@@ -7760,9 +8920,19 @@
         ],
         "guard": {
           "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
-          "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63"
         }
-      }
+      },
+      "retirementGuardReviews": [
+        {
+          "commit": "16ac861e555787ece9f2ca854b4d90ae6cab37cb",
+          "previousGuard": {
+            "path": ".agents/core/runtime/tests/minimal-runtime.test.js",
+            "hash": "2d08c4f793d1d278cda10c126a217f80c65b2c1fdfd35bf07373d906ae154fc6"
+          },
+          "reason": "单一总助理替代runtime搭档，guard读取入口类型由partner变为assistant；其全部原断言逐项保持，旧project-intake缺失、普通项目规划派生及原生平台义务不变。"
+        }
+      ]
     },
     {
       "path": ".agents/core/runtime/tests/project-routing.test.js",
@@ -7774,13 +8944,36 @@
       "path": ".agents/core/runtime/tests/project-routing.test.js",
       "hash": "f7cad40d61eba30959d22b710ebc82a3884363924422e9a5c47ca44af4f2d4e8",
       "title": "'write validates new routing syntax before creating a project or locks'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "8fc189b2cc98724aaa9e14631140e9cc5bc55384c6821222d9c9c1bceb3cdd7c",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "84545bb0db30bec899715ac974b337f06af1acb1e97918adc4719e6ea77ab463",
+          "a70b4faf8520c531c20243fc675aa9d3eacb7dbaa85f8946cf7b237b78325795",
+          "1cb034f69fa970ea33623ffc86d52951d541df2cdf2f78000775abc7434e62b4"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/project-routing.test.js",
       "hash": "ec657fb5c4ea10dfba770e76e5e8a29c529394515eccc323a031067479648c35",
       "title": "'all four preference types resolve without any knowledge tree or settings loading'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "ed285e62a6f849b7f50c38ad91f11478ac7023bd6f400d74c823d7c26bba0bdc",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "3e8378be6a4ec80709f730f2b8c234cc8628a88e87c3accc2812108ffb51fb2d",
+          "92be6d73bd88d5afbab1bfaabc735ddc03da3c0eac12a9cca79ec713f880ef69",
+          "5fd1738eeba48a5051d42309ba972178116abc9bf38bfed814f7a7066ad0e0ab",
+          "0ac232190cc83606d70b156b22d91aae6160241d66be8e482f4c0f59cabb3593",
+          "2a33802e05fd5dec6bced61b758806b16b0a511041f63939266e16f230783746",
+          "ef402c818fcea2add76a602094e266ed09897dd488eab32ac8d4daad1adf250b",
+          "dc9af40d5bc22ea301f2df0e78873c70f25f787ea41ba2a2cd03f1f88a85ecad",
+          "636060deda32806f321e487f58f5172d627f3e1bb0c7ffe2168467e704e17a95"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/project-routing.test.js",
@@ -7810,7 +9003,24 @@
       "path": ".agents/core/runtime/tests/project-routing.test.js",
       "hash": "d626f8c00da92c06782771906947cc47f274502b6dfe0fb0fceb71400c3c7933",
       "title": "'project preferences leave the global cooperation and partner candidate sets intact'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "7237ac29f3a515cc8afb64ebd8bf601aa90adfde0adc0127f82007d0da97b6e2",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "7e1626eb1ecf45989e0add6119a4fdd89e447a2dbb79346a62c146b1535c8a28",
+          "64c04b8fcad6cd0fdc30274681211e1b7563a76a753feab289dfc56d66bb3f15",
+          "8315c29e8145fd92ee33728daea52afab7e3646212ccc92a28b3ffbdaf164bd0"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "64c04b8fcad6cd0fdc30274681211e1b7563a76a753feab289dfc56d66bb3f15",
+            "after": [
+              "496a55215daece0bf8f44e4c644992ac4f52b31259e3c89224ea83d6da1845ba"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/project-routing.test.js",
@@ -8484,7 +9694,20 @@
       "path": ".agents/core/runtime/tests/routes.test.js",
       "hash": "76e270c262c666707116f52111b76d59d40a634ccbf7b46e451d166a7d4f91de",
       "title": "'all four types, exact definitions, stages, fixed entries and changed sources are represented'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "fe0a91b53f246940edf0be1d6d55802eefbf2a6471b91490af2c80bdeb97654b",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "0f9df199b58ea1c7fc8c74ac0e18265e13b3f147c8edff9daab909c107a90bfa",
+          "043e9b7c3c0e3e122e8566c795e5b97fa8642f123cca854fc8df4dee5325669c",
+          "c6564ea998697ff22903a978243d955a9a731a7664a75a00d670f558a14cbb4a",
+          "ec9725e1dd32700319246ba395afa8de0053ed6f73a215480346dbd453c36a30",
+          "a6e59665706deb0cd911072e071e668211f3ae6775cbf90669cfe374fd5210c0",
+          "e36cd3eac88bb2ca3a024b063d6cf0bfae50a786483383fe4c91fe4b9babfc79",
+          "a32fa3dcb0243c79bf2c9dbba2e6382e72c5a452d97264fea257f64c74b21bed"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/routes.test.js",
@@ -8737,13 +9960,26 @@
         "darwin",
         "win32"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "amendment",
+          "value": {
+            "hash": "5eeb03bbb35d40377a5d54826e6459ab9efb7bda5fe315eb572cd4f5b0101e1e",
+            "originalAssertions": [
+              "5a4f8140be54f585d3a61678266a1b1df018d1fb7b86430c514b04da9778988d",
+              "56cebc1886176b3780c421875aed6fef47ff0b3926fa6f9ab4a9ada37b9dd8fa"
+            ],
+            "reason": "The fixture now uses realpath(root), matching the persisted migration writer schema on macOS /var symlink paths; both original retention assertions remain unchanged."
+          }
+        }
+      ],
       "amendment": {
-        "hash": "5eeb03bbb35d40377a5d54826e6459ab9efb7bda5fe315eb572cd4f5b0101e1e",
+        "hash": "75320f70aadfac115313bac67c7675ba3142b622619d6f068bed3544172c45e3",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
         "originalAssertions": [
           "5a4f8140be54f585d3a61678266a1b1df018d1fb7b86430c514b04da9778988d",
           "56cebc1886176b3780c421875aed6fef47ff0b3926fa6f9ab4a9ada37b9dd8fa"
-        ],
-        "reason": "The fixture now uses realpath(root), matching the persisted migration writer schema on macOS /var symlink paths; both original retention assertions remain unchanged."
+        ]
       }
     },
     {
@@ -8855,7 +10091,19 @@
       "path": ".agents/core/runtime/tests/sources-distribution.test.js",
       "hash": "68aa9d62e5dc278001d1b5f7fd3d55b513bd0bf4edd019e07a5312ec871f0cac",
       "title": "'Core update and rollback retain source associations and reject incompatible source dependencies in previews'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "be4624aede0a2fd361a5b5d6f0a05c1316997c4abb6921a3c2f8c1246e445174",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "17c46035b6fd1e4b106e65c55c244e61f27811f4f85237bc8838dae55e32816b",
+          "17c46035b6fd1e4b106e65c55c244e61f27811f4f85237bc8838dae55e32816b",
+          "0422297ed583d3554ccb1ef92618e24156439f3e7889d9c43d1368abf174caf6",
+          "e66948010e5841aef0b0a5f807ce3a1c42e99b36bcbd7b3a9504dc0cba1bd7d4",
+          "a062fcb16e55779c3756531eb1a433b4ab5dbed3fb4775666398d967bd290292",
+          "17c46035b6fd1e4b106e65c55c244e61f27811f4f85237bc8838dae55e32816b"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/sources.test.js",
@@ -8873,7 +10121,28 @@
       "path": ".agents/core/runtime/tests/sources.test.js",
       "hash": "8f8b3ecc3dfd2cbb6c2e0ff6e82f6322a8c4e18f9ec4f9b21d4e6c71098087da",
       "title": "'linked objects use the live working tree, external paths and optional type directories'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "3ac388c07ca034d521ec8b710aa364a7de9671e385a927e823b7c1350e2b920e",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "b9376328400d9acf63b9c45f6988464d7b0b02cf4b52ba37e3fd8a768dcfe6e4",
+          "1f78c45f419dbccbc2f9d01ed5df0a747bfeeabf81f707a9c344fa7b12db9dc6",
+          "f7f2287f3ccf55087e6625a4b67f75752068cf8063f87decb37de54c1959853b",
+          "8269877c712872a81d1219da704707e6e14d3735e5d730cac4c6f915766b6d7a",
+          "e5a8a9bd035efa204dabb2ecb248fd5a67c43a6d8d79ab50270bd46c7b2efd94",
+          "27348c7348f2fa4d02ed37ec16e0e2a2e1c8a6de467a58387bf646d34477e446",
+          "a63d978ba2da9a0c902c494943cec28e8fefaeeb60e25335bc70a2a32bb65a2e"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "e5a8a9bd035efa204dabb2ecb248fd5a67c43a6d8d79ab50270bd46c7b2efd94",
+            "after": [
+              "c7733608b8cca8558bb30201b00439b045091f8b32aa02296ba8f16e3078baef"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/sources.test.js",
@@ -8939,7 +10208,14 @@
       "path": ".agents/core/runtime/tests/sources.test.js",
       "hash": "795d4ef9cdaeb6d0d0e856fdcf477ec174a135fb38930225e3fcb9dc58899c16",
       "title": "'fixed entries cannot be published or loaded from a linked source'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "03c5d5aed16b0f7b90d8e45f6e35df2719f88f908e3c335482bb1cd031dd6349",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "7cbaf50fec363e55dcffa77067a78893c5c6731a1beb50343b317a753878d1a9"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/sources.test.js",
@@ -9110,7 +10386,17 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "hash": "8ecace03ca96a558cbe740951c875b20e05a27e0670e953f662cfee53a5c614d",
+        "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+        "originalAssertions": [
+          "7dad8013638e08ee8076a44932c56684bb5d98d79fd8d42174431e5adb1a93f6",
+          "4c41e29026f05dc64e01d2a25cb958a69ff66d01834fa8cca1a38b10630035e8",
+          "86641b31f34cb4d5f67021a0da25f689783f45a5b1cde7f88818b1477d694417",
+          "53456b133824272a83879813ca01628bf6fc3b3613cdb43f2f861d32f763aedc"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/system-update-root-conflicts.test.js",
@@ -10214,9 +11500,39 @@
         "darwin",
         "win32"
       ],
+      "priorContractReviews": [
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "hash": "3dc700e54313d4b12712c57d72ea2fbc62bf1505d63cca86c0c1ee6b8be95029",
+            "reason": "The document-scoped SDK import map requires its exact CSP SHA-256 hash; all other restrictive script, style, image and connection policies remain required.",
+            "originalAssertions": [
+              "10e436a073b4215b89e932741659c0320c54c67369383ccd45c25a668c25ccb3",
+              "bb23345aad980f92ea38c52360c8d87b26ab997ac6eb28bb8159e5e91954ba9f",
+              "5bfb087a8ad6b39578991d8c951f9ca41740a6aa8192c9528272551615082b63",
+              "f7c16f9363c4e06879ce3e0328d9306a0d26ee0d5b9ab15c148ba8af03422104",
+              "3faae3648d93fc008f13c7094c8ce41bfc6b457d02615142c40c0ab8880239c7",
+              "5f875227322c4b37afcb1fc86ed2c89a89560ca7d207e5e9b7c1beb75c734dfb",
+              "06751f35f351c30ff4bf7c71bc8b07ac0f7c1d87e615ae3ebcc3be4d488fbaff",
+              "75e1b9264d382ea1992cf3e2f26c0080ed6658d033e4e3146260a466bf74c98b",
+              "8d2b568c30500f4d243ecda65ec8050e02d258b659047ebe8398560d17fe5751",
+              "c0dc79e67f2f2627927783b12351591af6d0307001540c895546f9aa9d38039f"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "3faae3648d93fc008f13c7094c8ce41bfc6b457d02615142c40c0ab8880239c7",
+                "after": [
+                  "36046707e28a271791ce6e892c552c4705a0697835e8cf5358104c329a8f9b8a",
+                  "72a0eededc1318df7ae6243eae57c1736756b588ed23dc412fd1f33a3946d56f"
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "contractUpdate": {
-        "hash": "3dc700e54313d4b12712c57d72ea2fbc62bf1505d63cca86c0c1ee6b8be95029",
-        "reason": "The document-scoped SDK import map requires its exact CSP SHA-256 hash; all other restrictive script, style, image and connection policies remain required.",
+        "hash": "273d15efcb6b2379956e9202418d5ea24bc9b39dcc182c0e6b7fcf37592c46bd",
+        "reason": "真实界面发现Blob SVG被图片CSP拒绝，只增加img-src blob:；脚本、样式、连接和外部资源约束保持，继续验证真实HTTP及捆绑资源完整性。",
         "originalAssertions": [
           "10e436a073b4215b89e932741659c0320c54c67369383ccd45c25a668c25ccb3",
           "bb23345aad980f92ea38c52360c8d87b26ab997ac6eb28bb8159e5e91954ba9f",
@@ -10234,7 +11550,7 @@
             "before": "3faae3648d93fc008f13c7094c8ce41bfc6b457d02615142c40c0ab8880239c7",
             "after": [
               "36046707e28a271791ce6e892c552c4705a0697835e8cf5358104c329a8f9b8a",
-              "72a0eededc1318df7ae6243eae57c1736756b588ed23dc412fd1f33a3946d56f"
+              "8654e01154f2274ce25bb1626263f9ea0338abde149514e9e98c986a32291fec"
             ]
           }
         ]
@@ -10837,7 +12153,40 @@
       "path": ".agents/core/runtime/web/tests/cooperation.test.ts",
       "hash": "3c1aa77e835f4b33fd579889f72ada58e2322db34ea0b91da78059bb31f677e2",
       "title": "'current and historical cooperation abilities share a visible group without mutating historical IDs'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "557b098f7dd5d631fa44721797128e62cbc4cb42262bf2a08ffa46649d7bc2a6",
+        "reason": "当前助理及两种历史英文ID统一显示为助理组，原历史ID字节保持，不再显示为协同；其余能力类型仍分别辨识。",
+        "originalAssertions": [
+          "735edaf09f5710463893eb812af41b4d1bf0514ab94dc430154111b44187a7f0",
+          "7838450628b1c4b44d4ca798bf7ea9496a28c550f76c581111e489ab30ce347b",
+          "20fc84e84b6556f2ecd3aa7c059652a4a624fb051c079acac6967de7b420eda0",
+          "596a18660c0e8d435afa5c94e56c4c2d220caf60b3922b5649a8e475ce11bdf4"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "735edaf09f5710463893eb812af41b4d1bf0514ab94dc430154111b44187a7f0",
+            "after": [
+              "1ae9b31290c7f0f185f507ad89fe82b62db7d29a27ca1d8fd5e430a2aa79a866"
+            ]
+          },
+          {
+            "before": "7838450628b1c4b44d4ca798bf7ea9496a28c550f76c581111e489ab30ce347b",
+            "after": [
+              "32ab25fdc286bbef01eaf24066b395836866d8394a4395de95ae1314afa42f33"
+            ]
+          },
+          {
+            "before": "20fc84e84b6556f2ecd3aa7c059652a4a624fb051c079acac6967de7b420eda0",
+            "after": [
+              "e417ed1023d5548037c40df317379408b80e6142e4b1fe98f65da89121dfcd6f",
+              "6425da8e072465a5a208a163d4e9570e97e38bfcc639beb689012b02fbefc189",
+              "81118690658f98a8a03272fec075fd1a27d7a8266c222ecdba45acb2a8d6e60b",
+              "a43d5d5e693f0b50d7a1644e562b455f9ac5d84ff00f775897ca5256b5a2a580"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/web/tests/desktop.test.ts",
@@ -11559,7 +12908,27 @@
       "path": ".agents/core/runtime/tests/project-management.test.js",
       "hash": "1ed9769ae747ea28c2ff33a4170b54695d7d90822f3198d9cf04f77e7acef758",
       "title": "'证据、事项、阶段分别验收；执行容量不冒充业务完成'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "54aff0c265197ad421f9b326783e4b0e147e6a3e97f9cac6312a5224aa0fe2b3",
+        "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+        "originalAssertions": [
+          "dc8e688b6076904035e59551339d3bd71e9f28cd36f8090046875e44a36055e8",
+          "074eb9bea6bcde8169e8810965245ab2737b4186018494033d35fb9549be8b9f",
+          "d1163230791e1868b473ba4d6a8160513c8a6f0ca81d5c70cc92eadf4ea778e0",
+          "8527e11f45e21d6d4bc428616e0c3cc7ae053a3a3e56ce2214f0544108d234d0",
+          "4be0eed05256a04b2857356232416f5d61fe9c3a4f047427bc07a07d5344b89e",
+          "ca6fa6f2f219d00e61ced7b5950f99a1631def027954353ca4707aafcde62438"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "8527e11f45e21d6d4bc428616e0c3cc7ae053a3a3e56ce2214f0544108d234d0",
+            "after": [
+              "460e6279b5ac9eb55f3f6c88369198e8acc9d5dcf50a2f2b80251c4f828780cb"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/project-management.test.js",
@@ -12273,7 +13642,19 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "4e1ef3583db06bf3e529fdbbe8ec5870f96c152b05a26acaf4bf38ffaaaa49f9",
+          "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+          "originalAssertions": [
+            "519c79e48ec8df43a1d4f9c89497783738202b1067c18b665c669d595216c0d4",
+            "9ede332b7958a0a28f317acf4f449f29dc08fbcb3bcacdf45db4fe6fd3a1a31c",
+            "6497c7ad2d13f0f928adc36535db93603d7c22ee70ef200ce340934dcf4eaefc",
+            "554d9fc8ab9a1a77fe0cbc57239ea1def4609c0e95bdf7bfcd769a89141bd91c",
+            "30e39ceb0f3e449bd4fa6b5afe4920a8a17545de8312a09db50843852b3abaae",
+            "f26f749b3ec027dd63b5cfa6df05e98479c297ac7d44d4f84f6670c38e945296"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/incubation.test.js",
@@ -12319,7 +13700,25 @@
           "darwin",
           "win32",
           "linux"
-        ]
+        ],
+        "amendment": {
+          "hash": "1d0a17b364678529002f07124207a54617f343f784896b9c5dfc9cdeafebfa63",
+          "reason": "单一总助理替代旧runtime搭档，从定义版本读取正式入口而非解析已简化的启动器；直接文件引用和三路由加人设维护依赖分列。缺失/版本失配必须以assistant类型真实触发，不接受类型错误导致的伪通过；仍不创建用户内容。",
+          "originalAssertions": [
+            "09c08699e03c18705ed8c4c5a31cdf1c8da41379bb4d3faf24c7270ec13b87f9",
+            "26b334f4e6b9b8d671a8f8ec2ad65fd9908e7103fbdf9d53ab88b667b17e0a8a",
+            "578d7e69454d8797f7012948cd391c093a02d81bbe04ce94f9930e2cfb686e35",
+            "5590dd8a45c13db473e1caee888ece5b930848795937c2c2a9044793f37edcb0",
+            "69fe60738bb6e90f5996175f2d98028b69d1b81bdee0db66b4c33ce4df2b6685",
+            "315aaec8e50b6b2df19f3d30364d5295e1c8207c4573a16a02066023dd56548f",
+            "56bcfc0f80e07e1f7a93d7fb6aa7ebf0d85d9a0d545786acf9af807b94765afe",
+            "6f32c2b949a72d59608f9c6e23ba0d8be959cf897cf4a4bc2b3d0f416865b4b0",
+            "36a568b653d8aaa6eb1651bd6b49a4aee1e00df974f18ff542853cf0ba2e6001",
+            "e944eff6cc237ca6e731b428b2d4aa7556661dc4c08d4c85cd991276a8eb2c46",
+            "ea473a06fea46c0b063df94fe6f3ece2db3bf550238c2a9704d24495ba93adad",
+            "50d3ba9ca63fa77774b0a9a7507633ee2c35641a7c12fb8e66f1b46b5dffc10d"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/objects.test.js",
@@ -12331,7 +13730,26 @@
         "path": ".agents/core/runtime/tests/objects.test.js",
         "hash": "2a93c453b424d894de5a1f5523486bafa010ee34605c91e40d27ee57871c3978",
         "title": "'mixed prefixes expand definitions in depth-first order and preserve parent/part contracts'",
-        "nativePlatforms": []
+        "nativePlatforms": [],
+        "amendment": {
+          "hash": "7f03cd420079243c7abbd66163235f0dc40fb41a948f50258564c08f3848ffa5",
+          "reason": "接续已确认的助理命名迁移：当前类型、CLI字段、目录和精确引用由cooperation统一为assistant，旧总入口与runtime搭档合一；保留原断言与原生平台义务，历史材料按各场景原约定不改写。",
+          "originalAssertions": [
+            "5590dd8a45c13db473e1caee888ece5b930848795937c2c2a9044793f37edcb0",
+            "797ac0450442e0a5975b24407eac9404980717c35d3ae7c73e01905e47f5c904",
+            "ddf15e2621f70285df24ee091a9c1ea7242d5db7e49cef4a82640eea0328fdfc",
+            "f8eacc055ca01810cd8f385f5ad8e4228c916c2900faf99b35d51e5675bb7581",
+            "6d4f60b6d3b00bcb62953bfd39939ce8f28a4d5319601ef846a5a954032e1156",
+            "ea203befc72cc8bd527faa1db280bb218f2fb57a9851d802312ee0e585a73cb1",
+            "4c09d06030a1ba14e1f2b7339e9f195923f280781bee5110e1ebf5c9e4bdce8c",
+            "561780687481d669618c150b0f56ae495a5b02490106f695e52336120b9a960a",
+            "9d1c40392b5c76ad8f87c6160262c7343e3014eef776a172a9aa325c42f1c335",
+            "6c32c8b1f1abbbfdcb876ca961573f8fbc0bd71dac70bad17f737964b63f7eb5",
+            "21dabe639552d162b1e64bd15ac727a769f7fc03a9e5ae320e6436e2454b2c2f",
+            "d3a72b21a4dada908ec702cda429081aead082ed17a563038408b661b8de408e",
+            "4beb3bda2999770fac7c901945616413801bf88a88819229a1142b19a6250f42"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/objects.test.js",
@@ -12417,8 +13835,43 @@
           "darwin",
           "win32"
         ],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "09246a8a8ee56f988035f3b1df0e3b624fd688e2c4457af9f1374b999a554e81",
+              "originalAssertions": [
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
+                "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
+                "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
+                "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
+                "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
+                "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
+                  "after": [
+                    "d8202c9bf208e327bb96d5eb84246aef8c774c0514b7940ab646181696fd78c0"
+                  ]
+                },
+                {
+                  "before": "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
+                  "after": [
+                    "98e3028453f7cfeb469d1dd0685b7f69101283d2e70e5704f7fdb5373a957fec"
+                  ]
+                }
+              ],
+              "reason": "The current foundational Core ships 40 objects (1 cooperation, 11 partners, 28 competencies). Update exact inventories and candidate totals while retaining all four protected entries, closed references, parser compatibility, retired-ID exclusion and no orphan checks."
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "09246a8a8ee56f988035f3b1df0e3b624fd688e2c4457af9f1374b999a554e81",
+          "hash": "171a4a7b9bcd71245ee5b36c8a18830ef0f7f76384da9f956390b104b2f44ef7",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
           "originalAssertions": [
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
             "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
@@ -12434,17 +13887,22 @@
             {
               "before": "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
               "after": [
-                "d8202c9bf208e327bb96d5eb84246aef8c774c0514b7940ab646181696fd78c0"
+                "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6"
               ]
             },
             {
               "before": "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
               "after": [
-                "98e3028453f7cfeb469d1dd0685b7f69101283d2e70e5704f7fdb5373a957fec"
+                "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2"
+              ]
+            },
+            {
+              "before": "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
+              "after": [
+                "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18"
               ]
             }
-          ],
-          "reason": "The current foundational Core ships 40 objects (1 cooperation, 11 partners, 28 competencies). Update exact inventories and candidate totals while retaining all four protected entries, closed references, parser compatibility, retired-ID exclusion and no orphan checks."
+          ]
         }
       },
       {
@@ -12455,8 +13913,30 @@
           "darwin",
           "win32"
         ],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "b93ca8963d9ec2f60a36ad44291ccf39d2c5786b0d16c986e3718adeee825e3d",
+              "originalAssertions": [
+                "56f5947bca86e9097337e73a208b6fb8498cdbbd62d1400f48b52e7c52934427",
+                "f35bc13dd7294c25a4ff2fae8b644e2b8ee5ed3e9ea6f2c6956fe43856f54c57"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "f35bc13dd7294c25a4ff2fae8b644e2b8ee5ed3e9ea6f2c6956fe43856f54c57",
+                  "after": [
+                    "175228c16d25d11bb3d35a59fd8f2520f034a6e7ab19d231405eb89f84bc44f3"
+                  ]
+                }
+              ],
+              "reason": "The current foundational Core ships 40 objects (1 cooperation, 11 partners, 28 competencies). Update exact inventories and candidate totals while retaining all four protected entries, closed references, parser compatibility, retired-ID exclusion and no orphan checks."
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "b93ca8963d9ec2f60a36ad44291ccf39d2c5786b0d16c986e3718adeee825e3d",
+          "hash": "44623f5f045ec6ba9c3de8e77d7e49e037526aec0e6e6d2c2606c69102a9196f",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
           "originalAssertions": [
             "56f5947bca86e9097337e73a208b6fb8498cdbbd62d1400f48b52e7c52934427",
             "f35bc13dd7294c25a4ff2fae8b644e2b8ee5ed3e9ea6f2c6956fe43856f54c57"
@@ -12465,11 +13945,10 @@
             {
               "before": "f35bc13dd7294c25a4ff2fae8b644e2b8ee5ed3e9ea6f2c6956fe43856f54c57",
               "after": [
-                "175228c16d25d11bb3d35a59fd8f2520f034a6e7ab19d231405eb89f84bc44f3"
+                "10c0a9756586e157b96ae079514fbee980a88869e93e750b668f8832711919fd"
               ]
             }
-          ],
-          "reason": "The current foundational Core ships 40 objects (1 cooperation, 11 partners, 28 competencies). Update exact inventories and candidate totals while retaining all four protected entries, closed references, parser compatibility, retired-ID exclusion and no orphan checks."
+          ]
         }
       },
       {
@@ -12488,7 +13967,66 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "contractUpdate": {
+          "hash": "78251e055b34dd08e7619e4440a4f70b55e87c21adc1d8fcd36dc5af141e96fc",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
+            "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
+            "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
+            "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
+            "3b59f385252de7f4a848ff04bd145b4ec8903d81bc6a5b85707d4e119cdbbf7e",
+            "39c4055f3c4bb1794b20b0aa60ffcd2f9a5bbafd2c6df325894b8bd78c721ac0",
+            "42659c8b9c43e83d39c8a7bcc9940d65c41826ee3ce795ea0a985000ac28aed2",
+            "825221b6aebd0807a79f2ccb56ea7a7c0ed7b2195c2c7f75f0bfc4d74bd5de49",
+            "9f0ecabdadd4b5523fd374c98a89b9d0f3aaf3db9ded9f9a787d60988e6edc41",
+            "b0cbf71ad4d15fa286b4baf91e5fd4bdc45b62c3eaba5d73dd18ebc2090b5408",
+            "9a05f90a96d0a22e3762720c3b8cfd9421bf75e8b3cfc1dd544c3e8f88c938fd",
+            "7d7f56355c6de647a7ea866891224236792b971a7f164259042a70ff220a2ee9",
+            "1639b716f2ea09df9a2c7c801f637b2915e029562a1295b812cd6ee16227fe1c",
+            "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
+            "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
+            "a016ec9a1b64b4df95ba2b31c28d703c7b3981744fdce469c04ec8b53f592fe7",
+            "06e60671d5a342c40506af4e60e1bf864473c24c321c9daff11c977eab59fd95",
+            "39119015ab9c9a103d508c5fe0af5444aa4b6e7302d47b3b0516926234889762",
+            "a3c4ca4f70e1ab5f407e6053879aad721829a46d0f2b35a1495a214b48e8d6d7",
+            "7e78ab4bafa68382af8a27b13abefa7fced9418cfa2f43cff05006cb6abd4a06",
+            "cc285147f95b3d4700ecc9233f7a51fae644d505a799d6a71ca7e869caaeeddd"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
+              "after": [
+                "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a"
+              ]
+            },
+            {
+              "before": "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
+              "after": [
+                "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e"
+              ]
+            },
+            {
+              "before": "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
+              "after": [
+                "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e"
+              ]
+            },
+            {
+              "before": "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
+              "after": [
+                "506660c12174ed28af2d03bca5aeb8543f8066b5d39a62c1631a303c56a9fba2"
+              ]
+            },
+            {
+              "before": "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
+              "after": [
+                "58299050e3996a1d64553f37ad6251979763dd9c8ed3fbac08d789d6d4e529c9"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12497,7 +14035,53 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "contractUpdate": {
+          "hash": "1a34cccff1f3ec5cc57e82ac7e23b915930633b074f115e34be0f125ae60cbc1",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+            "158561dc6c86984452d9c9503ad5a64c1e1e45f1987e91821d6859a3a58c4b0d",
+            "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+            "80ade0066cfade3ca003518f483174e984dc26ada963b8415d7b2b3eb0ff4991",
+            "92ae8d8ffce206415e1a7496b69fb28cd694421f2fe8891a13fa9f99ee3636a7",
+            "370ce856feef77334492578db39de788d72b96afacd98dfff6e82f8cd1bfb369",
+            "9fc1e50292b3b6c3a9a42ea97a2b57995ddabcfd492ee7db970065a897f4d035",
+            "b9886bd6a2d9f61ad585086b50b7e65bb5e3a8bb95c9c3753a8220fc6cf71abc",
+            "560138e92e6bfdcad02d5c45b0974797761aba6f46088e65e743e94e0d95c52a",
+            "15ef8dbdb30e4debdd6ad9abf112b3eab985c953cd24a7ea0514be3829f38ac4",
+            "cf5a19c3398e49faacf638136e459da4a077dd681da58cad2444635803f5639b",
+            "560138e92e6bfdcad02d5c45b0974797761aba6f46088e65e743e94e0d95c52a",
+            "d08011d0f7110f5bf8de369653b47b97a417c73e05a78ebde393de1d148d7244",
+            "be49cd050d39d797bdaa07ebd2a0f993e15b71e923c068ba694129d9e8fa770e"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+              "after": [
+                "d2e91936a26db217361697e400a5589de98b2848fd2b484359a06b53bea2115a"
+              ]
+            },
+            {
+              "before": "158561dc6c86984452d9c9503ad5a64c1e1e45f1987e91821d6859a3a58c4b0d",
+              "after": [
+                "1efec9c9598471ed305374a88c93e281eb21155c32a286531b47a0cc44907a80"
+              ]
+            },
+            {
+              "before": "9fc1e50292b3b6c3a9a42ea97a2b57995ddabcfd492ee7db970065a897f4d035",
+              "after": [
+                "ce6c8aa56150b047883b17ec7bce91899db3d43dd6b4c9abfda4a7c7703961b6"
+              ]
+            },
+            {
+              "before": "be49cd050d39d797bdaa07ebd2a0f993e15b71e923c068ba694129d9e8fa770e",
+              "after": [
+                "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12506,7 +14090,32 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "contractUpdate": {
+          "hash": "dacb70f0807c9435642470f808716ddf2058399241c5d8c46f8028dd1ae7bc85",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "3f88652c28285fd2a08b35c1f22ec11ad29917a96fcda4efe73be16d87ac16d7",
+            "c30be3e83af04d421b9474e3f715fe5625b83cf2c830733ed2b9761b4d2a9273",
+            "d08011d0f7110f5bf8de369653b47b97a417c73e05a78ebde393de1d148d7244",
+            "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+            "722fbe30150bb3c5979b99ee01b79bd0ebb0c43dc675e79079ff020b6bca5c18",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+            "e2dbaaf667f26687dcd2c6f368024ac89b16cb3474cd866bdcdd6a02cbd3efaf",
+            "180c5d15c764edb3c13adfa1de22055b9a572b4315b5825643ed1430dcb3b113",
+            "7d6af3dcf6014412afb7f19a406e4daaf5ca545ba701b25e537dd664689d3f2b",
+            "e4e48cab53b4d0d4d5f40060073267740c176a29c9aa3700cbd611f94f890d0c",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "722fbe30150bb3c5979b99ee01b79bd0ebb0c43dc675e79079ff020b6bca5c18",
+              "after": [
+                "e84d482cc320bab0cfb31346f7dd30aa51aca81f931a5cbc22b2b38c13491f10"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12515,7 +14124,15 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "44241fe88994ffa8f36ea60b1be3998561b7b4e71f764f417c792a4ca0f4490e",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "ebfa4be42613c2994d0b6edf31a577b24c77d112e6c8a054348d54aa7909a9f8",
+            "bb0a9507e51ff0343adbcf7e1cc3c55cb082fbf3a0013aaf7d8addbe6f203a07"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12524,7 +14141,27 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "1e1c38bcae92e7ceb32b7359efb307ed450d64911c94d2ca3b38967379f9d1b5",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
+            "8d5b1f72639bdf2b1b04cd2c5646605fbdfb1e58f9850148990b321e5b02a84d",
+            "ad6e5ba8a391d6631677d2edac3e410f74b9f278fee55574019965e321c1163e",
+            "2603721a51c5a67f5381aeb901c9984a3092d247916988716f42252f78f365dd",
+            "94f7b33df7c9dbd160a1e82580747afcbe0110cd1cf80e5638117fdf6f755e94",
+            "85801c013fbd652eb6faa2235f84d0caa154f1664303120f1015881bcc1097b9",
+            "8cb7a9532b9e86554a676ed8ef0f27362c56458ced206791f03f8b8f496d892e",
+            "666bde446492e14aefe37cd28d5146c6787e94455cc532cee726c513c88391f7",
+            "a2fbee7ebc885dce01659836c20d1e44368cd6c4033e0fea3c9c4386f508998a",
+            "0f51a352ba894c27f3223647b6d5104dc90971709e58159079b92ca7adcb45d2",
+            "098ad1acd79a9a4180d4edfe193650ec15590f44b00178dc50f16b66d288ec7d",
+            "23608758beef0620cc7959c4c4a9bf44bc0023d932224ed1e88e24b77d27edfc",
+            "97b41f88b4b9386f5edd722dd9b8f469f096155a257599b38f2fb76064e86b31",
+            "e6dc939a4e98e966d2650cbc90eb8d55dbd1ffaad6aab7bae5ff3bcba0e300e7"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12533,7 +14170,15 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "24a41233d1e771da54d15019447163f4d6d5f53ca25531f002de6bb0abef66f6",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "98549cdf69f1889b63748217ba5de649291fa7852e4c1556701ffa971f1ad152",
+            "301a5a4cfc43b8af4285bf3dcc6d365c917c9a442ad01e7ba6553797db8fbf1b"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12587,7 +14232,32 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "contractUpdate": {
+          "hash": "43ac0fbea10fbcc63581fdcff9b7c3f7db7204ff31ee76dc1ab73c81582fbab3",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "6817707ae74984e6f15987f7935170207e92384a5d8b8b79f714ca73abf8bcb7",
+            "8c9c0c9a2bfa08b691976984238a51b2ed1558897fe4ca69c1431530e35f9ff7",
+            "6b07efebc6bc74fcf06a53ad12ce3bc1213844c1fd5400750e2a93bff0e7a793",
+            "0259e427d83609cea881bc44ac6ab61f3fe4070b002f741d4bfcd3d02582282f",
+            "ab14beff11641937f4bb3165542c138659c11bdd5f67f06abc167a9515b60df2"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "6817707ae74984e6f15987f7935170207e92384a5d8b8b79f714ca73abf8bcb7",
+              "after": [
+                "191d0712b7ab996ab19076d167455c1682453d6b90904edcd4de3d79f200b09f"
+              ]
+            },
+            {
+              "before": "8c9c0c9a2bfa08b691976984238a51b2ed1558897fe4ca69c1431530e35f9ff7",
+              "after": [
+                "741a144c48097060aa2beefede7f693b30ceb581f9fa33f8647098120fa90b4b"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12659,7 +14329,16 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "03510fd9eeae303297660ae40b8e91feae3ffa9ad8d8f73a6d9dd680a24264bf",
+          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "originalAssertions": [
+            "7e589470a47868872cd193f3f9f17ef516c6c8c464acdee8aeec60b64aa02eb0",
+            "98549cdf69f1889b63748217ba5de649291fa7852e4c1556701ffa971f1ad152",
+            "301a5a4cfc43b8af4285bf3dcc6d365c917c9a442ad01e7ba6553797db8fbf1b"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/runtime-management-refactor.test.js",
@@ -12812,15 +14491,72 @@
         "path": ".agents/core/runtime/tests/meta-design-systems.test.js",
         "hash": "f960c275123c9df32ae944b2a3d6be7a3bc0a895b720fde2eed00b394eb65396",
         "title": "'Core diagnosis keeps the pinned upstream bytes and the entire method except its requested title'",
-        "nativePlatforms": []
+        "nativePlatforms": [],
+        "contractUpdate": {
+          "hash": "ec96e038f98f87391f3c34fc239b9be2d9d1df5cf936450d4a12bd0fb85dccc1",
+          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+          "originalAssertions": [
+            "78668c06f29f9379a3cd1f7cf01059f2f200c3d7cbc2724650472605670e1966",
+            "a2ec2927ec3939a5c61d5278bff3bba6be886f1490411759fdc06d910f2d97ff",
+            "970dd7909cff978a4a3e134e2f519e42ca4b4a4adf3015efa53863a4cb411dd3",
+            "8831405dc05c9ae40d37efeedcb06f81797a29600ae14c2b340c65dd1a03540e",
+            "382331d867f2dc3eb75820902f5f59a4c3e61b7049bc96397650ff6a0934db3b",
+            "721b5166420d96f20c0dd7c0fe83e48e6a3e24f7ee0bdd7d6365076127c65f3d",
+            "cc31863d15cf39eeb0a617afddc445742c43f795863c786537fa8eacafa3e308"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "8831405dc05c9ae40d37efeedcb06f81797a29600ae14c2b340c65dd1a03540e",
+              "after": [
+                "6b0e92009c7d64eef7470b93484446c3e09b865e2c7c56978d76aa8e6572520b"
+              ]
+            },
+            {
+              "before": "382331d867f2dc3eb75820902f5f59a4c3e61b7049bc96397650ff6a0934db3b",
+              "after": [
+                "7f69d6fe88cb76d605b082388ff7d5244236e75f71d4ca5760e9f04fe4707b60"
+              ]
+            },
+            {
+              "before": "cc31863d15cf39eeb0a617afddc445742c43f795863c786537fa8eacafa3e308",
+              "after": [
+                "db177a8d8c92f28271ee6a79f5533ae65461bb90c8f34c038b52652190fd4723",
+                "53444c38742028a849c45343a8fd2e0f4e0c5beda8f0e356cdf39a5c9ddb3dc7",
+                "3bc20a7cf940c5fcefab7c513ccad1fa1f4418e33d24684ee83692fe328f35a9",
+                "eb175cec8341d2ca4cac640df775eef45c9cf4e44f922f716f0938cd877fab53"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/meta-design-systems.test.js",
         "hash": "d5f55e9a8ff5721923f883ab3620a074277486b9d1e019a04d54228448a29b06",
         "title": "'three design packages resolve their resources independently and do not eagerly expand diagnosis'",
         "nativePlatforms": [],
-        "amendment": {
-          "hash": "2113ba1adbf1056b863a3ef3b1030c24ca7ec8ec9d16dbb666cb87b295164ecc",
+        "priorContractReviews": [
+          {
+            "kind": "amendment",
+            "value": {
+              "hash": "2113ba1adbf1056b863a3ef3b1030c24ca7ec8ec9d16dbb666cb87b295164ecc",
+              "originalAssertions": [
+                "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
+                "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+                "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5",
+                "31e8481e899483cb5a1b689325540ed68cbb1ae6a1e6a4e5f37b71fdeaa746a1",
+                "bdac9d146b1a2ccbfd391928c26a7fb0c85a5e26acc72b972e43daae59e08b43",
+                "d52a5eac7cece04cd68cf7af8be84e3c9c4605db3dfeec6850b074de359d9725",
+                "232cd1e0018ad433c78fbeb5bd70f1337ad2e730a85af9f0664a2fd3979c5c19",
+                "289148d8e326550be43200fd75e771cfdca10ce1902c16be4ffd20cb12b3c3a7",
+                "a53e57a028c64a4ea1491064ec0a4d0ca9a7d63f0c54c7e51c31e486bc56b3d6"
+              ],
+              "reason": "Resolve shipped Core resources and capture the original Core graph inside self-contained fixtures with explicit empty user scopes. A clean checkout and a developer instance now test the same shipped bytes; personal examples cannot alter the Core-registration assertion. All original expansion, link, version and example-graph assertions remain; catalog completeness is additionally checked. Resolve the object in a minimal instance with no docs, while checking support links against the actual shipped Core directory; explanatory docs are not turned into runtime dependencies."
+            }
+          }
+        ],
+        "contractUpdate": {
+          "hash": "917d4f576ebee3c9fe7a472626e28bfd394ccc2872338a5d1d7e5aa52b5b4d01",
+          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
           "originalAssertions": [
             "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
             "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
@@ -12832,7 +14568,14 @@
             "289148d8e326550be43200fd75e771cfdca10ce1902c16be4ffd20cb12b3c3a7",
             "a53e57a028c64a4ea1491064ec0a4d0ca9a7d63f0c54c7e51c31e486bc56b3d6"
           ],
-          "reason": "Resolve shipped Core resources and capture the original Core graph inside self-contained fixtures with explicit empty user scopes. A clean checkout and a developer instance now test the same shipped bytes; personal examples cannot alter the Core-registration assertion. All original expansion, link, version and example-graph assertions remain; catalog completeness is additionally checked. Resolve the object in a minimal instance with no docs, while checking support links against the actual shipped Core directory; explanatory docs are not turned into runtime dependencies."
+          "assertionUpdates": [
+            {
+              "before": "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+              "after": [
+                "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b"
+              ]
+            }
+          ]
         }
       },
       {
@@ -12840,8 +14583,39 @@
         "hash": "2b1511034ae8b2f199a96e250cd8f4465b627349c66dfb9307068ccb3bbfbd2d",
         "title": "'manager expands only diagnosis and retired identities are absent from the effective graph'",
         "nativePlatforms": [],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "b53ac7c84cede8d9de994c72e4d40581a4c12534e03f1c59a6bc3f2a4f0fb6de",
+              "originalAssertions": [
+                "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
+                "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+                "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
+                "bbbaab5bd7a806282ae598aaf3f61a85a85733ee4c4a97c3cab97e1c70751a8b",
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
+                "66d6e9920d79436dcad1c4726880a1620ce3075e8c7d2cc7e38d61e2686d4b1a",
+                "eb73e99f1732c8c05280fe4b87a931d972840bc0f488172f90deccb7489df392",
+                "da60acebec107cfa316f86bac36ea6621c4cff9e0edb8b5d98377698068b4f49",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "b476ff6b866389cda4f3ee9d6cbe378c39567f25b14906b2a99cca2eda52162e"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
+                  "after": [
+                    "1ac346c4a971e4e9d10744fed5dcecd9b0bbf7fb911027993a43e0746a700da5"
+                  ]
+                }
+              ],
+              "reason": "Only the exact foundational system-object total changes from35 to40, consistent with the current shipped Core; manager expansion, protected ownership, retired identities, closed references and orphan checks remain."
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "b53ac7c84cede8d9de994c72e4d40581a4c12534e03f1c59a6bc3f2a4f0fb6de",
+          "hash": "f98626e9b9a42e13b998caaef297dc4ce0799b1d597ee79ae54a4b82c495e0cb",
+          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
           "originalAssertions": [
             "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
             "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
@@ -12857,13 +14631,25 @@
           ],
           "assertionUpdates": [
             {
+              "before": "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+              "after": [
+                "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b"
+              ]
+            },
+            {
+              "before": "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
+              "after": [
+                "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5"
+              ]
+            },
+            {
               "before": "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
               "after": [
-                "1ac346c4a971e4e9d10744fed5dcecd9b0bbf7fb911027993a43e0746a700da5"
+                "3034be01624beb1d149f575fe0d5b8072f104d875c5c1b460616ecb0154b1e65",
+                "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9"
               ]
             }
-          ],
-          "reason": "Only the exact foundational system-object total changes from35 to40, consistent with the current shipped Core; manager expansion, protected ownership, retired identities, closed references and orphan checks remain."
+          ]
         }
       },
       {
@@ -12876,15 +14662,83 @@
         "path": ".agents/core/runtime/tests/meta-design-systems.test.js",
         "hash": "0bfd84c7c9e2e08ae264f356283e04335f40423b86f7ff9571a84d8eeea2ff9d",
         "title": "'selected manager, design and method resource switch incrementally and restore after compact'",
-        "nativePlatforms": []
+        "nativePlatforms": [],
+        "contractUpdate": {
+          "hash": "b0707d629064a620a53c2d4f8d7fc53dbbcd672a0d66a477145e3e7d2a0a17cc",
+          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+          "originalAssertions": [
+            "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+            "a2505c80a33b8c6c76faf76044f6bac2f55460d63184b809099c5be773e8e7ad",
+            "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+            "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+            "c3520541a58c740f7a8604dd7d7e18a1685cb6b1119bfd08215b8a4e9162e6fb",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+            "cb5bf8a28c2630533f20c5deab7f4866d070b74bde1f1124c946e5b2b0ca73f5",
+            "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+            "c30be3e83af04d421b9474e3f715fe5625b83cf2c830733ed2b9761b4d2a9273",
+            "d08011d0f7110f5bf8de369653b47b97a417c73e05a78ebde393de1d148d7244",
+            "bd6807a81416e7febfdc965eda96d9270e5d698ce39b240d83232096c89a791f",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+            "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
+            "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+            "158cebadcda4e91289157c1218d3ba1a7a6da34d6c483e9e902bb53454a1d625",
+            "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+              "after": [
+                "d2e91936a26db217361697e400a5589de98b2848fd2b484359a06b53bea2115a"
+              ]
+            },
+            {
+              "before": "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
+              "after": [
+                "7adde636cd5c3a01bd8179e37b63737070984de41607ce372f5c736f6d25767d"
+              ]
+            },
+            {
+              "before": "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
+              "after": [
+                "6b0bf274cf00c371f1d94d0e8898996bf339916de37ff1637ecfc84b005ff3bb"
+              ]
+            },
+            {
+              "before": "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb",
+              "after": [
+                "2cd3675f58bde9cf0133d58291031ce521681d9f707b98503eeca27f2c090a33"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/meta-design-systems.test.js",
         "hash": "fae919ed3d42ec09e2174cab2ded5a6f012e8115efb5bddfa92aaecf2d128a03",
         "title": "'complete creation examples form a resolvable isolated graph without registering example objects in Core'",
         "nativePlatforms": [],
+        "priorContractReviews": [
+          {
+            "kind": "amendment",
+            "value": {
+              "hash": "0bacead8d7aae71b99a9029cb6682b1c5fae46d40a8f122c5097342e73642ec9",
+              "originalAssertions": [
+                "0f39736b9d5fa54faa921d40907651d1acfebfd61f279bb8e74489e7e431e70a",
+                "8f420dee27b5d00a016d99c959a2f8dabef285826fadfef3c16272bb72a064cb",
+                "4bbd1a2ee5200869f0e0f60c16e24f646beac11b23147ca1b58629477049ab07",
+                "bcdabf4b2fc5eb1c5fcee6755997f64c23e3744cc5ccda1a96435ad255df5a36",
+                "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
+                "fe1a40d3df36227d7026277c04f5ca657ac8c494d858d025d8d54ef3e7116ccd",
+                "545e4e1f22f84a4eb470beb9c117bca414b1c92ea280dce0e386d41584656805"
+              ],
+              "reason": "Resolve shipped Core resources and capture the original Core graph inside self-contained fixtures with explicit empty user scopes. A clean checkout and a developer instance now test the same shipped bytes; personal examples cannot alter the Core-registration assertion. All original expansion, link, version and example-graph assertions remain; catalog completeness is additionally checked."
+            }
+          }
+        ],
         "amendment": {
-          "hash": "0bacead8d7aae71b99a9029cb6682b1c5fae46d40a8f122c5097342e73642ec9",
+          "hash": "5c8010e84bd0d1dfaf7ff3ee89e70fbe11610b101f4d1991f56c6c49bf8a5b93",
+          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
           "originalAssertions": [
             "0f39736b9d5fa54faa921d40907651d1acfebfd61f279bb8e74489e7e431e70a",
             "8f420dee27b5d00a016d99c959a2f8dabef285826fadfef3c16272bb72a064cb",
@@ -12893,8 +14747,7 @@
             "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
             "fe1a40d3df36227d7026277c04f5ca657ac8c494d858d025d8d54ef3e7116ccd",
             "545e4e1f22f84a4eb470beb9c117bca414b1c92ea280dce0e386d41584656805"
-          ],
-          "reason": "Resolve shipped Core resources and capture the original Core graph inside self-contained fixtures with explicit empty user scopes. A clean checkout and a developer instance now test the same shipped bytes; personal examples cannot alter the Core-registration assertion. All original expansion, link, version and example-graph assertions remain; catalog completeness is additionally checked."
+          ]
         }
       },
       {
@@ -13257,7 +15110,17 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "ce163c8d31bc3cfb43cd3802f4c13959efc12bbcc0e3569eb6a3fdaa34d3f986",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "270a6880ee773279cdc172fd3ac986793ece6e8e785604e92b022b9dfc76ab90",
+            "ba55c239530c7b6b5a6c34de408c01e4c82f7274b47f8fb0b8d3e294ee3971f7",
+            "2184551dc22c475d802630d3ae48b77142cf33bf242cf823ab773285eff7335a",
+            "b6dff8b467b0a7ddb8f92a98464fcee61552cf8fa4201b8a3ec82b25b5b3d614"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/project-governance.test.js",
@@ -13302,7 +15165,17 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "e3c5709a0173c3ea1dad041844d68d321179eb8254ec5251a73484b4ff7d0561",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "3c8d5d935ad0cbe5039a77fd2c84d25f9ca8140d2d1fc4193f671ac54adf1351",
+            "e15c7d9aebc213b2e6549b6ab8f38f120ebcbfd96de46bdc7415586c047864b1",
+            "ddaa1614b3df387bce09278f0f65f968fb160f4146c131ca6fdf1dddc53b7599",
+            "0e5e00bed787ddb4f868e3ad9fbbaa201c291b80db1a5b8ce7025972988363d9"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/project-governance.test.js",
@@ -13363,7 +15236,37 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "contractUpdate": {
+          "hash": "d1a4a5058eb40f7ac1fc14999b733a336abdc5ebdef0bea714d3dbe7c81b5290",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "2184551dc22c475d802630d3ae48b77142cf33bf242cf823ab773285eff7335a",
+            "cc2547d3102a8cfc6891320a3e347906d8acfce9e489dfb4fa2381cdf07b1a46",
+            "0e5e00bed787ddb4f868e3ad9fbbaa201c291b80db1a5b8ce7025972988363d9",
+            "2395f76e93e63a6af06b3fd1809c538c12785373170514ec769ad261dc6e81ea",
+            "ae67f4dd32c7cf31482bf3203c7dd9efb94a84de6fe5efd652757efd30da0e01",
+            "abbb967ac9691a6231043bdcddfe35b8b13ee9852d8e4608c9ec94ebb4d905ab",
+            "564eb8786de20328a69d1bd76b22a2eaa61ef8cc861406087b49f2523b087efe",
+            "5356bd10c0c5a9eb66892054661cfd6f46d688ebb0b901a9c2581ff63b3ff1e7",
+            "7f131e1cce9012b80b9d30bbf3c7a6a21e9e27f46eae6bec068e71d30af7806e",
+            "ddaa1614b3df387bce09278f0f65f968fb160f4146c131ca6fdf1dddc53b7599",
+            "4ff086295b3a75b1ebace87146e9bceb3ff771cb1dc4a3fe40d78bd705c6795d",
+            "0e5e00bed787ddb4f868e3ad9fbbaa201c291b80db1a5b8ce7025972988363d9",
+            "73ce23c3da439ee59a96b39df9e0c0fe2f29d06282bc07c3fc35d2d03a840424",
+            "4ff086295b3a75b1ebace87146e9bceb3ff771cb1dc4a3fe40d78bd705c6795d"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "564eb8786de20328a69d1bd76b22a2eaa61ef8cc861406087b49f2523b087efe",
+              "after": [
+                "5356bd10c0c5a9eb66892054661cfd6f46d688ebb0b901a9c2581ff63b3ff1e7",
+                "ddaa1614b3df387bce09278f0f65f968fb160f4146c131ca6fdf1dddc53b7599",
+                "0e5e00bed787ddb4f868e3ad9fbbaa201c291b80db1a5b8ce7025972988363d9"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/project-governance.test.js",
@@ -13409,8 +15312,33 @@
           "darwin",
           "win32"
         ],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "58dd937b48ed873e0fd058c61f025bb8234c6c1a94c4783333c6d2636b450a2c",
+              "originalAssertions": [
+                "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
+                "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
+                "68f3e3b7a415345fc508168d30058913f21db82897336a9b39a8c7d1c3e4bb12",
+                "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                "70a66aefdfaa49e91547046624e2799e274a310b3eb4a736bb62b2afeec340ea"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                  "after": [
+                    "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
+                  ]
+                }
+              ],
+              "reason": "Stage completion now uses the real confirmation helper rather than generic apply. Preserve the complete change set, result and evidence semantics while exercising the stricter same-transaction confirmation source."
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "58dd937b48ed873e0fd058c61f025bb8234c6c1a94c4783333c6d2636b450a2c",
+          "hash": "e6f0dd9c3b82912c2be9ae91b5f0c115a56dcdd90e169f78373405dbe14c7fd8",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
           "originalAssertions": [
             "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
             "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
@@ -13425,8 +15353,7 @@
                 "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
               ]
             }
-          ],
-          "reason": "Stage completion now uses the real confirmation helper rather than generic apply. Preserve the complete change set, result and evidence semantics while exercising the stricter same-transaction confirmation source."
+          ]
         }
       },
       {
@@ -13856,7 +15783,14 @@
         "nativePlatforms": [
           "darwin",
           "win32"
-        ]
+        ],
+        "amendment": {
+          "hash": "32374a62920ee242606af5bba3bc8760cd8211be24f629cf967bb354b80bbf0e",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "af7e10c9a154610808225443be5db7453c772042a87534c231186c3cd44d5849"
+          ]
+        }
       },
       {
         "path": ".agents/core/runtime/tests/project-task-create.test.js",
@@ -14192,7 +16126,33 @@
         "path": ".agents/core/applications/projects/tests/context-scopes.test.mjs",
         "hash": "31815f3c71bec82c0c0ee77efaa3a0ec5c37bb53a40f6b6c63ecfff206d74aa0",
         "title": "'context inherits only the registered current object and its milestone/project ancestors'",
-        "nativePlatforms": []
+        "nativePlatforms": [],
+        "contractUpdate": {
+          "hash": "e15d3941e2612ab12297cfae17b000650144621afd058cc88d0a252c727dee6a",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "beda9bc2dc67de978111cdcaff9df6b1ef718d3005a50aed9ebee56a0f30381a",
+            "dde20fd7c9cebbae19452a527d0993f85ac46145588e3f86b8739e9f231ee08a",
+            "7d8e7cfdc1ba0595a24c19393d66ddfe107b981096b2e6ce1d5afd51e2c9c6e9",
+            "025aa2f6bae7fd711b2edad4b61be44a8d700f63e73560d83550bdb81de1ceac",
+            "d61c9a3ed95becd45a3679ada4fa310a422a7171f54f226be8d3790d839ffff1",
+            "35e3853d698c2f6cf0cd4bb218d4a4fb7506d8f253a0e5f923e4e90e60e0afad"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "025aa2f6bae7fd711b2edad4b61be44a8d700f63e73560d83550bdb81de1ceac",
+              "after": [
+                "a32d755cc3cca1f368099cd925f360b249a591fe625f88d742d39245a6e78e96"
+              ]
+            },
+            {
+              "before": "d61c9a3ed95becd45a3679ada4fa310a422a7171f54f226be8d3790d839ffff1",
+              "after": [
+                "0443463e8d63d9203037a8ae6a2d6f6de2ad532bebc247b43d4aaa9aeb44a0f2"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/applications/projects/tests/context-scopes.test.mjs",
@@ -14216,7 +16176,32 @@
         "path": ".agents/core/applications/projects/tests/project-plan.test.mjs",
         "hash": "bd6d2a7877d859141286c7751a2a1eec9b8c452461953b7629ad519c3150fd57",
         "title": "'project read model separates recorded focus, actual in-flight work, commitment and reproducible readiness'",
-        "nativePlatforms": []
+        "nativePlatforms": [],
+        "contractUpdate": {
+          "hash": "0990f1269b0da935b790295cbeea7848340699c025ae07b4316c9df95af8bac6",
+          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "originalAssertions": [
+            "c2fe102ad59184ff0d181c7f02c66b28074077adfacd4fe08cc9b96d664ba196",
+            "450f742bd1de72a503490b2b6dced0125a65bb28e3929ff291b44e79d5f92efa",
+            "b0be22497c3cb100666baa5dc5f2c0006a84ce5ae9536fe47968daf58632913f",
+            "1b4b618a044c476261a9d102232183ae08aaeb59048194e28dfca6f8678e5c0a",
+            "caf12a2d15182e4d4a4e45537aeb48c9e15bd52700e4a982e8086141dd14cf9f",
+            "d02b7c473ac672255103ed0ff0f391758098cb8d022bb1a472583ed148b839e9",
+            "d2a6b79ec9746a07da114493c4bf4aa6026f478ab5209ee3298315f0d206645d",
+            "d2a6b79ec9746a07da114493c4bf4aa6026f478ab5209ee3298315f0d206645d",
+            "7a35d363c7ff5cae997a9403bee82c9bf663e9d180b8b6a29d09dcfd767146db",
+            "d755c16e89c3a8ef416c5444a59ed9ef3e7101426a37211ab373bd064facbf04",
+            "e4bb6e8a1c471bee71080415146cf94bca73d1857e22d4cbe2e0394d3446a658"
+          ],
+          "assertionUpdates": [
+            {
+              "before": "caf12a2d15182e4d4a4e45537aeb48c9e15bd52700e4a982e8086141dd14cf9f",
+              "after": [
+                "25fe3a66011ecf3f7254a7050ea90e164a3acdc534d6369e3dd28085721dd26a"
+              ]
+            }
+          ]
+        }
       },
       {
         "path": ".agents/core/applications/projects/tests/project-plan.test.mjs",

@@ -1,7 +1,7 @@
 import {managedFilePath} from '../shared/managed-path.js';
 import { replaceFileSync as renameSync } from '../platform/index.js';
 import { recordDefinition, objectDataDirectory, validateObjectDocument } from './records.js';
-import { assertNoCooperationMigration } from '../migrations/guard.js';
+import { assertNoAssistantMigration } from '../migrations/guard.js';
 import { sha256 as hash } from '../shared/hash.js';
 import { readFileSnapshot, sameIdentity, withExclusiveLock, withTemporaryFile } from '../shared/files.js';
 import { existsSync, lstatSync, mkdirSync, unlinkSync, readdirSync } from 'node:fs';
@@ -51,10 +51,10 @@ export function unknownEntries(root) {
   return readdirSync(path).filter(name => name !== '.gitkeep' && name !== 'abilities' && name !== 'chats' && !Object.keys(namespaces).some(namespace => name === `${namespace}.json`));
 }
 export function withLock(root, namespace, action, objectId) {
-  assertNoCooperationMigration(root);
+  assertNoAssistantMigration(root);
   const store = recordDefinition(namespace, objectId), details = store.identity;
   const path = safePath(root, `.agents/runtime-data/user-data/${store.lockName}.lock`, { createParents: true });
-  return withExclusiveLock(path, { pid: process.pid, ...details }, () => { assertNoCooperationMigration(root); return action(); }, {
+  return withExclusiveLock(path, { pid: process.pid, ...details }, () => { assertNoAssistantMigration(root); return action(); }, {
     onLocked() { fail('USER_DATA_LOCKED', 'A local writer holds this namespace lock; inspect stale locks before retrying.', details); },
     onReplaced() { process.stderr.write('USER_DATA_LOCK_CLEANUP: Replaced lock was preserved.\n'); },
     onCleanup() { process.stderr.write('USER_DATA_LOCK_CLEANUP: Inspect the remaining local lock.\n'); },

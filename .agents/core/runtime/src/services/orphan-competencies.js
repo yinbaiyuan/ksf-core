@@ -3,11 +3,10 @@ import {resolveObject, referenceResults, problems} from '../objects/references.j
 import {protectedPaths, fail} from '../objects/schema.js';
 
 const identity = row => JSON.stringify([row.source, row.id, row.metadata.version, row.path, row.digest]);
-const support = new Set(['competency.ksf.orphan-competency-match']);
 
 // Compute the current positive graph. Never persist reverse associations.
 export function orphanCompetencies(root, {source} = {}) {
-  const c = catalog(root, {sourceFilter:source}), errors = problems(c).filter(e => !e.type || ['partner','competency'].includes(e.type));
+  const c = catalog(root, {sourceFilter:source}), errors = problems(c).filter(e => !e.type || ['assistant','partner','competency'].includes(e.type));
   if (source && !c.sources.some(s => s.id === source)) fail('INVALID_ARGUMENTS', 'Unknown linked ability source.', {source, exitCode:2});
   const effective = type => {
     const rows = [];
@@ -17,7 +16,7 @@ export function orphanCompetencies(root, {source} = {}) {
     }
     return rows;
   };
-  const partners = effective('partner'), competencies = effective('competency'), associated = new Set();
+  const partners = [...effective('assistant'),...effective('partner')], competencies = effective('competency'), associated = new Set();
   const references = new Map();
   function edges(row) {
     const key = identity(row);
@@ -45,7 +44,7 @@ export function orphanCompetencies(root, {source} = {}) {
     seen.add(key); const e=edges(row);
     return e.valid && e.targets.every(t => usable(t,seen));
   }
-  const objects = competencies.filter(r => !Object.hasOwn(protectedPaths,r.id) && !support.has(r.id) && !associated.has(identity(r)) && usable(r))
+  const objects = competencies.filter(r => !Object.hasOwn(protectedPaths,r.id) && !associated.has(identity(r)) && usable(r))
     .sort((a,b) => a.id.localeCompare(b.id,'en')).map(r => ({...summary(r),definition_digest:r.digest}));
   const unique = [...new Map(errors.map(e => [JSON.stringify(e),e])).values()];
   return {data:{complete:unique.length===0,objects},errors:unique};

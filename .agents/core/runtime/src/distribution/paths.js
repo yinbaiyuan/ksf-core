@@ -8,7 +8,7 @@ export function validRelative(path) {
 // Frontend development installations/caches are never managed Core assets.
 export const retiredCorePath=path=>/^\.agents\/core\/(?:ability-store|applications\/(?:store|terminal))(?:\/|$)/.test(path);
 export function developmentPath(path) {
-  return retiredCorePath(path) || /^\.agents\/core\/runtime\/native-build\/node_modules(?:\/|$)/.test(path) || /^\.agents\/core\/runtime\/(?:vendor-build|icon-codecs-build)\/node_modules(?:\/|$)/.test(path) || /^\.agents\/core\/runtime\/web\/(?:node_modules|\.vite|coverage|test-results|\.impeccable\/review)(?:\/|$)/.test(path) || /^\.agents\/core\/applications\/[^/]+\/(?:node_modules|\.build)(?:\/|$)/.test(path);
+  return retiredCorePath(path) || /^\.agents\/core\/runtime\/native-build\/node_modules(?:\/|$)/.test(path) || /^\.agents\/core\/runtime\/(?:vendor-build|icon-codecs-build)\/node_modules(?:\/|$)/.test(path) || /^\.agents\/core\/runtime\/web\/(?:node_modules|\.vite|coverage|test-results|\.impeccable\/review)(?:\/|$)/.test(path) || /^\.agents\/core\/applications\/[^/]+\/(?:node_modules|\.build|\.ksf-local)(?:\/|$)/.test(path);
 }
 export function managedPath(path) {
   return validRelative(path) && !developmentPath(path) && (path === 'AGENTS.md' || launcherFiles.includes(path) ||

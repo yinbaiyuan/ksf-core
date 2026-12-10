@@ -4,9 +4,9 @@ import { types } from './objects/schema.js';
 const args = process.argv.slice(2);
 const [command, ...options] = args;
 const currentRoot = fileURLToPath(new URL('../../../../', import.meta.url));
-if (!(command === 'cooperation' && options[0] === 'migrate')) {
-  const { assertNoCooperationMigration } = await import('./migrations/guard.js');
-  try { assertNoCooperationMigration(currentRoot); }
+if (!(command === 'assistant' && options[0] === 'migrate')) {
+  const { assertNoAssistantMigration } = await import('./migrations/guard.js');
+  try { assertNoAssistantMigration(currentRoot); }
   catch (error) { process.stdout.write(JSON.stringify({ ok: false, command, errors: [{ code: error.code, message: error.message }] }) + '\n'); process.exit(1); }
 }
 const runtimeInfo = () => ({
@@ -30,7 +30,7 @@ if (args.length === 0 || (args.length === 1 && ['--help', '-h'].includes(command
   process.stdout.write('  ksf service --help          Manage the independent background service\n  ksf open                    Start the service and open the workbench\n');
   process.stdout.write('  ksf web --help              Start the local Web server\n');
   process.stdout.write('  ksf app --help              Call packaged application CLI capabilities\n  ksf communication --help    Use local/LAN communication\n');
-  process.stdout.write('  ksf assistant --help       Read desktop workbench projections\n');
+  process.stdout.write('');
   process.stdout.write('  ksf route --help            Record and query local session routing\n');
   process.stdout.write('  ksf task --help             Archive Codex task turns and routing\n');
   process.stdout.write('  ksf chat --help             Manage current chat turns and dynamic variables\n');
@@ -118,12 +118,8 @@ if (args.length === 0 || (args.length === 1 && ['--help', '-h'].includes(command
   const result = await runContextCommand(options, fileURLToPath(new URL('../../../../', import.meta.url)));
   process.stdout.write(result.stdout);
   process.exitCode = result.exitCode;
-} else if (command === 'cooperation') {
-  const { runCooperationCommand } = await import('./commands/cooperation.js');
-  const result = runCooperationCommand(options, currentRoot);
-  process.stdout.write(result.stdout); process.exitCode = result.exitCode;
-} else if (command === 'workflow') {
-  process.stdout.write(JSON.stringify({ ok: false, command, data: null, errors: [{ code: 'COMMAND_RENAMED', message: 'Use ksf cooperation. For existing data run ksf cooperation migrate --dry-run, then --apply.' }] }) + '\n');
+} else if (['workflow','cooperation'].includes(command)) {
+  process.stdout.write(JSON.stringify({ ok: false, command, data: null, errors: [{ code: 'COMMAND_RENAMED', message: 'Use ksf assistant. For existing data run ksf assistant migrate --dry-run, then --apply.' }] }) + '\n');
   process.exitCode = 2;
 } else if (Object.hasOwn(types, command)) {
   const { runObjectCommand } = await import('./commands/objects.js');

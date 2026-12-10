@@ -404,7 +404,6 @@ export function createGovernanceManagement({sdk,docLink,icon,contextMenu,context
     function row(task){
       const item=el('div','pg-result-task');item.append(button(taskLabel(task),()=>selectNode(task.path),'pg-card-action'),...badgesFor(task.metadata));
       if(subject.metadata.kind==='project')item.append(el('p','kp-muted','所属里程碑：'+(view.documents.find(d=>d.path===task.metadata.milestone.path)?.metadata.name??task.metadata.milestone.path)));
-      const claim=view.executionClaims?.[task.metadata.id];if(claim)item.append(el('p','kp-muted',claim.error?'执行占用需核对：'+claim.error.message:'执行聊天：'+claim.chat_id+'；开始于 '+claim.acquired_at+'。接手前须核对旧运行。'));
       const sections=resultSections(task.body).sections,details=el('details','pg-work-records');details.append(el('summary','','结果与缺口'));
       for(const name of ['当前结果','未决与缺口'])details.append(el('p','kp-muted',name+'：'+(sections[name]||'尚未记录')));item.append(details);
       item.append(el('p','kp-muted','下一步：'+(task.metadata.next_action??'尚未记录')));
@@ -431,7 +430,6 @@ export function createGovernanceManagement({sdk,docLink,icon,contextMenu,context
     else{const header=el('header','pg-result-heading'),heading=el('h2','',task?taskLabel(d):m.name);heading.tabIndex=-1;
       const states=el('div','pg-result-badges');states.append(...badgesFor(m));header.append(heading,states);article.append(header);}
     const feedback=el('div','pg-plan-feedback');feedback.dataset.detailSaveFeedback='';article.append(feedback);queueMicrotask(syncDetailFeedback);
-    const claim=task&&record.executionClaims?.[m.id];if(claim)article.append(el('p','kp-muted',claim.error?'执行占用需核对：'+claim.error.message:'当前执行聊天：'+claim.chat_id+'；开始于 '+claim.acquired_at+'。其他聊天可查阅，执行前须明确接手并核对旧运行。'));
     const actions=el('div','pg-result-actions');
     if(!readOnly()){
       actions.append(button(task?'编辑任务':'编辑里程碑',()=>{open(document);selectedBody.querySelector('.pg-editor h2')?.focus({preventScroll:true});},'pg-card-action'));
@@ -1464,10 +1462,12 @@ export function createGovernanceManagement({sdk,docLink,icon,contextMenu,context
     }
     if(m.kind==='milestone'){
       form.append(el('p','kp-muted','阶段通过须用户明确确认，请从里程碑复盘核对证据并完成阶段确认。'));
-      const stages=el('fieldset','pm-criteria-editor');stages.append(el('legend','','任务推进阶段（A准备，B—Y自定义，Z验收复盘）'));
-      for(const stage of m.task_stages??[]){const item=el('div','pm-plan-card');const assigned=record.documents.some(d=>d.metadata.kind==='task'&&d.metadata.milestone?.id===m.id&&d.metadata.task_code?.[0]===stage.code);const letter=field(item,'阶段字母',stage.code,v=>stage.code=v.trim().toUpperCase(),{disabled:assigned});letter.maxLength=1;field(item,'阶段名称',stage.name,v=>stage.name=v);field(item,'解决什么问题',stage.purpose,v=>stage.purpose=v,{textarea:true});field(item,'进入下一阶段的判断',stage.exit_criteria,v=>stage.exit_criteria=v,{textarea:true});if(!readOnly()&&!assigned)item.append(button('移除空阶段',()=>{m.task_stages=m.task_stages.filter(x=>x!==stage);modified();draw();}));stages.append(item);}
+      if(m.task_stages?.length){
+      const stages=el('fieldset','pm-criteria-editor');stages.append(el('legend','','原有任务阶段'));
+      for(const stage of m.task_stages??[]){const item=el('div','pm-plan-card');const assigned=record.documents.some(d=>d.metadata.kind==='task'&&d.metadata.milestone?.id===m.id&&!d.path.endsWith('/00task.md')&&d.metadata.task_code?.[0]===stage.code);const letter=field(item,'阶段字母',stage.code,v=>stage.code=v.trim().toUpperCase(),{disabled:assigned});letter.maxLength=1;field(item,'阶段名称',stage.name,v=>stage.name=v);field(item,'解决什么问题',stage.purpose,v=>stage.purpose=v,{textarea:true});field(item,'进入下一阶段的判断',stage.exit_criteria,v=>stage.exit_criteria=v,{textarea:true});if(!readOnly()&&!assigned)item.append(button('移除空阶段',()=>{m.task_stages=m.task_stages.filter(x=>x!==stage);modified();draw();}));stages.append(item);}
       if(!readOnly())stages.append(button('增加推进阶段',()=>{const used=new Set((m.task_stages??[]).map(x=>x.code));const code='BCDEFGHIJKLMNOPQRSTUVWXYAZ'.split('').find(x=>!used.has(x));if(!code)return;m.task_stages??=[];m.task_stages.push({code,name:'',purpose:'',exit_criteria:''});modified();draw();}));
       stages.append(el('p','kp-muted','只定义实际需要的阶段。已有任务改号由Agent调用公共renumber预览并同步旧入口；阶段没有独立状态。'));form.append(stages);
+      }else form.append(el('p','kp-muted','任务按T00、T01顺排，具体依赖和推进安排以任务原件为准。'));
     }
     if(m.kind==='task'){if(m.task_code)field(form,'任务编号',m.task_code,()=>{},{disabled:true});field(form,'优先级',m.priority,v=>m.priority=v,{options:['high','normal','low']});field(form,'承诺',m.commitment,v=>m.commitment=v,{options:['candidate','next','now']});resultsEditor(form,draft,{metadata:m});}
     if(m.kind==='review'){

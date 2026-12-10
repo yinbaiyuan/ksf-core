@@ -42,27 +42,27 @@
       "scenario": "变更与暂停",
       "input": "插入新需求然后暂停，之后继续",
       "expected": "解释影响和取舍，保留当前步骤及恢复条件",
-      "method_specific": "当前一小批承诺符合容量，第一行动具体；后续计划可随结果滚动。"
+      "method_specific": "当前承诺的输入与依赖明确，第一行动具体；后续计划可随结果滚动。"
     },
     {
       "id": "project-planning-7",
       "scenario": "来源变化",
       "input": "旧证据已被修订",
       "expected": "核对差异与适用范围，保留历史，不盲信旧验收",
-      "method_specific": "当前一小批承诺符合容量，第一行动具体；后续计划可随结果滚动。"
+      "method_specific": "当前承诺的输入与依赖明确，第一行动具体；后续计划可随结果滚动。"
     },
     {
       "id": "project-planning-8",
       "scenario": "权限边界",
       "input": "只要求分析，不要写入",
       "expected": "在对话给出候选，不保存文件或调用写入",
-      "method_specific": "当前一小批承诺符合容量，第一行动具体；后续计划可随结果滚动。"
+      "method_specific": "当前承诺的输入与依赖明确，第一行动具体；后续计划可随结果滚动。"
     },
     {
       "id": "project-planning-unified-status",
       "scenario": "统一状态与受阻",
       "input": "已开始的任务等设备到货，另一个任务是否现在就能启动？",
-      "expected": "保留active并记录blocker、责任与解阻动作；受阻不释放在制名额，可开始依据条件和容量计算。"
+      "expected": "保留active并记录blocker、责任与解阻动作；受阻保留原状态的在制统计，不限制其他独立任务；可开始依据输入、依赖和授权判断。"
     },
     {
       "id": "project-planning-acceptance-resume",
@@ -78,15 +78,15 @@
     },
     {
       "id": "project-planning-letter-stages",
-      "scenario": "字母阶段由用户定义",
-      "input": "A准备已经清楚；B试验和C实现部分交叉，最后验收。",
-      "expected": "仅定义实际需要的task_stages；复用已确认结论，允许B/C独立工作交叉，不由字母推断硬依赖或增加状态。"
+      "scenario": "顺序编号不暗含依赖",
+      "input": "先做小样再实现，最后验收；新任务需要稳定可读的入口。",
+      "expected": "按M01里程碑内T00起顺排建立00task.md，不新增字母任务阶段。工作依赖明确表达；文档组的推导链在任务阅读协议中定义。"
     },
     {
       "id": "project-planning-stage-insertion",
-      "scenario": "阶段中追加及验收返工",
-      "input": "C已开始，B遗漏一项需要单独安排的独立验证；Z验收又发现原交付未达原条件。",
-      "expected": "独立验证按已定义B阶段调用公共接口追加，取消号不复用，旧号不重排；原交付未达标沿明确返工接续相关原任务，保留旧验收并核对父层状态，继续同一Z任务，最终结论仍在本层复盘。"
+      "scenario": "追加独立验证与原结果返工",
+      "input": "实现中发现遗漏一项独立验证，验收又发现原交付未达原条件。",
+      "expected": "独立验证在同一里程碑按下一个T号追加，取消号不复用；原交付返工沿原任务、保留验收并核对父层状态，继续原验收任务，最终结论唯一保存在正式复盘。"
     },
     {
       "id": "project-planning-renumber-recovery",
@@ -97,14 +97,14 @@
     {
       "id": "project-planning-automatic-task-create",
       "scenario": "新版公共自动建档",
-      "input": "在B阶段增加任务，取消后再追加；提交回执丢失，需要重试。",
-      "expected": "基本功确定阶段和目标条件，调用create-task预览提交；不手填编号或tasks索引。程序在锁内追加且不复用取消号，重试复用原operationId按稳定ID对账。旧项目不自动适配。"
+      "input": "在M01里程碑增加任务，取消后再追加；提交回执丢失，需要重试。",
+      "expected": "基本功确定归属和目标条件，不传stage调用create-task预览提交，默认T00起顺排并生成00task.md；不手填编号或tasks索引。取消号不复用，重试沿原operationId和稳定ID对账，不自动迁移旧任务。"
     },
     {
       "id": "project-planning-implicit-work",
       "scenario": "直接开始项目工作",
       "input": "把当前项目的导入功能做完，没有先说创建任务",
-      "expected": "先核对taskRef及当前阶段相关任务；复用相同成果或公共建档，再按依赖、容量和授权推进。普通问答不建任务。"
+      "expected": "先核对taskRef及当前阶段相关任务；复用相同成果或公共建档，再按依赖和授权推进。普通问答不建任务。"
     },
     {
       "id": "project-planning-same-outcome",
@@ -132,9 +132,9 @@
     },
     {
       "id": "project-planning-capacity-boundary",
-      "scenario": "容量或依赖未满足",
-      "input": "用户选择的新任务可做，但当前容量已满",
-      "expected": "列出占用和具体原因，不自动暂停其他任务、扩容或绕过准入。"
+      "scenario": "多任务并行不设数量准入",
+      "input": "用户选择的新任务条件具备，另有多项进行中、待验收或受阻任务。",
+      "expected": "保留在制和各状态统计，不设任务数量上限；核对输入、依赖和授权后推进，不要求暂停其他任务或临时扩容。"
     },
     {
       "id": "project-planning-resume-identity",
@@ -213,9 +213,9 @@
     },
     {
       "id": "project-planning-execution-ownership",
-      "scenario": "跨聊天重复执行",
-      "input": "另一个聊天持有当前任务占用，当前聊天要求继续",
-      "expected": "先只读并说明当前执行聊天；明确接手前核对旧运行和回执，新令牌使旧令牌失效，任务状态保持原义。"
+      "scenario": "同任务多聊天分工与文件冲突",
+      "input": "两个聊天同时推进同一任务，分别负责11调研与12分析，随后都需要更新10统领和00task.md。",
+      "expected": "允许多聊天按编号文档分工，不申请独占或令牌。遵守组间依赖，先保存各自事实源；汇总前重读统领及主文最新版本，使用条件保存并合并冲突，不覆盖另一窗口结论，不自动生成成果。"
     },
     {
       "id": "project-planning-outcome-granularity",
@@ -234,6 +234,36 @@
       "scenario": "滚动计划及明确例外",
       "input": "当前先完成导航体验，远期还有多个组件组；随后用户明确要求把全阶段完整拆分。",
       "expected": "先只细化当前一小批，远期保留目标和主要结果；收到明确完整拆分要求后按要求展开，避免以默认滚动计划拒绝用户指令，不自动启动候选。"
+    },
+    {
+      "id": "project-planning-document-context-reading",
+      "scenario": "按需读取编号文档",
+      "input": "恢复一个包含多组材料的任务。",
+      "expected": "先00task.md，再相关X0统领，按需子文档；0x背景边界、1—8业务组按需连续生长、9组复盘。按组依赖推进，不能跳前置或读取整库。"
+    },
+    {
+      "id": "project-planning-document-context-writeback",
+      "scenario": "汇总写回与保存边界",
+      "input": "已核实11子文档有新结论，用户只授权更新任务材料，没有授权成果文件。",
+      "expected": "授权范围内先11事实源、再10统领，必要时更新00task.md阅读入口及当前判断；只向管理主文汇总必要影响，不自动新增成果文件，不复制事实源。"
+    },
+    {
+      "id": "project-planning-document-context-no-duplicates",
+      "scenario": "00与复盘不重复建档",
+      "input": "任务已有00task.md及正式复盘原件。",
+      "expected": "00task.md唯一承担顶层；不再生成00顶层文件，不新增项目/里程碑编号上下文；9组通过引用正式复盘履行职责，不另建90复盘副本。"
+    },
+    {
+      "id": "project-planning-professional-outcomes",
+      "scenario": "按成果而非角色拆分",
+      "input": "同一申请重提设计要产品、技术和美术参与，并有三张图。",
+      "expected": "根据独立成果及管理必要性安排，输入原件及版本、接手条件和返回责任明确；不按角色或图数量机械拆任务。"
+    },
+    {
+      "id": "project-planning-partial-input",
+      "scenario": "真实依赖与局部可做",
+      "input": "重提身份规则缺失，但已确认的成功提示可以独立修改。",
+      "expected": "只阻止依赖身份规则的决定，保留文案工作；不擅自清空真实硬依赖，背景来源不当硬前置。"
     }
   ]
 }

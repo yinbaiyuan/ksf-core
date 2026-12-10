@@ -17,19 +17,6 @@ project:
 goal_ids:
   - GOAL_ID
 task_counters: {} # 程序维护已用最大号，人工勿修改
-task_stages:
-  - code: A
-    name: 计划与准备
-    purpose: 细化本里程碑目标并补齐必要输入
-    exit_criteria: 当前路径和第一批行动明确
-  - code: B
-    name: 实施推进
-    purpose: 按本里程碑实际工作定义具体推进过程
-    exit_criteria: 取得可供验收的阶段成果
-  - code: Z
-    name: 验收与复盘
-    purpose: 核对结果、安排遗留并形成复盘
-    exit_criteria: 本层验收与复盘结论明确
 tasks: []
 focus_tasks: []
 depends_on: []

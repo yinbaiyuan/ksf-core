@@ -7,7 +7,7 @@ import { sha256 } from '../shared/hash.js';
 import { validateJSONMapping } from '../shared/json.js';
 import { validId, parseReference } from '../objects/schema.js';
 import { currentObjectId } from '../objects/legacy.js';
-import { assertNoCooperationMigration } from '../migrations/guard.js';
+import { assertNoAssistantMigration } from '../migrations/guard.js';
 import { isToken, isKey, validateStoredTarget } from '../routing/schema.js';
 
 export const DIRECTORY = '.agents/user-data/chats';
@@ -136,10 +136,10 @@ export function publish(root, before, document, kind, chatId, objectId, beforePu
   });
 }
 export function locked(root, chatId, action) {
-  assertNoCooperationMigration(root);
+  assertNoAssistantMigration(root);
   if (chatId !== 'configuration' && !isKey(chatId)) invalid('Invalid chat lock identity.');
   const path = safePath(root, `.agents/runtime-data/chat-state/${chatId}.lock`, { createParents: true });
-  return withExclusiveLock(path, { pid: process.pid }, () => { assertNoCooperationMigration(root); return action(); }, {
+  return withExclusiveLock(path, { pid: process.pid }, () => { assertNoAssistantMigration(root); return action(); }, {
     // Agent tool calls are often killed on timeout; a dead owner must not block the chat forever.
     reclaimStale: true,
     onLocked() { fail('CHAT_LOCKED', 'Another live writer holds the chat lock; retry after it finishes.'); },

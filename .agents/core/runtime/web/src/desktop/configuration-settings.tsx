@@ -226,7 +226,7 @@ type AvailableAbility = {
     source: string;
     version: string;
 };
-const abilityTypes: Record<string, string> = { cooperation: '协同', partner: '搭档', competency: '基本功', 'data-package': '数据包' };
+const abilityTypes: Record<string, string> = { assistant: '助理', partner: '搭档', competency: '基本功', 'data-package': '数据包' };
 export function AbilityConfiguration() {
     const [catalog, setCatalog] = useState<{
         abilities: AvailableAbility[];

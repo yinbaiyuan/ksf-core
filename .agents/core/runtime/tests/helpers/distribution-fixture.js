@@ -95,9 +95,10 @@ export async function createFixtureBase(t, { legacyEntry = false, sourceRoot = r
     // Construct an older identity, not a claim to replay a historical release.
     for (const path of [join(root, 'AGENTS.md'), join(root, '.agents/core/runtime/src/objects/schema.js'), ...definitionFiles(join(root, '.agents/core/abilities'))]) {
       const bytes = readFileSync(path, 'utf8'); originals.set(path, bytes);
-      writeFileSync(path, bytes.replaceAll('ksf-runtime', 'ksf-assistant').replaceAll('partner.ksf.runtime', 'partner.ksf.assistant').replaceAll('ability-route', 'task-route'));
+      writeFileSync(path, bytes.replaceAll('abilities/assistants/ksf-entry/assistant.md','abilities/partners/ksf-assistant/partner.md').replaceAll('ksf-runtime', 'ksf-assistant').replaceAll('assistant.ksf.entry', 'partner.ksf.assistant').replaceAll('ability-route', 'task-route'));
     }
-    renameSync(join(root, '.agents/core/abilities/partners/ksf-runtime'), join(root, '.agents/core/abilities/partners/ksf-assistant'));
+    renameSync(join(root,'.agents/core/abilities/assistants/ksf-entry/assistant.md'),join(root,'.agents/core/abilities/assistants/ksf-entry/partner.md'));
+    renameSync(join(root, '.agents/core/abilities/assistants/ksf-entry'), join(root, '.agents/core/abilities/partners/ksf-assistant'));
     renameSync(join(root, '.agents/core/abilities/competencies/ability-route'), join(root, '.agents/core/abilities/competencies/task-route'));
   }
   writeFileSync(join(root, '.gitignore'), '/.agents/runtime-data/\n/.agents/user-data/\n/知识/\n/.agents/core/release.json\n');
@@ -183,7 +184,8 @@ export async function distributionFixture(t, options = {}) {
   const save = (path, value) => writeAtomic(join(root, path), value, existsSync(join(root, path)) ? fileMode(join(root, path)) : 0o644);
   const next = async (version = '0.1.1', changes = {}) => {
     if (legacyEntry) {
-      renameSync(join(root, '.agents/core/abilities/partners/ksf-assistant'), join(root, '.agents/core/abilities/partners/ksf-runtime'));
+      renameSync(join(root,'.agents/core/abilities/partners/ksf-assistant/partner.md'),join(root,'.agents/core/abilities/partners/ksf-assistant/assistant.md'));
+      renameSync(join(root, '.agents/core/abilities/partners/ksf-assistant'), join(root, '.agents/core/abilities/assistants/ksf-entry'));
       renameSync(join(root, '.agents/core/abilities/competencies/task-route'), join(root, '.agents/core/abilities/competencies/ability-route'));
       for (const [path, bytes] of originals) writeFileSync(path, bytes);
       legacyEntry = false;

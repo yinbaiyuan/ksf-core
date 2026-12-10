@@ -28,7 +28,7 @@
 | `.agents/core/abilities/competencies/asset-maintenance/competency.md` | 主线状态一致 | 主线已含相同状态 |
 | `.agents/core/abilities/competencies/capability-validation/competency.md` | 主线已删除 | 保留主线删除决定 |
 | `.agents/core/abilities/competencies/competency-design/competency.md` | 双方修改 | 采用当前主线较新实现/产物 |
-| `.agents/core/abilities/competencies/cooperation-design/competency.md` | 双方修改 | 采用当前主线较新实现/产物 |
+| `.agents/core/abilities/competencies/assistant-design/competency.md` | 双方修改 | 采用当前主线较新实现/产物 |
 | `.agents/core/abilities/competencies/improvement-delivery/competency.md` | 主线状态一致 | 主线已含相同状态 |
 | `.agents/core/abilities/competencies/inbox-triage/competency.md` | 主线状态一致 | 主线已含相同状态 |
 | `.agents/core/abilities/competencies/knowledge-organize/competency.md` | 主线状态一致 | 主线已含相同状态 |
@@ -56,7 +56,7 @@
 | `.agents/core/abilities/partners/inbox-manager/partner.md` | 主线状态一致 | 主线已含相同状态 |
 | `.agents/core/abilities/partners/knowledge-manager/partner.md` | 主线状态一致 | 主线已含相同状态 |
 | `.agents/core/abilities/partners/ksf-maintainer/partner.md` | 主线状态一致 | 主线已含相同状态 |
-| `.agents/core/abilities/partners/ksf-runtime/partner.md` | 双方修改 | 采用当前主线较新实现/产物 |
+| `.agents/core/abilities/assistants/ksf-entry/assistant.md` | 双方修改 | 采用当前主线较新实现/产物 |
 | `.agents/core/abilities/partners/persona-manager/partner.md` | 双方修改 | 采用当前主线较新实现/产物 |
 | `.agents/core/abilities/partners/project-manager/partner.md` | 双方修改 | 采用当前主线较新实现/产物 |
 | `.agents/core/applications/abilities/manifest.json` | 主线状态一致 | 主线已含相同状态 |

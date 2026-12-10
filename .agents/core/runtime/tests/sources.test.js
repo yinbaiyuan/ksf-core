@@ -91,7 +91,7 @@ test('declaration, protocol, identity, directory and resource errors reject asso
 
 test('linked objects use the live working tree, external paths and optional type directories', t => {
   const f = fixture(t), path = f.source('methods'), id = 'partner.author.method';
-  for (const type of ['cooperation', 'competency', 'data-package']) rmSync(join(path, types[type].user), { recursive: true });
+  for (const type of ['assistant', 'competency', 'data-package']) rmSync(join(path, types[type].user), { recursive: true });
   const file = f.add(path, id, {}, '# original\n');
   f.run('link', { target: path });
   assert.equal(f.query('partner', id).data.object.path, file);
@@ -100,7 +100,7 @@ test('linked objects use the live working tree, external paths and optional type
   assert.equal(f.query('partner', id).data.object.body, '# changed\n');
   const context = contextCapabilities(f.root);
   assert.equal(context.data.partners.objects[0].source, 'methods');
-  assert.equal(context.data.cooperations.objects.length, 0); // source AGENTS is not a cooperation
+  assert.equal(context.data.assistants.objects.length, 0); // source AGENTS is not an assistant
   assert.equal(context.data.complete, true);
   assert.equal(readdirSync(path).some(name => /snapshot|cache/.test(name)), false);
 });
@@ -271,7 +271,7 @@ test('fixed entries cannot be published or loaded from a linked source', t => {
   for (const id of Object.keys(protectedPaths)) {
     throws(() => f.run('export', { target: 'methods', reference: id, dryRun: true }), 'OBJECT_PROTECTED');
   }
-  f.add(path, 'partner.ksf.runtime');
+  f.add(path, 'assistant.ksf.entry');
   assert.equal(f.run('check', { target: 'methods' }).data.valid, false);
 });
 

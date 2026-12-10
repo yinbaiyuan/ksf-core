@@ -10,10 +10,11 @@ import { objectQuery, objectMutation } from '../src/services/objects.js';
 import { contextCapabilities } from '../src/services/context.js';
 
 const repository = fileURLToPath(new URL('../../../../', import.meta.url));
-const runtimeReference = readFileSync(join(repository, 'AGENTS.md'), 'utf8').match(/partner\.ksf\.runtime@\d+\.\d+\.\d+/)[0];
+const entryText = readFileSync(join(repository, '.agents/core/abilities/assistants/ksf-entry/assistant.md'), 'utf8');
+const runtimeReference = 'assistant.ksf.entry@' + entryText.match(/^version: (\d+\.\d+\.\d+)$/m)[1];
 const runtimeNames = ['ability-route', 'project-route'];
-const startupNames = ['persona-route'];
-const dependencyNames = [...startupNames, ...runtimeNames];
+const startupNames = [];
+const dependencyIds = [...runtimeNames, 'knowledge-route'].map(name => 'competency.ksf.' + name).concat('partner.ksf.persona-manager');
 const userFolders = ['项目', '知识', '@收件箱', '档案', ...Object.values(types).map(type => type.user)];
 
 function fixture(t) {
@@ -46,13 +47,15 @@ test('shipped definitions resolve the minimal runtime in a fresh root with empty
     assert.equal(listed.data.complete, true, JSON.stringify(listed.errors));
     for (const row of listed.data.objects) assert.equal(f.query(type, 'check', row.id).data.valid, true, row.id);
   }
-  const entry = f.query('partner', 'read', runtimeReference);
+  const entry = f.query('assistant', 'read', runtimeReference);
   assert.deepEqual(entry.errors, []);
-  assert.deepEqual(entry.data.references.map(row => row.id), dependencyNames.map(name => 'competency.ksf.' + name));
+  assert.deepEqual(entry.data.references.filter(row => row.kind !== 'file').map(row => row.id), dependencyIds);
+  assert.deepEqual(entry.data.references.filter(row => row.kind === 'file').map(row => row.path), ['USER.md', 'BOT.md']);
   assert.deepEqual(entry.data.expanded.filter(row => row.kind !== 'file').map(row => row.object.id), startupNames.map(name => 'competency.ksf.' + name));
   for (const ref of entry.data.references) {
-    assert.equal(ref.reference, (ref.id === 'competency.ksf.persona-route' ? '#' : '') + ref.id + '@' + ref.version);
-    const read = f.query('competency', 'read', ref.id + '@' + ref.version, { source: ref.source });
+    if (ref.kind === 'file') continue;
+    assert.equal(ref.reference, ref.id + '@' + ref.version);
+    const read = f.query(ref.id.split('.')[0], 'read', ref.id + '@' + ref.version, { source: ref.source });
     assert.deepEqual(read.errors, []);
     assert.equal(read.data.object.protected, Object.hasOwn(protectedPaths, ref.id));
     assert.ok(!JSON.stringify(read).includes('UNREAD_RESOURCE_SENTINEL'));
@@ -87,11 +90,11 @@ test('protected runtime competencies resist real and preview mutations and canno
 test('complete discovery cannot hide a missing required runtime definition from entry read/check', t => {
   const f = fixture(t);
   rmSync(join(f.root, '.agents/core/abilities/competencies/project-route'), { recursive: true });
-  // Discovery is an inventory of Cooperation/Partner summaries, not a dependency certificate.
+  // Discovery is an inventory of Assistant/Partner summaries, not a dependency certificate.
   assert.equal(contextCapabilities(f.root).data.complete, true);
-  const read = f.query('partner', 'read', 'partner.ksf.runtime');
+  const read = f.query('assistant', 'read', 'assistant.ksf.entry');
   assert.ok(read.errors.some(error => error.code === 'OBJECT_NOT_FOUND'));
-  assert.equal(f.query('partner', 'check', 'partner.ksf.runtime').data.valid, false);
+  assert.equal(f.query('assistant', 'check', 'assistant.ksf.entry').data.valid, false);
 });
 
 test('project planning remains an ordinary derivable competency after import retirement', t => {
@@ -103,7 +106,7 @@ test('project planning remains an ordinary derivable competency after import ret
   writeFileSync(join(target, 'competency.md'), `---\nid: ${id}\nname: planning derivative\ndescription: scoped custom method\nstatus: active\nversion: ${system.data.object.version}\nuser_revision: 1\nreferences: []\n---\nCustom planning method.\n`);
   const read = f.query('competency', 'read', id + '@' + system.data.object.version);
   assert.deepEqual(read.errors, []); assert.equal(read.data.object.source, 'user');
-  const runtime = f.query('partner', 'read', runtimeReference);
+  const runtime = f.query('assistant', 'read', runtimeReference);
   assert.deepEqual(runtime.errors, []); assert.ok(!runtime.data.references.some(row => row.id === id));
   const manager = f.query('partner', 'read', 'partner.ksf.project-manager');
   assert.deepEqual(manager.errors, []); assert.ok(manager.data.references.some(row => row.id === id && row.source === 'user'));
@@ -116,7 +119,7 @@ test('entry dependencies use exact runtime versions without substituting a user 
   const f = fixture(t);
   const path = join(f.root, '.agents/core/abilities/competencies/project-route/competency.md');
   writeFileSync(path, readFileSync(path, 'utf8').replace(/^version: \d+\.\d+\.\d+$/m, 'version: 9.0.0'));
-  const check = f.query('partner', 'check', 'partner.ksf.runtime');
+  const check = f.query('assistant', 'check', 'assistant.ksf.entry');
   assert.equal(check.data.valid, false);
   assert.ok(check.errors.some(error => error.code === 'OBJECT_VERSION_MISMATCH'));
 });
@@ -133,8 +136,8 @@ test('real CLI resolves the copied runtime from unrelated cwd without creating u
     return JSON.parse(result.stdout);
   };
   assert.equal(launch(['context', 'capabilities']).data.complete, true);
-  const entry = launch(['partner', 'read', runtimeReference]);
-  for (const dependency of entry.data.references) assert.equal(launch(['competency', 'check', dependency.id + '@' + dependency.version, '--source', dependency.source]).data.valid, true);
+  const entry = launch(['assistant', 'read', runtimeReference]);
+  for (const dependency of entry.data.references.filter(row => row.kind !== 'file')) assert.equal(launch([dependency.id.split('.')[0], 'check', dependency.id + '@' + dependency.version, '--source', dependency.source]).data.valid, true);
   for (const folder of userFolders) assert.deepEqual(files(join(f.root, folder)), []);
   assert.equal(existsSync(join(f.root, '源档')), false);
   for (const path of ['USER.md', 'BOT.md', 'MEMORY.md']) assert.equal(existsSync(join(f.root, path)), false);

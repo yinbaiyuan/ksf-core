@@ -1,13 +1,13 @@
 ---
 id: "competency.ksf.system-contribute"
-name: "系统贡献"
+name: "Core贡献"
 description: "从用户实例最新本地提交选择系统差异，与该提交中的原版 Core 基线比较并冻结审阅，按授权提交纯系统 PR，核对远程状态并恢复部分成功。"
-version: 0.1.5
+version: 0.1.6
 status: active
 references: []
 ---
 
-# 系统贡献
+# Core贡献
 
 ## 输入与结果
 
@@ -33,3 +33,5 @@ references: []
 ## 阶段交付与退出
 
 准备阶段交付冻结差异和可读回的计划；真实提交阶段交付已核实 PR 链接、目标及状态。无差异可直接结束；失败保留原 ID、公开内容与回执，下一动作先对账。贡献进度留在贡献程序，不复制到对象 user-data。
+
+运行参数与服务排查交[配置与运行管理](../configuration-runtime/competency.md)，能力源对象贡献交源分发方法。Core PR的准备、公开提交、合并、发行和当前实例生效分别报告，不将其中一步当作整体上线。

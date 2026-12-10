@@ -6,7 +6,7 @@ import {projectPlanView} from './project-plan-model.js';
 
 export const BRIEF_INPUT_BYTES=96*1024;
 const MAX_DOCUMENTS=40,MAX_CONTEXT_FILES=3,MAX_CONTEXT_BYTES=8192;
-const fields=new Set(['kind','id','name','status','owner','next_action','status_reason','resume_status','blocker','resume_condition','level','mode','phase','parent_project','child_projects','milestones','focus_milestones','wip_limit','goals','criteria','risks','decisions','project','milestone','goal_ids','tasks','focus_tasks','depends_on','work_type','task_code','task_stages','commitment','priority','context_refs','result_refs','verification','review_ref','subject','outcome','basis_digest','criterion_results','guidance']);
+const fields=new Set(['kind','id','name','status','owner','next_action','status_reason','resume_status','blocker','resume_condition','level','mode','phase','parent_project','child_projects','milestones','focus_milestones','goals','criteria','risks','decisions','project','milestone','goal_ids','tasks','focus_tasks','depends_on','work_type','task_code','task_stages','commitment','priority','context_refs','result_refs','verification','review_ref','subject','outcome','basis_digest','criterion_results','guidance']);
 const inside=(path,root)=>path===root||path.startsWith(root+'/');
 const canonical=value=>JSON.stringify(stable(value));
 function stable(value){return Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;}

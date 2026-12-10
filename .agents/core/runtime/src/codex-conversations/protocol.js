@@ -67,7 +67,7 @@ export class DesktopIPC extends EventEmitter {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => { cleanup(); reject(failure('CODEX_OFFLINE', '无法连接 Codex Desktop。')); }, 3000);
         const cleanup = () => { clearTimeout(timer); socket.off('connect', ready); socket.off('error', rejectConnect); };
-        const ready = () => { cleanup(); resolve(); }, rejectConnect = () => { cleanup(); reject(failure('CODEX_OFFLINE', 'Codex Desktop 尚未运行。')); };
+        const ready = () => { cleanup(); resolve(); }, rejectConnect = () => { cleanup(); reject(failure('CODEX_OFFLINE', 'Codex 桌面实时连接不可用。')); };
         socket.once('connect', ready); socket.once('error', rejectConnect);
       });
       const response = await this.request('initialize', { clientType: this.clientType }, { timeoutMs: 3000 });

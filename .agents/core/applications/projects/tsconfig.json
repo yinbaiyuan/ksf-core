@@ -233,7 +233,7 @@
     "project-view.tsx",
     "references-view.tsx",
     "files-view.tsx",
-    "conversation-view.tsx",
-    "context-file-editor.tsx"
+    "context-file-editor.tsx",
+    "project-switcher.tsx"
   ]
 }

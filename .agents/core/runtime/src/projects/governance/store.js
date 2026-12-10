@@ -10,8 +10,6 @@ import {loadGraph,checkGraph,closure,projection} from './graph.js';
 import {documentKind,inspirationPath,resourceOwner} from './layout.js';
 import {contextEntries} from './contexts.js';
 import {withGovernanceRead} from './read-context.js';
-import {checkExecutionWrite,executionViews,releaseEndedExecutions} from '../task-execution.js';
-import {hostIdentity,sessionKey} from '../../routing/storage.js';
 import {confirmationScope,prepareConfirmation,requireMilestoneConfirmation} from './confirmation.js';
 import {planArtifacts,createArtifacts,removeCreatedArtifacts,checkArtifacts,artifactsName} from '../artifacts.js';
 
@@ -36,14 +34,12 @@ function readGovernanceSnapshot(root,name,scope,{overlay,changedPaths,allowPendi
   const documents=[...paths].map(p=>graph.docs.get(p)).filter(Boolean);
   return {format:graph.legacy.has(path)?'legacy':'documents',state:'present',path,etag:graph.etag,readOnly:scope==='archived'||rootDoc.metadata.governance_schema===1,project:rootDoc,stateModel:{version:2,unified:unified(rootDoc.metadata),states:unified(rootDoc.metadata)?STATES:LEGACY_STATES},documents,valid:checked.valid,errors:checked.errors,warnings:checked.warnings,stale:checked.stale,projection:projection(graph,path,checked),graph};
 }
-export function publicState(state){const {graph,...data}=state;const confirmationScopes=Object.fromEntries(data.documents.filter(d=>d.metadata.kind==='milestone'&&graph.docs.has(d.metadata.review_ref?.path)).map(d=>[d.metadata.id,confirmationScope(d,graph.docs.get(d.metadata.review_ref.path),graph)]));return {...data,confirmationScopes,executionClaims:executionViews(graph.root,data.documents),contextEntries:contextEntries(graph.root,state),taskCreation:{version:1,supported:state.project?.metadata.governance_schema===2,operation:'create-task'},taskNumbering:{version:1,supported:state.project?.metadata.governance_schema===2},lifecycle:{version:1,supported:state.project?.metadata.governance_schema===2,operations:['archive','restore'],states:ARCHIVE_STATES}};}
+export function publicState(state){const {graph,...data}=state;const confirmationScopes=Object.fromEntries(data.documents.filter(d=>d.metadata.kind==='milestone'&&graph.docs.has(d.metadata.review_ref?.path)).map(d=>[d.metadata.id,confirmationScope(d,graph.docs.get(d.metadata.review_ref.path),graph)]));return {...data,confirmationScopes,executionClaims:{},contextEntries:contextEntries(graph.root,state),taskCreation:{version:2,supported:state.project?.metadata.governance_schema===2,operation:'create-task',defaultMode:'sequential',documentName:'00task.md'},taskNumbering:{version:1,supported:state.project?.metadata.governance_schema===2},lifecycle:{version:1,supported:state.project?.metadata.governance_schema===2,operations:['archive','restore'],states:ARCHIVE_STATES}};}
 export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTaskCounters=false,caller,chatId}={}){
   if(!object(data)||!operationId(data.operationId)||typeof data.ifMatch!=='string'||!Array.isArray(data.changes)||data.changes.length>maxRequestedChanges)fail('PROJECT_GOVERNANCE_INPUT','需要operationId、ifMatch及不超过128项changes。');
   const before=readGovernance(root,name,scope);
   if(before.etag!==data.ifMatch)fail('PROJECT_GOVERNANCE_CONFLICT','项目原件已变化，请读取最新版本并合并。',{etag:before.etag});
   if(scope==='archived'&&!allowArchived)fail('PROJECT_GOVERNANCE_ARCHIVED','归档项目只读。');
-  if(!chatId)try{chatId=sessionKey(root,hostIdentity(undefined,process.env),false);}catch{}
-  checkExecutionWrite(root,data.changes,data.execution,{chatId,caller});
   const changes=structuredClone(data.changes),byPath=new Map(changes.map(c=>[c?.path,c]));
   if(byPath.size!==changes.length)fail('PROJECT_GOVERNANCE_INPUT','变更路径不可重复。');
   if(data.setParent!==undefined){
@@ -139,7 +135,6 @@ export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTa
     const previous=old?.status,starting=unified(m)?activeStates(m).includes(m.status)&&(!old||initialStates(old).includes(previous)||previous==='paused'||previous==='cancelled'||previous==='completed'&&m.status!==previous):m.status==='in_progress'&&previous!=='in_progress';
     const p=projection(after.graph,m.project.path,checkGraph(root,after.graph,{start:m.project.path}),{startingTaskId:starting?m.id:null}),ready=p.readiness.find(x=>x.id===m.id);
     if((!unified(m)&&m.status==='ready'&&previous!=='ready'||starting)&&ready&&!ready.ready)fail('PROJECT_GOVERNANCE_NOT_READY','任务不具备启动条件：'+ready.reasons.join('；'),{target:d.path});
-    if(activeStates(m).includes(m.status)&&!activeStates(m).includes(previous)&&p.overCapacity)fail('PROJECT_GOVERNANCE_NOT_READY','在制容量已满，请先收口或调整承诺。');
   }
   const artifacts=scope==='current'?files.filter(f=>f.before===null&&documentKind(f.path)==='project').map(f=>planArtifacts(root,f.path)):[];
   return {before,after,files,changes,artifacts};
@@ -194,7 +189,7 @@ export function applyGovernanceUnderLock(root,name,scope,data,{hooks={},allowTas
       for(const entry of r.artifactDirectories)if(!checkArtifacts(root,entry.path))fail('PROJECT_GOVERNANCE_CONFLICT','提交核对发现成果目录变化。',{target:entry.path});
       const published=readGovernance(root,name,scope,{allowPending:true,changedPaths:new Set(r.files.map(f=>f.path))});
       if(!published.valid)fail('PROJECT_GOVERNANCE_CONFLICT','提交后原件或验收依据发生变化，先按操作ID恢复。',{issues:published.errors});
-      r.phase='completed';saveJSON(journal(root,r.operationId),r);hooks.fault?.('completed',r);unlinkSync(pendingPath(root));releaseEndedExecutions(root,published.documents.filter(d=>r.files.some(f=>f.path===d.path)));
+      r.phase='completed';saveJSON(journal(root,r.operationId),r);hooks.fault?.('completed',r);unlinkSync(pendingPath(root));
       return {...publicState(readGovernance(root,name,scope)),changed:true,operationId:r.operationId,recoveryId:r.operationId,directoryChanges:r.artifactDirectories.filter(a=>a.created).map(a=>({path:a.path,action:'create'}))};
     }catch(e){if(!e.code)e.code='PROJECT_GOVERNANCE_WRITE_FAILED';e.details={...e.details,operationId:r.operationId,recoveryId:r.operationId};throw e;}
 

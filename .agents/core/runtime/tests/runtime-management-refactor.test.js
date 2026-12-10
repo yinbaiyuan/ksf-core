@@ -31,7 +31,7 @@ function fixture(t,{shipped=false}={}) {
   for(const def of Object.values(types))for(const s of ['user','system'])mkdirSync(join(root,def[s]),{recursive:true});
   if(shipped){cpSync(join(repo,'.agents/core/abilities'),join(root,'.agents/core/abilities'),{recursive:true});put('AGENTS.md',readFileSync(join(repo,'AGENTS.md')));}
   else {
-    put('.agents/core/abilities/partners/ksf-runtime/partner.md','---\nid: partner.ksf.runtime\nname: runtime\ndescription: runtime\nversion: 0.1.0\nstatus: active\nreferences: []\n---\nRuntime sentinel\n');
+    put('.agents/core/abilities/assistants/ksf-entry/assistant.md','---\nid: assistant.ksf.entry\nname: runtime\ndescription: runtime\nversion: 0.1.0\nstatus: active\nreferences: []\n---\nRuntime sentinel\n');
     for(const name of ['ability-route','project-route'])put(`.agents/core/abilities/competencies/${name}/competency.md`,`---\nid: competency.ksf.${name}\nname: ${name}\ndescription: route\nversion: 0.1.0\nstatus: active\n---\n${name} sentinel\n`);
   }
   const add=(id,{source='system',...fields}={})=>{
@@ -40,11 +40,11 @@ function fixture(t,{shipped=false}={}) {
   };
   return {root,put,add};
 }
-test('shipped Core contains exactly 40 valid objects, four protected entries and closed references',t=>{
+test('shipped Core contains valid objects, one total assistant and three protected entries and closed references',t=>{
   const f=fixture(t,{shipped:true}),c=catalog(f.root);
-  assert.deepEqual(c.errors,[]);assert.equal(c.rows.length,40);
-  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}),{cooperation:1,partner:11,competency:28});
-  assert.equal(Object.keys(protectedPaths).length,4);
+  assert.deepEqual(c.errors,[]);assert.equal(c.rows.filter(r=>r.id==='assistant.ksf.entry').length,1);
+  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}),{assistant:1,partner:8,competency:30});
+  assert.equal(Object.keys(protectedPaths).length,3);
   for(const r of c.rows){assert.deepEqual(r.errors,[],r.path);assert.ok(referenceResults(c,r).every(x=>!x.error),JSON.stringify(referenceResults(c,r)));}
   assert.ok(!c.rows.some(r=>r.id==='competency.ksf.asset-maintenance'||r.id===oldManagerId));
   const orphans=orphanCompetencies(f.root);assert.deepEqual(orphans.errors,[]);assert.deepEqual(orphans.data.objects,[]);
@@ -71,7 +71,7 @@ test('candidate validation supports legacy schema exports and uses the candidate
         f.put(row.path,`---\n${YAML.stringify(metadata)}---\n${row.parsed.body.toString('utf8')}`);
       }
     }
-    const result=await validateSystemDefinitions(f.root);assert.equal(result.valid,true);assert.equal(result.objects,40);
+    const result=await validateSystemDefinitions(f.root);assert.equal(result.valid,true);assert.equal(result.objects,catalog(f.root).rows.length);
   }
 });
 test('normal entry returns the root only and never independently loads profiles or route definitions',t=>{
@@ -89,9 +89,9 @@ test('normal entry returns the root only and never independently loads profiles 
 });
 test('shipped Runtime loads persona files and retains exact route dependencies without preloading their texts',async t=>{
   const f=fixture(t,{shipped:true});
-  const expected=['competency.ksf.persona-route'];
-  const c=catalog(f.root),runtime=c.rows.find(r=>r.id==='partner.ksf.runtime');
-  assert.equal(runtime.metadata.references.length,3);assert.ok(runtime.metadata.references[0].startsWith('#'));assert.ok(runtime.metadata.references.slice(1).every(r=>parseDependencyReference(r).expansion==='none'));
+  const expected=[];
+  const c=catalog(f.root),runtime=c.rows.find(r=>r.id==='assistant.ksf.entry');
+  assert.equal(runtime.metadata.references.length,6);assert.deepEqual(runtime.metadata.references.slice(0,2),['+/USER.md','+/BOT.md']);assert.ok(runtime.metadata.references.slice(2).every(r=>parseDependencyReference(r).expansion==='none'));
   f.put('USER.md','\uFEFF# 用户\r\nUSER_FULL_SENTINEL\r\n');f.put('BOT.md','# BOT\nBOT_FULL_SENTINEL\n');
   const entry=contextEntry(f.root);assert.equal(entry.complete,true,JSON.stringify(entry.context.errors));
   assert.deepEqual(entry.context.items.map(i=>i.key),['runtime']);
@@ -101,8 +101,8 @@ test('shipped Runtime loads persona files and retains exact route dependencies w
   assert.ok(!entry.context.expanded.some(x=>x.kind!=='file'&&(x.object.id==='partner.ksf.persona-manager'||x.object.id==='competency.ksf.persona-maintenance')));
   const text=runContextCommand(['entry'],f.root).stdout;assert.match(text,/USER_FULL_SENTINEL/);assert.match(text,/BOT_FULL_SENTINEL/);
   for(const path of ['USER.md','BOT.md'])assert.equal((text.match(new RegExp('## File '+path.replace('.', '\\.'),'g'))??[]).length,1);
-  const persona=entry.context.expanded[0].object;
-  assert.match(persona.body,/config read collaboration\.user --json/);assert.match(persona.body,/config read collaboration\.bot --json/);
+  const persona=entry.entry;
+  assert.match(persona.content,/config read collaboration\.user --json/);assert.match(persona.content,/config read collaboration\.bot --json/);
   for(const [domain,path] of [['collaboration.user','USER.md'],['collaboration.bot','BOT.md']]){
     const call=await runConfigurationCommand(['read',domain,'--json'],f.root),value=JSON.parse(call.stdout);
     assert.equal(call.exitCode,0);assert.equal(value.ok,true);assert.equal(value.data.state,'present');
@@ -114,21 +114,21 @@ test('shipped routes load on demand, reuse acknowledgments and retire only tempo
   const f=fixture(t,{shipped:true}),o={root:f.root,identity:{host:'codex',sessionId:'lazy-routes'}};
   f.put('USER.md','# User\n');f.put('BOT.md','# Bot\n');resetWorkContext(o);
   const get=extras=>currentWorkContext({...o,...(extras?{extras}:{})}),accept=p=>acceptWorkContext({...o,delivery:p.delivery});
-  const runtime=catalog(f.root).rows.find(r=>r.id==='partner.ksf.runtime');
-  const routes=referenceResults(catalog(f.root),runtime).filter(r=>r.id!=='competency.ksf.persona-route').map(r=>({ref:`${r.id}@${r.version}`,source:r.source}));
-  const before=readCurrentWork(o),base=get();assert.equal(base.active.length,4);assert.equal(base.bodies.length,4);accept(base);
+  const runtime=catalog(f.root).rows.find(r=>r.id==='assistant.ksf.entry');
+  const routes=referenceResults(catalog(f.root),runtime).filter(r=>['competency.ksf.ability-route','competency.ksf.project-route','competency.ksf.knowledge-route'].includes(r.id)).map(r=>({ref:`${r.id}@${r.version}`,source:r.source}));
+  const before=readCurrentWork(o),base=get();assert.equal(base.active.length,3);assert.equal(base.bodies.length,3);accept(base);
   let p=get([routes[0]]);assert.equal(p.complete,true);assert.deepEqual(p.bodies.map(x=>x.ref),[routes[0].ref]);
   assert.deepEqual(p.active.find(x=>x.ref===routes[0].ref).purposes,['turn-support']);accept(p);assert.equal(get([routes[0]]).bodies.length,0);
-  p=get(routes);assert.deepEqual(p.bodies.map(x=>x.ref),[routes[1].ref]);accept(p);assert.equal(get(routes).bodies.length,0);
+  p=get(routes);assert.deepEqual(p.bodies.map(x=>x.ref),[routes[1].ref,routes[2].ref]);accept(p);assert.equal(get(routes).bodies.length,0);
   p=get();assert.equal(p.bodies.length,0);assert.deepEqual(p.retired.map(x=>x.ref),routes.map(x=>x.ref));accept(p);
   assert.equal(get().retired.length,0);p=get([routes[1]]);assert.equal(p.bodies.length,0);accept(p);
-  assert.deepEqual(readCurrentWork(o),before);assert.equal(p.active.length,5);
+  assert.deepEqual(readCurrentWork(o),before);assert.equal(p.active.length,4);
 });
 test('compact Hook restores selected work without finished routes and restores a route still needed as a method',t=>{
   const f=fixture(t,{shipped:true}),identity={host:'codex',sessionId:'lazy-route-compact'},o={root:f.root,identity};
   f.put('USER.md','# User\n');f.put('BOT.md','# Bot\n');resetWorkContext(o);
   const get=extras=>currentWorkContext({...o,...(extras?{extras}:{})}),accept=p=>acceptWorkContext({...o,delivery:p.delivery});
-  const c=catalog(f.root),runtime=c.rows.find(r=>r.id==='partner.ksf.runtime'),route=referenceResults(c,runtime).find(r=>r.id==='competency.ksf.project-route');
+  const c=catalog(f.root),runtime=c.rows.find(r=>r.id==='assistant.ksf.entry'),route=referenceResults(c,runtime).find(r=>r.id==='competency.ksf.project-route');
   const routeRef={ref:`${route.id}@${route.version}`,source:route.source};accept(get([routeRef]));
   f.put('项目/lazy/project.md','# Lazy project\n');f.put('项目/lazy/任务/current.md','# Actual checkpoint\n');
   const method=c.rows.find(r=>r.id==='competency.ksf.ability-maintenance'),current={schemaVersion:1,goal:'continue selected work',status:'active',ownership:{state:'bound',target:{kind:'project',name:'lazy',scope:'current'}},executor:null,methods:[{ref:`${method.id}@${method.metadata.version}`,source:method.source}],files:[],taskRef:'项目/lazy/任务/current.md'};
@@ -137,7 +137,7 @@ test('compact Hook restores selected work without finished routes and restores a
   const transcript=join(f.root,'native.jsonl');f.put('native.jsonl',JSON.stringify({type:'session_meta',payload:{id:identity.sessionId,cwd:f.root}})+'\n');
   const compact=()=>workContextHook({root:f.root,input:{session_id:identity.sessionId,transcript_path:transcript,hook_event_name:'SessionStart',source:'compact'}});
   assert.match(compact().hookSpecificOutput.additionalContext,/"readRequired":true/);
-  let p=get();assert.notEqual(p.generation,generation);assert.deepEqual(readCurrentWork(o),before);assert.equal(p.complete,true);assert.equal(p.bodies.length,7);
+  let p=get();assert.notEqual(p.generation,generation);assert.deepEqual(readCurrentWork(o),before);assert.equal(p.complete,true);assert.equal(p.bodies.length,6);
   assert(p.bodies.some(x=>x.ref===current.methods[0].ref));assert(p.bodies.some(x=>x.path===current.taskRef));assert(!p.active.some(x=>x.ref===routeRef.ref));accept(p);assert.equal(get().bodies.length,0);
   p=get([routeRef]);assert.deepEqual(p.bodies.map(x=>x.ref),[routeRef.ref]);accept(p);assert.equal(get([routeRef]).bodies.length,0);
   bind({...current,status:'paused',methods:[routeRef]});accept(get());compact();p=get();
@@ -148,7 +148,7 @@ test('entry respects shallow route boundaries even when the route internally mar
   const f=fixture(t),id='competency.test.detail';f.add(id);
   const route='.agents/core/abilities/competencies/ability-route/competency.md';
   f.put(route,readFileSync(join(f.root,route),'utf8').replace('status: active','status: active\nreferences: ["#'+id+'@0.1.0"]'));
-  const runtime='.agents/core/abilities/partners/ksf-runtime/partner.md';
+  const runtime='.agents/core/abilities/assistants/ksf-entry/assistant.md';
   f.put(runtime,readFileSync(join(f.root,runtime),'utf8').replace('references: []','references: ["+competency.ksf.ability-route@0.1.0"]'));
   assert.deepEqual(contextEntry(f.root).context.expanded.map(x=>x.object.id),['competency.ksf.ability-route']);
   assert.deepEqual(objectQuery({root:f.root,type:'competency',operation:'read',reference:'competency.ksf.ability-route'}).data.expanded.map(x=>x.object.id),[id]);
@@ -156,7 +156,7 @@ test('entry respects shallow route boundaries even when the route internally mar
 test('entry JSON and text include marked main texts once, while fixed definitions stay raw and protected',t=>{
   const f=fixture(t),a='competency.test.first',b='competency.test.second';
   f.add(a,{references:['+'+b+'@0.1.0']});f.add(b);
-  const p='.agents/core/abilities/partners/ksf-runtime/partner.md',before=readFileSync(join(f.root,p),'utf8');
+  const p='.agents/core/abilities/assistants/ksf-entry/assistant.md',before=readFileSync(join(f.root,p),'utf8');
   const source=before.replace('references: []','references: ["#'+a+'@0.1.0", "+competency.ksf.ability-route@0.1.0"]');f.put(p,source);
   const entry=contextEntry(f.root);assert.equal(entry.complete,true,JSON.stringify(entry.context.errors));
   assert.equal(entry.entry.content,source);assert.equal(entry.context.items.length,1);
@@ -175,7 +175,7 @@ test('entry JSON and text include marked main texts once, while fixed definition
   assert.ok(failed.data.context.expanded.some(x=>x.object.id===a));assert.ok(failed.errors.some(e=>e.code==='OBJECT_NOT_FOUND'));
 });
 test('fixed entry checks exact versions after removing the loading prefix',t=>{
-  const f=fixture(t),p='.agents/core/abilities/partners/ksf-runtime/partner.md';
+  const f=fixture(t),p='.agents/core/abilities/assistants/ksf-entry/assistant.md';
   f.put(p,readFileSync(join(f.root,p),'utf8').replace('references: []','references: ["+competency.ksf.ability-route@9.0.0"]'));
   const result=JSON.parse(runContextCommand(['entry','--json'],f.root).stdout);
   assert.equal(result.ok,false);assert.ok(result.errors.some(e=>e.code==='OBJECT_VERSION_MISMATCH'));
@@ -226,8 +226,8 @@ test('orphan graph follows transitive exact bindings and ignores archived or sha
   const f=fixture(t),leaf=f.add('competency.test.leaf'),mid=f.add('competency.test.mid',{references:['competency.test.leaf@0.1.0']});
   const p=f.add('partner.test.owner',{references:['competency.test.mid@0.1.0']});
   f.add('competency.test.orphan');f.add('competency.ksf.orphan-competency-match');
-  assert.deepEqual(orphanCompetencies(f.root).data.objects.map(o=>o.id),['competency.test.orphan']);
-  f.add('partner.test.owner',{source:'user'});assert.equal(orphanCompetencies(f.root).data.objects.length,3);
+  assert.deepEqual(orphanCompetencies(f.root).data.objects.map(o=>o.id),['competency.ksf.orphan-competency-match','competency.test.orphan']);
+  f.add('partner.test.owner',{source:'user'});assert.equal(orphanCompetencies(f.root).data.objects.length,4);
   f.add('partner.test.archived',{status:'archived',references:['competency.test.orphan@0.1.0']});
   assert.ok(orphanCompetencies(f.root).data.objects.some(o=>o.id==='competency.test.orphan'));
   const before=readFileSync(join(f.root,p));orphanCompetencies(f.root);assert.deepEqual(readFileSync(join(f.root,p)),before);
@@ -305,8 +305,8 @@ test('inbox and persona target identities are validated, resolved and retained a
 });
 
 test('entry rejects wrong fixed identities and exact route version mismatches',t=>{
-  const f=fixture(t);const runtime='.agents/core/abilities/partners/ksf-runtime/partner.md';
-  const original=readFileSync(join(f.root,runtime),'utf8');f.put(runtime,original.replace('partner.ksf.runtime','partner.test.other'));
+  const f=fixture(t);const runtime='.agents/core/abilities/assistants/ksf-entry/assistant.md';
+  const original=readFileSync(join(f.root,runtime),'utf8');f.put(runtime,original.replace('assistant.ksf.entry','partner.test.other'));
   assert.throws(()=>contextEntry(f.root),{code:'ENTRY_DEFINITION_INVALID'});
   f.put(runtime,original.replace('references: []','references: [competency.ksf.ability-route@0.2.0]'));
   const result=JSON.parse(runContextCommand(['entry','--json'],f.root).stdout);assert.equal(result.ok,false);assert.ok(result.errors.some(e=>e.code==='OBJECT_VERSION_MISMATCH'));

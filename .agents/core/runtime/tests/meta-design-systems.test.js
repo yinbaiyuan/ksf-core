@@ -16,7 +16,7 @@ import {workContextHook} from '../src/services/context-hook.js';
 import {sha256} from '../src/shared/hash.js';
 
 const repo=fileURLToPath(new URL('../../../../',import.meta.url));
-const designs=['competency-design','partner-design','cooperation-design'];
+const designs=['competency-design','partner-design','assistant-design'];
 const diagnosis='competency.ksf.ability-diagnosis';
 function files(root,prefix='') {
   return readdirSync(join(root,prefix),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(root,join(prefix,e.name)):[join(prefix,e.name)]).sort();
@@ -34,7 +34,7 @@ function fixture(t) {
 }
 const read=(root,id,part='all')=>objectQuery({root,type:id.split('.')[0],operation:'read',reference:id,source:'system',part});
 
-test('Core diagnosis keeps the pinned upstream bytes and the entire method except its requested title',()=>{
+test('Core diagnosis preserves pinned upstream bytes and separates uncalibrated claims from local evaluation',()=>{
   const base=join(repo,'.agents/core/abilities/competencies/ability-diagnosis');
   const manifest=JSON.parse(readFileSync(join(base,'资料/source-manifest.json'),'utf8'));
   for(const f of manifest.snapshot.files) {
@@ -45,9 +45,9 @@ test('Core diagnosis keeps the pinned upstream bytes and the entire method excep
   const content=readFileSync(join(base,'competency.md'),'utf8');
   const metadata=parseFrontmatter(Buffer.from(content),'diagnosis').values;
   const upstream=readFileSync(join(base,'资料/upstream/SKILL.md'),'utf8');
-  assert.equal(metadata.id,diagnosis);assert.equal(metadata.name,'能力诊断');
-  assert.equal(metadata.description,original.description);assert.equal(metadata.user_revision,undefined);
-  assert.equal(content.slice(content.indexOf('# 能力诊断')),upstream.slice(upstream.indexOf('# Better Skill ·')).replace('# Better Skill · Skill 工艺定版标准（技能医生）','# 能力诊断'));
+  assert.equal(metadata.id,diagnosis);assert.equal(metadata.name,'能力诊断与评价');
+  assert.notEqual(metadata.description,original.description);assert.equal(metadata.user_revision,undefined);
+  assert.match(content,/未在本实例校准/);assert.match(content,/结构check、作者自评和上游评级不等于本地真实效果/);assert.match(content,/资料\/upstream\/references\/checklist\.md/);assert.equal(sha256(Buffer.from(upstream)),manifest.snapshot.files.find(f=>f.path==='SKILL.md').sha256);
 });
 
 test('three design packages resolve their resources independently and do not eagerly expand diagnosis',t=>{
@@ -56,7 +56,7 @@ test('three design packages resolve their resources independently and do not eag
   assert.deepEqual(catalog(instance.root).errors,[]);
   for(const name of designs) {
     const id='competency.ksf.'+name,query=read(instance.root,id);
-    assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.0');
+    assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.1');
     assert.equal(query.data.expanded,undefined);
     assert.deepEqual(query.data.references.map(r=>r.id),[diagnosis]);
     const base=join(repo,query.data.object.directory);
@@ -77,13 +77,13 @@ test('three design packages resolve their resources independently and do not eag
   }
 });
 
-test('manager expands only diagnosis and retired identities are absent from the effective graph',t=>{
+test('manager keeps diagnosis on demand and retired identities are absent from the effective graph',t=>{
   const f=fixture(t),query=read(f.root,'partner.ksf.ability-manager');
-  assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.0');
-  assert.deepEqual(query.data.expanded.map(x=>x.object.id),[diagnosis]);
+  assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.1');
+  assert.equal(query.data.expanded,undefined);assert.ok(query.data.references.some(r=>r.id===diagnosis&&r.version==='1.1.1'));
   assert.equal(read(f.root,'partner.ksf.ability-manager','metadata').data.expanded,undefined);
   const c=catalog(f.root);assert.deepEqual(c.errors,[]);
-  assert.equal(c.rows.filter(r=>r.source==='system').length,40);
+  assert.equal(c.rows.filter(r=>r.source==='system'&&r.id==='assistant.ksf.entry').length,1);
   assert.ok(c.rows.some(r=>r.id==='competency.ksf.project-definition'&&r.source==='system'));
   for(const row of c.rows)assert.deepEqual(referenceResults(c,row).filter(r=>r.error),[],row.id);
   for(const id of ['competency.ksf.capability-validation','competency.yinbaiyuan.better-skill'])
@@ -123,16 +123,16 @@ test('selected manager, design and method resource switch incrementally and rest
   f.put('项目/meta/project.md','# Meta project\n');f.put('项目/meta/任务/current.md','# Actual design checkpoint\n');
   const get=()=>currentWorkContext(o),accept=p=>acceptWorkContext({...o,delivery:p.delivery});
   const bind=current=>bindCurrentWork({...o,current,ifMatch:readCurrentWork(o).etag});
-  resetWorkContext(o);const base=get();assert.equal(base.active.length,4);accept(base);
-  const selected=name=>({ref:'competency.ksf.'+name+'@0.2.0',source:'system'});
+  resetWorkContext(o);const base=get();assert.equal(base.active.length,3);accept(base);
+  const selected=name=>({ref:'competency.ksf.'+name+'@0.2.1',source:'system'});
   const resource=name=>({path:'.agents/core/abilities/competencies/'+name+'/references/workflow.md',purpose:'current method'});
-  const current={schemaVersion:1,goal:'design current object',status:'active',ownership:{state:'bound',target:{kind:'project',name:'meta',scope:'current'}},executor:{ref:'partner.ksf.ability-manager@0.2.0',source:'system'},methods:[selected(designs[0]),{ref:diagnosis+'@1.1.0',source:'system'}],files:[resource(designs[0])],taskRef:'项目/meta/任务/current.md'};
+  const current={schemaVersion:1,goal:'design current object',status:'active',ownership:{state:'bound',target:{kind:'project',name:'meta',scope:'current'}},executor:{ref:'partner.ksf.ability-manager@0.2.1',source:'system'},methods:[selected(designs[0]),{ref:diagnosis+'@1.1.1',source:'system'}],files:[resource(designs[0])],taskRef:'项目/meta/任务/current.md'};
   bind(current);let p=get();assert.equal(p.complete,true,JSON.stringify(p.errors));
-  assert.equal(p.bodies.filter(x=>x.ref===diagnosis+'@1.1.0').length,1);
+  assert.equal(p.bodies.filter(x=>x.ref===diagnosis+'@1.1.1').length,1);
   assert(p.bodies.some(x=>x.path===resource(designs[0]).path));
   assert(!p.active.some(x=>x.ref?.startsWith('competency.ksf.partner-design@')));
   accept(p);assert.equal(get().bodies.length,0);
-  bind({...current,methods:[selected(designs[1]),{ref:diagnosis+'@1.1.0',source:'system'}],files:[resource(designs[1])]});
+  bind({...current,methods:[selected(designs[1]),{ref:diagnosis+'@1.1.1',source:'system'}],files:[resource(designs[1])]});
   p=get();assert.equal(p.complete,true);
   assert.deepEqual(new Set(p.bodies.map(x=>x.ref??x.path)),new Set([selected(designs[1]).ref,resource(designs[1]).path]));
   assert(p.retired.some(x=>x.ref===selected(designs[0]).ref));
@@ -147,9 +147,9 @@ test('selected manager, design and method resource switch incrementally and rest
   assert(p.bodies.some(x=>x.ref===selected(designs[1]).ref));assert(p.bodies.some(x=>x.path===resource(designs[1]).path));
   assert(!p.active.some(x=>x.ref===selected(designs[0]).ref));
   accept(p);assert.equal(get().bodies.length,0);
-  bind(null);p=get();assert.equal(p.active.length,4);accept(p);assert.equal(get().bodies.length,0);
+  bind(null);p=get();assert.equal(p.active.length,3);accept(p);assert.equal(get().bodies.length,0);
   const entry=contextEntry(f.root);assert.equal(entry.complete,true);
-  assert.deepEqual(entry.context.expanded.filter(x=>x.kind!=='file').map(x=>x.object.id),['competency.ksf.persona-route']);
+  assert.deepEqual(entry.context.expanded.filter(x=>x.kind!=='file').map(x=>x.object.id),[]);
 });
 
 test('complete creation examples form a resolvable isolated graph without registering example objects in Core',t=>{
@@ -158,7 +158,7 @@ test('complete creation examples form a resolvable isolated graph without regist
   const f=fixture(t),inputs=[
     ['competency-design','examples/quote-check.md'],
     ['partner-design','examples/delivery-planner.md'],
-    ['cooperation-design','examples/delivery-review.md']
+    ['assistant-design','examples/delivery-review.md']
   ];
   const definitions=[];
   for(const [name,path] of inputs) {
@@ -176,7 +176,7 @@ test('complete creation examples form a resolvable isolated graph without regist
     const row=c.rows.find(r=>r.id===id);assert.deepEqual(row.errors,[]);
     assert.deepEqual(referenceResults(c,row).filter(r=>r.error),[]);
   }
-  const query=read(f.root,'cooperation.example.delivery-review');
+  const query=read(f.root,'assistant.example.delivery-review');
   assert.deepEqual(query.errors,[]);
   assert.deepEqual(query.data.expanded.map(x=>x.object.id),['partner.example.delivery-planner','partner.example.delivery-reviewer']);
   assert.ok(!catalog(repo).rows.some(r=>definitions.includes(r.id)));

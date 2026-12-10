@@ -49,7 +49,7 @@ export function encodeDocument(before,change){
 }
 export function defaultMetadata(kind,id,name,now=new Date().toISOString()){
   const common={governance_schema:SCHEMA,kind,id,name,status:kind==='review'?'draft':'planned',owner:null,updated:now,next_action:null,...(kind==='review'?{}:{status_reason:null,resume_status:null})};
-  if(kind==='project')return {...common,blocker:null,resume_condition:null,level:'A',mode:'finite',phase:'definition',parent_project:null,child_projects:[],milestones:[],focus_milestones:[],wip_limit:1,goals:[],criteria:[],review_ref:null,risks:[],decisions:[],archive_history:[]};
+  if(kind==='project')return {...common,blocker:null,resume_condition:null,level:'A',mode:'finite',phase:'definition',parent_project:null,child_projects:[],milestones:[],focus_milestones:[],goals:[],criteria:[],review_ref:null,risks:[],decisions:[],archive_history:[]};
   if(kind==='milestone')return {...common,blocker:null,resume_condition:null,project:null,goal_ids:[],task_stages:[],task_counters:{},tasks:[],focus_tasks:[],depends_on:[],criteria:[],review_ref:null};
   if(kind==='task')return {...common,work_type:'delivery',task_code:null,project:null,milestone:null,goal_ids:[],commitment:'candidate',priority:'normal',depends_on:[],criteria:[],blocker:null,resume_condition:null,context_refs:[],result_refs:[],verification:null};
   if(kind==='review')return {...common,subject:null,outcome:'pending',basis_digest:null,criterion_results:[]};
@@ -86,13 +86,12 @@ export function validateMetadata(d){
     if(!['finite','ongoing'].includes(m.mode))add('mode','项目类型使用finite/ongoing。');
     if(!['definition','planning','execution','review'].includes(m.phase))add('phase','未知管理阶段。');
     ref(m.parent_project,'parent_project',true);refs(m.child_projects,'child_projects');refs(m.milestones,'milestones');refs(m.focus_milestones,'focus_milestones');ref(m.review_ref,'review_ref',true);criteria();
-    if(!Number.isSafeInteger(m.wip_limit)||m.wip_limit<1||m.wip_limit>50)add('wip_limit','在制上限为1至50。');
     if(!Array.isArray(m.goals)||m.goals.some(g=>!object(g)||!identifier(g.id)||typeof g.title!=='string'||!g.title.trim())||new Set(m.goals?.map(g=>g?.id)).size!==m.goals?.length)add('goals','目标需要唯一稳定id及title。');
     for(const k of ['risks','decisions'])if(!Array.isArray(m[k])||m[k].some(x=>!object(x)||!identifier(x.id)||typeof x.title!=='string'))add(k,'风险/决定应为带稳定id及title的列表。');
   }
-  if(m.kind==='milestone'&&m.task_counters!==undefined&&(!object(m.task_counters)||Object.entries(m.task_counters).some(([k,v])=>!/^[A-Z]$/.test(k)||!Number.isSafeInteger(v)||v<0||v>999999999)))add('task_counters','编号计数应为阶段字母到已用最大号的映射。');
+  if(m.kind==='milestone'&&m.task_counters!==undefined&&(!object(m.task_counters)||Object.entries(m.task_counters).some(([k,v])=>!/^[A-Z]$/.test(k)||!Number.isSafeInteger(v)||v<0||v>999999999)))add('task_counters','编号计数应为T或旧阶段字母到已用最大号的映射。');
   if(m.kind==='milestone'&&m.task_stages!==undefined)for(const message of stageIssues(m.task_stages))add('task_stages',message);
-  if(m.kind==='task'&&m.task_code!==undefined&&m.task_code!==null&&!taskCode(m.task_code))add('task_code','任务号使用A1至Z系列的正整数编号。');
+  if(m.kind==='task'&&m.task_code!==undefined&&m.task_code!==null&&!taskCode(m.task_code))add('task_code','新任务号使用T00起的两位补零编号；兼容旧字母任务号。');
   if(m.kind==='milestone'){ref(m.project,'project');refs(m.tasks,'tasks');refs(m.focus_tasks,'focus_tasks');refs(m.depends_on,'depends_on');ref(m.review_ref,'review_ref',true);criteria();}
   if(m.kind==='task'){
     ref(m.project,'project');ref(m.milestone,'milestone');refs(m.depends_on,'depends_on');criteria();

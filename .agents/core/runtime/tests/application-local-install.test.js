@@ -7,6 +7,9 @@ import {createApplicationManager} from '../src/applications/manager.js';
 import {encodePackage,checksum} from '../src/applications/protocol.js';
 import {verifyInstalledRelease,planCoreApplications} from '../src/applications/core-upgrade.js';
 import {inspectCoreDataCompatibility} from '../src/data-compatibility.js';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {publishApplicationSource} from '../../applications/sdk/server/source-publication.mjs';
 
 const id='com.example.local-app';
 const manifest={schemaVersion:1,sdkVersion:1,minCoreVersion:'0.3.0',id,name:'本地应用',description:'Synthetic',version:'1.0.0',dataStores:[{name:'state.json',scope:'user',schemaVersion:1,migrateFrom:[]}],permissions:[],window:{entry:'frontend/index.js'},cards:[],backend:{runtime:'node',entry:'backend/index.mjs',lifecycle:'on-demand'}};
@@ -26,7 +29,7 @@ test('local package installation needs no source directory, project or repositor
  const f=await setup(t),{manager}=f;await f.install('first');let app=(await manager.snapshot()).installed[0];
  assert.equal(app.installationType,'local');assert.equal(app.active.source.id,'local-app');assert.equal(app.local.appDirectory,undefined);assert.equal(app.local.project,undefined);assert.equal(app.local.repository,undefined);assert.equal(app.development,undefined);verifyInstalledRelease(f.root,app.active);
  const identity=app.installationId;await manager.invoke(id,'write',{text:'已有中文内容'});await f.install('second');app=(await manager.snapshot()).installed[0];assert.equal(app.installationId,identity);assert.equal(app.active.manifest.version,'1.0.0');assert.equal(app.active.localBuild.number,2);assert.equal(app.previous.localBuild.number,1);assert.equal((await manager.invoke(id,'read')).text,'已有中文内容');
- assert.equal((await manager.catalog()).applications[0].candidate,null);assert.equal((await f.install('second')).unchanged,true);await assert.rejects(f.sourceInstall(),{code:'APP_SOURCE_CHANGED'});
+ assert.equal((await manager.catalog()).applications[0].candidate.manifest.version,'1.0.0');assert.equal((await manager.snapshot()).installed[0].installationType,'local');assert.equal((await f.install('second')).unchanged,true);await assert.rejects(f.sourceInstall(),{code:'APP_SOURCE_CHANGED'});
  await manager.close();const reopened=createApplicationManager(f.root,{defaultSource:null,storeDirectory:f.store});t.after(()=>reopened.close());assert.equal((await reopened.invoke(id,'read')).marker,'second');assert.equal((await reopened.localApplication({appId:id})).installationType,'local');
  assert.deepEqual(await readFile(join(f.store,'source.ksfapp')),f.bytes);
 });
@@ -58,4 +61,25 @@ test('Core change retains local origin and rejects a Core without local installa
  const f=await setup(t);await f.install('local');const target=join(f.root,'target');await mkdir(join(target,'applications/store'),{recursive:true});await writeFile(join(target,'build.json'),JSON.stringify({version:'1.0.0'}));await writeFile(join(target,'applications/store/index.json'),JSON.stringify({protocol:'ksf-app-registry-v1',apps:[]}));
  const compatibility=JSON.parse(await readFile(new URL('../../data-compatibility.json',import.meta.url),'utf8'));await writeFile(join(target,'data-compatibility.json'),JSON.stringify(compatibility));assert.equal((await planCoreApplications(f.root,target)).changed,false);
  delete compatibility.localApplications;await writeFile(join(target,'data-compatibility.json'),JSON.stringify(compatibility));await assert.rejects(planCoreApplications(f.root,target),{code:'APP_CORE_INCOMPATIBLE'});assert.equal((await inspectCoreDataCompatibility(f.root,target)).compatible,false);
+});
+
+test('a local installation exposes the official update and switches only after reviewed confirmation, preserving pending windows and data',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'ksf-local-official-update-')),store=join(root,'store'),sourceRoot=join(root,'official');await mkdir(store);
+ await writeFile(join(store,'index.json'),JSON.stringify({protocol:'ksf-app-registry-v1',apps:[]}));
+ const bytes=pack('official',{...manifest,version:'1.1.0'});
+ publishApplicationSource({directory:sourceRoot,source:{id:'ksf-apps',name:'Official'},bytes});
+ const server=createServer(async(req,res)=>{try{res.end(await readFile(join(sourceRoot,new URL(req.url,'http://localhost').pathname)));}catch{res.writeHead(404);res.end();}});server.listen(0,'127.0.0.1');await once(server,'listening');
+ const manager=createApplicationManager(root,{storeDirectory:store,defaultSource:{id:'ksf-apps',name:'Official',url:`http://127.0.0.1:${server.address().port}/index.json`,enabled:true,locked:true,default:true}});
+ t.after(async()=>{await manager.close();server.closeAllConnections();server.close();await rm(root,{recursive:true,force:true});});
+ async function local(marker){const bytes=pack(marker),packagePath=join(root,marker+'.ksfapp');await writeFile(packagePath,bytes);return manager.localApplication({action:'install',appId:id,packagePath,digest:checksum(bytes),trusted:true});}
+ await local('first');await manager.invoke(id,'write',{text:'保留的业务内容'});const original=(await manager.snapshot()).installed[0];
+ const home=(await manager.catalog({refresh:'1'})).applications.find(a=>a.appId===id);assert.equal(home.display.manifest.version,'1.1.0');assert.equal(home.latestPublishedVersion,'1.1.0');
+ const detail=await manager.storeDetail({appId:id});assert.equal(detail.candidate.manifest.version,'1.1.0');assert.equal(detail.unavailableReason,null);assert.equal((await manager.catalog({tab:'updates'})).applications.length,1);
+ const stale=await manager.previewInstall({appId:id});assert.equal(stale.sourceSwitch.expectedSourceId,'local-app');assert.equal(stale.sourceSwitch.expectedDigest,original.active.digest);
+ const install=preview=>({appId:id,sourceId:'ksf-apps',version:preview.manifest.version,digest:preview.package.sha256,trusted:true});
+ await assert.rejects(manager.install(install(stale)),{code:'APP_SOURCE_CHANGED'});await local('second');
+ await assert.rejects(manager.install({...install(stale),switchSource:true,...stale.sourceSwitch}),{code:'APP_SOURCE_CHANGED'});assert.equal((await manager.invoke(id,'read')).text,'保留的业务内容');
+ const preview=await manager.previewInstall({appId:id}),before=(await manager.snapshot()).installed[0],window=await manager.launch(id,before.active.digest);
+ assert.equal((await manager.install({...install(preview),switchSource:true,...preview.sourceSwitch})).pending,true);assert.equal((await manager.snapshot()).installed[0].installationType,'local');assert.equal((await manager.call(window.id,'read')).marker,'second');
+ await manager.release(window.id);const after=(await manager.snapshot()).installed[0];assert.equal(after.installationType,'source');assert.equal(after.active.source.id,'ksf-apps');assert.equal(after.active.manifest.version,'1.1.0');assert.equal(after.installationId,original.installationId);assert.equal(after.enabled,original.enabled);assert.equal((await manager.invoke(id,'read')).text,'保留的业务内容');
 });
