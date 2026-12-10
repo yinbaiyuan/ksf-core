@@ -1,0 +1,12 @@
+name: M12 Mac runner probe
+on:
+  push:
+    branches: [codex/m12-mac-runner-probe]
+permissions: {}
+jobs:
+  mac-arm64:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - name: Report actual native host
+        run: uname -sm
