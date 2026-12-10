@@ -10,7 +10,7 @@ import {filePolicy, workspaceFileSkip} from '../shared/file-policy.js';
 import {assert, createCoordinator, digest, problem} from './workbench-common.js';
 import {workspaceFileStamp} from './workspace-files.js';
 
-const reserved = new Set(['project.md','milestone.md','task.md','项目复盘.md','复盘.md','灵感闪现.md','项目管理.json']);
+const reserved = new Set(['project.md','milestone.md','task.md','00task.md','项目复盘.md','复盘.md','灵感闪现.md','项目管理.json']);
 const app = {appId:'com.ksf.projects'};
 const MAX_DELETION_NOTICES = 1000;
 const MAX_REVIEW_FILE = 8 * 1024 * 1024;
@@ -137,7 +137,10 @@ export function createProjectContextFiles(files, storage) {
     const marker=project.kind==='project'&&/^M\d+-/i.test(name)?'milestone.md'
       :project.kind==='milestone'&&/^(?:T\d+|[A-Z][1-9]\d{0,8})-/i.test(name)?'task.md':null;
     if(!marker)return false;
-    try { return (await lstat(join(root,folder,marker))).isFile(); }
+    try {
+      if(marker==='task.md')for(const file of ['00task.md','task.md']){try{if((await lstat(join(root,folder,file))).isFile())return true;}catch(e){if(!['ENOENT','ENOTDIR'].includes(e.code))throw e;}};
+      return (await lstat(join(root,folder,marker))).isFile();
+    }
     catch (error) { if (['ENOENT','ENOTDIR'].includes(error.code)) return false; throw error; }
   }
   async function checked(project,path,options) {

@@ -35,7 +35,7 @@ export class AppServer {
       const p = this.pending.get(value.id); if (!p) return;
       this.pending.delete(value.id); value.error ? p.reject(failure('CODEX_APP_SERVER', value.error.message)) : p.resolve(value.result);
     });
-    await this.call('initialize', { clientInfo: { name: 'ksf_workbench', title: 'KSF 工作台', version: '0.1.0' }, capabilities: { experimentalApi: true } });
+    this.info = await this.call('initialize', { clientInfo: { name: 'ksf_workbench', title: 'KSF 工作台', version: '0.1.0' }, capabilities: { experimentalApi: true } });
     child.stdin.write(stringify({ method: 'initialized', params: {} }) + '\n');
   }
   call(method, params) {
@@ -74,35 +74,73 @@ export async function desktopProjectForRoot(server, root) {
   if (matched.length !== 1) throw failure(matched.length ? 'CODEX_PROJECT_AMBIGUOUS' : 'CODEX_PROJECT_REQUIRED', matched.length ? '当前 KSF 目录对应多个 Codex 项目，请明确项目根后重试。' : '请先在 Codex 添加当前 KSF 目录为项目；不会创建到普通对话。');
   return {id:matched[0].id,name:matched[0].name};
 }
-export async function createDraft({ root, name, onCreated, executable, execution }) {
-  const server = new AppServer(executable ?? await locateCLI(), execution?.workingDirectory??root);
+async function checkedPermissions(server, root, execution) {
+  const permissions = execution ? {id:execution.permissionProfile} : workbenchPermissions(root);
+  if (!permissions) return null;
+  let cursor, found = false;
+  for (let page = 0; page < 8; page++) {
+    const profiles = await server.call('permissionProfile/list', {cwd:execution?.workingDirectory??root, ...(cursor?{cursor}:{})});
+    found = profiles.data?.some(p=>p.id===permissions.id&&p.allowed===true); cursor=profiles.nextCursor;
+    if (found||!cursor) break;
+  }
+  if (!found) throw failure('CODEX_PERMISSIONS_UNAVAILABLE', '当前 Codex 不允许使用已选择的 KSF 聊天状态权限。');
+  return permissions;
+}
+export async function checkQueuedDesktop({root, executable}) {
+  const server = new AppServer(executable??await locateCLI(), root);
   try {
-    const permissions = execution?{id:execution.permissionProfile}:workbenchPermissions(root);
     await server.start();
+    // The bundled CLI and Desktop ship together. Require the generation with
+    // durable thread queues and the threads/wake URI, rather than guessing a
+    // replacement socket or borrowing the parent chat's tool connection.
+    const version=/^(?:Codex Desktop|ksf_workbench)\/(\d+)\.(\d+)\.(\d+)/.exec(server.info?.userAgent??'');
+    if (!version || !(Number(version[1])>0 || Number(version[2])>=149)) throw failure('CODEX_INCOMPATIBLE','当前 Codex 不支持桌面队列交接，请更新客户端。');
+    if (realpathSync(server.info.codexHome)!==realpathSync(codexHome())) throw failure('CODEX_HOME_MISMATCH','Codex 返回的用户目录与当前配置不一致。');
+    await desktopProjectForRoot(server,root); await checkedPermissions(server,root);
+    return {transport:'desktop-queue',intent:'create'};
+  } finally { await server.close(); }
+}
+export async function createDraft({ root, name, onCreated, executable, execution, submission, onQueueing, onQueued }) {
+  const server = new AppServer(executable ?? await locateCLI(), execution?.workingDirectory??root);
+  let threadId;
+  try {
+    await server.start();
+    const permissions = await checkedPermissions(server,root,execution);
     const desktopProject = await desktopProjectForRoot(server, root);
-    if (permissions) {
-      let cursor, found = false;
-      for (let page = 0; page < 8; page++) {
-        const profiles = await server.call('permissionProfile/list', { cwd: execution?.workingDirectory??root, ...(cursor ? { cursor } : {}) });
-        found = profiles.data?.some(p => p.id === permissions.id && p.allowed === true);
-        cursor = profiles.nextCursor;
-        if (found || !cursor) break;
-      }
-      if (!found) throw failure('CODEX_PERMISSIONS_UNAVAILABLE', '当前 Codex 不允许使用已选择的 KSF 聊天状态权限。');
-    }
     const started = await server.call('thread/start', { cwd: execution?.workingDirectory??root, ...(execution?{runtimeWorkspaceRoots:execution.workspaceRoots,approvalPolicy:'never'}:{}),projectId: desktopProject.id, serviceName: 'ksf_workbench', ...(permissions ? { permissions: permissions.id } : {}) });
-    const threadId = started.thread?.id;
+    threadId = started.thread?.id;
     if (!/^[a-zA-Z0-9_-]{8,128}$/.test(threadId ?? '')) throw failure('CODEX_PROTOCOL', 'App Server 未返回有效线程。');
     await onCreated?.(threadId, { permissionProfile: started.activePermissionProfile?.id ?? null, desktopProjectId: desktopProject.id });
     if (started.thread?.projectId !== desktopProject.id) throw failure('CODEX_PROJECT_MISMATCH', '原生线程没有归入当前 KSF 的 Codex 项目，未投递首句。');
     if (permissions && started.activePermissionProfile?.id !== permissions.id) throw failure('CODEX_PERMISSIONS_MISMATCH', '原生线程没有采用所选 KSF 聊天状态权限，未投递首句。');
     await server.call('thread/name/set', { threadId, name });
-    await server.call('thread/inject_items', { threadId, items: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text: JSON.stringify({ taskName: name, workingDirectory: execution?.workingDirectory??root }) }] }] });
-    return threadId;
+    if (!submission) await server.call('thread/inject_items', { threadId, items: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text: JSON.stringify({ taskName: name, workingDirectory: execution?.workingDirectory??root }) }] }] });
   } finally { await server.close(); } // A second writer must never race Desktop's resume.
+  if (submission) {
+    // Queue only after the creator has released the thread. Adding to a loaded
+    // idle thread starts a turn in that process; closing it would abort the
+    // first turn before Desktop can take ownership. This second process never
+    // starts or resumes a thread, so it only persists the queued submission.
+    const queueServer=new AppServer(executable??await locateCLI(),execution?.workingDirectory??root);
+    try {
+      await queueServer.start();
+      await onQueueing?.(threadId);
+      const result=await queueServer.call('thread/queue/add',{threadId,clientUserMessageId:submission.id,input:[{type:'text',text:submission.text,text_elements:[]}]});
+      const queued=result.queuedSubmission;
+      if (!queued?.id || queued.clientUserMessageId!==submission.id || queued.input?.length!==1 || queued.input[0].type!=='text' || queued.input[0].text!==submission.text) throw failure('CODEX_QUEUE_MISMATCH','Codex 队列回执与原请求不一致，请核对原对话。',true);
+      await onQueued?.(queued.id);
+    } finally {await queueServer.close();}
+  }
+  return threadId;
 }
-export function openDesktop(threadId) {
+export async function readQueuedDesktop({root,executable,threadId}) {
+  const server=new AppServer(executable??await locateCLI(),root);
+  try {await server.start();const {thread}=await server.call('thread/read',{threadId,includeTurns:true});const queued=await server.call('thread/queue/list',{threadId,limit:100});return {thread,queued:queued.data??[]};}
+  finally {await server.close();}
+}
+export async function openDesktop(threadId, {wake=false}={}) {
   if (!/^[a-zA-Z0-9_-]{8,128}$/.test(threadId)) throw failure('CODEX_THREAD_INVALID', '线程标识无效。');
-  const command = platform.openURI(`codex://threads/${threadId}`);
-  return new Promise((resolve, reject) => execFile(command.executable, command.args, { timeout: 10000, windowsHide: true }, error => error ? reject(failure('CODEX_OPEN_FAILED', '无法在 Desktop 打开聊天。')) : resolve()));
+  const launch=uri=>{const command=platform.openURI(uri);return new Promise((resolve,reject)=>execFile(command.executable,command.args,{timeout:10000,windowsHide:true},error=>error?reject(failure('CODEX_OPEN_FAILED','无法在 Desktop 打开聊天。')):resolve()));};
+  if(wake)await launch(`codex://threads/wake/${threadId}`);
+  await launch(`codex://threads/${threadId}`);
 }

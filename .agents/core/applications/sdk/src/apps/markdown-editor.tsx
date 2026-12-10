@@ -1,3 +1,4 @@
+import type {PlantUMLRender} from './plantuml-preview';
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Compartment, EditorState, StateField, Transaction, type Extension } from '@codemirror/state';
@@ -14,11 +15,11 @@ import RichPreview from './rich-preview';
 
 class PreviewWidget extends WidgetType {
   private mounted?: Root;
-  constructor(readonly text: string, readonly path: string, readonly open: (p: string, hash?: string) => void, readonly allowLocal?: (path: string) => boolean, readonly styleNonce?: string) { super(); }
-  eq(other: PreviewWidget) { return this.text === other.text && this.path === other.path; }
-  toDOM() { const node = document.createElement('div'); node.className = 'cm-rendered-block'; this.mounted = createRoot(node); this.mounted.render(<RichPreview text={this.text} path={this.path} open={this.open} allowLocal={this.allowLocal} styleNonce={this.styleNonce} />); return node; }
+  constructor(readonly text: string, readonly path: string, readonly open: (p: string, hash?: string) => void, readonly allowLocal?: (path: string) => boolean, readonly styleNonce?: string,readonly renderPlantUML?:PlantUMLRender) { super(); }
+  eq(other: PreviewWidget) { return this.text === other.text && this.path === other.path && this.renderPlantUML === other.renderPlantUML; }
+  toDOM(view:EditorView) { const node = document.createElement('div'); node.className = 'cm-rendered-block'; this.mounted = createRoot(node); this.mounted.render(<RichPreview text={this.text} path={this.path} open={this.open} allowLocal={this.allowLocal} styleNonce={this.styleNonce} renderPlantUML={this.renderPlantUML} onEditDiagram={()=>{const pos=view.posAtDOM(node),line=view.state.doc.lineAt(pos);view.dispatch({selection:{anchor:Math.min(view.state.doc.length,line.to+1)},scrollIntoView:true});view.focus();}} />); return node; }
   destroy() { const root = this.mounted; setTimeout(() => root?.unmount(), 0); }
-  ignoreEvent() { return false; }
+  ignoreEvent(event:Event) { return !!(event.target as Element)?.closest?.('.plantuml-preview'); }
 }
 class TaskWidget extends WidgetType {
   constructor(readonly checked: boolean, readonly from: number, readonly to: number) { super(); }
@@ -26,7 +27,7 @@ class TaskWidget extends WidgetType {
   toDOM(view: EditorView) { const input = document.createElement('input'); input.type = 'checkbox'; input.checked = this.checked; input.className = 'cm-task-checkbox'; input.setAttribute('aria-label', this.checked ? '标记任务未完成' : '标记任务完成'); input.disabled = view.state.readOnly; input.onclick = () => view.dispatch({ changes: { from: this.from, to: this.to, insert: input.checked ? '[x]' : '[ ]' } }); return input; }
   ignoreEvent() { return true; }
 }
-function livePreview(path: string, open: (p: string, hash?: string) => void, allowLocal?: (path: string) => boolean, styleNonce?: string): Extension {
+function livePreview(path: string, open: (p: string, hash?: string) => void, allowLocal?: (path: string) => boolean, styleNonce?: string, renderPlantUML?:PlantUMLRender): Extension {
   const build = (state: EditorState) => {
     const ranges: any[] = [], active = state.selection.ranges;
     const touched = (from: number, to: number) => active.some(s => s.from <= to && s.to >= from);
@@ -38,11 +39,11 @@ function livePreview(path: string, open: (p: string, hash?: string) => void, all
       if (/^ATXHeading[1-6]$/.test(node.name)) ranges.push(Decoration.line({ class: `cm-heading cm-heading-${node.name.at(-1)}` }).range(line.from));
       if (node.name === 'Blockquote') ranges.push(Decoration.line({ class: 'cm-blockquote' }).range(line.from));
       if (['StrongEmphasis', 'Emphasis', 'Strikethrough', 'InlineCode', 'Link'].includes(node.name)) ranges.push(Decoration.mark({ class: 'cm-md-' + node.name.toLowerCase() }).range(node.from, node.to));
-      const fenced = node.name === 'FencedCode' && /^```(?:mermaid|math)\b/.test(state.doc.sliceString(node.from, node.to));
+      const fenced = node.name === 'FencedCode' && /^```(?:mermaid|math|plantuml)\b/.test(state.doc.sliceString(node.from, node.to));
       const math = node.name === 'Paragraph' && /\$[^$]+\$/.test(state.doc.sliceString(node.from, node.to));
       if (!selected && (node.name === 'Table' || fenced || node.name === 'Image' || math)) {
         const text = state.doc.sliceString(node.from, node.to);
-        ranges.push(Decoration.replace({ widget: new PreviewWidget(text, path, open, allowLocal, styleNonce), block: node.name !== 'Image' }).range(node.from, node.to)); return false;
+        ranges.push(Decoration.replace({ widget: new PreviewWidget(text, path, open, allowLocal, styleNonce, renderPlantUML), block: node.name !== 'Image' }).range(node.from, node.to)); return false;
       }
       if (node.name === 'TaskMarker' && !selected) ranges.push(Decoration.replace({ widget: new TaskWidget(state.doc.sliceString(node.from, node.to).toLowerCase() === '[x]', node.from, node.to) }).range(node.from, node.to));
       if (['HeaderMark', 'EmphasisMark', 'CodeMark', 'CodeInfo', 'QuoteMark', 'LinkMark', 'StrikethroughMark', 'URL'].includes(node.name)) {
@@ -70,13 +71,14 @@ export interface MarkdownEditorProps {
   onComposition?: (active: boolean) => void;
   onView?: (view: EditorView | null) => void;
   styleNonce?: string;
+  renderPlantUML?:PlantUMLRender;
   extensions?: Extension;
 }
-export default function MarkdownEditor({ path, text, mode, writable, line, open, onUpload, onEdit, onSave, onComposition, onView, allowLocal, styleNonce, autoFocus, isMarkdown = true, extensions }: MarkdownEditorProps) {
+export default function MarkdownEditor({ path, text, mode, writable, line, open, onUpload, onEdit, onSave, onComposition, onView, allowLocal, styleNonce, renderPlantUML, autoFocus, isMarkdown = true, extensions }: MarkdownEditorProps) {
   const host = useRef<HTMLDivElement>(null), view = useRef<EditorView | null>(null), currentText = useRef(text), latest = useRef({ open, onUpload, onEdit, onSave, onComposition });
   const presentation = useRef(new Compartment()), permission = useRef(new Compartment()), configuration = useRef({ mode, writable, line, extensions }); configuration.current = { mode, writable, line, extensions };
   const additional = useRef(new Compartment());
-  const modeExtensions = (value: 'live' | 'source') => value === 'source' ? [lineNumbers(), highlightActiveLine()] : [livePreview(path, (p, h) => latest.current.open(p, h), allowLocal, styleNonce)];
+  const modeExtensions = (value: 'live' | 'source') => value === 'source' ? [lineNumbers(), highlightActiveLine()] : [livePreview(path, (p, h) => latest.current.open(p, h), allowLocal, styleNonce,renderPlantUML)];
   currentText.current = text; latest.current = { open, onUpload, onEdit, onSave, onComposition };
   useEffect(() => {
     let cancelled = false;

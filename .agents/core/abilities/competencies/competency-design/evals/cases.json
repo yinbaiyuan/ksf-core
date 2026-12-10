@@ -9,7 +9,7 @@
       "criteria": [
         {
           "id": "independent-result",
-          "expect": "产出完整基本功定义及差异清单，不新建角色或协同。"
+          "expect": "产出完整基本功定义及差异清单，不新建角色或助理。"
         },
         {
           "id": "calculation",

@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
-import { taskIds, turns, readTurn, readJSON, taskPath, config } from '../task-capture/storage.js';
+import { taskIds, readTurn, readJSON, taskPath, turnPath, config } from '../task-capture/storage.js';
 import { ownedTargets, workTargets } from '../task-capture/targets.js';
+import { managedPath } from '../routing/storage.js';
+import { isToken } from '../routing/schema.js';
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail = (code, message) => { throw Object.assign(new Error(message), { code }); };
@@ -23,20 +26,50 @@ function summary(turn, includeWorkTargets = false) {
 }
 
 /** Public, read-only evidence boundary. No raw host transcript or automatic route inference. */
-export function createTaskReviewSource(root) {
+export function createTaskReviewSource(root, { onRead = () => {} } = {}) {
+  // Cache projections, never message bodies. Revalidate each file's identity on
+  // every page so edits, withdrawals, replacements and deletions remain visible.
+  const files = new Map();
+  function cached(path, load) {
+    const entry = lstatSync(managedPath(root, path));
+    if (!entry.isFile()) fail('TASK_DATA_INVALID', '证据原件不是普通文件。');
+    const stamp = [entry.dev, entry.ino, entry.size, entry.mtimeMs, entry.ctimeMs].join(':');
+    const previous = files.get(path);
+    if (previous?.stamp === stamp) { if (previous.error) throw previous.error; return previous.value; }
+    onRead(path);
+    try { const value = load(); files.set(path, { stamp, value }); return value; }
+    catch (error) { files.set(path, { stamp, error }); throw error; }
+  }
+  function summariesFor(id, includeWorkTargets, errors, seen) {
+    const folder = managedPath(root, `${taskPath(id)}/turns`);
+    if (!existsSync(folder)) return [];
+    const records = [];
+    for (const name of readdirSync(folder)) {
+      if (!name.endsWith('.json') || !isToken(name.slice(0, -5))) continue;
+      const turnId = name.slice(0, -5), path = turnPath(id, turnId); seen.add(path);
+      try {
+        const value = cached(path, () => { const turn = readTurn(root, id, turnId); return turn ? summary(turn, true) : null; });
+        if (value) {
+          const { workTargets: targets, ...plain } = value;
+          records.push(includeWorkTargets ? value : plain);
+        }
+      } catch (error) { errors.push({ taskId: id, turnId, code: error.code ?? 'TASK_REVIEW_READ_FAILED', message: '部分证据无法读取，原件已保留。' }); }
+    }
+    return records.sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.turnId.localeCompare(b.turnId));
+  }
   async function sources({ startAt, endAt, taskId, limit = 50, offset = 0, includeWorkTargets = false } = {}) {
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(offset) || offset < 0) fail('INVALID_ARGUMENTS', '分页需要 limit 1–100 和非负 offset。');
     if (taskId !== undefined && !/^[a-f0-9]{64}$/.test(taskId)) fail('INVALID_ARGUMENTS', '聊天编号无效。');
     if ((startAt !== undefined || endAt !== undefined) && (!Number.isFinite(Date.parse(startAt)) || !Number.isFinite(Date.parse(endAt)) || Date.parse(startAt) >= Date.parse(endAt))) fail('INVALID_ARGUMENTS', '需要有效的起止时间。');
-    const records = [], chats = [], errors = []; let index = 0;
+    const records = [], chats = [], errors = [], seen = new Set(); let index = 0;
     for (const id of taskId ? [taskId] : taskIds(root)) {
       const taskErrors = [];
       try {
-        const all = turns(root, id, { onError(error, turnId) { taskErrors.push({ taskId: id, turnId, code: error.code ?? 'TASK_REVIEW_READ_FAILED', message: '部分证据无法读取，原件已保留。' }); } });
-        const summaries = all.map(turn => summary(turn, includeWorkTargets === true)), admitted = summaries.filter(t => t.allowed);
+        const summaries = summariesFor(id, includeWorkTargets === true, taskErrors, seen), admitted = summaries.filter(t => t.allowed);
         if (!admitted.length) { errors.push(...taskErrors); continue; }
         let stored;
-        try { stored = readJSON(root, `${taskPath(id)}/task.json`); } catch (error) { taskErrors.push({ taskId: id, code: error.code ?? 'TASK_REVIEW_READ_FAILED', message: '聊天摘要无法读取。' }); }
+        const metadataPath = `${taskPath(id)}/task.json`; seen.add(metadataPath);
+        try { stored = existsSync(managedPath(root, metadataPath)) ? cached(metadataPath, () => readJSON(root, metadataPath)) : null; } catch (error) { taskErrors.push({ taskId: id, code: error.code ?? 'TASK_REVIEW_READ_FAILED', message: '聊天摘要无法读取。' }); }
         const title = stored?.title ?? '未命名聊天';
         const selected = admitted.filter(t => startAt === undefined || t.messages.some(m => Date.parse(m.at) >= Date.parse(startAt) && Date.parse(m.at) < Date.parse(endAt)) || (!t.messages.length && Date.parse(t.startedAt) >= Date.parse(startAt) && Date.parse(t.startedAt) < Date.parse(endAt)));
         if (selected.length || taskId) {
@@ -49,6 +82,7 @@ export function createTaskReviewSource(root) {
       } catch (error) { errors.push({ taskId: id, code: error.code ?? 'TASK_REVIEW_READ_FAILED', message: '聊天证据无法读取，原件已保留。' }); }
       if (++index % 8 === 0) await setImmediate();
     }
+    for (const path of files.keys()) if ((!taskId || path.startsWith(`${taskPath(taskId)}/`)) && !seen.has(path)) files.delete(path);
     records.sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.taskId.localeCompare(b.taskId) || a.turnId.localeCompare(b.turnId));
     const page = records.slice(offset, offset + limit), ids = new Set(page.map(t => t.taskId));
     let capture; try { const value = config(root); capture = { enabled: value?.enabled ?? false, activatedAt: value?.activatedAt ?? null }; } catch (error) { capture = { enabled: false, activatedAt: null }; errors.push({ code: error.code, message: '采集配置不可读。' }); }

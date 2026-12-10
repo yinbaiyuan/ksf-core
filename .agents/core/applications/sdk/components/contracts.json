@@ -23380,5 +23380,187 @@
       "任意HTML/脚本执行、合并单元格的无损Markdown表示。",
       "版本采用与业务保存不是编辑器内置行为。"
     ]
+  },
+  {
+    "schemaVersion": 1,
+    "documentStatus": "sdk-contract",
+    "id": "ACT-23",
+    "name": "AgentSummonButton",
+    "kind": "component",
+    "delivery": "available",
+    "purpose": "召唤Agent并携带开发者定义的上下文，统一尺寸、状态及原请求恢复。",
+    "binding": {
+      "module": "@ksf/sdk/codex-chat-button",
+      "export": "AgentSummonButton",
+      "framework": "react"
+    },
+    "bindings": [
+      {
+        "module": "@ksf/sdk/codex-chat-button",
+        "exports": [
+          "CodexChatButton",
+          "CodexChatButtonProps",
+          "CodexChatStatus",
+          "CodexChatStatusProps",
+          "CodexChatButtonSize",
+          "CodexChatButtonPresentation",
+          "AgentSummonButton",
+          "AgentSummonButtonProps",
+          "AgentSummonButtonSize",
+          "AgentSummonButtonPresentation"
+        ],
+        "runtimeExports": [
+          "CodexChatButton",
+          "CodexChatStatus",
+          "AgentSummonButton"
+        ]
+      },
+      {
+        "module": "@ksf/sdk/codex-chat-controller",
+        "exports": [
+          "createCodexChatController",
+          "CodexChatController",
+          "CodexChatControllerOptions",
+          "CodexChatClient",
+          "CodexChatRequest",
+          "CodexChatSubmission",
+          "CodexChatSnapshot",
+          "CodexChatEntry"
+        ],
+        "runtimeExports": [
+          "createCodexChatController"
+        ]
+      }
+    ],
+    "sourceFiles": [
+      "src/codex-chat-button.tsx",
+      "src/codex-chat-button.css",
+      "src/controllers/codex-chat-controller.ts",
+      "src/framer-ai-stars.tsx",
+      "src/motion-activity.ts"
+    ],
+    "prerequisites": [
+      "在View或公共主题边界内使用；真实应用声明codex-conversations权限并通过后端公共SDK客户端接入。",
+      "由开发者提供稳定的contextKey、storageKey、业务上下文摘要和prepare；创建请求持久化成功后才派发。",
+      "实例与应用身份由宿主提供，storageKey还应包含稳定窗口及对象标识；原请求版本不可换键丢弃。",
+      "控制器可从@ksf/sdk/codex-chat-controller独立引入，不要求加载完整应用SDK或其他可选UI。"
+    ],
+    "responsibilities": {
+      "component": [
+        "Framer AI三颗星芒、黑底紫色点亮、五档尺寸、纯图标/带文字、触屏区域及说明；中央星芒仅在真实等待期间交错闪烁。",
+        "SDK控制器持有原请求保存、重复点击保护、操作对账和打开已有聊天。"
+      ],
+      "application": [
+        "业务上下文、标题和首句、对象定位、保存前置检查及稳定存储键。",
+        "通过已授权的后端桥连接Core；关闭时调用flush，卸载dispose。"
+      ],
+      "host": [
+        "Core核验项目/权限、创建原生线程、队列或IPC交接、回执与对账。"
+      ]
+    },
+    "defaults": {
+      "size": "m",
+      "presentation": "icon"
+    },
+    "releasedApi": [
+      {
+        "name": "controller / contextKey / prepare",
+        "type": "CodexChatController<T> / string / () => T | Promise<T>",
+        "defaultValue": "必需",
+        "description": "复用公共创建控制器；prepare只在没有原未决请求的新创建中运行，原请求核对不重新构造上下文。"
+      },
+      {
+        "name": "contextSummary",
+        "type": "string",
+        "defaultValue": "必需且非空",
+        "description": "开发者定义的可见上下文摘要；悬停和键盘聚焦可读。"
+      },
+      {
+        "name": "size",
+        "type": "'xxs' | 'xs' | 's' | 'm' | 'l'",
+        "defaultValue": "m",
+        "description": "XXS主体16px、星芒12px、点击区24px；XS/S/M/L主体24/28/32/40px、图标14/16/20/24px；状态变化不改变规格。"
+      },
+      {
+        "name": "presentation / label",
+        "type": "'icon' | 'label' / string",
+        "defaultValue": "icon / Agent召唤",
+        "description": "纯图标或图标加文字，带文字时宽度随内容变化。"
+      },
+      {
+        "name": "touchTarget",
+        "type": "boolean",
+        "defaultValue": "false",
+        "description": "点击区域至少44px，图形尺寸保持所选档位。"
+      },
+      {
+        "name": "beforeActivate",
+        "type": "() => boolean | Promise<boolean>",
+        "defaultValue": "无",
+        "description": "开发者可先保存当前草稿；返回false取消本次操作。"
+      },
+      {
+        "name": "disabled / ref / aria-label",
+        "type": "boolean / Ref<HTMLButtonElement> / string",
+        "defaultValue": "原生按钮约定",
+        "description": "键盘Enter/Space支持；保留可访问名称和原生焦点。"
+      },
+      {
+        "name": "CodexChatStatus",
+        "type": "{controller, contextKey, className?}",
+        "defaultValue": "按需组合",
+        "description": "可置于标题下方或状态栏；仅报告投递事实，成功提供独立的打开刚创建聊天操作。"
+      },
+      {
+        "name": "createCodexChatController",
+        "type": "CodexChatControllerOptions<T> → CodexChatController<T>",
+        "defaultValue": "显式创建",
+        "description": "client/check/create/operation/openDesktop、宿主storage及storageKey；通用型默认请求包含project/text/title，自定义T可兼容原应用请求形态。 支持restore(key)只读恢复状态，组件挂载时自动调用；不会派发或启动模型。"
+      },
+      {
+        "name": "CodexChatStatus.layout",
+        "type": "'wrap' | 'inline'",
+        "defaultValue": "'wrap'",
+        "description": "wrap用于标题下的完整换行提示；inline用于固定高度状态栏，提示单行省略并保留打开聊天按钮。"
+      }
+    ],
+    "examples": [
+      {
+        "id": "codex-chat.basic",
+        "title": "对象旁的上下文聊天入口",
+        "file": "src/component-examples/codex-chat-basic.tsx",
+        "effects": "本地内存模拟，使用真实公共组件与控制器；不调用宿主服务、不创建真实聊天、不启动外部应用。"
+      },
+      {
+        "id": "codex-chat.sizes",
+        "title": "XXS/XS/S/M/L五档尺寸",
+        "file": "src/component-examples/codex-chat-sizes.tsx",
+        "effects": "本地内存模拟，使用真实公共组件与控制器；不调用宿主服务、不创建真实聊天、不启动外部应用。"
+      },
+      {
+        "id": "codex-chat.labels",
+        "title": "纯图标与图标加文字",
+        "file": "src/component-examples/codex-chat-labels.tsx",
+        "effects": "本地内存模拟，使用真实公共组件与控制器；不调用宿主服务、不创建真实聊天、不启动外部应用。"
+      },
+      {
+        "id": "codex-chat.states",
+        "title": "创建、失败、未知结果与禁用",
+        "file": "src/component-examples/codex-chat-states.tsx",
+        "effects": "本地内存模拟，使用真实公共组件与控制器；不调用宿主服务、不创建真实聊天、不启动外部应用。"
+      },
+      {
+        "id": "codex-chat.touch",
+        "title": "图形与触屏点击区域分离",
+        "file": "src/component-examples/codex-chat-touch.tsx",
+        "effects": "本地内存模拟，使用真实公共组件与控制器；不调用宿主服务、不创建真实聊天、不启动外部应用。"
+      }
+    ],
+    "acceptance": [
+      "同一入口快速点击只派发一次；未知结果沿原operationId恢复，存储失败不派发。",
+      "项目业务可保留原键和原请求形态，升级恢复不重复新建。",
+      "五档、浅深、键盘、禁用/加载、结果未知和触屏目标可操作，成功不冒称模型读完。",
+      "真实busy状态持续闪烁且禁止重复点击，结果返回即停止；可见窗口失焦仍显示等待，离屏、隐藏窗口和减少动态效果时暂停动画。"
+    ]
   }
 ]

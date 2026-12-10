@@ -1378,7 +1378,15 @@
     "./component-examples/markdown-editor-tables": "./src/component-examples/markdown-editor-tables.tsx",
     "./component-examples/markdown-editor-images": "./src/component-examples/markdown-editor-images.tsx",
     "./component-examples/markdown-editor-multiple": "./src/component-examples/markdown-editor-multiple.tsx",
-    "./component-examples/markdown-editor-large": "./src/component-examples/markdown-editor-large.tsx"
+    "./component-examples/markdown-editor-large": "./src/component-examples/markdown-editor-large.tsx",
+    "./codex-chat-button": "./src/codex-chat-button.tsx",
+    "./component-examples/codex-chat-basic": "./src/component-examples/codex-chat-basic.tsx",
+    "./component-examples/codex-chat-sizes": "./src/component-examples/codex-chat-sizes.tsx",
+    "./component-examples/codex-chat-labels": "./src/component-examples/codex-chat-labels.tsx",
+    "./component-examples/codex-chat-states": "./src/component-examples/codex-chat-states.tsx",
+    "./component-examples/codex-chat-touch": "./src/component-examples/codex-chat-touch.tsx",
+    "./component-examples/codex-chat-demo": "./src/component-examples/codex-chat-demo.ts",
+    "./codex-chat-controller": "./src/codex-chat-controller.ts"
   },
   "peerDependencies": {
     "@radix-ui/react-dialog": "*",

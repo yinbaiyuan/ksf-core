@@ -1,0 +1,3 @@
+import {AgentSummonButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
+import {useCodexChatDemo} from '@ksf/sdk/component-examples/codex-chat-demo';
+export function CodexChatLabelsExample(){const {controller,prepare}=useCodexChatDemo();return <div style={{display:'grid',gap:16,justifyItems:'start'}}><AgentSummonButton controller={controller} contextKey="document" presentation="label" label="Agent召唤" prepare={()=>prepare('当前文档')} contextSummary="携带当前文档的定位和必要背景"/><CodexChatStatus controller={controller} contextKey="document"/><AgentSummonButton size="l" controller={controller} contextKey="report" presentation="label" label="Agent召唤" prepare={()=>prepare('分析报告')} contextSummary="携带开发者指定的报告上下文"/></div>;}

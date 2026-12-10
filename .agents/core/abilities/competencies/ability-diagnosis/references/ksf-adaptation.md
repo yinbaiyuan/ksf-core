@@ -1,11 +1,9 @@
-# 能力诊断的 KSF 接入说明
+# 能力诊断与评价的KSF接入
 
-本基本功来自 better-skill v1.1.0，Core ID 为 `competency.ksf.ability-diagnosis`，显示名称为“能力诊断”。原版创建、体检、处方和比较方法均保留；正式正文只更换标题并加入 KSF 元数据和资源入口，不使用个人对象的 user_revision。
+本基本功ID沿用competency.ksf.ability-diagnosis，KSF修订1.1.1以当前问题为入口，区分结构、方法和实际效果，不再默认展开上游完整说明。四项对象设计继续各自持有专业模型，能力维护和能力源分发持有实际写入与分发。
 
-[完整原仓库](../资料/upstream/)保存固定提交的全部 23 个文件。原文 references/、examples/、assets/ 相对于该目录；裸文件名在其中 references/ 下。逐文件哈希与适配差异见[source-manifest.json](../资料/source-manifest.json)。
+[固定原仓库](../资料/upstream/)的23份文件保持原字节，完整原版创建、体检、处方与比较方法可按需取得；[来源清单](../资料/source-manifest.json)保留准确版本、提交和逐文件摘要。作者的审计与量化主张不被改写成本地实测。KSF当前入口是按需适配，原始SKILL.md仍在原仓库快照中，二者不能冒充逐字相同。
 
-原版的对象格式、选择、确认、文件操作、评测和协作要求通过 KSF 及宿主实际能力执行，用户当前指令与已有授权优先。用户明确要求整体重构时可重建目标定义；不因原版的小补丁建议缩减本次范围，也不重复请求已给出的确认。
+用户当前指令与有效授权优先，宿主权限和现行对象接口持续适用；不因上游小补丁或批量确认建议重复索取已给授权。资源内裸文件名相对upstream/references解析，不自动调用未安装的作者内部技能。
 
-三项 KSF 设计基本功分别提供协同、搭档和基本功的专业设计体系。它们的专业完整性由各自方法检查；能力诊断提供通用工艺方法。确定性维护通过能力维护和现有程序完成。
-
-来源：[YTruman/better-skill 固定提交](https://github.com/YTruman/better-skill/tree/f5a82c68eb1d9489b2e3aac3eb46fc8383cd7a93)。版权属于 YTruman(楚门)，采用 [MIT 许可证](../资料/upstream/LICENSE)。
+来源YTruman/better-skill固定提交f5a82c68eb1d9489b2e3aac3eb46fc8383cd7a93，版权属于YTruman(楚门)，采用[MIT许可证](../资料/upstream/LICENSE)。

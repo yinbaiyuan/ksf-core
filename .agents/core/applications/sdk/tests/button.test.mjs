@@ -73,3 +73,15 @@ test('a Button app bundles its own scoped styles and uses public theme tokens wi
   const js = decoded.files.get('frontend/index.js').data.toString();
   assert.doesNotMatch(js, /@ksf\/runtime|@ksf\/sdk\/ui/);
 });
+
+test('Codex context chat buttons preserve identity and accessible state across sizes and recovery feedback',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'ksf-codex-button-'));t.after(()=>rm(root,{recursive:true,force:true}));const entry=join(root,'render.tsx');
+ await writeFile(entry,`import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {CodexChatButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
+ const snapshot={entries:{working:{busy:true,status:'creating',message:'creating',threadId:null},unknown:{busy:false,status:'unknown',message:'verify original',threadId:null},done:{busy:false,status:'opened',message:'submitted',threadId:'native-chat'}}};
+ const controller={getSnapshot:()=>snapshot,subscribe:()=>()=>{},restore:async()=>{},launch:async()=>{},openLast:async()=>{},flush:async()=>true,dispose(){}};const common={controller,contextSummary:'demo context',prepare:()=>({project:{name:'demo',scope:'current'},text:'read'})};
+ export const markup=renderToStaticMarkup(<div>{['xs','s','m','l'].map(size=><CodexChatButton key={size} {...common} contextKey={size} size={size}/>)}<CodexChatButton {...common} contextKey="working"/><CodexChatButton {...common} contextKey="unknown"/><CodexChatButton {...common} contextKey="label" presentation="label" touchTarget label="Discuss in Codex"/><CodexChatButton {...common} contextKey="disabled" disabled/><CodexChatStatus controller={controller} contextKey="done"/></div>);`);
+ const {build}=await import(pathToFileURL(webRequire.resolve('vite')).href);await build({root,configFile:false,logLevel:'silent',resolve:{alias:[{find:'@ksf/sdk',replacement:join(sdk,'src')},...['react','react-dom'].map(name=>({find:name,replacement:dirname(webRequire.resolve(name+'/package.json'))}))]},ssr:{noExternal:true},build:{ssr:entry,outDir:join(root,'out'),rolldownOptions:{output:{entryFileNames:'render.mjs'}}}});
+ const {markup}=await import(pathToFileURL(join(root,'out/render.mjs')).href);const buttons=[...markup.matchAll(/<button\b([^>]*)>(.*?)<\/button>/g)].filter(m=>m[1].includes('ksf-codex-chat-button'));assert.equal(buttons.length,8);
+ assert.deepEqual(buttons.slice(0,4).map(m=>m[1].match(/data-codex-size="([^"]+)"/)[1]),['xs','s','m','l']);
+ assert.ok(buttons.every(m=>m[1].includes('type="button"')&&m[1].includes('aria-label=')&&m[2].includes('ksf-codex-chat-mark')));assert.match(buttons[4][1],/aria-busy="true"/);assert.match(buttons[4][1],/disabled=""/);assert.match(buttons[5][1],/核对Agent召唤/);assert.match(buttons[6][1],/data-codex-touch="true"/);assert.match(buttons[6][2],/Discuss in Codex/);assert.match(buttons[7][1],/disabled=""/);assert.match(markup,/role="status"/);assert.match(markup,/打开刚创建的聊天/);assert.doesNotMatch(markup,/已读完/);
+});

@@ -21,7 +21,7 @@ const core=fileURLToPath(new URL('../../',import.meta.url));
 function fixture(t,{pending=true,failStartup=false,unknownOpen=false}={}){
   const root=mkdtempSync(join(tmpdir(),'ksf incubation 中文 '));t.after(()=>rmSync(root,{recursive:true,force:true}));
   const put=(path,value)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),value);};
-  for(const path of ['docs/runtime/incubation.md','abilities/partners/ksf-runtime/partner.md']){put('.agents/core/'+path,readFileSync(join(core,path)));}
+  for(const path of ['docs/runtime/incubation.md','abilities/assistants/ksf-entry/assistant.md']){put('.agents/core/'+path,readFileSync(join(core,path)));}
   if(pending)writeUserData({root,namespace:'incubation',ifMatch:'missing',values:{status:'pending'}});
   const calls=[],flags={failStartup,unknownOpen,opens:0};
   const owner={

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {useApplicationSDK} from '@ksf/sdk/react';
+import { useCallback,useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {Button} from '@ksf/sdk/button';
 import {SplitView} from '@ksf/sdk/split-view';
@@ -181,6 +182,8 @@ function EditToolbar({ view, writable, markdown, onUpload, revision }: {
 }
 
 export function DocumentSurface({ formatHost, ...props }: Props & { formatHost?: HTMLElement }) {
+  const sdk=useApplicationSDK();
+  const renderPlantUML=useCallback((code:string)=>sdk.call<{svg:string;sourceHash:string}>('diagram.render',{code}),[sdk]);
   const { mode, text, path, open, allowLocal, isMarkdown, canEdit, writable, onUpload, reviewOriginal,
     outlineOpen, outlineId, onOutlineChange, readingScroll=0, onReadingScroll, ...editor } = props;
   const [view, setView] = useState<EditorView | null>(null);
@@ -226,11 +229,11 @@ export function DocumentSurface({ formatHost, ...props }: Props & { formatHost?:
       <SplitView collapseButtons="hidden" disabled={!split} defaultSizes={[50,50]} collapsed={reading?['source']:split?[]:['preview']} panels={[
        {id:'source',label:'文档编辑',minSize:100,collapsible:true,content:<section className="pg-file-source-pane" aria-label={split ? '源码' : '文档编辑'}>
         <MarkdownEditor {...editor} path={path} text={text} open={open} allowLocal={allowLocal} writable={writable}
-          onUpload={onUpload} isMarkdown={isMarkdown} onView={setView}
+          renderPlantUML={renderPlantUML} onUpload={onUpload} isMarkdown={isMarkdown} onView={setView}
           extensions={editorExtensions} mode={!reviewing && mode === 'live' ? 'live' : 'source'} />
        </section>},
        {id:'preview',label:'文档预览',minSize:100,collapsible:true,content:(reading||split)&&<section ref={preview} className="pg-file-preview-pane" tabIndex={0} aria-label={split ? '实时预览' : '文档阅读'} onScroll={event=>onReadingScroll?.(event.currentTarget.scrollTop)}>
-        {isMarkdown ? <RichPreview text={text} path={path} open={open} allowLocal={allowLocal} styleNonce={props.styleNonce} />
+        {isMarkdown ? <RichPreview text={text} path={path} open={open} allowLocal={allowLocal} styleNonce={props.styleNonce} renderPlantUML={renderPlantUML} />
           : <pre className="pg-project-context-text">{text}</pre>}
        </section>}
       ]}/>

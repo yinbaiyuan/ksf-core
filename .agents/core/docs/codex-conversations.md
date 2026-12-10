@@ -10,8 +10,8 @@
 
 | 方法 | 输入 | 结果 |
 | --- | --- | --- |
-| check | 无 | 当前平台、连接可用性与契约版本；不发起模型轮次 |
-| create | operationId、project{name,scope}、text、可选 title | 异步操作回执 |
+| check | 可选 intent:"create" | 当前平台、连接可用性与契约版本；创建检查可返回 desktop-queue，不发起模型轮次 |
+| create | operationId、project{name,scope}、text、可选 title、includeProjectContext | 异步操作回执；includeProjectContext=false 时原样发送 text，不加项目定位前言 |
 | attach | taskId、project | 核验历史归属与原生身份后关联；不能匹配则只读 |
 | read | threadId | 有界消息、当前轮次、问题/计划、KSF 路由及聊天状态 |
 | history | threadId、offset、limit(1–50)、可选 version | 最多 256 KiB 一页；单条过长明确标 truncated |
@@ -31,6 +31,12 @@
 3. 用 `codex://threads/<id>` 打开 Desktop，轮询只读持有者发现。
 4. 经持有者发送一次正常 userMessage。首句包含明确项目定位以及逐字保留的用户原文；不额外增加“上下文就绪”轮次。
 5. 之后开始、补充、停止和回答均通过 Desktop owner/follower IPC，继承线程设置。
+
+默认首句带项目定位前言。调用方已在提示中提供完整项目与任务入口时，可显式设置 `includeProjectContext:false`，只发送原文；项目身份核验及关联仍照常执行。该选项纳入原请求持久保存与操作摘要，恢复旧请求不补加或变更它。项目任务旁按钮采用用户确认的简短接续提示，并关闭重复前言。
+
+新版客户端不再监听旧 IPC 时，显式 `check({intent:"create"})` 检查随包 CLI、用户目录、唯一项目和现有权限。支持的队列客户端（当前适配要求 Codex Desktop CLI 0.149 及以上）通过第一个 App Server 创建原生线程并设置名称，等待创建进程退出；第二个短生命周期 App Server 不 start/resume 线程，只以稳定 clientUserMessageId 保存完整首句到 `thread/queue/add`，退出后再用 `codex://threads/wake/<id>` 唤起 Desktop 并打开该线程。先释放创建进程，避免对仍加载的空闲线程入队时在短进程内启动后又被退出中断。准备阶段不调用 turn/start，不注入额外用户消息；模型轮次由 Desktop 接收队列后启动。项目任务旁“准备上班”使用此创建检查；默认 check 仍检查实时 IPC，不把仅能创建误报成可双端续聊。
+
+队列请求发出前保存线程和文本摘要，队列回执匹配后才打开。投递或打开结果不明时保留 unknown；沿原 operationId 只读核对原生项目、根目录、队列 clientUserMessageId 和全文摘要，或已经出现的同文用户消息。核实后只重新唤起同一线程，不重新创建或添加队列。没有匹配证据时保持待核对。此兼容路径限于普通项目对话的创建交接；携带受限 executionGrant 的执行仍要求实时 IPC，显式配置的 IPC 地址也不自动换接入方式。不宣称旧 IPC 的观察、补充、停止和回答已在新版客户端可用。
 
 ### 聊天状态权限
 
@@ -52,7 +58,7 @@ IPC 使用 4 字节小端长度前缀，帧上限 64 MiB。快照绑定连接代
 
 现有档案接续通过原生 rollout 元信息核验 KSF 根、排除内部 worker，再以现有 `sessionKey(root,{host:"codex",sessionId:threadId})` 比对 taskId，且核验该项目的历史主归属。不按标题、时间或项目名称猜配。不使用 thread.sessionId 代替实际 threadId，分叉保持独立身份。
 
-KSF 正常从根 `AGENTS.md → ksf-runtime` 进入，能力发现、预设、核对和采用均由 Agent 现行规则处理。Core 只读取现有路由、`KSF_CHAT_STATE_V1` 对应状态与档案。原生 Hook 或显式 `chat sync` 校验来源后维护轮次，CAS 变量规则沿用 `ksf chat`；同轮 steer 不生成另一轮。缺少可靠原生登记时显示 unconfirmed，不造轮次；兼容字段 hookState=observed 表示本轮登记已核实，不单独证明宿主触发过 Hook。项目正式聊天统计仍以已报告归属为准。
+KSF 正常从根 `AGENTS.md → 总助理` 进入，能力发现、预设、核对和采用均由 Agent 现行规则处理。Core 只读取现有路由、`KSF_CHAT_STATE_V1` 对应状态与档案。原生 Hook 或显式 `chat sync` 校验来源后维护轮次，CAS 变量规则沿用 `ksf chat`；同轮 steer 不生成另一轮。缺少可靠原生登记时显示 unconfirmed，不造轮次；兼容字段 hookState=observed 表示本轮登记已核实，不单独证明宿主触发过 Hook。项目正式聊天统计仍以已报告归属为准。
 
 ## 兼容与验证
 

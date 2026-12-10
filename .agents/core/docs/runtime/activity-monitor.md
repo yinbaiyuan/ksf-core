@@ -5,8 +5,8 @@
 ## 前端接口
 
 ```ts
-import {createRuntimeMonitorClient} from '@ksf/sdk/runtime-monitor';
-const monitor = createRuntimeMonitorClient(sdk);
+import {create总助理MonitorClient} from '@ksf/sdk/runtime-monitor';
+const monitor = create总助理MonitorClient(sdk);
 const snapshot = await monitor.snapshot(signal);
 await monitor.act({kind:'task', id:task.id, version:task.version,
   action:'stop', operationId:randomId()});
@@ -16,7 +16,7 @@ const diagnosis = await monitor.doctor();
 
 `randomId` 从 `@ksf/sdk/random-id` 导入，适用于本地 HTTP 域名。清单声明 `runtime.read`／`runtime.manage`。宿主会话的 capabilities 包含 `runtime-monitor-v1` 后才可调用。请求统一经过会话保护的 `POST /api/runtime/monitor`，客户端自动绑定当前应用窗口的 `instanceId`。
 
-快照为 `RuntimeMonitorSnapshot`，包含 service、applications、tasks、counts、resources、issues 和采集时间。状态与操作能力由来源决定。所有活跃工作完整返回，结束记录合计最多 100 条。空、未知、正在读取与失败分别表达；读取不初始化 AI 配置、不启动应用、不创建对话绑定。
+快照为 `总助理MonitorSnapshot`，包含 service、applications、tasks、counts、resources、issues 和采集时间。状态与操作能力由来源决定。所有活跃工作完整返回，结束记录合计最多 100 条。空、未知、正在读取与失败分别表达；读取不初始化 AI 配置、不启动应用、不创建对话绑定。
 
 `act` 使用 `kind: task | app | service`、对象 ID、快照版本、动作和调用方生成的 operationId。任务只支持来源声明的 stop；应用支持 start／stop／restart；主服务支持 stop／restart。强制操作只适用于应用或主服务，需显式 `force:true`。相同租约、相同操作号和相同参数共用结果；不同参数冲突。回执在主服务内存中保留最近 500 项，主服务重启后应重新核对状态，不能盲目重发。
 

@@ -1,4 +1,5 @@
 import {workspaceProjectKey,workspaceTarget} from './workspace-model.js';
+import {isNewProject} from './project-discovery.js';
 
 export const RECENT_PROJECT_LIMIT=100;
 export function validRecentProjects(value){
@@ -16,6 +17,10 @@ export function recordProjectVisit(preferences,key,at){
 export function catalogProjects(entries,pins,recent){
  const pinned=new Set(pins),name=(a,b)=>(a.title||a.name).localeCompare(b.title||b.name,'zh-CN')||workspaceProjectKey(a).localeCompare(workspaceProjectKey(b));
  return {pinned:entries.filter(p=>pinned.has(workspaceProjectKey(p))).sort(name),others:entries.filter(p=>!pinned.has(workspaceProjectKey(p))).sort((a,b)=>(Date.parse(recent?.[workspaceProjectKey(b)])||0)-(Date.parse(recent?.[workspaceProjectKey(a)])||0)||name(a,b))};
+}
+export function catalogProjectGroups(entries,pins,recent,discovery){
+ const fresh=entries.filter(p=>isNewProject(p,discovery)).sort((a,b)=>discovery.projects[b.id].firstSeenAt.localeCompare(discovery.projects[a.id].firstSeenAt)||(a.title||a.name).localeCompare(b.title||b.name,'zh-CN'));
+ return {fresh,...catalogProjects(entries.filter(p=>!isNewProject(p,discovery)),pins,recent)};
 }
 export function projectVisitLabel(at,now=new Date()){
  if(!at||!Number.isFinite(Date.parse(at)))return '';

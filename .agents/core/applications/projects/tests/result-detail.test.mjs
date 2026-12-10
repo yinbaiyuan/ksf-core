@@ -21,7 +21,7 @@ test('continuation names the owning rules and keeps delivery and immutable proof
 });
 
 const task={path:'项目/甲/M1/B1/task.md',metadata:{id:'t',kind:'task',name:'导入结果',status:'planned',next_action:'核对样本',project:{id:'p',path:'项目/甲/project.md'},milestone:{id:'m',path:'项目/甲/M1/milestone.md'}}};
-const record={path:'项目/甲/project.md',projection:{readiness:[{id:'t',path:task.path,ready:false,reasons:['在制容量已满']}]}};
+const record={path:'项目/甲/project.md',projection:{readiness:[{id:'t',path:task.path,ready:false,reasons:['输入样本待确认']}]}};
 test('result sections preserve old prose, unknown headings and fenced examples without inferring results',()=>{
   const old='# 旧任务\n已实现代码，但未进行用户验收。\n## 过程\n原文';
   assert.deepEqual(resultSections(old),{sections:{目标:'',当前结果:'',未决与缺口:''},original:old});
@@ -36,7 +36,9 @@ test('result sections preserve old prose, unknown headings and fenced examples w
 test('progress preparation respects readiness, pauses, acceptance and terminal tasks without changing state',()=>{
   const before=structuredClone({task,record});
   assert.equal(taskProgressAction(task,record).label,'核对启动条件');
-  assert(taskProgressPrompt(task,record,'甲').includes('在制容量已满'));
+  assert(taskProgressPrompt(task,record,'甲').includes('输入样本待确认'));
+  assert(taskProgressPrompt(task,record,'甲').includes('多个窗口或聊天按编号文档分工'));
+  assert(!taskProgressPrompt(task,record,'甲').includes('context execute'));
   for(const [status,label]of [['active','继续此任务'],['paused','核对后恢复'],['review','继续验收']])assert.equal(taskProgressAction({...task,metadata:{...task.metadata,status}},record).label,label);
   for(const status of ['completed','cancelled']){
     const done={...task,metadata:{...task.metadata,status}};

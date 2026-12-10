@@ -2,9 +2,9 @@ import { existsSync, readFileSync, lstatSync, realpathSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { MetadataError } from '../metadata/errors.js';
 
-export function assertNoCooperationMigration(root) {
+export function assertNoAssistantMigration(root) {
   root = resolve(root);
-  const file = join(root, '.agents/runtime-data/cooperation-migration/state.json');
+  const file = join(root, '.agents/runtime-data/assistant-migration/state.json');
   let current = root;
   for (const part of relative(root, file).split(/[\\/]/)) {
     current = join(current, part);
@@ -20,11 +20,11 @@ export function assertNoCooperationMigration(root) {
   if (state.status === 'complete') return;
   // The journal records realpath(root); compare the same form so a symlinked entry path is not a move.
   assertJournalRoot(state.root, realpathSync(root));
-  throw new MetadataError('MIGRATION_PENDING', 'Cooperation migration is incomplete. Resume with ksf cooperation migrate --apply.');
+  throw new MetadataError('MIGRATION_PENDING', 'Assistant migration is incomplete. Resume with ksf assistant migrate --apply.');
 }
 
 // An unfinished journal holds absolute paths, so it may only resume at the root that started it.
 export function assertJournalRoot(recorded, root) {
   if (recorded === root) return;
-  throw new MetadataError('INSTANCE_ROOT_MOVED', `An unfinished cooperation migration was started at ${recorded}; this instance is now at ${root}. Move the instance back to the original path and run ksf cooperation migrate --apply, then move it again. The journal was preserved.`, { recordedRoot: recorded, currentRoot: root });
+  throw new MetadataError('INSTANCE_ROOT_MOVED', `An unfinished assistant migration was started at ${recorded}; this instance is now at ${root}. Move the instance back to the original path and run ksf assistant migrate --apply, then move it again. The journal was preserved.`, { recordedRoot: recorded, currentRoot: root });
 }

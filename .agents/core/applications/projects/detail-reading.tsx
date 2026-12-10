@@ -6,7 +6,7 @@ import {Select} from '@ksf/sdk/select';
 import {Block,Fold,Markdown,Status,labels} from './project-components';
 import {ReferenceLink,ReferencesView} from './references-view';
 import {detailReading,scopeOverview} from './detail-reading-model.js';
-import {taskLabel} from './hierarchy-model.js';
+import {taskLabel,taskGroups} from './hierarchy-model.js';
 import {workspaceDomainFacts} from './workspace-model.js';
 
 export function ReadingSection({title,onEdit,children}:{title:string;onEdit?:()=>void;children:ReactNode}){
@@ -53,7 +53,7 @@ export function StageReadiness({document,record,tasks,onAcceptance}:{document:an
 }
 
 export function StageTasks({document,tasks,onOpen}:{document:any;tasks:any[];onOpen:(path:string)=>void}){
- const [filter,setFilter]=useState('open'),visible=tasks.filter(t=>filter==='all'||(filter==='open'?!['completed','cancelled'].includes(t.metadata.status):t.metadata.status===filter)),stages=document.metadata.task_stages??[];
- const groups=[...stages.map((s:any)=>({code:s.code,name:s.name})),{code:'',name:'其他任务'}].map(g=>({...g,rows:visible.filter(t=>g.code?t.metadata.task_code?.match(/^[A-Z]/)?.[0]===g.code:!stages.some((s:any)=>t.metadata.task_code?.startsWith(s.code)))})).filter(g=>g.rows.length);
- return <><Select label="所属任务范围" value={filter} onValueChange={setFilter} options={[{value:'open',label:'未结束'},{value:'all',label:'全部 · '+tasks.length},...['active','review','completed','cancelled'].map(value=>({value,label:labels[value]}))]}/>{groups.map(g=><Block key={g.code} title={g.code?g.code+' · '+g.name:g.name}><CompactWorkList rows={g.rows} onOpen={onOpen}/></Block>)}{!visible.length&&<p className="project-muted">当前范围没有任务，可切换查看全部记录。</p>}</>;
+ const [filter,setFilter]=useState('open'),visible=tasks.filter(t=>filter==='all'||(filter==='open'?!['completed','cancelled'].includes(t.metadata.status):t.metadata.status===filter));
+ const groups=taskGroups(document,tasks).map(g=>({...g,rows:g.tasks.filter((t:any)=>visible.includes(t))})).filter(g=>g.rows.length);
+ return <><Select label="所属任务范围" value={filter} onValueChange={setFilter} options={[{value:'open',label:'未结束'},{value:'all',label:'全部 · '+tasks.length},...['active','review','completed','cancelled'].map(value=>({value,label:labels[value]}))]}/>{groups.map(g=><Block key={g.code??'tasks'} title={g.code?g.code+' · '+g.name:g.name}><CompactWorkList rows={g.rows} onOpen={onOpen}/></Block>)}{!visible.length&&<p className="project-muted">当前范围没有任务，可切换查看全部记录。</p>}</>;
 }

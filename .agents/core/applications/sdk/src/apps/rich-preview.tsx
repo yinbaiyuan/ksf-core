@@ -1,4 +1,5 @@
-import { Children, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {PlantUMLPreview,type PlantUMLRender} from './plantuml-preview';
+import { Children, isValidElement, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -14,7 +15,7 @@ import {diagramDeclarations} from './diagram-style';
 import {validateDiagramInput} from './diagram-input';
 
 const schema = { ...defaultSchema, attributes: { ...defaultSchema.attributes, code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-./, 'math-inline', 'math-display']] } };
-function Diagram({ code, styleNonce,appearanceKey }: { code: string; styleNonce?: string;appearanceKey?:string }) {
+function Diagram({ code, styleNonce,appearanceKey }: { code: string; styleNonce?: string;appearanceKey?:string;renderPlantUML?:PlantUMLRender;onEditDiagram?:()=>void }) {
   const host = useRef<HTMLDivElement>(null), [error, setError] = useState('');
   useEffect(() => {
     let live = true;
@@ -58,10 +59,12 @@ function LocalImage({ href, alt, path, allowLocal,resolveImage }: { href?: strin
   if(resolveImage&&(!resolved||resolved.path!==local.path||resolved.resolver!==resolveImage||!resolved.url))return <span className="external-image">{alt||'图片预览暂不可用'}</span>;
   return <img alt={alt ?? ''} loading="lazy" src={resolveImage?resolved!.url!:'/api/workspace/media?' + new URLSearchParams({ path: local.path })} onError={event => { event.currentTarget.alt = `图片无法读取：${alt || href}`; }} />;
 }
-export default function RichPreview({ text, path, open, rootClass = '', allowLocal, styleNonce,resolveImage,allowDiagrams=true,canOpenLocal=true,appearanceKey }: { text: string; path: string; open: (path: string, hash?: string) => void; rootClass?: string; allowLocal?: (path: string) => boolean; styleNonce?: string;resolveImage?:(path:string)=>Promise<string|null>;allowDiagrams?:boolean;canOpenLocal?:boolean;appearanceKey?:string }) {
+export default function RichPreview({ text, path, open, rootClass = '', allowLocal, styleNonce,resolveImage,allowDiagrams=true,canOpenLocal=true,appearanceKey,renderPlantUML,onEditDiagram }: { text: string; path: string; open: (path: string, hash?: string) => void; rootClass?: string; allowLocal?: (path: string) => boolean; styleNonce?: string;resolveImage?:(path:string)=>Promise<string|null>;allowDiagrams?:boolean;canOpenLocal?:boolean;appearanceKey?:string;renderPlantUML?:PlantUMLRender;onEditDiagram?:()=>void }) {
   const root = useRef<HTMLDivElement>(null),prefix=useId(),used=new Set<string>();
   const plain=(content:ReactNode):string=>Children.toArray(content).map(node=>isValidElement<{children?:ReactNode}>(node)?plain(node.props.children):String(node)).join('');
   const heading=(Tag:'h1'|'h2'|'h3'|'h4'|'h5'|'h6',children:ReactNode)=>{const base=headingId(plain(children))||'section';let slug=base,index=1;while(used.has(slug))slug=base+'-'+(++index);used.add(slug);return <Tag id={prefix+'-'+slug} data-heading-anchor={slug}>{children}</Tag>;};
+  const codeComponent=useCallback(({className,children,...props}:any)=>allowDiagrams&&className?.split(/\s+/).includes('language-plantuml') ? <PlantUMLPreview code={String(children).trimEnd()} render={renderPlantUML} onEditSource={onEditDiagram}/> : allowDiagrams&&className?.split(/\s+/).includes('language-mermaid') ? <Diagram code={String(children).trimEnd()} styleNonce={styleNonce} appearanceKey={appearanceKey} /> : <code className={className} {...props}>{children}</code>,[allowDiagrams,renderPlantUML,onEditDiagram,styleNonce,appearanceKey]);
+  const preComponent=useCallback(({children}:any)=>{const child=Children.toArray(children)[0];return allowDiagrams&&isValidElement<{className?:string}>(child)&&child.props.className?.split(/\s+/).some(name=>['language-mermaid','language-plantuml'].includes(name))?<div className="mermaid-block">{children}</div>:<pre>{children}</pre>;},[allowDiagrams]);
   return <div ref={root} className={`markdown document-preview ${rootClass}`}><Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeSanitize, schema], [rehypeHighlight, { ignoreMissing: true, detect: false }], [rehypeKatex, { trust: false, throwOnError: false, strict: false, maxExpand: 1000 }]]} skipHtml urlTransform={href => /^(?:javascript|data|vbscript|file):/i.test(href) ? '' : href} components={{
     a: ({ href, children }) => {
       const local = href ? resolveLocalPath(path, href) : null;
@@ -69,8 +72,8 @@ export default function RichPreview({ text, path, open, rootClass = '', allowLoc
       return href && /^https?:\/\//i.test(href) ? <a href={href} target="_blank" rel="noopener noreferrer">{children} ↗</a> : <span>{children}</span>;
     },
     img: ({ src, alt }) => <LocalImage href={typeof src === 'string' ? src : undefined} alt={alt} path={path} allowLocal={allowLocal} resolveImage={resolveImage} />,
-    code: ({ className, children, ...props }) => allowDiagrams&&className?.split(/\s+/).includes('language-mermaid') ? <Diagram code={String(children).trimEnd()} styleNonce={styleNonce} appearanceKey={appearanceKey} /> : <code className={className} {...props}>{children}</code>,
-    pre:({children})=>{const child=Children.toArray(children)[0];return allowDiagrams&&isValidElement<{className?:string}>(child)&&child.props.className?.split(/\s+/).includes('language-mermaid')?<div className="mermaid-block">{children}</div>:<pre>{children}</pre>;},
+    code:codeComponent,
+    pre:preComponent,
     table: ({ children }) => <div className="table-scroll"><table>{children}</table></div>,
     h1: ({ children }) => heading('h1',children), h2: ({ children }) => heading('h2',children), h3: ({ children }) => heading('h3',children),
     h4: ({ children }) => heading('h4',children), h5: ({ children }) => heading('h5',children), h6: ({ children }) => heading('h6',children),

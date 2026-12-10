@@ -47,7 +47,7 @@ namespace 为已注册名称，不接受文件路径。支持命令级及操作�
 
 ## 能力对象配置与必要状态
 
-四类对象（cooperation、partner、competency、data-package）均可使用，包含固定入口及关联能力源；无需先安装对象或声明字段。`--object` 只接受完整三段 ID，不接受路径、`@version` 或同时指定命名空间。数据按 ID 延续，不按来源、版本或目录分别保存；更换 ID 使用新的空间。
+四类对象（assistant、partner、competency、data-package）均可使用，包含固定入口及关联能力源；无需先安装对象或声明字段。`--object` 只接受完整三段 ID，不接受路径、`@version` 或同时指定命名空间。数据按 ID 延续，不按来源、版本或目录分别保存；更换 ID 使用新的空间。
 
 ```sh
 .agents/ksf user-data list --objects --json

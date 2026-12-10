@@ -1,14 +1,4 @@
----
-id: "cooperation.ksf.entry"
-name: "KSF 入口协同"
-description: "KSF 会话入口。"
-version: 2.0.0
-status: active
-references:
-  - partner.ksf.runtime@2.0.0
----
-
-# KSF 入口协同
+# KSF 入口
 
 本会话首次进入本实例，直接执行：
 

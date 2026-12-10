@@ -326,3 +326,45 @@ test('chat pagination and counts remain complete beyond the first hundred record
   const first=await f.app.call('chats.list',{limit:100,offset:0}),second=await f.app.call('chats.list',{limit:100,offset:100});assert.equal(first.total,105);assert.equal(first.records.length,100);assert.equal(second.records.length,5);
   assert.equal((await f.app.call('chats.targets')).totalChats,105);
 });
+
+test('catalog scans evidence once across chat pages and shares simultaneous directory reads', async t => {
+  const f=fixture(t);for(let i=1;i<=105;i++)f.turn(i.toString(16).padStart(64,'0'));
+  let reads=0;const sources=f.source.sources;f.source.sources=input=>{reads++;return sources(input);};
+  assert.equal((await f.app.call('chats.targets')).totalChats,105);
+  assert.equal(reads,2,'catalog must traverse evidence pages only once, regardless of chat pages');
+  reads=0;
+  const [catalog,list]=await Promise.all([f.app.call('chats.targets'),f.app.call('chats.list')]);
+  assert.equal(catalog.totalChats,105);assert.equal(list.total,105);assert.equal(reads,2,'simultaneous directory and list share only their in-flight evidence read');
+});
+
+test('review evidence pages reuse unchanged projections and immediately invalidate edits, withdrawals and deletions', async t => {
+  const f=fixture(t);f.turn();f.turn(B);
+  const reads=[],source=createTaskReviewSource(f.root,{onRead:path=>reads.push(path)});
+  const first=await source.sources({limit:1,includeWorkTargets:true});
+  assert.equal(first.total,2);assert.equal(reads.length,4);
+  await source.sources({limit:1,offset:1,includeWorkTargets:true});
+  const plain=await source.sources();assert.equal(reads.length,4);assert(!('workTargets' in plain.records[0]));
+  const fingerprint=first.chats[0].fingerprint;
+  f.turn(A,'one',{revision:2});
+  const edited=await source.sources({taskId:A});assert.notEqual(edited.chats[0].fingerprint,fingerprint);assert.equal(edited.records[0].revision,2);
+  f.save(`${taskPath(A)}/task.json`,{protocol:PROTOCOL,taskId:A,title:'新标题'});
+  assert.equal((await source.sources({taskId:A})).chats[0].title,'新标题');
+  f.turn(A,'one',{revision:3,policy:'exclude',status:'excluded'});
+  assert.equal((await source.sources()).records.some(r=>r.taskId===A),false);
+  assert.throws(()=>source.read({taskId:A,turnId:'one'}),{code:'TASK_REVIEW_UNAVAILABLE'});
+  f.turn(B,'two');assert.equal((await source.sources()).total,2);
+  rmSync(join(f.root,turnPath(B,'two')));assert.equal((await source.sources()).total,1);
+  const path=join(f.root,turnPath(B,'one'));writeFileSync(path,'broken');
+  assert.equal((await source.sources()).total,0);assert((await source.sources()).errors.some(e=>e.taskId===B));
+  f.turn(B);assert.equal((await source.sources()).total,1);
+  const outside=join(f.root,'outside.json');writeFileSync(outside,readFileSync(path));rmSync(path);symlinkSync(outside,path);
+  const linked=await source.sources();assert.equal(linked.total,0);assert(linked.errors.some(e=>e.taskId===B));
+});
+
+test('failed shared directory reads are retried on the next request', async t => {
+  const f=fixture(t);f.turn();const sources=f.source.sources;let reads=0;
+  f.source.sources=async input=>{if(++reads===1)throw Error('temporary read failure');return sources(input);};
+  const failed=await Promise.allSettled([f.app.call('chats.targets'),f.app.call('chats.list')]);
+  assert(failed.every(r=>r.status==='rejected'));assert.equal(reads,1);
+  assert.equal((await f.app.call('chats.targets')).totalChats,1);assert.equal(reads,2);
+});

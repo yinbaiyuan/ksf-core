@@ -2,12 +2,31 @@ const copyText=text=>navigator.clipboard.writeText(text);
 import {contextScopeForPath} from './context-scopes.js';
 import {followPointer} from './project-card-motion.js';
 import {createFileReadOnlyNotice} from './file-readonly.js';
+import {validDocumentMode} from './project-layout.js';
 
 const parent = path => path.slice(0,path.lastIndexOf('/'));
 const basename = path => path.slice(path.lastIndexOf('/')+1);
 const within = (path,folder) => path === folder || path.startsWith(folder+'/');
 const fileOrder = new Intl.Collator('zh-CN',{numeric:true});
 const SAVE_DELAY_MS = 800;
+
+// A newly discovered file has no earlier content to review. Acknowledge only
+// the version actually opened, using the existing version-checked receipt.
+export async function readOpenedContextFile(entry,call,isCurrent=()=>true){
+  const value=await call('read',{path:entry.path});
+  if(entry.reason!=='new'||!entry.unread||!isCurrent())return value;
+  try{
+    const receipt=await call('markReviewed',{path:entry.path,version:value.version});
+    // The read response owns writable/protected-file policy; a receipt does not.
+    return {...value,reviewOriginal:receipt.reviewOriginal,reviewWarning:receipt.reviewWarning??''};
+  }
+  catch(error){
+    // Keep the unread token on failure; opening the file again can retry.
+    return {...value,newReadPending:true,reviewOriginal:value.text,reviewWarning:error.code==='WORKSPACE_CONFLICT'
+      ?'文件刚有更新，请重新选中查看。'
+      :'文件已打开，未读提示暂未更新；重新选中可重试。'};
+  }
+}
 const el = (tag,cls,text) => {
   const node=document.createElement(tag);
   if(cls) node.className=cls;
@@ -65,7 +84,7 @@ export function createContextDrafts(sdk) {
 }
 
 export function createContextFileWorkspace({
-  sdk,project,rootPath,objectPath,contextRoots,rootLabel='项目根目录',list,content,actions,status,reader,icon,iconButton,docLink,drafts,reviewSession,changesReader=null,contextMenu,onOpen,onFallback,onUnread,displayName,showInFileNavigation,focusState,projectWritable,navigationAction=null,readOnlyNotice,headless=false,editorRenderer=null,
+  sdk,project,rootPath,objectPath,contextRoots,rootLabel='项目根目录',list,content,actions,status,reader,icon,iconButton,docLink,drafts,reviewSession,changesReader=null,contextMenu,onOpen,onFallback,onUnread,displayName,showInFileNavigation,focusState,projectWritable,navigationAction=null,readOnlyNotice,headless=false,editorRenderer=null,getViewMode=()=>null,onViewModeChange=(_mode)=>{},
 }) {
   const listeners=new Set();let snapshot=null,issue='',viewEntry=null;function emit(){snapshot=null;for(const fn of listeners)fn();}
   const root=parent(rootPath);
@@ -149,29 +168,19 @@ export function createContextFileWorkspace({
     cleanup=()=>{unsubscribe?.();document.removeEventListener('visibilitychange',wake);window.removeEventListener('ksf:workspace-change',wake);window.removeEventListener('focus',wake);};
   }
   let cleanup=()=>{};
-  async function refresh(force=false,cached=null) {
-    if(disposed||working||mutating&&!force)return;
-    working=true;
-    let notify=false;const previousStatus=syncState.textContent;
-    try {
-      if(!supported){
-        syncState.textContent='正在建立本次审阅基线…';
-        if(!list.contains(treeWrap))list.append(treeWrap);
-      }
-      const ordered=[primaryScope,...scopes.filter(scope=>scope!==primaryScope)];
-      const results=cached??await (changesReader?changesReader.read(ordered,force):Promise.all(scopes.map(async scope=>({scope,result:await scopedCall(scope,'changes',{revision:force?undefined:scope.revision,includeDeleted:true})}))));
-      if(disposed)return;
-      if(results.some(({scope,result})=>result.supported===false||result.root!==scope.root)){fallback();return;}
-      if(!supported){
+  let refreshNumber=0;
+  function applyScopes(results){
+      if(!supported&&results.some(({scope})=>scope===primaryScope)){
         supported=true;
         list.replaceChildren(treeWrap);
       }
-      const writable=results.find(({scope})=>scope===primaryScope).result.writable&&projectWritable();
+      const primary=results.find(({scope})=>scope===primaryScope);
+      const writable=primary?primary.result.writable&&projectWritable():canCreate;
       const permissionsChanged=writable!==canCreate;
       canCreate=writable;
       newFile.hidden=newFolder.hidden=!canCreate;
       const changed=results.some(({result})=>result.entries);
-      notify=changed||permissionsChanged;
+
       for(const {scope,result} of results){
         scope.revision=result.revision;
         if(result.entries)scope.entries=result.entries.filter(entry=>entry.path!==scope.root&&within(entry.path,scope.root));
@@ -191,6 +200,24 @@ export function createContextFileWorkspace({
         }
       }
       if(changed||permissionsChanged)renderTree();
+
+   return changed||permissionsChanged;
+  }
+  async function refresh(force=false,cached=null) {
+    if(disposed||working||mutating&&!force)return;
+    working=true;
+    const number=++refreshNumber;
+    let notify=false;
+    try {
+      if(!supported){
+        syncState.textContent='正在建立本次审阅基线…';
+        if(!list.contains(treeWrap))list.append(treeWrap);
+      }
+      const ordered=[primaryScope,...scopes.filter(scope=>scope!==primaryScope)];
+      const results=cached??await (changesReader?changesReader.read(ordered,force,{onScope:item=>{if(disposed||refreshNumber!==number||item.result.supported===false||item.result.root!==item.scope.root)return;notify=applyScopes([item])||notify;emit();}}):Promise.all(scopes.map(async scope=>({scope,result:await scopedCall(scope,'changes',{revision:force?undefined:scope.revision,includeDeleted:true})}))));
+      if(disposed)return;
+      if(results.some(({scope,result})=>result.supported===false||result.root!==scope.root)){fallback();return;}
+      notify=applyScopes(results)||notify;
       for(const path of openedOnSave){
         const entry=entries.get(path);
         if(!entry)continue;
@@ -213,7 +240,7 @@ export function createContextFileWorkspace({
       if(error.code==='APP_SERVICE_UNKNOWN'){fallback();return;}
       if(!supported && !list.contains(treeWrap))list.append(syncState);
       syncState.textContent='自动更新暂时中断 · '+error.message;
-    }finally{working=false;if(!disposed&&(notify||previousStatus!==syncState.textContent))emit();}
+    }finally{working=false;if(!disposed)emit();}
   }
   function menuActions(path){
     const entry=scopes.some(scope=>scope.root===path)?{path,kind:'directory'}:entries.get(path);
@@ -678,6 +705,7 @@ export function createContextFileWorkspace({
         const control=labeledAction(label,symbol,()=>{
           if(mode===file.mode||file.uploading||file.composing)return;
           file.mode=mode;
+          onViewModeChange(mode);
           for(const item of modes.children)item.setAttribute('aria-pressed',String(item.dataset.mode===mode));
           mounted?.update(editorProps(file));
           syncEditor(file);
@@ -741,8 +769,14 @@ export function createContextFileWorkspace({
     }
   }
   function applyLatest(file,latest){
-    if(typeof latest.reviewOriginal==='string')file.original=latest.reviewOriginal;
-    file.reviewWarning=latest.reviewWarning??'';
+    if(latest.newReadPending){file.newReadPending=true;file.newReadWarning=latest.reviewWarning;}
+    if(file.newReadPending){
+      file.original=latest.text;
+      file.reviewWarning=file.newReadWarning;
+    }else{
+      if(typeof latest.reviewOriginal==='string')file.original=latest.reviewOriginal;
+      file.reviewWarning=latest.reviewWarning??'';
+    }
     if(file.text===latest.text||file.text===file.base.text){
       file.base=latest;file.text=latest.text;file.disk=null;file.saveError='';retain(file);
     }else if(latest.version!==file.base.version)file.disk=latest;
@@ -866,6 +900,7 @@ export function createContextFileWorkspace({
     const token=request;
     const current=()=>!disposed&&request===token;
     if(entry.format==='image'){
+      if(entry.reason==='new')void seen(entry);
       const image=el('img','pg-file-image');image.alt=entry.name;
       image.addEventListener('load',()=>{if(current())void seen(entry);});
       image.addEventListener('error',()=>{if(current())content.replaceChildren(el('p','pg-card-error','图片无法预览。'),docLink('打开原文件 ↗',entry.path));});
@@ -876,6 +911,7 @@ export function createContextFileWorkspace({
       return;
     }
     if(entry.format==='external'){
+      if(entry.reason==='new')void seen(entry);
       const link=docLink('打开原文件 ↗',entry.path);
       link.addEventListener('click',()=>void seen(entry));
       content.replaceChildren(el('p','pg-card-muted','此格式可在原文件入口查看。'),link);
@@ -884,14 +920,17 @@ export function createContextFileWorkspace({
     try{
       await drafts.wait(project,entry.path);
       if(!current())return;
-      const base=await call('read',{path:entry.path});
+      const base=await readOpenedContextFile(entry,call,current);
       if(!current())return;
       const draft=drafts.state(project).get(entry.path);
+      const text=draft?.text??base.text,preferred=getViewMode();
+      const requested=!edit&&validDocumentMode(preferred)?preferred:(entry.format==='markdown'?'live':'source');
+      const mode=!base.writable?'preview':entry.format!=='markdown'||text.length>1024*1024?requested==='preview'?'preview':'source':requested;
       const file={entry,base:draft?.base??base,text:draft?.text??base.text,path:entry.path,render:0,
-        mode:base.writable?(entry.format==='markdown'?'live':'source'):'preview'};
+        mode};
       active=file;
       applyLatest(file,base);
-      if(await drawFile(file,{focus:base.writable&&(edit||entry.format==='markdown')})&&current()){
+      if(await drawFile(file,{focus:base.writable&&mode!=='preview'&&(edit||entry.format==='markdown')})&&current()){
         scheduleSave(file);
         void seen(entry,base.stamp);
       }
@@ -910,8 +949,8 @@ export function createContextFileWorkspace({
   if(cached)void refresh(false,cached);
   return {start,open,reset,select,seen,revealFolder,dispose,pause(){clearTimeout(timer);cleanup();started=false;reset();},
     subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
-    getSnapshot(){return snapshot??=({entries:[...entries.values()],scopes,selected,active,entry:viewEntry,error:issue||syncState.textContent,canCreate,working,mutating,supported,props:active?editorProps(active,!!active.autoFocus):null});},
-    refresh,mode(mode){if(active&&!active.composing){active.mode=active.base.writable?mode:'preview';emit();}},
+    getSnapshot(){return snapshot??=({entries:[...entries.values()],scopes,selected,active,entry:viewEntry,error:issue||(/^正在/.test(syncState.textContent??'')?'':syncState.textContent),canCreate,working,mutating,supported,props:active?editorProps(active,!!active.autoFocus):null});},
+    refresh,mode(mode,{remember=true}={}){if(active&&!active.composing&&!active.uploading&&validDocumentMode(mode)){active.mode=active.base.writable?mode:'preview';if(active.base.writable&&remember)onViewModeChange(mode);emit();}},
     edit(text){if(active)editFile(active,text);emit();},
     merge(text){if(!active?.disk)return;active.base=active.disk;active.disk=null;active.mergeText=null;editFile(active,text);emit();},
     markReviewed:()=>active&&markReviewed(active),
@@ -920,6 +959,7 @@ export function createContextFileWorkspace({
     async mutate(action,data){if(mutating)throw Error('文件操作尚未结束');if(!projectWritable())throw Error('当前项目只读');let value;await changeTree(action,data,result=>{value=result;if(action==='move')afterMove(result);else if(data.kind==='file'){const entry=entries.get(result.path);if(entry)onOpen(entry,{edit:true});}else selected=result.path;});emit();return value;},
     supported:()=>supported,mutating:()=>mutating,
     flush:()=>active&&save(active,{flush:true}),
+    retrySave:()=>active&&save(active,{flush:true,retry:true}),
     isOpen:path=>active?.entry.path===path&&!!mounted,
     observeOpened(path){openedOnSave.add(path);void refresh(true);},
   };

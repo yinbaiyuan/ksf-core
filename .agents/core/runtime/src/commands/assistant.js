@@ -1,3 +1,5 @@
+import { runObjectCommand } from './objects.js';
+import { migrateAssistant } from '../migrations/assistant.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { queryAssistant, refreshAssistant } from '../services/assistant.js';
@@ -5,6 +7,12 @@ import { parseOptions, optionSpecs } from '../shared/options.js';
 import { invalid } from '../routing/schema.js';
 
 export async function runAssistantCommand(args, root) {
+  if (args[0] === 'migrate') {
+    if (args.length === 2 && ['--help','-h'].includes(args[1])) return {exitCode:0,stdout:'ksf assistant migrate (--dry-run | --apply) [--json]\nExplicitly migrate active assistant identities and state; historical originals are preserved.\n'};
+    try { const flags=args.slice(1); if(flags.some(f=>!['--dry-run','--apply','--json'].includes(f)) || new Set(flags).size!==flags.length || flags.includes('--apply')===flags.includes('--dry-run')) throw Object.assign(new Error('Specify exactly one of --dry-run or --apply.'),{code:'INVALID_ARGUMENTS'}); const data=migrateAssistant({root,apply:flags.includes('--apply')});return {exitCode:0,stdout:JSON.stringify({ok:true,command:'assistant',operation:'migrate',data,errors:[]})+'\n'}; } catch(e) {return {exitCode:e.code==='INVALID_ARGUMENTS'?2:1,stdout:JSON.stringify({ok:false,command:'assistant',operation:'migrate',errors:[{code:e.code??'MIGRATION_FAILED',message:e.message}]})+'\n'};}
+  }
+  if (!args.length || ['--help','-h'].includes(args[0])) {const h=runObjectCommand('assistant',args,root);h.stdout+='ksf assistant query --from -|file --json\nksf assistant refresh --json\n';return h;}
+  if (!['query','refresh'].includes(args[0])) return runObjectCommand('assistant',args,root);
   const help = 'KSF Assistant\n\nksf assistant query --from -|file --json\nksf assistant refresh --json\nQueries are read-only. Refresh only supplements already-enabled capture.\n';
   if (!args.length || (args.length === 1 && ['--help','-h'].includes(args[0]))) return { stdout: help, exitCode: 0 };
   const operation = args[0]; let response = { ok: false, command: 'assistant', operation, data: null, errors: [] };

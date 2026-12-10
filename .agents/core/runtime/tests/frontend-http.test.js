@@ -94,6 +94,13 @@ test('a retained document launches against its own verified runtime even if the 
  const mismatched=await f.appPost('launch',{...input,surface:{...input.surface,frontend:{...lease,releaseId:B}}});assert.equal(mismatched.status,409);assert.equal(JSON.parse(mismatched.body).error.code,'UI_CLIENT_INVALID');
  const path=join(f.root,'.agents/runtime-data/ui-runtime/clients',lease.clientId+'.json'),record=JSON.parse(await readFile(path,'utf8'));record.expiresAt=0;await writeFile(path,JSON.stringify(record));
  const expired=await f.appPost('launch',input);assert.equal(expired.status,410);assert.equal(JSON.parse(expired.body).error.code,'UI_CLIENT_EXPIRED');
+ // Waking documents reacquire their own verified snapshot, even when a newer active snapshot is damaged.
+ const timedOut=await f.post('client',{action:'heartbeat',clientId:lease.clientId});assert.equal(timedOut.status,410);
+ const recovered=await f.post('client',{action:'retain',releaseId:lease.releaseId});assert.equal(recovered.status,200,recovered.body);
+ const renewed=JSON.parse(recovered.body).data;assert.equal(renewed.releaseId,lease.releaseId);assert.notEqual(renewed.clientId,lease.clientId);
+ const resumed=await f.appPost('launch',{...input,surface:{...input.surface,frontend:renewed}});assert.equal(resumed.status,200,resumed.body);await f.appPost('release',{instanceId:JSON.parse(resumed.body).data.id});
+ await writeFile(join(f.root,'.agents/runtime-data/ui-runtime/releases',lease.releaseId,'dist/assets/ui-a.css'),'damaged original');
+ const refused=await f.post('client',{action:'retain',releaseId:lease.releaseId});assert.equal(refused.status,500);assert.equal(JSON.parse(refused.body).error.code,'WEB_BUILD_INVALID');
 });
 test('host window checkpoints use the authorized HTTP boundary and retain their original immutable operation',async t=>{
  const f=await fixture(t),operationId=randomUUID(),value={schemaVersion:1,frontendReleaseId:(await f.status()).active,windows:[],activeId:null,desktop:true,activeGroupId:'default'},input={action:'write',operationId,value};

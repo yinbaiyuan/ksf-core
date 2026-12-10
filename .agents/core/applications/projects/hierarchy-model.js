@@ -42,11 +42,12 @@ export function dependenciesOf(doc,record){
 export const taskLabel = d => (d.metadata.task_code ? d.metadata.task_code+' · ' : '')+d.metadata.name;
 export function taskGroups(milestone,documents,stale=[]){
  const all=stageProgress(milestone,documents,stale).tasks,stages=milestone.metadata.task_stages??[];
- if(!stages.length)return [{code:null,name:'任务',tasks:all}];
- return [...stages].sort((a,b)=>a.code.localeCompare(b.code)).map(s=>{
-  const tasks=all.filter(t=>t.metadata.task_code?.[0]===s.code).sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)));
+ const sequential=all.filter(t=>t.path.endsWith('/00task.md'));
+ if(!stages.length)return [{code:null,name:'任务',tasks:[...all].sort((a,b)=>Number((a.metadata.task_code??'T0').slice(1))-Number((b.metadata.task_code??'T0').slice(1)))}];
+ return [...(sequential.length?[{code:null,name:'任务',tasks:sequential.sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)))}]:[]),...[...stages].sort((a,b)=>a.code.localeCompare(b.code)).map(s=>{
+  const tasks=all.filter(t=>!t.path.endsWith('/00task.md')&&t.metadata.task_code?.[0]===s.code).sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)));
   return {...s,tasks,total:tasks.length,completed:tasks.filter(t=>t.metadata.status==='completed'&&!stale.includes(t.metadata.id)).length};
- });
+ })];
 }
 
 export function milestoneCode(doc) {

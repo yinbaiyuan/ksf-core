@@ -37,7 +37,7 @@ distribution 的错误、路径、文件操作、版本、配置和发行清单�
 
 `user-data read settings --json`：cli.js → [commands/user-data.js](../../runtime/src/commands/user-data.js) → [services/user-data.js](../../runtime/src/services/user-data.js) → schema 与 storage。schema 确认 settings 已注册，storage 读取和校验文件快照，服务整理结果，命令层输出 JSON。目标缺失成功返回 missing，不生成默认配置文件。
 
-`context capabilities --json`：cli.js → [commands/context.js](../../runtime/src/commands/context.js) → [services/context.js](../../runtime/src/services/context.js) → [services/objects.js](../../runtime/src/services/objects.js)。对象层决定有效身份、用户接管与错误；context 只投影协同和搭档的发现字段。程序不据此自动作语义匹配。
+`context capabilities --json`：cli.js → [commands/context.js](../../runtime/src/commands/context.js) → [services/context.js](../../runtime/src/services/context.js) → [services/objects.js](../../runtime/src/services/objects.js)。对象层决定有效身份、用户接管与错误；context 只投影助理和搭档的发现字段。程序不据此自动作语义匹配。
 
 ## 输入输出与副作用
 

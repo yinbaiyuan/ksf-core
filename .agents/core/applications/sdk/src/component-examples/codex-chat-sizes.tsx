@@ -1,0 +1,3 @@
+import {AgentSummonButton,type AgentSummonButtonSize} from '@ksf/sdk/codex-chat-button';
+import {useCodexChatDemo} from '@ksf/sdk/component-examples/codex-chat-demo';
+export function CodexChatSizesExample(){const {controller,prepare}=useCodexChatDemo();return <div style={{display:'flex',gap:24,alignItems:'end',flexWrap:'wrap'}}>{(['xxs','xs','s','m','l'] as AgentSummonButtonSize[]).map(size=><div key={size} style={{display:'grid',gap:12,justifyItems:'center'}}><AgentSummonButton size={size} controller={controller} contextKey={size} prepare={()=>prepare(size+'尺寸示例')} contextSummary="本地模拟上下文聊天"/><span>{size.toUpperCase()} · {{xxs:16,xs:24,s:28,m:32,l:40}[size]}px{size==='xxs'&&' · 24px点击区'}</span></div>)}</div>;}

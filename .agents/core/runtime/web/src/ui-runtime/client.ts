@@ -1,9 +1,9 @@
 import {getSession,request} from '../apps/client';
 import {getUIRuntime} from '../internal-ui/runtime';
+import {renewFrontendLease,requiresFrontendReload,type FrontendLease as Lease} from './lease-model';
 
 type Phase='initializing'|'legacy'|'ready'|'disconnected'|'expired';
 export interface FrontendClientState {phase:Phase;documentReleaseId:string|null;activeReleaseId:string|null;activeUsable:boolean;reloadRequired:boolean;message:string}
-interface Lease {clientId:string;releaseId:string;expiresAt:number}
 let state:FrontendClientState={phase:'initializing',documentReleaseId:null,activeReleaseId:null,activeUsable:false,reloadRequired:false,message:''};
 let documentBinding:{clientId:string;releaseId:string}|undefined;
 const listeners=new Set<()=>void>();
@@ -29,22 +29,23 @@ export function startFrontendClient(){
       const status=await request<{enabled:boolean;active:string|null;activeUsable?:boolean}>('/api/ui-runtime/status');
       if(disposed)return;
       if(!status.enabled){legacy=true;clearInterval(timer);publish({phase:'legacy',reloadRequired:false});return;}
-      lease=await request<Lease>('/api/ui-runtime/client',lease?{action:'heartbeat',clientId:lease.clientId}:{action:'retain',releaseId:runtime.frontendReleaseId});
+      lease=await renewFrontendLease(runtime.frontendReleaseId,lease,input=>request<Lease>('/api/ui-runtime/client',input));
       if(!disposed){documentBinding={clientId:lease.clientId,releaseId:lease.releaseId};publish({phase:'ready',activeReleaseId:status.active,activeUsable:!!status.activeUsable,reloadRequired:!!status.activeUsable&&status.active!==runtime.frontendReleaseId,message:''});}
     }catch(error){
       if(disposed)return;
       const code=(error as {code?:string}).code;
-      if(['UI_CLIENT_EXPIRED','UI_FRONTEND_UNKNOWN','UI_CORE_INCOMPATIBLE','WEB_NOT_FOUND','WEB_METHOD_NOT_ALLOWED'].includes(code??'')){clearInterval(timer);publish({phase:'expired',reloadRequired:true,message:'本页资源引用已过期或宿主不兼容；请先保全工作，再核对执行状态并安全重载。'});}
+      if(requiresFrontendReload(code)){clearInterval(timer);publish({phase:'expired',reloadRequired:true,message:'本页原界面资源已无法恢复或与宿主不兼容；请先保全工作，再核对执行状态并安全重载。'});}
       else publish({phase:'disconnected',message:'暂时无法核对本页资源引用，当前窗口保持打开。'});
     }finally{running=false;}
   }
   const resume=()=>{void tick();};
+  const visible=()=>{if(!document.hidden)resume();};
   const pagehide=(event:PageTransitionEvent)=>{
     if(event.persisted)return;
     disposed=true;clearInterval(timer);
     if(lease)void getSession().then(auth=>fetch('/api/ui-runtime/client',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-KSF-Token':auth.token},body:JSON.stringify({action:'release',clientId:lease!.clientId})})).catch(()=>{});
   };
-  window.addEventListener('online',resume);window.addEventListener('pageshow',resume);window.addEventListener('pagehide',pagehide);
+  window.addEventListener('online',resume);window.addEventListener('pageshow',resume);window.addEventListener('focus',resume);window.addEventListener('pagehide',pagehide);document.addEventListener('visibilitychange',visible);
   if(state.phase!=='expired')timer=setInterval(resume,30000);void tick();
-  return()=>{disposed=true;clearInterval(timer);window.removeEventListener('online',resume);window.removeEventListener('pageshow',resume);window.removeEventListener('pagehide',pagehide);};
+  return()=>{disposed=true;clearInterval(timer);window.removeEventListener('online',resume);window.removeEventListener('pageshow',resume);window.removeEventListener('focus',resume);window.removeEventListener('pagehide',pagehide);document.removeEventListener('visibilitychange',visible);};
 }

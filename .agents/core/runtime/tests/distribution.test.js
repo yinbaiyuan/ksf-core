@@ -94,10 +94,10 @@ test('Core sources need no user directories while installed workspaces still val
   assert.deepEqual(objectQuery({ root: f.root, type: 'partner', operation: 'check', reference: 'partner.ksf.ability-manager' }).errors, []);
   assert.equal(installedManifest(f.workspace).core.branch, 'core-main');
   assert.equal(existsSync(join(f.root, '能力')), false);
-  rmSync(join(f.workspace, '能力/协同'), { recursive: true });
+  rmSync(join(f.workspace, '能力/助理'), { recursive: true });
   const incomplete = contextCapabilities(f.workspace);
-  assert.equal(incomplete.data.cooperations.complete, false);
-  assert.ok(incomplete.errors.some(error => error.target === '能力/协同'));
+  assert.equal(incomplete.data.assistants.complete, false);
+  assert.ok(incomplete.errors.some(error => error.target === '能力/助理'));
 });
 
 test('release preview creates no output and dirty sources require an explicit development build', async t => {
@@ -167,5 +167,16 @@ test('a tampered compatibility index cannot publish a second or different produc
 
 
 test('Core managed paths include builtin payloads and exclude optional app and official source mirrors',async()=>{
- const {managedPath}=await import('../src/distribution/paths.js');for(const path of ['.agents/core/applications/builtin/index.json','.agents/core/applications/builtin/com.ksf.projects-1.0.0.ksfapp','.agents/core/abilities/partners/ksf-runtime/partner.md'])assert.equal(managedPath(path),true,path);for(const path of ['.agents/core/applications/store/index.json','.agents/core/applications/store/com.ksf.terminal-1.0.0.ksfapp','.agents/core/ability-store/index.json','.agents/core/ability-store/packages/example.ksfabi','.agents/core/applications/terminal/backend.mjs'])assert.equal(managedPath(path),false,path);
+ const {managedPath}=await import('../src/distribution/paths.js');for(const path of ['.agents/core/applications/builtin/index.json','.agents/core/applications/builtin/com.ksf.projects-1.0.0.ksfapp','.agents/core/abilities/assistants/ksf-entry/assistant.md'])assert.equal(managedPath(path),true,path);for(const path of ['.agents/core/applications/store/index.json','.agents/core/applications/store/com.ksf.terminal-1.0.0.ksfapp','.agents/core/ability-store/index.json','.agents/core/ability-store/packages/example.ksfabi','.agents/core/applications/terminal/backend.mjs'])assert.equal(managedPath(path),false,path);
+});
+
+test('local application build pointers never enter Core distribution or contribution paths',async()=>{
+  const {managedPath,developmentPath}=await import('../src/distribution/paths.js');
+  const {contributionPath}=await import('../src/distribution/committed-source.js');
+  for(const path of ['.agents/core/applications/component-library/.ksf-local/latest.json','.agents/core/applications/projects/.ksf-local/package.ksfapp']){
+    assert.equal(developmentPath(path),true,path);
+    assert.equal(managedPath(path),false,path);
+    assert.equal(contributionPath(path),false,path);
+  }
+  assert.equal(managedPath('.agents/core/applications/component-library/build.mjs'),true);
 });

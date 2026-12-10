@@ -7,7 +7,7 @@ function fixture(){
   const ref=doc=>({id:doc.metadata.id,path:doc.path});
   const p=doc('project','p','项目/示例/project.md',{parent_project:{id:'parent',path:'项目/总项目/project.md'}});
   const m=doc('milestone','m','项目/示例/M1/milestone.md',{project:ref(p)});
-  const t=doc('task','t','项目/示例/M1/T1/task.md',{project:ref(p),milestone:ref(m)});
+  const t=doc('task','t','项目/示例/M1/T1/task.md',{task_code:'T01',project:ref(p),milestone:ref(m)});
   const sibling=doc('task','t2','项目/示例/M1/T2/task.md',{project:ref(p),milestone:ref(m)});
   p.metadata.milestones=[ref(m)];m.metadata.tasks=[ref(t),ref(sibling)];
   return {p,m,t,sibling,record:{project:p,documents:[p,m,t,sibling]}};
@@ -18,8 +18,8 @@ test('context inherits only the registered current object and its milestone/proj
   assert.deepEqual(contextOwners(record,p),[p]);
   assert.deepEqual(contextOwners(record,m),[m,p]);
   assert.deepEqual(contextOwners(record,t),[t,m,p]);
-  assert.deepEqual(contextScopes(record,t).map(s=>s.label),['项目 · p','里程碑 · m','任务 · t']);
-  assert.deepEqual(contextScopes(record,m).map(s=>s.label),['项目 · p','里程碑 · m']);
+  assert.deepEqual(contextScopes(record,t).map(s=>s.label),['项目 · p','里程碑 · M1 · m','任务 · T01 · t']);
+  assert.deepEqual(contextScopes(record,m).map(s=>s.label),['项目 · p','里程碑 · M1 · m']);
   assert.deepEqual(contextScopes(record,t).filter(s=>s.current).map(s=>s.objectPath),[t.path]);
 });
 
@@ -152,4 +152,36 @@ test('a late prior-object scan cannot replace newer ancestor state or its freshn
   finish[1].resolve({scopes:scopes.slice(1).map(scope=>result(scope,'new')),governanceRevision:{etag:'new'}});await current;
   finish[0].resolve({scopes:scopes.map(scope=>result(scope,'old')),governanceRevision:{etag:'old'}});await old;
   assert.equal(reader.peek(scopes.slice(1))[0].result.revision,'new');assert.deepEqual(revisions.map(value=>value.etag),['new']);reader.dispose();
+});
+
+test('initial scopes become available independently; a stalled parent times out without blocking the task or accepting late data',async()=>{
+ let finishParent,slow=true;const received=[];
+ const sdk={call:async(method,input)=>{
+  if(method==='governance.read')return {etag:'g',project:{metadata:{id:'p'}}};
+  const scope=scopes.find(scope=>scope.objectPath===input.objectPath);
+  if(slow&&scope===scopes[2])return new Promise(resolve=>finishParent=()=>resolve(result(scope,'late')));
+  return result(scope,'current');
+ }};
+ const reader=createContextChangesReader({sdk,project:{},requestTimeout:30});
+ try{
+  const read=reader.read(scopes,false,{onScope:item=>received.push(item.scope.objectPath)});
+  await assert.rejects(read,{code:'CONTEXT_READ_TIMEOUT'});
+  assert.deepEqual(received,['task.md','milestone.md']);
+  assert.equal(reader.peek([scopes[0]])[0].result.revision,'current');
+  assert.equal(reader.peek([scopes[2]]),null);
+  finishParent();await Promise.resolve();assert.equal(reader.peek([scopes[2]]),null);
+  slow=false;assert.equal((await reader.read(scopes,true,{onScope:()=>{}})).length,3);
+  assert.equal(reader.peek(scopes)[2].result.revision,'current');
+ }finally{reader.dispose();}
+});
+
+test('a timed-out batch releases request deduplication and cannot overwrite a later successful retry',async()=>{
+ let finish,calls=0;const sdk={call:()=>++calls===1?new Promise(resolve=>finish=resolve):Promise.resolve({scopes:scopes.map(scope=>result(scope,'fresh'))})};
+ const reader=createContextChangesReader({sdk,project:{},requestTimeout:20});
+ try{
+  await assert.rejects(reader.read(scopes),{code:'CONTEXT_READ_TIMEOUT'});
+  assert.equal((await reader.read(scopes))[0].result.revision,'fresh');
+  finish({scopes:scopes.map(scope=>result(scope,'stale'))});await Promise.resolve();
+  assert.equal(reader.peek(scopes)[0].result.revision,'fresh');
+ }finally{reader.dispose();}
 });

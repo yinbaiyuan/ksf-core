@@ -9808,6 +9808,41 @@
         "任意HTML/脚本执行、合并单元格的无损Markdown表示。",
         "版本采用与业务保存不是编辑器内置行为。"
       ]
+    },
+    "ACT-23": {
+      "target": [
+        {
+          "library": "React Motion Components",
+          "component": "Framer AI Button",
+          "version": "441b6900821deb47d6968ba8693b68fb5ccb5cfe",
+          "versionType": "commit",
+          "sourceUrl": "https://github.com/eduardconstantin/react-motion-components/tree/441b6900821deb47d6968ba8693b68fb5ccb5cfe/src/components/framer-ai-button",
+          "documentationUrl": "https://react-motion-components.vercel.app/?path=/story/components-buttons-framer-ai-button--default&args=children:",
+          "license": "MIT"
+        }
+      ],
+      "adopted": [
+        {
+          "library": "React Motion Components",
+          "component": "Framer AI Button",
+          "version": "441b6900821deb47d6968ba8693b68fb5ccb5cfe",
+          "versionType": "commit",
+          "sourceUrl": "https://github.com/eduardconstantin/react-motion-components/tree/441b6900821deb47d6968ba8693b68fb5ccb5cfe/src/components/framer-ai-button",
+          "documentationUrl": "https://react-motion-components.vercel.app/?path=/story/components-buttons-framer-ai-button--default&args=children:",
+          "license": "MIT"
+        }
+      ],
+      "differences": [
+        "保留原三颗实心星芒路径、黑底、悬停紫色渐变和按压回弹；图标保持白色高对比。",
+        "为密集工具栏保留24/28/32/40px规格，悬停缩放由1.2调整为1.12；6颗固定CSS微粒替代原30颗随机微粒，缩小光晕范围。",
+        "真实请求等待新增1秒交错星芒闪烁（悬停时中央星芒静止）；沿用公共创建控制器、防重复点击和原请求恢复，不表示模型已读完。",
+        "XS图形缩为14px；使用CSS与共享动态活动检测，真实等待在可见失焦窗口继续，离屏/窗口隐藏时暂停，减少动态效果时静态显示；完整MIT许可见THIRD_PARTY_NOTICES.txt。",
+        "新增XXS紧凑档：16px主体、12px星芒、24px点击区，用于与行内灵感闪现入口匹配；原四档保留。"
+      ],
+      "notCovered": [
+        "不内置业务提示词、上下文读取或模型结果监控；不把已提交表示为读完。",
+        "不自动创建Codex项目容器，不绕过Core声明的项目、权限或连接边界。"
+      ]
     }
   },
   "libraries": {

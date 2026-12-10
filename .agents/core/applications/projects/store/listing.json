@@ -7,5 +7,8 @@
       "path": "catalog-cards-012.png",
       "alt": "虚构项目的独立卡片目录：已固定项目与最近访问排序，默认KSF组件主题"
     }
-  ]
+  ],
+  "icon": {
+    "path": "icon.png"
+  }
 }

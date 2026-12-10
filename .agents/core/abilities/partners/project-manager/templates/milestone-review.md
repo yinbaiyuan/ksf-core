@@ -9,7 +9,7 @@ updated: 2026-01-01T00:00:00+08:00
 next_action: null
 subject:
   id: MILESTONE_ID
-  path: 项目/项目名称/M1-阶段结果/milestone.md
+  path: 项目/项目名称/M01-阶段结果/milestone.md
 outcome: pending
 basis_digest: null
 criterion_results: []

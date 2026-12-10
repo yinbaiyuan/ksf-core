@@ -1,0 +1,3 @@
+import {AgentSummonButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
+import {useCodexChatDemo} from '@ksf/sdk/component-examples/codex-chat-demo';
+export function CodexChatBasicExample(){const {controller,prepare}=useCodexChatDemo();return <div style={{display:'grid',gap:12,justifyItems:'start'}}><div style={{display:'flex',alignItems:'center',gap:12}}><strong>任务 · 确认产品范围</strong><AgentSummonButton controller={controller} contextKey="task-scope" prepare={()=>prepare('确认产品范围')} contextSummary="携带项目、阶段和任务背景，阅读后待命"/></div><CodexChatStatus controller={controller} contextKey="task-scope"/><small>本地模拟交接；不会创建真实聊天或启动 Codex。</small></div>;}

@@ -12,7 +12,7 @@ import { transactionFixture as distributionFixture } from './helpers/distributio
 const sample = 'first\none\ntwo\nthree\nfour\nfive\nlast\n';
 
 for (const defect of ['missing-entry', 'missing-reference', 'inactive-entry']) test(`invalid candidate definitions (${defect}) leave the installed system intact`, async t => {
-  const f = await distributionFixture(t), path = '.agents/core/abilities/partners/ksf-runtime/partner.md';
+  const f = await distributionFixture(t), path = '.agents/core/abilities/assistants/ksf-entry/assistant.md';
   const original = readFileSync(join(f.root, path), 'utf8');
   const changes = defect === 'missing-entry' ? { [path]: null }
     : { [path]: defect === 'missing-reference' ? original.replace(/competency\.ksf\.ability-route@\d+\.\d+\.\d+/, 'competency.ksf.absent@0.1.0') : original.replace('status: active', 'status: archived') };

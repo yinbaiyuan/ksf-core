@@ -7,7 +7,7 @@ const button=(text,action,cls='kp-text-button')=>{const n=el('button',cls,text);
 const chip=state=>el('span','pm-chip state-'+state,names[state]??state);
 const clone=x=>structuredClone(x),lines=x=>x.split('\n').map(s=>s.trim()).filter(Boolean);
 const uid=prefix=>prefix+'_'+randomId().replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
-const defaults=()=>({purpose:'',scope:'',summary:'',reviewedAt:'',currentStageId:'',wipLimit:2,goals:[],stages:[],items:[],risks:[],decisions:[]});
+const defaults=()=>({purpose:'',scope:'',summary:'',reviewedAt:'',currentStageId:'',goals:[],stages:[],items:[],risks:[],decisions:[]});
 const item=()=>({id:uid('work'),title:'',goalIds:[],stageId:'',description:'',state:'backlog',commitment:'candidate',priority:'normal',priorityReason:'',owner:'',dueDate:'',dependsOn:[],blocker:'',nextAction:'',acceptance:[],links:[],source:null});
 const criterion=()=>({id:uid('criterion'),text:'',result:'pending',evidence:[],reviewer:'',reviewedAt:''});
 
@@ -57,12 +57,11 @@ export function createProjectManagement({sdk,onChange=null,onPrepare,docLink,hea
   function overview(){
     const stage=plan.stages.find(s=>s.id===plan.currentStageId),hero=el('section','pm-hero'),intro=el('div');intro.append(el('p','pm-eyebrow','PROJECT BRIEF · 项目全局'),el('h2','',stage?.title||'把下一阶段安排清楚'),el('p','',plan.summary||plan.purpose||detail?.description||'从目标、阶段成果和当前承诺建立共同安排。'));hero.append(intro);
     if(!readOnly())hero.append(button('编辑项目安排',()=>{dialog={kind:'brief',value:clone(plan)};draw();},'pm-primary'));node.append(hero);
-    const stats=el('div','pm-metrics');for(const [value,label,sub]of [[plan.goals.length,'项目目标','与阶段及事项关联'],[projection?.ready.length??'—','可开始','已核对依赖与容量'],[projection?.activeCount??'—','在制事项','上限 '+plan.wipLimit],[plan.items.filter(x=>x.state==='review').length,'待验收','按条件逐项核对']]){const n=el('div');n.append(el('strong','',String(value)),el('span','',label),el('small','',sub));stats.append(n);}node.append(stats);
+    const stats=el('div','pm-metrics');for(const [value,label,sub]of [[plan.goals.length,'项目目标','与阶段及事项关联'],[projection?.ready.length??'—','可开始','已核对依赖与输入'],[projection?.activeCount??'—','在制事项','进行中与待验收'],[plan.items.filter(x=>x.state==='review').length,'待验收','按条件逐项核对']]){const n=el('div');n.append(el('strong','',String(value)),el('span','',label),el('small','',sub));stats.append(n);}node.append(stats);
     if(record.state==='missing'&&!dirty){node.append(empty('旧项目原文和检查点保持可读。建立计划后，目标、阶段和承诺会在这里形成整体视图。',readOnly()?null:button('建立项目计划',()=>{dialog={kind:'brief',value:clone(plan)};draw();},'pm-primary')));}
     const grid=el('div','pm-overview-grid'),next=section('接着推进','先满足行动条件，再作优先级取舍');const ready=projection?.ready??[];
     for(const id of ready.slice(0,4))next.append(workRow(plan.items.find(x=>x.id===id),true));
-    if(!ready.length)next.append(empty(plan.items.length?'当前没有具备启动条件的承诺事项。检查依赖、阻塞、阶段和容量。':'还没有工作事项。',readOnly()?null:button('添加工作事项',()=>addOrEdit('items'))));
-    if(projection?.overCapacity)next.append(el('p','pm-reason','在制事项超过约定上限，请先收口或调整承诺。'));
+    if(!ready.length)next.append(empty(plan.items.length?'当前没有具备启动条件的承诺事项。检查依赖、阻塞、阶段和输入。':'还没有工作事项。',readOnly()?null:button('添加工作事项',()=>addOrEdit('items'))));
     const attention=section('需要关注','阻塞、待决定与验收差距');
     for(const x of plan.items.filter(x=>x.state==='blocked').slice(0,3))attention.append(button(x.title+'：'+x.blocker,()=>addOrEdit('items',x),'pm-attention'));
     for(const x of plan.decisions.filter(x=>x.state==='proposed').slice(0,3))attention.append(button('待决定 · '+x.title,()=>addOrEdit('decisions',x),'pm-attention'));
@@ -81,7 +80,7 @@ export function createProjectManagement({sdk,onChange=null,onPrepare,docLink,hea
     const header=el('header','pm-dialog-header');header.append(el('h2','',d.kind==='brief'?'项目安排':d.kind==='compare'?'核对最新版本':d.kind==='prepare'?'准备推进对话':({items:'工作事项',goals:'项目目标',stages:'阶段成果',risks:'项目风险',decisions:'决定与变更'})[d.kind]),button('关闭',close));box.append(header);
     if(d.kind==='compare'){
       box.append(el('p','kp-muted',`当前草稿基于 ${record.etag==='missing'?'未建立的计划':'已有版本'}；最新保存版本为第 ${d.latest.revision} 版。`));
-      const result=mergeProjectPlans(record.plan,plan,d.latest.plan,d.choices),labels={purpose:'项目目标',scope:'范围',summary:'当前判断',reviewedAt:'复核时间',currentStageId:'当前阶段',wipLimit:'在制上限',title:'名称',owner:'负责人',state:'状态',commitment:'承诺',priority:'优先级',nextAction:'下一行动',blocker:'阻塞原因'};
+      const result=mergeProjectPlans(record.plan,plan,d.latest.plan,d.choices),labels={purpose:'项目目标',scope:'范围',summary:'当前判断',reviewedAt:'复核时间',currentStageId:'当前阶段',title:'名称',owner:'负责人',state:'状态',commitment:'承诺',priority:'优先级',nextAction:'下一行动',blocker:'阻塞原因'};
       box.append(el('p','',result.conflicts.length?'以下重叠修改需要选择；其他互不冲突的修改会一起保留。':'双方互不冲突的修改可以一起保留。应用后仍需保存计划。'));
       for(const c of result.conflicts){const row=el('section','pm-plan-card'),id=c.path.find(p=>[...plan.items,...plan.goals,...plan.stages,...plan.risks,...plan.decisions].some(x=>x.id===p)),target=[...plan.items,...plan.goals,...plan.stages,...plan.risks,...plan.decisions].find(x=>x.id===id);row.append(el('h3','',((target?.title??'项目安排')+' · '+(labels[c.path.at(-1)]??c.path.at(-1)))));
         for(const [side,title,value]of [['mine','保留我的修改',c.mine],['theirs','保留最新修改',c.theirs]]){const b=button(title+'：'+(typeof value==='string'?value:value===undefined?'移除此项':JSON.stringify(value)),()=>{d.choices[c.key]=side;draw();},'pm-attention');row.append(b);}box.append(row);}
@@ -93,7 +92,7 @@ export function createProjectManagement({sdk,onChange=null,onPrepare,docLink,hea
     }else{
       const form=el('form','pm-edit-form'),v=d.value,readonly=readOnly(),grid=el('fieldset','pm-form-grid');grid.disabled=readonly;form.append(grid);box.append(form);
       if(d.kind==='brief'){
-        field(grid,'项目目标',v.purpose,x=>v.purpose=x,{type:'textarea',wide:true,required:true});field(grid,'范围与约束',v.scope,x=>v.scope=x,{type:'textarea',wide:true});field(grid,'当前判断',v.summary,x=>v.summary=x,{type:'textarea',wide:true});field(grid,'当前阶段',v.currentStageId,x=>v.currentStageId=x,{options:[['','未指定'],...plan.stages.map(s=>[s.id,s.title])]});field(grid,'在制事项上限',v.wipLimit,x=>v.wipLimit=Number(x),{type:'number'});field(grid,'实际复核时间（ISO，可留空）',v.reviewedAt,x=>v.reviewedAt=x,{wide:true});
+        field(grid,'项目目标',v.purpose,x=>v.purpose=x,{type:'textarea',wide:true,required:true});field(grid,'范围与约束',v.scope,x=>v.scope=x,{type:'textarea',wide:true});field(grid,'当前判断',v.summary,x=>v.summary=x,{type:'textarea',wide:true});field(grid,'当前阶段',v.currentStageId,x=>v.currentStageId=x,{options:[['','未指定'],...plan.stages.map(s=>[s.id,s.title])]});field(grid,'实际复核时间（ISO，可留空）',v.reviewedAt,x=>v.reviewedAt=x,{wide:true});
       }else{
         field(grid,'名称',v.title,x=>v.title=x,{required:true,wide:true});grid.append(el('small','pm-card-id','稳定 ID：'+v.id));
         if(d.kind==='goals')field(grid,'成功条件',v.successCriteria,x=>v.successCriteria=x,{required:true,type:'textarea',wide:true});
@@ -106,7 +105,7 @@ export function createProjectManagement({sdk,onChange=null,onPrepare,docLink,hea
         if(d.kind==='decisions'){field(grid,'决定状态',v.state,x=>v.state=x,{options:['proposed','adopted','superseded'].map(x=>[x,names[x]])});for(const [k,label]of [['rationale','理由与依据'],['impact','对范围、承诺、期限或资源的影响'],['reviewTrigger','重评条件']])field(grid,label,v[k],x=>v[k]=x,{type:'textarea',wide:true});}
       }
       const actions=el('footer','pm-dialog-actions');if(!readonly){const submit=el('button','pm-primary','应用到草稿');submit.type='submit';actions.append(submit);}actions.append(button('返回',close));form.append(actions);
-      form.addEventListener('submit',e=>{e.preventDefault();if(readonly)return;if(d.kind==='brief')plan={...plan,purpose:v.purpose,scope:v.scope,summary:v.summary,reviewedAt:v.reviewedAt,currentStageId:v.currentStageId,wipLimit:v.wipLimit};else{const at=plan[d.kind].findIndex(x=>x.id===v.id);if(at>=0)plan[d.kind][at]=v;else plan[d.kind].push(v);}dialog=null;changed();});
+      form.addEventListener('submit',e=>{e.preventDefault();if(readonly)return;if(d.kind==='brief')plan={...plan,purpose:v.purpose,scope:v.scope,summary:v.summary,reviewedAt:v.reviewedAt,currentStageId:v.currentStageId};else{const at=plan[d.kind].findIndex(x=>x.id===v.id);if(at>=0)plan[d.kind][at]=v;else plan[d.kind].push(v);}dialog=null;changed();});
     }
     queueMicrotask(()=>{if(dialog===d)box.querySelector('input,textarea,select,button')?.focus({preventScroll:true});});
   }

@@ -46,7 +46,7 @@ export async function generateDocumentation(root){
  }
  }
  const index=await readFile(join(docs,'cli/index.md'),'utf8'),cli=await readFile(join(core,'runtime/src/cli.js'),'utf8');
- const commands=[...new Set([...cli.matchAll(/ksf ([a-z][a-z-]*)(?=\s*(?:--help|--json)|\s+(?:recover|verify)|\s{2,})/g)].map(m=>m[1]).concat(['cooperation','partner','competency','data-package']))].filter(x=>!['cli'].includes(x));
+ const commands=[...new Set([...cli.matchAll(/ksf ([a-z][a-z-]*)(?=\s*(?:--help|--json)|\s+(?:recover|verify)|\s{2,})/g)].map(m=>m[1]).concat(['assistant','partner','competency','data-package']))].filter(x=>!['cli'].includes(x));
  for(const command of commands)if(!new RegExp('^\\|\\s*`?'+command+'(?:[ `|])','m').test(index))issue('.agents/core/docs/cli/index.md','缺少命令索引：'+command);
  for(const doc of documents)if(/(?:\/Users\/(?!example\b)|lawis@|192\.168\.100\.80)/.test(doc.text))issue(doc.path,'通用文档含实例专属路径或地址');
  documents.sort((a,b)=>nav.groups.findIndex(g=>g.id===a.group)-nav.groups.findIndex(g=>g.id===b.group)||a.order-b.order||a.path.localeCompare(b.path,'en'));

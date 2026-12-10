@@ -17,7 +17,7 @@ cpSync(join(repository,'.agents/core/abilities'),join(root,'.agents/core/abiliti
 cpSync(join(repository,'.agents/core/docs'),join(root,'.agents/core/docs'),{recursive:true});
 cpSync(join(repository,'AGENTS.md'),join(root,'AGENTS.md'));
 cpSync(join(repository,'.agents/core/manifest.yaml'),join(root,'.agents/core/manifest.yaml'));
-for (const dir of ['能力/协同','能力/搭档','能力/基本功','能力/数据包','项目/示例/任务','知识/示例','档案','repositories','@收件箱']) mkdirSync(join(root,dir),{recursive:true});
+for (const dir of ['能力/助理','能力/搭档','能力/基本功','能力/数据包','项目/示例/任务','知识/示例','档案','repositories','@收件箱']) mkdirSync(join(root,dir),{recursive:true});
 save('USER.md','# 虚构验收用户\n'); save('BOT.md','# 隔离验收\n');
 save('知识/knowledge.md','# 知识\n\n[示例认识](示例/复核习惯.md)\n');
 save('知识/示例/复核习惯.md','# 复核习惯\n\n一次检查通过，只证明对应范围。\n\n[项目来源](../../项目/示例/project.md)\n');

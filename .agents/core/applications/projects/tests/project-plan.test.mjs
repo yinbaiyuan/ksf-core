@@ -22,7 +22,7 @@ function readModelFixture(){
   const doing=task('doing','active','now'),focused=task('focused','planned','next'),candidate=task('candidate','planned','candidate');
   project.metadata.milestones=[{id:'m',path:milestone.path}];project.metadata.focus_milestones=[{id:'m',path:milestone.path}];
   milestone.metadata.tasks=[doing,focused,candidate].map(d=>({id:d.metadata.id,path:d.path}));milestone.metadata.focus_tasks=[{id:focused.metadata.id,path:focused.path}];
-  const record={valid:true,project,documents:[project,milestone,doing,focused,candidate],stale:[],projection:{readiness:[{id:'focused',path:focused.path,ready:false,reasons:['等待依赖','在制容量已满']}]}};
+  const record={valid:true,project,documents:[project,milestone,doing,focused,candidate],stale:[],projection:{readiness:[{id:'focused',path:focused.path,ready:false,reasons:['等待依赖','输入样本待确认']}]}};
   return {record,project,milestone,doing,focused,candidate};
 }
 
@@ -48,7 +48,7 @@ test('project read model separates recorded focus, actual in-flight work, commit
   assert.deepEqual(view.attention.map(row=>row.document.metadata.id),['m','focused']);
   assert.deepEqual(view.inFlight.map(row=>row.document.metadata.id),['doing']);
   assert.deepEqual(view.next.map(row=>row.document.metadata.id),['focused']);
-  assert.equal(view.next[0].ready,false);assert.deepEqual(view.next[0].reasons,['等待依赖','在制容量已满']);
+  assert.equal(view.next[0].ready,false);assert.deepEqual(view.next[0].reasons,['等待依赖','输入样本待确认']);
   assert.deepEqual(view.stats,{tasksCompleted:0,tasksTotal:3,milestonesAccepted:0,milestonesTotal:1,referenceFraction:0});
   milestone.metadata.status='completed';record.stale=['m'];assert.equal(projectPlanView(record,project).milestones[0].accepted,false);
   record.stale=[];record.valid=false;assert.equal(projectPlanView(record,project).milestones[0].accepted,false);

@@ -1,32 +1,56 @@
 import {randomId} from '@ksf/sdk/random-id';
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const button=(text,fn,cls='kp-text-button')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n;};
-export function createProjectLifecycle({sdk,hasDrafts,discardDrafts,onChanged,onPrepare,headless=false}){
-  const listeners=new Set();let snapshot=null;function emit(){snapshot=null;for(const fn of listeners)fn();}
-  const node=el('section','pg-lifecycle');node.hidden=true;node.setAttribute('aria-label','项目归档与恢复');
-  let selected,returnFocus,projects=[],chosen=new Set(),reason='',actor='本地用户',preview=null,pending=null,busy=false,error='',alive=true,generation=0;
-  const storage=sdk.appId+':lifecycle:'+sdk.instanceId;
-  function persist(){try{if(pending)sessionStorage.setItem(storage,JSON.stringify({selected,projects,chosen:[...chosen],reason,actor,preview,pending}));else sessionStorage.removeItem(storage);}catch{error='操作回执暂时无法保留，请保留本窗口核对结果。';}}
-  const drafts=()=>hasDrafts(targetRows());
-  const operation=()=>selected?.scope==='current'?'archive':'restore',title=()=>operation()==='archive'?'归档项目':'恢复到当前';
-  const targetRows=()=>projects.filter(p=>p.scope===selected.scope&&chosen.has(p.name));
-  function field(label,value,change){const wrap=el('label','pm-field'),input=el('input');input.value=value;input.disabled=busy||!!pending;input.addEventListener('input',()=>{change(input.value);preview=null;node.querySelector('[data-transition-commit]')?.remove();});wrap.append(el('span','',label),input);return wrap;}
-  async function inspect(){if(busy||pending)return;error='';if(drafts()){error='本窗口有未保存内容。请先保存，或明确放弃草稿后再预览。';draw();return;}busy=true;draw();const g=generation;try{
-    const targets=[];for(const p of targetRows()){const d=await sdk.call('detail',{name:p.name,scope:p.scope});if(!d.governance?.lifecycle?.supported)throw Error('所选项目需要先迁移到新治理格式，或更新配套Core。');targets.push({id:d.governance.project.metadata.id,path:d.path});}
-    const data={targets,reason,actor};const value=await sdk.call('lifecycle.'+operation(),{...selected,data,dryRun:true});if(alive&&g===generation)preview={...value,data};
-  }catch(e){if(alive&&g===generation)error=e.message;}finally{if(alive&&g===generation){busy=false;draw();}}}
-  async function commit(){if(busy||!pending&&!preview?.allowed)return;if(drafts()){error='窗口出现新草稿，请先处理后重新预览。';preview=null;draw();return;}pending??={...preview.data,operationId:'project_'+randomId().replace(/[^A-Za-z0-9]/g,''),ifMatch:preview.ifMatch};busy=true;error='';persist();draw();const g=generation;try{
-    const result=await sdk.call('lifecycle.'+operation(),{...selected,data:pending});if(!alive||g!==generation)return;pending=null;persist();node.hidden=true;await onChanged(result,selected.name);
-  }catch(e){if(alive&&g===generation){error=e.message+(e.recoveryId?'；存在待恢复操作，请交给Agent核对恢复。':'');if(e.code?.includes('CONFLICT')||['PROJECT_ARCHIVE_BLOCKED','PROJECT_TRANSITION_PREVIEW_REQUIRED','PROJECT_TRANSITION_OPERATION'].includes(e.code)){pending=null;preview=null;}persist();}}finally{if(alive&&g===generation){busy=false;draw();}}}
-  function draw(){if(!alive||!selected)return;if(headless){emit();return;}node.replaceChildren();const archiving=operation()==='archive';node.classList.toggle('is-danger',archiving);const heading=el('h2','',title());heading.tabIndex=-1;node.append(heading,el('p','kp-muted',archiving?'归档后，所选项目移入档案并转为只读，保留业务状态。请先预览影响，再确认归档。':'恢复到当前目录，保留业务状态和验收记录；继续推进前重新核对事实。'));
-    node.append(field('原因',reason,v=>reason=v),field('操作者',actor,v=>actor=v));
-    const pick=el('fieldset','pg-lifecycle-targets');pick.append(el('legend','','本次项目范围'));
-    for(const p of projects.filter(p=>p.scope===selected.scope)){const l=el('label'),c=el('input');c.type='checkbox';c.checked=chosen.has(p.name);c.disabled=busy||!!pending||p.name===selected.name;c.addEventListener('change',()=>{c.checked?chosen.add(p.name):chosen.delete(p.name);preview=null;draw();});l.append(c,document.createTextNode(p.title||p.name));pick.append(l);}node.append(pick);
-    if(error){const n=el('p','pm-error',error);n.setAttribute('role','alert');node.append(n);}
-    if(drafts())node.append(button('放弃本窗口草稿',()=>{try{discardDrafts(targetRows());error='';preview=null;draw();}catch(e){error=e.message;draw();}}));
-    if(preview){node.append(el('h3','',preview.allowed?'检查通过，请核对范围':'需要先处理这些事项'));for(const x of [...preview.blockers??[],...preview.warnings??[]])node.append(el('p','pm-reason',x.message));for(const t of preview.targets??[])node.append(el('p','pg-lifecycle-location',t.name+' → '+t.to));if(!preview.allowed)node.append(button('准备收口或暂停对话',()=>onPrepare?.('请核对项目「'+selected.name+'」的归档意图、当前结果和遗留安排，按实际情况引导完成、取消或暂停，再预览归档。')));}
-    const actions=el('div','pm-actions');const check=button(busy?'正在核对…':'预览影响',inspect);check.disabled=busy||!!pending;actions.append(check);if(preview?.allowed||pending){const b=button(busy?'正在办理…':pending?'核对此次操作':archiving?'确认归档':title(),commit,archiving?'pm-primary is-danger':'pm-primary');b.dataset.transitionCommit='';b.disabled=busy;actions.append(b);}const close=button('返回项目',()=>{generation++;node.hidden=true;returnFocus?.focus({preventScroll:true});});close.disabled=busy||!!pending;actions.append(close);node.append(actions);
+const knownFailure=e=>['PROJECT_CONFLICT','PROJECT_GOVERNANCE_CONFLICT','PROJECT_ARCHIVE_BLOCKED','PROJECT_TRANSITION_PREVIEW_REQUIRED','PROJECT_TRANSITION_OPERATION','PROJECT_NOT_FOUND','PROJECT_DESTINATION_EXISTS','PROJECT_TRANSITION_INPUT','PROJECT_GOVERNANCE_INVALID','PROJECT_LOCKED','PROJECT_RESOURCE_UNSUPPORTED','PROJECT_TRANSITION_REASON'].includes(e.code);
+export function createProjectLifecycle({sdk,hasDrafts=()=>false,onChanged,storage=globalThis.sessionStorage,delay=250}){
+ const listeners=new Set(),key=sdk.appId+':lifecycle:'+sdk.instanceId;
+ let receiptCorrupt=false;
+ let state={open:false,selected:null,reason:'',preview:null,pending:null,checking:false,busy:false,error:''},snapshot=null,alive=true,revision=0,timer;
+ const emit=()=>{snapshot=null;for(const fn of listeners)fn();};
+ function persist(){if(receiptCorrupt)return false;try{if(state.pending)storage?.setItem(key,JSON.stringify({version:2,selected:state.selected,reason:state.reason,pending:state.pending}));else storage?.removeItem(key);return true;}catch{state.error='无法保存操作编号，尚未发起新的操作，请保持窗口并重试。';return false;}}
+ function drafts(){if(!hasDrafts())return false;state.error='当前窗口还有未保存内容，请先返回项目保存，再重新检查。';emit();return true;}
+ async function inspect(){
+  clearTimeout(timer);if(!alive||!state.open||state.pending||state.busy||receiptCorrupt)return;if(drafts())return;
+  const turn=++revision;state={...state,checking:true,error:'',preview:null};emit();
+  try{const preview=await sdk.call('lifecycle.preview',{...state.selected,data:{reason:state.reason}});if(alive&&turn===revision)state.preview=preview;}
+  catch(e){if(alive&&turn===revision)state.error=e.message;}
+  finally{if(alive&&turn===revision){state.checking=false;emit();}}
+ }
+ async function execute(kind){
+  if(!alive||state.busy||state.checking||receiptCorrupt||drafts())return;
+  if(state.pending?.recoveryId){state.error='操作中断，需要Agent按恢复编号 '+state.pending.recoveryId+' 核对；原请求已保留。';emit();return;}
+  const existingPending=state.pending;
+  if(!state.pending){
+   const p=state.preview;if(!p||kind==='pause'&&!p.pauseRequest||kind!=='pause'&&!p.allowed)return;
+   const operationId='project_'+randomId().replace(/[^A-Za-z0-9]/g,'');
+   state.pending={kind,method:'lifecycle.'+kind,params:{...state.selected,data:{...(kind==='pause'?p.pauseRequest:p.requestData),operationId,requestedAt:new Date().toISOString()}}};
   }
-  try{const saved=JSON.parse(sessionStorage.getItem(storage)??'null');if(saved?.pending){({selected,projects,reason,actor,preview,pending}=saved);chosen=new Set(saved.chosen);node.hidden=false;draw();}}catch{error='归档回执缓存无法读取，请按操作ID核对，原存储已保留。';}
-  return {node,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},getSnapshot(){return snapshot??=({selected,projects,chosen,reason,actor,preview,pending,busy,error,open:!node.hidden,operation:operation()});},setReason(value){reason=value;preview=null;emit();},setActor(value){actor=value;preview=null;emit();},toggle(name){chosen.has(name)?chosen.delete(name):chosen.add(name);preview=null;emit();},inspect,commit,close(){if(busy||pending)return false;node.hidden=true;emit();return true;},open(p,list,trigger){if(!p||busy)return;if(!pending){selected=p;projects=list;chosen=new Set([p.name]);reason='';preview=null;error='';generation++;}returnFocus=trigger;node.hidden=false;draw();node.scrollIntoView({block:'start'});node.querySelector('h2')?.focus({preventScroll:true});},dismiss(){if(node.hidden)return true;if(busy||pending)return false;generation++;node.hidden=true;emit();return true;},dispose(){persist();alive=false;generation++;node.remove();}};
+  state.busy=true;state.error='';if(!persist()){state.busy=false;if(!existingPending)state.pending=null;emit();return;}emit();const pending=state.pending;
+  try{
+   const value=await sdk.call(pending.method,pending.params);if(!alive)return;
+   const result={...value,project:{title:state.preview?.project?.title||state.selected?.title||state.selected?.name,...value.project}};
+   state.pending=null;persist();state.busy=false;
+   if(pending.kind==='pause'){state.preview=null;try{await onChanged?.({...result,paused:true},state.selected.name);}catch{state.error='项目已暂停，页面暂未刷新；请重新检查。';}await inspect();return;}
+   const name=state.selected.name;state.open=false;state.preview=null;revision++;emit();
+   // A confirmed move must not become an unknown write just because view refresh fails.
+   try{await onChanged?.(result,name);}catch(e){state.error='操作已完成，页面刷新失败：'+e.message;emit();}
+  }catch(e){if(!alive)return;state.error=e.message+(e.recoveryId?'；操作尚未完成，请保留窗口，并让Agent按恢复编号 '+e.recoveryId+' 核对。':'');if(e.recoveryId&&state.pending)state.pending.recoveryId=e.recoveryId;if(!e.recoveryId&&knownFailure(e)){state.pending=null;state.preview=null;}persist();}
+  finally{if(alive){state.busy=false;emit();}}
+ }
+ try{
+  const saved=JSON.parse(storage?.getItem(key)??'null');if(saved?.pending){
+   if(saved.version!==undefined&&saved.version!==2)throw Error('未知回执版本');
+   state={...state,open:true,selected:saved.selected,reason:saved.reason??'',pending:saved.version===2?saved.pending:{kind:saved.selected?.scope==='current'?'archive':'restore',method:'lifecycle.'+(saved.selected?.scope==='current'?'archive':'restore'),params:{...saved.selected,data:saved.pending}}};
+   const held=state.pending,selection=state.selected;
+   if(!selection||typeof selection.name!=='string'||!selection.name||/[\/\\\x00-\x1f]/.test(selection.name)||!['current','archived'].includes(selection.scope)||!['pause','archive','restore'].includes(held.kind)||held.method!=='lifecycle.'+held.kind||held.params?.name!==selection.name||held.params?.scope!==selection.scope||selection.scope!==(held.kind==='restore'?'archived':'current')||!held.params.data||!/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/.test(held.params.data.operationId??''))throw Error('损坏的操作记录');
+   if(state.pending?.recoveryId)state.error='有中断操作待恢复，请让Agent按恢复编号 '+state.pending.recoveryId+' 核对；原请求已保留。';
+  }
+ }catch{receiptCorrupt=true;state={...state,open:true,receiptIssue:true,error:'此前的操作记录无法读取，原记录已保留，请交给Agent核对。'};}
+ return{
+  subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},getSnapshot(){return snapshot??={...state,operation:state.selected?.scope==='archived'?'restore':'archive'};},
+  open(p){if(!p||state.busy||receiptCorrupt)return;if(!state.pending){revision++;state={...state,open:true,selected:p,reason:'',preview:null,error:''};emit();void inspect();}else{state.open=true;emit();}},
+  setReason(value){if(state.busy||state.pending)return;revision++;state.reason=value;state.preview=null;state.checking=false;emit();clearTimeout(timer);timer=setTimeout(inspect,delay);},
+  inspect,pause:()=>execute('pause'),commit:()=>execute(state.selected?.scope==='archived'?'restore':'archive'),
+  close(){if(state.busy||state.pending||receiptCorrupt)return false;clearTimeout(timer);revision++;state.open=false;state.checking=false;emit();return true;},
+  dismiss(){if(!state.open)return true;if(state.busy||state.pending||receiptCorrupt)return false;clearTimeout(timer);revision++;state.open=false;state.checking=false;emit();return true;},
+  dispose(){persist();alive=false;clearTimeout(timer);revision++;listeners.clear();}
+ };
 }

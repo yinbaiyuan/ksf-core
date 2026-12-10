@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-export const POLICY_VERSION = 1;
+export const POLICY_VERSION = 2;
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const problem = (code, message) => Object.assign(new Error(message), { code });
 export const check = (condition, message, code = 'REVIEW_INVALID') => { if (!condition) throw problem(code, message); };

@@ -1,5 +1,5 @@
 ---
-id: cooperation.ksf.instance-setup
+id: assistant.ksf.instance-setup
 name: KSF 实例初始化
 version: 0.1.2
 status: active

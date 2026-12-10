@@ -15,11 +15,11 @@
 | next_action | 本层唯一下一步，具体文本或null；正文不重复维护 |
 | guidance | 按需保存{method,step,pending_questions}，表示未完成的阶段引导，不保存完整聊天或隐藏推理 |
 
-项目、里程碑、任务统一使用planned（未开始）、active（进行中）、paused（已暂停）、review（待验收）、completed（已完成）、cancelled（已取消）。blocker表示受阻，不改变主状态；可开始按负责人、条件、承诺、层级、依赖和容量计算。复盘记录仍为draft/completed，验收结论为pending/passed/failed/cancelled。状态定义与流转以程序states.js为准。
+项目、里程碑、任务统一使用planned（未开始）、active（进行中）、paused（已暂停）、review（待验收）、completed（已完成）、cancelled（已取消）。blocker表示受阻，不改变主状态；可开始按负责人、条件、承诺、层级和依赖计算。复盘记录仍为draft/completed，验收结论为pending/passed/failed/cancelled。状态定义与流转以程序states.js为准。
 
 | 类型 | 专有内容 |
 | --- | --- |
-| project | level:A/B/C/D；mode:finite/ongoing；phase:definition/planning/execution/review；parent_project、child_projects、milestones、focus_milestones、wip_limit、goals、criteria、review_ref、risks、decisions |
+| project | level:A/B/C/D；mode:finite/ongoing；phase:definition/planning/execution/review；parent_project、child_projects、milestones、focus_milestones、goals、criteria、review_ref、risks、decisions |
 | milestone | project、goal_ids、tasks、focus_tasks、depends_on、criteria、review_ref |
 | task | project、milestone、goal_ids、work_type:delivery/acceptance、commitment:candidate/next/now、priority:high/normal/low、depends_on、criteria、blocker、resume_condition、context_refs、result_refs、verification |
 | review | subject、outcome、basis_digest、criterion_results |
@@ -38,9 +38,9 @@ completed任务要求每项条件通过。completed里程碑/项目还要求复�
 
 证据或条件变化时，读取保留记录并标识需复核，阻止依赖该结果的新启动；不重写历史评审。新写入的完成声明必须使用当前有效依据。结构检查不判断证据语义或业务目标是否真实实现。
 
-blocker非空的未结束对象需要解阻负责人（owner）、下一步和恢复条件；暂停保存status_reason、resume_status和恢复条件，取消或重开说明原因。active/review任务计入在制，受阻不自动释放容量。未开始任务的可开始由当前事实计算；直接进入active/review也要检查准入。父级review仅允许work_type=acceptance的试用验收和补证；实质交付需将父级恢复active。里程碑的必要前置同时约束其任务的新启动；父子项目归属不是硬依赖。依赖可显式跨项目引用任务或里程碑，循环检查包含里程碑收口所需任务，取消前置不能冒充完成前置。
+blocker非空的未结束对象需要解阻负责人（owner）、下一步和恢复条件；暂停保存status_reason、resume_status和恢复条件，取消或重开说明原因。active/review任务计入在制，受阻保留原状态的统计口径，不限制其他任务。未开始任务的可开始由当前事实计算；直接进入active/review也要检查准入。父级review仅允许work_type=acceptance的试用验收和补证；实质交付需将父级恢复active。里程碑的必要前置同时约束其任务的新启动；父子项目归属不是硬依赖。依赖可显式跨项目引用任务或里程碑，循环检查包含里程碑收口所需任务，取消前置不能冒充完成前置。
 
-context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。用户主动要求留存上下文时，Agent 才创建相应的编号条目。项目根目录用 P00、P10 等编号，里程碑目录用 M00、M01 等编号，任务目录用 00、10、20 等编号。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
+context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。用户主动要求留存上下文时，Agent 才创建相应的编号条目。新任务以00task.md承担顶层，其余材料用01背景、10调研等编号；不新增项目、里程碑编号上下文。既有P/M条目继续兼容读取。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
 
 项目、里程碑和任务在各自主文的同级目录保存灵感闪现.md。公共建档同次生成手记，内容由用户自由记录，保存时使用该手记的文件摘要核对并发修改。
 
@@ -66,7 +66,7 @@ apply输入：
   "ifMatch": "read返回的项目etag",
   "changes": [
     {
-      "path": "项目/示例/M1-阶段结果/A1-具体工作/task.md",
+      "path": "项目/示例/M01-阶段结果/T00-具体工作/00task.md",
       "ifMatch": "该原件etag；新文件用missing",
       "metadata": {"next_action": "核对本次结果"}
     }
@@ -126,7 +126,7 @@ Agent和应用均先预览project archive/restore，再提交同一targets、rea
 
 业务方法见项目推进搭档能力包的公共自动取号与建档定义，字段和安全约束由runtime/src/projects/governance/create-task.js及store.js持有，本文只解释调用。
 
-CLI入口为project governance create-task，公共服务为projects.governanceCreateTask。传入operationId、milestone的id/path、已定义stage、name及必要任务业务字段；先dry-run，再携返回的ifMatch提交。预览不写文件、不占号，最终编号以提交回执为准。程序在项目锁内取下一个号、创建task.md并维护milestone.tasks与task_counters，取消编号不复用；同一创建重试沿用operationId。此入口只支持新版字母阶段，不兼容旧任务结构，不自动迁移。
+CLI入口为project governance create-task，公共服务为projects.governanceCreateTask。传入operationId、milestone的id/path、name（默认不传stage）及必要任务业务字段；先dry-run，再携返回的ifMatch提交。预览不写文件、不占号，最终编号以提交回执为准。程序在项目锁内取下一个号、创建00task.md并维护milestone.tasks与task_counters，取消编号不复用；同一创建重试沿用operationId。schema2默认T00、T01顺排；显式stage参数保留旧字母格式兼容，不自动迁移旧项目。
 
 ## 统一阶段确认与执行边界
 
@@ -134,4 +134,12 @@ CLI入口为project governance create-task，公共服务为projects.governanceC
 
 Core在复盘生成user_confirmation及实际确认正文，同一事务更新阶段和复盘；不得直接编辑确认记录。预演不保存事实，范围变化重新核对。旧完成记录不批量补认，新规则不倒写历史。
 
-完成标准沿criteria写可观察结果、核对方法和责任。需要用户或外部结果而缺证时保持review，标准实质变化沿原摘要失效。任务实际执行另取得当前聊天占用；治理执行保存携带execution:{task_id,token}，旧令牌和其他聊天写入被拒绝，用户工作台显式维护仍保留原有CAS保护。具体方法以能力治理定义为准。
+完成标准沿criteria写可观察结果、核对方法和责任。需要用户或外部结果而缺证时保持review，标准实质变化沿原摘要失效。任务允许多个聊天按编号文档分工，无聊天独占和执行令牌；保存继续核对整体及逐文件版本，冲突重读并合并。具体方法以能力治理定义为准。
+
+## 任务内文档上下文
+
+完整机制以[项目管执行资源](../../abilities/competencies/project-control/references/document-context.md)及[命名词表](../../abilities/competencies/project-control/references/document-names.md)为准。任务主文固定00task.md；项目、里程碑主文保持project.md、milestone.md。新目录M01/T00，编号材料如01背景：范围与来源.md、10调研：全组汇总与导读.md，不在编号后加点号或空格。旧task.md及P/M上下文入口继续兼容，读取不触发迁移。
+
+create-task不会创建整套编号材料或成果文件。明确授权保存的材料通过现有条件写入和冲突检查维护；成果保存权限由能力定义及实际用户要求判断，程序不将完成状态解释为成果文件授权。renumber支持省略task_stages的T00映射，保持原主文文件名，不承担历史task.md或里程碑的批量改名。
+
+项目任务数量不设上限，只保留实际在制及状态统计；旧上限字段不再参与可开始判断，界面不展示上限设置。

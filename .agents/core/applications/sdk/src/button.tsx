@@ -42,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const spaced=autoSpace&&!icon&&variant!=='text'&&typeof children==='string'&&/^[\u4e00-\u9fa5]{2}$/.test(children),content=spaced?children[0]+' '+children[1]:children;
   const adornment = loading ? <ControlIcon name="LoadingOutlined" className="ksf-button-spinner"/>
     : icon ? <span className="ksf-button-icon" aria-hidden="true">{icon}</span> : null;
-  return <button {...props} ref={nativeRef} type={type} disabled={disabled || loading} aria-busy={loading || undefined} aria-label={props['aria-label']??(spaced?children as string:undefined)}
+  return <button {...props} ref={nativeRef} type={type} disabled={disabled || loading} aria-busy={loading ? true : props['aria-busy']} aria-label={props['aria-label']??(spaced?children as string:undefined)}
     className={`ksf-button ${className}`.trim()} data-ksf-button-variant={variant} data-tone={tone} data-size={size} data-shape={shape}
     data-animated={activity.active} data-ghost={ghost || undefined} data-full-width={fullWidth || undefined} data-loading={loading || undefined}
     onClick={event => {

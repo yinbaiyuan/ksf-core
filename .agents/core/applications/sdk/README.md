@@ -186,3 +186,28 @@ ref 只提供 `focus()`、`getSelection()`（CodeMirror 的 LF 规范化 UTF-16 
 表格支持普通 GFM 矩形表格和 TSV；选中单元格可增删行列、改对齐，Tab/Shift+Tab移动，末格 Tab增行。合并格、跨行内容等不能忠实表达时先预览再确认。不提供富文本格式与 Markdown 的双向整篇转换。图表与公式按需加载；渲染失败显示原文及错误。长文成本取决于文本结构，完整阅读预览仍需解析全文；实测样本与环境由应用验收记录单独给出，不承诺固定延迟。
 
 组件库提供基础、表格、图片故障模拟、多实例/只读和1万/10万/100万字符五个可操作示例。React/ReactDOM使用消费方实例，CodeMirror及预览依赖在 SDK 中精确声明并锁定。交互来源为既有 KSF 项目编辑器，装饰机制参考 [CodeMirror](https://codemirror.net/examples/decoration/)，组合工具栏与图片保护参考 [MDXEditor](https://mdxeditor.dev/editor/docs/customizing-toolbar)，键盘参考 [WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/)。不复制其编辑器业务或引入第二份文档格式。
+
+### Agent召唤入口
+
+`@ksf/sdk/codex-chat-button` 提供 `AgentSummonButton`（兼容原 `CodexChatButton`） 和可放在标题下方或状态栏的 `CodexChatStatus`。固定高度状态栏使用 `CodexChatStatus layout="inline"`，提示单行省略并保留“打开聊天”；默认 `wrap` 保留完整换行。`@ksf/sdk/codex-chat-controller` 的 `createCodexChatController`（也从 controllers 重导出） 统一保存原请求、防重复点击、查询回执、恢复结果未知的原操作和打开刚创建的聊天。真实创建仍由后端 `createCodexConversationsClient(context)` 调用 Core；应用须声明 `codex-conversations` 权限，不在应用或组件中另写桌面 IPC、CLI、凭据或原生线程存储。
+
+开发者提供 `contextKey`、`contextSummary` 和 `prepare`，决定业务对象、上下文、标题和首句。默认请求是 `{project:{name,scope},text,title?}`；后端使用 SDK 客户端的命名方法。控制器接收对应的 `client`，也支持按 `contextKey` 返回客户端的工厂，便于为后端桥附带对象定位。自定义请求类型和 `validateRequest` 可保留已有应用的请求形态，恢复记录不可通过换键丢弃。
+
+```tsx
+import {createCodexChatController} from '@ksf/sdk/codex-chat-controller';
+import {AgentSummonButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
+
+// client is a named backend bridge to Core; storage is sdk.durableSession.
+const controller=createCodexChatController({client,storage,
+  storageKey:key=>'codex-chat:'+encodeURIComponent(surfaceId)+':'+encodeURIComponent(key)});
+const contextKey='document:'+documentId;
+// In React render:
+<AgentSummonButton controller={controller} contextKey={contextKey} size="s"
+  contextSummary="携带当前文档的定位和必要背景，阅读后待命"
+  prepare={()=>({project,text:buildContextPrompt(),title:'当前文档 · 上下文聊天'})}/>
+<CodexChatStatus controller={controller} contextKey={contextKey}/>
+```
+
+每个窗口复用一个控制器，`storageKey` 保持实例内窗口/对象隔离；窗口关闭保护调用 `flush()`，卸载调用 `dispose()`。`beforeActivate` 可先保存草稿，异步前置检查也受重复点击保护。恢复时先核对原 `operationId`，只有后端明确返回操作缺失才重送相同原请求，不重新调用 `prepare`。成功只代表已打开并投递，不代表 AI 已读完；再次主动点击仍为新建，原聊天通过独立链接打开。
+
+`size` 为 `xxs/xs/s/m/l`；XXS主体16px、星芒12px、点击区域24px，用于行内紧凑入口；原XS/S/M/L按钮24/28/32/40px，图形14/16/20/24px；`presentation="label"` 显示图标和文字，`touchTarget` 将点击区域扩到至少44px。组件库及 Agent 查询使用同源契约 `ACT-23`。示例均为内存模拟，不创建真实聊天。采用 Framer AI Button 的三颗星芒、黑底与紫色点亮。真实创建等待期间星芒交错闪烁，按钮禁止重复点击；结束后停止等待动效。悬停只点亮，中央星芒仅在真实等待时闪烁。等待在可见但失焦的窗口继续，离屏、窗口隐藏时暂停，减少动态效果设置下保持静态。源版本与改动见 `components/references.json` 的 ACT-23，完整 MIT 许可见 `THIRD_PARTY_NOTICES.txt`。

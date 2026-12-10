@@ -29,6 +29,6 @@ profiles 返回任务 profiles、desktop 连接状态、projects 及各路径读
 
 用户对报告的审阅和归档仍需显式 confirm，不会因 Desktop 返回结果而自动执行。Desktop 原生对话保留在本机 Codex 中，属于真实模型请求；应用不会把它包装成 ai-task-v1 任务。
 
-Desktop 回顾使用 `competency.ksf.work-review` 基本功。profiles 另返回 capability（有效 ref、名称、版本、source、userRevision、definitionDigest）和 capabilityIssue；缺失或不能校验时不可启动新回顾。生成时冻结本次定义，Desktop 按 extract/reduce/synthesis 阶段经固定 CLI 读取方法，并按正常 KSF 入口记录采用。方法变化使用新的报告及提取缓存身份，恢复在途请求仍使用原定义和原操作编号。
+Desktop回顾采用应用内置方法，profiles返回method（名称、版本和摘要），不再读取Core独立回顾基本功。新请求冻结方法正文与摘要，并校验完整相关结果。旧报告及在途请求的原操作号、关联摘要和旧采用证明保持原样；恢复只核对原请求，不自动重新发送。新方法、新报告与提取缓存分别记录版本，旧建议及SQLite记录不删除。
 
 report.execution.capability 保存本次能力身份；executionReceipts[].capability 保存实际采用的能力身份、原生 taskId/turnId、参与 runId/abilityTurnNumber/chatVersion 及采用声明摘要。应用核对同轮原生登记（Hook 或来源核验同步）、chat use 和 adopted 声明；模型自报已采用、仅加载定义或旧轮次记录都不算核验通过。记录延迟时先等待，超时用原任务 resume 核对；不会伪造能力记录或自动切回任务路径。旧请求/旧报告保持原协议，不补写虚构采用记录。需要配套 Core 的只读能力服务与原生采用状态。

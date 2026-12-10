@@ -46,8 +46,7 @@ export function contextEntries(root, state) {
       const code = contextCode(kind, entry.name);
       if (!code) continue;
       if (kind === 'milestone' && entry.kind === 'directory') {
-        const marker = entry.path + '/task.md';
-        if (overlay.get(marker) || stat(join(root, marker))) continue;
+        if (['task.md','00task.md'].some(name=>{const marker=entry.path+'/'+name;return overlay.get(marker)||stat(join(root,marker));})) continue;
       }
       result.push({...entry, code, owner: {id, path: owner.path, kind}});
     }

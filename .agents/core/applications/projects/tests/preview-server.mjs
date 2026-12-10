@@ -37,7 +37,12 @@ if(process.env.KSF_PROJECTS_PREVIEW_FAMILY==='1'){
  const grand={...defaultMetadata('project','preview_grand','练习设计'),parent_project:ref(child.id,cp),owner:'练习负责人',goals:[{id:'exercise_goal',title:'设计一个检验理解的练习'}],criteria:[{id:'exercise_done',text:'练习可独立完成并检查结果'}],next_action:'先验证练习输入是否清楚'};
  const childStage={...defaultMetadata('milestone','preview_child_stage','形成内容框架'),project:ref(child.id,cp),goal_ids:['content_goal'],criteria:[{id:'content_outline',text:'结构能够承接参与者目标'}],next_action:'确定内容范围和交付条件'};
  const stage={...defaultMetadata('milestone','preview_delivery','正式交付并核对效果'),project:ref(p.metadata.id,p.path),goal_ids:p.metadata.goals.map(x=>x.id),criteria:[{id:'delivery_done',text:'实际交付完成并核对参与者反馈'}],owner:'活动负责人',next_action:'演练通过后再细化交付安排'};
- const changes=[{path:p.path,ifMatch:p.etag,metadata:{child_projects:[ref(child.id,cp)],milestones:[...p.metadata.milestones,ref(stage.id,m2)]}},...[[cp,child],[gp,grand],[cm,childStage],[m2,stage]].map(([path,metadata])=>({path,ifMatch:'missing',metadata,body:'# '+metadata.name+'\n\n隔离界面样例，不是真实项目安排。\n'}))];
+ const children=[ref(child.id,cp)],objects=[[cp,child],[gp,grand],[cm,childStage],[m2,stage]];
+ if(process.env.KSF_PROJECTS_PREVIEW_CATALOG_FAMILY==='1'){
+  const path='项目/设备接入/project.md',sibling={...defaultMetadata('project','preview_sibling','设备接入与交付验证'),parent_project:ref(p.metadata.id,p.path),owner:'交付负责人',criteria:[{id:'integration',text:'本轮约定设备通过实际接入检查'}]};
+  children.push(ref(sibling.id,path));objects.push([path,sibling]);
+ }
+ const changes=[{path:p.path,ifMatch:p.etag,metadata:{child_projects:children,milestones:[...p.metadata.milestones,ref(stage.id,m2)]}},...objects.map(([path,metadata])=>({path,ifMatch:'missing',metadata,body:'# '+metadata.name+'\n\n隔离界面样例，不是真实项目安排。\n'}))];
  const out=projectGovernance({root,name:'示例',operation:'apply',data:{operationId:'browser-family-ux-001',ifMatch:g.etag,changes}});if(out.errors.length)throw Error(JSON.stringify(out.errors));
 }
 if(process.env.KSF_PROJECTS_PREVIEW_LIFECYCLE==='1'){
@@ -75,6 +80,13 @@ if(process.env.KSF_PROJECTS_PREVIEW_TASK_UNIT==='1'){
  const task2={...defaultMetadata('task','unit_t2','已完成结果'),result_refs:[{path:ep},{url:'https://example.invalid/demo-code-result',version:'示例代码入口'}],status:'completed',task_code:'B1',project:ref(p.id,pp),milestone:ref(m2.id,mp2),goal_ids:['g'],owner:'示例负责人',commitment:'now',criteria:[{id:'t2',text:'结果已取得'}],verification:null};task2.verification={basis_digest:criteriaDigest(task2),results:[proof]};
  const review={...defaultMetadata('review','unit_r2','阶段验收草稿'),subject:ref(m2.id,mp2),owner:'示例负责人',next_action:'等待用户明确阶段确认',basis_digest:criteriaDigest(m2),criterion_results:[{...proof,criterion_id:'m2'}]};
  const objects=[[pp,p],[mp,m],[tp,task],[mp2,m2],[tp2,task2],[rp,review]];
+ if(process.env.KSF_PROJECTS_PREVIEW_STATUS_RAIL==='1'){
+  for(const [index,status]of ['planned','active','completed','review','paused','cancelled'].entries()){
+   const code='T'+String(index).padStart(2,'0'),path=mp.slice(0,mp.lastIndexOf('/'))+'/'+code+'-'+status+'/00task.md';
+   const sample={...task2,id:'rail-'+status,name:'状态样例 '+status,task_code:code,status,milestone:ref(m.id,mp),verification:status==='completed'?task2.verification:null,next_action:['completed','cancelled'].includes(status)?null:'隔离样例下一步',status_reason:['paused','cancelled'].includes(status)?'隔离状态样例':null,resume_status:status==='paused'?'active':null,resume_condition:status==='paused'?'隔离样例恢复条件':null};
+   m.tasks.push(ref(sample.id,path));objects.push([path,sample]);
+  }
+ }
  const changes=objects.map(([path,metadata])=>({path,ifMatch:g.documents.find(d=>d.path===path)?.etag??'missing',metadata,body:metadata.kind==='review'?'# 阶段验收草稿\n\nAgent预检通过，等待用户确认。':'# '+metadata.name+'\n\n## 目标\n隔离验证任务和阶段边界。\n\n## 当前结果\n已有可核对结果。\n\n## 未决与缺口\n真实用户效果未在此夹具中验收。\n'}));changes.push({path:ep,ifMatch:'missing',body:text});
  const out=projectGovernance({root,name:'示例',operation:'apply',data:{operationId:'browser-task-unit-fixture',ifMatch:g.etag,changes}});if(out.errors.length)throw Error(JSON.stringify(out.errors));writeFileSync(join(root,tp.replace('task.md','整理后.md')),'# 工作笔记\n\n这是用于界面走查的过程材料。');
 }
@@ -86,10 +98,15 @@ if(process.env.KSF_PROJECTS_PREVIEW_CATALOG==='1'){
 const files=createWorkspaceFiles(root,createCoordinator());
 const contextFiles=createProjectContextFiles(files,createApplicationStorage(root));
 const transportFiles=createFileService(root,{workspace:files,guard:input=>contextFiles.guardOperation(input)}),fileCaller={appId:'com.ksf.projects'};
-const contextFileCall=input=>{
+const contextFileCall=async input=>{
   // A one-shot concurrent edit for the real review-confirmation UI check.
   // This hook exists only in the isolated browser fixture, never in a package.
   const reviewRace=join(root,'.project-fixture-review-race');
+  // Explicit isolated fault injection: hold one ancestor while a task remains usable.
+  const contextHold=join(root,'.project-fixture-context-hold');
+  if(process.env.KSF_PROJECTS_PREVIEW_CONTEXT_HOLD==='1'&&input.action==='changes'&&input.objectPath==='项目/示例/project.md'){
+    while(existsSync(contextHold))await new Promise(resolve=>setTimeout(resolve,100));
+  }
   if(input.action==='markReviewed'&&existsSync(reviewRace)){
     const target=resolve(root,input.path);
     if(!target.startsWith(join(root,'项目/示例')+'/'))throw Error('隔离审阅夹具路径无效');
@@ -127,7 +144,15 @@ async function previewAI(method,args){
  if(method==='readResult')return {resultId:id,value:previewReport,sha256:briefDigest(previewReport)};
  throw Error('未知隔离 AI 操作。');
 }
-const app=createBackend({workspace:root,dataDirectory:join(root,'.app-data'),services:{call:async(service,method,args)=>service==='ai'&&process.env.KSF_PROJECTS_PREVIEW_AI==='1'?previewAI(method,args):service==='projects'&&method==='contextFiles'?contextFileCall(...args):({available:false,message:'隔离验收环境：不会启动 Desktop 执行。'})}},{cli:async args=>args[0]==='project'?project({root,operation:args[1],name:args[2]==='--scope'?undefined:args[2],scope:args[1]==='list'?'all':args[4]??'current'}):{data:{records:[],total:0,nextOffset:null},errors:[]},management:(operation,input)=>projectManagement({root,operation,...input}),governance:previewGovernance,lifecycle:(operation,input)=>operation==='resolve'?project({root,operation:'locate',name:input.path,source:input.source,digest:input.digest,data:input.read?{read:true}:undefined}):project({root,operation,name:input.name,...input})});
+// Explicit UI fixture: creates no Desktop thread or model turn.
+const previewCodex=(method,args)=>{
+ const input=args?.[0]??{};
+ if(method==='check')return {available:true};
+ if(method==='create'||method==='operation')return {operationId:input.operationId,method:'create',status:'accepted',threadId:'fixture-codex-chat',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+ if(method==='openDesktop')return {opened:true};
+ throw Error('不支持的隔离聊天操作');
+};
+const app=createBackend({workspace:root,dataDirectory:join(root,'.app-data'),services:{call:async(service,method,args)=>service==='codex-conversations'&&process.env.KSF_PROJECTS_PREVIEW_CODEX==='success'?previewCodex(method,args):service==='ai'&&process.env.KSF_PROJECTS_PREVIEW_AI==='1'?previewAI(method,args):service==='projects'&&method==='contextFiles'?contextFileCall(...args):({available:false,message:'隔离验收环境：不会启动 Desktop 执行。'})}},{cli:async args=>args[0]==='project'?project({root,operation:args[1],name:args[2]==='--scope'?undefined:args[2],scope:args[1]==='list'?'all':args[4]??'current'}):{data:{records:[],total:0,nextOffset:null},errors:[]},management:(operation,input)=>projectManagement({root,operation,...input}),governance:previewGovernance,lifecycle:(operation,input)=>operation==='resolve'?project({root,operation:'locate',name:input.path,source:input.source,digest:input.digest,data:input.read?{read:true}:undefined}):project({root,operation,name:input.name,...input})});
 const fixtureSessions=new Map(),fixtureCalls=[];let fixtureRevision=0;
 const server=createServer(async(req,res)=>{try{
 if(req.url.startsWith('/api/files/')){const url=new URL(req.url,'http://localhost');res.setHeader('content-type','application/json');try{let value;if(url.pathname==='/api/files/content'){const ref=JSON.parse(url.searchParams.get('ref'));if(req.method==='POST'){const chunks=[];for await(const chunk of req)chunks.push(chunk);value=await transportFiles.write(fileCaller,{ref,bytes:Buffer.concat(chunks),operationId:url.searchParams.get('operationId'),ifMatch:url.searchParams.get('ifMatch')??undefined});}else{const file=await transportFiles.read(fileCaller,ref);res.setHeader('content-type','application/octet-stream');res.end(file.bytes);return;}}else{let body='';for await(const chunk of req)body+=chunk;const {input}=JSON.parse(body);const method=url.pathname.split('/').at(-1);value=await transportFiles[method](fileCaller,input);}res.end(JSON.stringify({data:value}));}catch(e){res.statusCode=400;res.end(JSON.stringify({error:{code:e.code,message:e.message}}));}return;}

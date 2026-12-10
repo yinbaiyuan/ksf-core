@@ -6,7 +6,7 @@ import {publishFile} from '../../metadata/files.js';
 import {readGovernance,publicState,governanceJournal as journal} from './store.js';
 import {loadGraph,checkGraph} from './graph.js';
 import {hash,digest,fail,object,snapshot,safePath,encodeDocument} from './model.js';
-import {taskCode,codeOf,compareCodes,stageIssues} from './task-codes.js';
+import {taskCode,sequentialTaskCode,codeOf,compareCodes,stageIssues} from './task-codes.js';
 
 import {documentKind} from './layout.js';
 import {usedTaskCounters} from './create-task.js';
@@ -25,12 +25,13 @@ function prepare(root,name,scope,data){
  const before=readGovernance(root,name,scope);if(before.project?.metadata.governance_schema!==2||!before.valid)fail('PROJECT_NUMBERING_INPUT','先修复原件并使用schema2项目。');
  const moves=[],codes=new Map(),stages=new Map(),seen=new Set();
  for(const plan of data.milestones){
-  const m=before.graph.byId.get(plan?.id);if(!m||m.metadata.kind!=='milestone'||m.metadata.project?.id!==before.project.metadata.id||seen.has(plan.id)||stageIssues(plan.task_stages).length||!plan.task_stages.length||!Array.isArray(plan.tasks))fail('PROJECT_NUMBERING_INPUT','里程碑、阶段定义或任务映射无效。');seen.add(plan.id);stages.set(plan.id,plan.task_stages);
+  const taskStages=plan?.task_stages??[],sequential=!taskStages.length;
+  const m=before.graph.byId.get(plan?.id);if(!m||m.metadata.kind!=='milestone'||m.metadata.project?.id!==before.project.metadata.id||seen.has(plan.id)||stageIssues(taskStages).length||!Array.isArray(plan.tasks))fail('PROJECT_NUMBERING_INPUT','里程碑、阶段定义或任务映射无效。');seen.add(plan.id);stages.set(plan.id,taskStages);
   const refs=m.metadata.tasks??[];if(plan.tasks.length!==refs.length||new Set(plan.tasks.map(x=>x?.id)).size!==refs.length)fail('PROJECT_NUMBERING_INPUT','须明确列出本里程碑每个任务，不能遗漏或重复。');
   const used=new Set();
   for(const item of plan.tasks){
-   const d=before.graph.byId.get(item?.id);if(!d||!refs.some(r=>r.id===item.id)||!taskCode(item.code)||used.has(item.code)||!plan.task_stages.some(s=>s.code===item.code[0]))fail('PROJECT_NUMBERING_INPUT','任务号须唯一并属于已定义阶段。');used.add(item.code);codes.set(item.id,item.code);
-   const from=dirname(d.path),to=dirname(from)+'/'+item.code+'-'+from.split('/').at(-1).split('-').slice(1).join('-');safePath(root,to+'/task.md',{missing:true});
+   const d=before.graph.byId.get(item?.id);if(!d||!refs.some(r=>r.id===item.id)||!taskCode(item.code)||used.has(item.code)||(sequential?!sequentialTaskCode(item.code):!taskStages.some(s=>s.code===item.code[0]))||d.path.endsWith('/00task.md')&&!sequentialTaskCode(item.code))fail('PROJECT_NUMBERING_INPUT','顺序任务使用唯一T00起的编号；旧字母格式须属于已定义阶段。');used.add(item.code);codes.set(item.id,item.code);
+   const from=dirname(d.path),to=dirname(from)+'/'+item.code+'-'+from.split('/').at(-1).split('-').slice(1).join('-');safePath(root,to+'/'+d.path.split('/').at(-1),{missing:true});
    if(from!==to){if(stat(join(root,to)))fail('PROJECT_NUMBERING_COLLISION','目标任务目录已经存在，不能覆盖。',{target:to});moves.push({id:item.id,from,to});}
   }
  }

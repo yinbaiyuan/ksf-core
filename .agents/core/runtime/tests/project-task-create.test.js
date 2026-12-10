@@ -16,6 +16,49 @@ let count=0;
 const dataFor=f=>({operationId:'create-task-test-'+(++count),milestone:{id:'m1',path:f.mp},stage:'B',name:'验证自动建档',owner:'Agent',criteria:[{id:'done',text:'取得可验证结果'}],next_action:'核对实际输入',goal_ids:['g1']});
 function request(f,patch={}){const data={...dataFor(f),...patch},preview=f.call('create-task',data,true);assert.deepEqual(preview.errors,[]);return {preview,data:{...data,ifMatch:preview.data.ifMatch}};}
 const preserved=entries=>entries.map(({ino,dev,...e})=>e);
+function sequentialSetup(t){
+ const f=fixture(t);f.mp=f.mp.replace('/M1-','/M01-');f.p.milestones=[{id:'m1',path:f.mp}];f.p.focus_milestones=[{id:'m1',path:f.mp}];f.m.tasks=[];
+ assert.deepEqual(f.apply([f.change(f.pp,f.p,'# 项目\n'),f.change(f.mp,f.m,'# 当前里程碑\n')]).errors,[]);return f;
+}
+test('sequential default starts T00 with 00task.md, creates no context or result files, and previews reserve nothing',t=>{
+ const f=sequentialSetup(t),before=inventory(f.root),r=request(f,{stage:undefined});assert.deepEqual(inventory(f.root),before);assert.equal(r.preview.data.task.code,'T00');
+ const out=f.call('create-task',r.data);assert.deepEqual(out.errors,[]);const task=out.data.task,d=out.data.documents.find(d=>d.path===task.path);
+ assert.equal(task.path,`项目/${f.name}/M01-交付/T00-验证自动建档/00task.md`);assert.equal(d.metadata.task_code,'T00');assert.match(d.body,/## 阅读协议/);assert.deepEqual(readdirSync(join(f.root,dirname(task.path))).sort(),['00task.md','灵感闪现.md']);assert(!existsSync(join(f.root,dirname(f.pp),'成果'))||readdirSync(join(f.root,dirname(f.pp),'成果')).length===0);
+ assert.equal(f.call('create-task',r.data).data.task.id,task.id);assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T01');assert(f.read().valid);
+});
+test('sequential cancellation, occupied numbers, two-digit rollover and parallel commits retain unique allocation',async t=>{
+ const f=sequentialSetup(t),first=f.call('create-task',request(f,{stage:undefined}).data).data.task;
+ assert.deepEqual(f.apply([f.change(first.path,{status:'cancelled',status_reason:'取消本项',next_action:null})]).errors,[]);
+ assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T01');
+ mkdirSync(join(f.root,dirname(f.mp),'T09-人工保留'));const a=request(f,{stage:undefined,name:'十号'}),b=request(f,{stage:undefined,name:'十一号'});assert.equal(a.preview.data.task.code,'T10');
+ const results=await concurrent(f,[a.data,b.data]);assert.deepEqual(results.map(x=>x.data.task.code).sort(),['T10','T11']);assert.equal(f.read().documents.find(d=>d.path===f.mp).metadata.task_counters.T,11);assert(f.read().valid);
+});
+test('sequential task context is recognized without separators; formal 00task.md cannot be overwritten as opaque context',t=>{
+ const f=sequentialSetup(t),task=f.call('create-task',request(f,{stage:undefined}).data).data.task,context=dirname(task.path)+'/10调研：汇总与导读.md';
+ assert.deepEqual(f.apply([{path:context,ifMatch:'missing',body:'# 调研\n\n真实来源'}]).errors,[]);
+ const state=f.read();assert(state.contextEntries.some(e=>e.path===context&&e.owner.path===task.path));assert(!state.contextEntries.some(e=>e.path===task.path));
+ const original=readFileSync(join(f.root,task.path)),d=state.documents.find(d=>d.path===task.path);
+ assert(f.apply([f.change(task.path,{task_code:null})]).errors.length);
+ assert(f.apply([{path:task.path,ifMatch:d.etag,contentBase64:Buffer.from('覆盖主文').toString('base64')}]).errors.length);assert.deepEqual(readFileSync(join(f.root,task.path)),original);
+});
+test('sequential renumber retains task main name and identity, reserves prior codes, and protects later edits',t=>{
+ const f=sequentialSetup(t),task=f.call('create-task',request(f,{stage:undefined}).data).data.task,original=readFileSync(join(f.root,task.path));
+ const data={operationId:'sequential-renumber-rollback',ifMatch:f.read().etag,actor:'测试',reason:'用户明确调整编号',milestones:[{id:'m1',tasks:[{id:task.id,code:'T10'}]}]},p=f.call('renumber',data,true);assert.deepEqual(p.errors,[]);
+ const out=f.call('renumber',{...data,ifMatch:p.data.ifMatch});assert.deepEqual(out.errors,[]);const moved=out.data.documents.find(d=>d.metadata.id===task.id);assert(moved.path.endsWith('/T10-验证自动建档/00task.md'));assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T11');
+ // A later edit correctly blocks a complete rollback; it never removes the new task.
+ assert(f.call('recover',{operationId:data.operationId}).errors.length);assert(f.read().valid);assert.notDeepEqual(readFileSync(join(f.root,moved.path)),original);
+});
+test('interrupted sequential creation restores the index and counter without creating result files',t=>{
+ const f=sequentialSetup(t),r=request(f,{stage:undefined}),before=preserved(inventory(join(f.root,'项目')));
+ const out=projectGovernance({root:f.root,name:f.name,operation:'create-task',data:r.data},{fault:phase=>{if(phase==='file-written')throw Error('controlled interruption');}});assert(out.errors.length);
+ assert.deepEqual(f.call('recover',{operationId:r.data.operationId}).errors,[]);assert.deepEqual(preserved(inventory(join(f.root,'项目'))),before);assert(f.read().valid);
+});
+test('sequential renumber can restore exact original task bytes when no later edits exist',t=>{
+ const f=sequentialSetup(t),task=f.call('create-task',request(f,{stage:undefined}).data).data.task,original=readFileSync(join(f.root,task.path));
+ const requestData={operationId:'sequential-numbering-recovery',ifMatch:f.read().etag,actor:'测试',reason:'显式改号回退验证',milestones:[{id:'m1',tasks:[{id:task.id,code:'T20'}]}]},preview=f.call('renumber',requestData,true);
+ assert.deepEqual(preview.errors,[]);assert.deepEqual(f.call('renumber',{...requestData,ifMatch:preview.data.ifMatch}).errors,[]);
+ assert.deepEqual(f.call('recover',{operationId:requestData.operationId}).errors,[]);assert.deepEqual(readFileSync(join(f.root,task.path)),original);assert(f.read().valid);
+});
 test('new letter task preview is read-only; commit creates task.md and its personal note with both ownership/index links',t=>{
  const f=setup(t),before=inventory(f.root),r=request(f);assert.deepEqual(inventory(f.root),before);assert.equal(r.preview.data.task.code,'B2');assert.equal(r.preview.data.numberReserved,false);
  const out=f.call('create-task',r.data);assert.deepEqual(out.errors,[]);assert.equal(out.data.task.code,'B2');const d=out.data.documents.find(d=>d.metadata.id===out.data.task.id),m=out.data.documents.find(d=>d.path===f.mp);assert.equal(d.metadata.status,'planned');assert.equal(d.metadata.commitment,'candidate');assert.equal(d.metadata.task_code,'B2');assert.deepEqual(d.metadata.milestone,{id:'m1',path:f.mp});assert(m.metadata.tasks.some(r=>r.id===d.metadata.id&&r.path===d.path));assert.equal(m.metadata.task_counters.B,2);assert.deepEqual(readdirSync(join(f.root,dirname(d.path))).sort(),['task.md','灵感闪现.md']);assert(!existsSync(join(f.root,'.agents/core/docs')));
@@ -55,7 +98,7 @@ test('operation replay returns the same current stable ID after progress changes
 });
 test('changed stage meaning rejects the old preview; caller cannot inject IDs, codes, paths or active status',t=>{
  const f=setup(t),r=request(f);f.apply([f.change(f.mp,{task_stages:stages.map(s=>s.code==='B'?{...s,purpose:'改变目标'}:s)})]);assert(f.call('create-task',r.data).errors.some(e=>e.code==='PROJECT_GOVERNANCE_CONFLICT'));
- for(const extra of [{task_code:'B1'},{id:'owned'},{path:'../escape'},{status:'active'},{stage:undefined},{stage:'a'},{stage:'D'},{name:'../escape'},{name:'a:b'}])assert(f.call('create-task',{...dataFor(f),...extra},true).errors.length);assert.equal(f.read().documents.filter(d=>d.metadata.kind==='task').length,1);
+ for(const extra of [{task_code:'B1'},{id:'owned'},{path:'../escape'},{status:'active'},{stage:null},{stage:'a'},{stage:'D'},{name:'../escape'},{name:'a:b'}])assert(f.call('create-task',{...dataFor(f),...extra},true).errors.length);assert.equal(f.read().documents.filter(d=>d.metadata.kind==='task').length,1);
 });
 test('new endpoint does not adapt old JSON, old T milestones or archived projects',t=>{
  const old=fixture(t);assert(old.call('create-task',{...dataFor(old)},true).errors.some(e=>e.code==='PROJECT_GOVERNANCE_UPGRADE_REQUIRED'));old.initialize();assert(old.call('create-task',dataFor(old),true).errors.some(e=>e.code==='PROJECT_TASK_CREATE_STAGE'));assert(!existsSync(join(old.root,dirname(old.tp).replace('T1-','B1-'))));

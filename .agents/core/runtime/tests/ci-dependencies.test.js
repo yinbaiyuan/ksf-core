@@ -219,8 +219,8 @@ test('qualified Core files share runtime workers without moving frontend or unqu
  for(const id of ['core:application-open-ui','core:eval'])assert.equal(runtimeOnlyTest(catalog.tests.find(t=>t.id===id)),false);
  assert.equal(runtimeOnlyTest({id:'core:new-native-file',owner:'core',requirements:[]}),false);
  for(const [target,count] of [['mac-runtime',4],['mac',1],['win-runtime',10],['win',2]])assert.equal(plan.groups.filter(g=>g.target===target).length,count);
- // The new shared Markdown model file adds one execution to the 549-file baseline.
- assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),550);
+ // The complete registered M10/M11/M12 set and native assistant migration retain 580 host obligations.
+ assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),580);
  assert.deepEqual(plan.groups.filter(g=>g.files.includes('.agents/core/applications/sdk/tests/markdown-editor.test.mjs')).map(g=>g.target),['shared-linux']);
 });
 

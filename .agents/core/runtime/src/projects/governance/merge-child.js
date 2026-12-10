@@ -2,7 +2,6 @@ import {mkdirSync,copyFileSync,chmodSync,constants,readdirSync,renameSync,unlink
 import {join,dirname} from 'node:path';
 import {readSnapshot,publishFile} from '../../metadata/files.js';
 import {withProjectLock,assertNoPending,stat,validateName} from '../storage.js';
-import {executionViews} from '../task-execution.js';
 import {hash,digest,fail,safePath,encodeDocument} from './model.js';
 import {readGovernance,governanceJournal as journal} from './store.js';
 import {materialInventory} from './reorganize.js';
@@ -72,7 +71,6 @@ function prepare(root,name,scope,data){
   safePath(root,data.snapshotPath+'-retiring/guard',{resource:true,missing:true});
   if(stat(join(root,data.snapshotPath))||stat(join(root,data.snapshotPath+'-retiring')))fail('PROJECT_MERGE_COLLISION','快照或退出目录已存在。');
   const own=state.documents.filter(d=>inside(d.path,from));
-  if(Object.keys(executionViews(root,own)).length)fail('PROJECT_EXECUTION_BUSY','子项目仍有执行占用，不能移动。');
   if(!Array.isArray(data.milestones)||data.milestones.length!==child.metadata.milestones.length||new Set(data.milestones.map(m=>m.id)).size!==data.milestones.length)
     fail('PROJECT_MERGE_INPUT','须完整列出子项目阶段到父项目目录的映射。');
   const moves=[],milestones=[];
@@ -110,7 +108,6 @@ function prepare(root,name,scope,data){
   for(const d of state.documents.filter(d=>inside(d.path,to)&&d.path!==parent.path)){
     const metadata=rewrite(d.metadata,moves,source,target);
     if(digest(metadata)===digest(d.metadata))continue;
-    if(d.metadata.kind==='task'&&Object.keys(executionViews(root,[d])).length)fail('PROJECT_EXECUTION_BUSY','待调整引用的父项目任务仍有执行占用。',{target:d.path});
     const old=readSnapshot(join(root,d.path)),after=encodeDocument(old.bytes,{path:d.path,metadata});
     files.push({path:d.path,before:old.bytes.toString('base64'),beforeHash:hash(old.bytes),after:after.toString('base64'),afterHash:hash(after)});
   }

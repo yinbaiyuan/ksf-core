@@ -2,10 +2,10 @@
 id: "competency.ksf.partner-design"
 name: "搭档设计"
 description: "把一类持续责任设计成能承接任务的搭档。用于新建角色、重构职责、检查方法覆盖或比较搭档方案；提供责任建模、工作结构选型、能力配置、完整样例和评估题库。"
-version: 0.2.0
+version: 0.2.1
 status: active
 references:
-  - "competency.ksf.ability-diagnosis@1.1.0"
+  - competency.ksf.ability-diagnosis@1.1.1
 ---
 
 # 搭档设计

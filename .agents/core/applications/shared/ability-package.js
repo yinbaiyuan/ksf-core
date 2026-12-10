@@ -1,4 +1,4 @@
-const names={cooperation:'协同',partner:'搭档',competency:'基本功','data-package':'数据包'};
+const names={assistant:'助理',partner:'搭档',competency:'基本功','data-package':'数据包'};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const button=(text,click,cls='')=>{const b=el('button','ka-button '+cls,text);b.type='button';b.addEventListener('click',click);return b;};
 

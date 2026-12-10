@@ -17,7 +17,7 @@ const portable = x => x.split(sep).join('/');
 const stable = x => Array.isArray(x) ? x.map(stable) : object(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, stable(x[k])])) : x;
 
 export function emptyProjectPlan() {
-  return {purpose:'',scope:'',summary:'',reviewedAt:'',currentStageId:'',wipLimit:2,goals:[],stages:[],items:[],risks:[],decisions:[]};
+  return {purpose:'',scope:'',summary:'',reviewedAt:'',currentStageId:'',goals:[],stages:[],items:[],risks:[],decisions:[]};
 }
 
 // References are workspace-relative. Never follow links or expose private runtime data.
@@ -59,7 +59,6 @@ function checkProjectPlanFields(plan, {root, directory, verifyReferences = true}
   if(!fields(plan,['purpose','scope','summary','reviewedAt','currentStageId','wipLimit','goals','stages','items','risks','decisions'],'plan'))return {valid:false,errors,warnings};
   for(const k of ['purpose','scope','summary','reviewedAt','currentStageId'])text(plan[k],'plan.'+k);
   if(plan.reviewedAt&&!timestamp(plan.reviewedAt))err('plan.reviewedAt','复核时间应为 ISO 时间。');
-  if(!Number.isSafeInteger(plan.wipLimit)||plan.wipLimit<1||plan.wipLimit>50)err('plan.wipLimit','在制上限应为 1 至 50 的整数。');
   for(const key of ['goals','stages','items','risks','decisions']){group[key]=list(plan[key],'plan.'+key);group[key].forEach((x,i)=>{if(object(x))identity(x,`plan.${key}.${i}`);else err(`plan.${key}.${i}`,'应为字段集合。');});}
   const known=key=>new Set(group[key].filter(object).map(x=>x.id));
   const goals=known('goals'),stages=known('stages'),items=known('items');
@@ -87,12 +86,11 @@ export function projectPlanProjection(plan) {
     const pending=x.dependsOn.filter(id=>byId.get(id)?.state!=='completed');if(pending.length)reasons.push('等待依赖：'+pending.map(id=>byId.get(id)?.title??id).join('、'));
     if(x.blocker.trim())reasons.push('阻塞：'+x.blocker);
     if(x.stageId&&stages.get(x.stageId)?.state!=='active')reasons.push('所属阶段尚未开启或已结束');
-    if(activeCount>=plan.wipLimit)reasons.push('在制容量已满');
     if(!x.nextAction.trim())reasons.push('缺少下一行动');
     return {id:x.id,ready:reasons.length===0,reasons};
   });
   const ready=readiness.filter(x=>x.ready).map(x=>x.id).sort((a,b)=>{const x=byId.get(a),y=byId.get(b);return (['high','normal','low'].indexOf(x.priority)-['high','normal','low'].indexOf(y.priority))||a.localeCompare(b);});
-  return {activeCount,capacity:Math.max(0,plan.wipLimit-activeCount),overCapacity:activeCount>plan.wipLimit,readiness,ready,
+  return {activeCount,readiness,ready,
     acceptanceGaps:plan.items.filter(x=>!['completed','cancelled'].includes(x.state)).map(x=>({id:x.id,pending:x.acceptance.filter(c=>c.result!=='passed').length,missing:x.acceptance.length===0})),
     counts:Object.fromEntries(states.map(s=>[s,plan.items.filter(x=>x.state===s).length]))};
 }

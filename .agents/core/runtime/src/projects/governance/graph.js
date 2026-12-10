@@ -1,7 +1,7 @@
 import {readdirSync,lstatSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {confirmationValid} from './confirmation.js';
-import {taskCode,codeOf} from './task-codes.js';
+import {taskCode,sequentialTaskCode,codeOf} from './task-codes.js';
 import {documentKind} from './layout.js';
 import {MAIN_STATES,unified,activeStates,initialStates} from './states.js';
 import {snapshot,document,safePath,hash,digest,validateMetadata,verificationIssues,terminal,evidenceValid} from './model.js';
@@ -84,12 +84,13 @@ export function checkGraph(root,graph,{start,changedPaths=null}={}){
     if(m.kind==='milestone'){
       const p=resolve(d,m.project,'project');if(p){if(unified(m)&&p.metadata.governance_schema!==m.governance_schema)add(d,'里程碑和项目的治理格式不一致。');if(!contains(p.metadata.milestones,d))add(d,'项目没有反向列出里程碑。');if(documentKind(d.path)!=='milestone'||dirname(dirname(d.path))!==dirname(p.path))add(d,'请将 M编号-名称/milestone.md 直接放在项目根目录并更新引用。');}
       for(const r of m.tasks??[]){const t=resolve(d,r,'task');if(t&&(t.metadata.milestone?.id!==m.id||t.metadata.milestone?.path!==d.path||t.metadata.project?.id!==m.project?.id))add(d,'任务的里程碑/项目归属不一致。');}
-      const codes=new Set();for(const r of m.tasks??[]){const t=graph.docs.get(r.path);if(!t)continue;const code=codeOf(t);if(codes.has(code))add(d,'任务号重复：'+code,'tasks');codes.add(code);if((m.task_stages?.length||t.metadata.task_code||taskCode(code)&&code[0]!=='T')&&(!taskCode(t.metadata.task_code)||!m.task_stages?.some(s=>s.code===t.metadata.task_code[0])))add(t,'任务号必须属于本里程碑定义的字母阶段。','task_code');}
+      const codes=new Set();for(const r of m.tasks??[]){const t=graph.docs.get(r.path);if(!t)continue;const code=codeOf(t);if(codes.has(code))add(d,'任务号重复：'+code,'tasks');codes.add(code);if(!t.path.endsWith('/00task.md')&&!(sequentialTaskCode(code)&&!m.task_stages?.length)&&(m.task_stages?.length||t.metadata.task_code||taskCode(code)&&code[0]!=='T')&&(!taskCode(t.metadata.task_code)||!m.task_stages?.some(s=>s.code===t.metadata.task_code[0])))add(t,'旧格式任务号必须属于本里程碑定义的字母阶段。','task_code');}
       for(const r of m.focus_tasks??[])if(!m.tasks?.some(x=>x.id===r.id&&x.path===r.path))add(d,'重点任务不在索引中。');
     }
     if(m.kind==='task'){
       const p=resolve(d,m.project,'project'),mstone=resolve(d,m.milestone,'milestone');
-      if(mstone){if(!contains(mstone.metadata.tasks,d))add(d,'里程碑没有反向列出任务。');if(documentKind(d.path)!=='task'||dirname(dirname(d.path))!==dirname(mstone.path))add(d,'请将 字母阶段及任务号-名称/task.md 直接放在里程碑目录并更新引用。');if(m.task_code&&d.path.split('/').at(-2).split('-')[0]!==m.task_code)add(d,'目录编号与task_code不一致。','task_code');if(mstone.metadata.project?.id!==p?.metadata.id)add(d,'任务与里程碑的项目不一致。');}
+      if(d.path.endsWith('/00task.md')&&!sequentialTaskCode(m.task_code))add(d,'00task.md须声明与目录一致的T00起顺序任务号。','task_code');
+      if(mstone){if(!contains(mstone.metadata.tasks,d))add(d,'里程碑没有反向列出任务。');if(documentKind(d.path)!=='task'||dirname(dirname(d.path))!==dirname(mstone.path))add(d,'请将T00-名称/00task.md直接放在里程碑目录并更新引用；旧格式任务保持兼容。');if(m.task_code&&d.path.split('/').at(-2).split('-')[0]!==m.task_code)add(d,'目录编号与task_code不一致。','task_code');if(mstone.metadata.project?.id!==p?.metadata.id)add(d,'任务与里程碑的项目不一致。');}
       for(const r of [...(m.context_refs??[]),...(m.result_refs??[])]){
         if(!r.path||graph.overlay.has(r.path))continue;
         try{const path=safePath(root,r.path,{missing:true,resource:true});if(!lstatSync(path).isFile())add(d,'引用须指向普通文件。','context_refs','PROJECT_GOVERNANCE_PATH');}
@@ -165,10 +166,9 @@ export function projection(graph,projectPath,checked,{startingTaskId=null}={}){
     const milestone=graph.docs.get(m.milestone?.path)?.metadata;
     if(unified(m))reasons.push(...executionReasons(graph,m));else if(milestone?.status!=='active')reasons.push('里程碑尚未开启');
     for(const dep of [...m.depends_on,...(Array.isArray(milestone?.depends_on)?milestone.depends_on:[])]){const x=graph.docs.get(dep.path);if(x?.metadata.status!=='completed'||stale.has(dep.id))reasons.push('等待依赖或复核：'+dep.id);}
-    if(active.filter(x=>x.metadata.id!==startingTaskId).length>=(p?.wip_limit??1))reasons.push('在制容量已满');
     return {id:m.id,path:d.path,blocked:!!m.blocker,ready:!reasons.length,reasons};
   });
-  return {activeCount:active.length,capacity:Math.max(0,(p?.wip_limit??1)-active.length),overCapacity:active.length>(p?.wip_limit??1),readiness,ready:readiness.filter(x=>x.ready).map(x=>x.id),counts:Object.fromEntries((unified(p)?MAIN_STATES:['backlog','ready','in_progress','blocked','paused','review','completed','cancelled']).map(s=>[s,tasks.filter(d=>d.metadata.status===s).length]))};
+  return {activeCount:active.length,readiness,ready:readiness.filter(x=>x.ready).map(x=>x.id),counts:Object.fromEntries((unified(p)?MAIN_STATES:['backlog','ready','in_progress','blocked','paused','review','completed','cancelled']).map(s=>[s,tasks.filter(d=>d.metadata.status===s).length]))};
 }
 function legacyDependencyValid(root,dep,overlay=new Map()){
   try{if(!dep?.verification||typeof dep.verification.reviewer!=='string'||!dep.verification.reviewer.trim()||!Array.isArray(dep.verification.evidence)||!dep.verification.evidence.length)return false;return hash(overlay.get(dep.source)??snapshot(root,dep.source,{resource:true}).bytes)===dep.digest&&dep.verification.evidence.every(e=>evidenceValid(root,e,overlay));}catch{return false;}

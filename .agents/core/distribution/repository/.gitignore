@@ -13,4 +13,5 @@
 /.agents/core/release.json
 **/node_modules/
 **/.build/
+**/.ksf-local/
 **/.DS_Store

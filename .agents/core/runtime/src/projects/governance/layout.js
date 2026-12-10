@@ -2,7 +2,7 @@ import {taskFolder} from './task-codes.js';
 import {dirname} from 'node:path';
 
 export const milestoneDirectory = /^M\d+-[^/]+$/;
-export const taskDirectory = /^[A-Z][1-9]\d{0,8}-[^/]+$/;
+export const taskDirectory = /^(?:T\d{2,9}|[A-Z][1-9]\d{0,8})-[^/]+$/;
 const inspirationName = '灵感闪现.md';
 
 export function inspirationPath(ownerPath) {
@@ -37,15 +37,16 @@ export function documentKind(path) {
 const contextPatterns = {
   project: /^(P\d{2,})-(.+)$/,
   milestone: /^(M\d{2,})-(.+)$/,
-  task: /^(\d{2,})-(.+)$/,
+  task: /^(\d{2,})(?:-(.+)|([^\d.\s-].*))$/,
 };
 
 export function contextCode(kind, name) {
+  if(name === '00task.md')return null;
   return contextPatterns[kind]?.exec(name)?.[1] ?? null;
 }
 
 // A milestone context package can look like a task directory. Its direct
-// task.md is reserved for the task index, never for opaque file writes.
+// Task main documents are reserved for formal governance, never opaque writes.
 export function resourceOwner(path, hasTask) {
   const relative = projectRelative(path);
   if (!relative || documentKind(path)) return null;
@@ -56,10 +57,11 @@ export function resourceOwner(path, hasTask) {
   if (!milestoneDirectory.test(first) || !second) return null;
   const milestone = project + '/' + first;
   if (parts.length === 2 && second === inspirationName) return milestone + '/milestone.md';
-  if (parts.length === 3 && third === 'task.md') return null;
+  if (parts.length === 3 && ['task.md','00task.md'].includes(third)) return null;
   if (taskDirectory.test(second) && third) {
-    const task = milestone + '/' + second + '/task.md';
-    if (hasTask(task)) return contextCode('task', third) || (parts.length === 3 && third === inspirationName) ? task : null;
+    const base = milestone + '/' + second;
+    const task = [base+'/00task.md',base+'/task.md'].find(hasTask);
+    if (task) return contextCode('task', third) || (parts.length === 3 && third === inspirationName) ? task : null;
   }
   return contextCode('milestone', second) ? milestone + '/milestone.md' : null;
 }

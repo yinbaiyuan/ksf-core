@@ -670,6 +670,28 @@
           "section": "external-tool-action",
           "entry": "组合示例 · KSF公共组件"
         }
+      },
+      {
+        "id": "ACT-23",
+        "name": "AgentSummonButton",
+        "label": "Agent召唤",
+        "purpose": "召唤Agent并携带开发者定义的上下文，提供五档尺寸及可恢复交接。",
+        "delivery": "available",
+        "available": {
+          "section": "codex-chat-button",
+          "entry": "@ksf/sdk/codex-chat-button"
+        },
+        "aliases": [
+          "Agent召唤",
+          "Agent",
+          "召唤",
+          "Codex",
+          "上下文聊天",
+          "准备上班",
+          "新建对话",
+          "AI入口"
+        ],
+        "kind": "component"
       }
     ]
   },

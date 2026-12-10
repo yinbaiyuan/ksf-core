@@ -6,7 +6,7 @@
 
 ## 状态与职责
 
-已实现 `capabilities`。为 Agent 组织当前 KSF 的完整有效 Cooperation、Partner 发现信息，输出先协同组、后搭档组；排列不是实际选择顺序。复用对象服务的有效列表查询，用户接管、归档回退、冲突及固定入口保护均由对象层处理，不维护第二套扫描或 YAML 解析逻辑，不启动对象 CLI 子进程。
+已实现 `capabilities`。为 Agent 组织当前 KSF 的完整有效 Assistant、Partner 发现信息，输出先助理组、后搭档组；排列不是实际选择顺序。复用对象服务的有效列表查询，用户接管、归档回退、冲突及固定入口保护均由对象层处理，不维护第二套扫描或 YAML 解析逻辑，不启动对象 CLI 子进程。
 
 描述由对象作者维护，程序忠实取得 `description`，不补写、改写、截断或评价其业务充分性。程序只组织数据；匹配、澄清和后续行动由 [ability-route](../../abilities/competencies/ability-route/competency.md) 与 Agent 判断。
 
@@ -32,15 +32,15 @@
 
 ## 有效范围与读取边界
 
-直接使用现有 Cooperation、Partner 的默认有效列表，每次查询当前文件，没有持久化索引。对象层按公共规则处理系统、个人与已关联源定义、精确身份、状态与冲突；context 不按系统/用户分组，也不提供另选来源的规则。
+直接使用现有 Assistant、Partner 的默认有效列表，每次查询当前文件，没有持久化索引。对象层按公共规则处理系统、个人与已关联源定义、精确身份、状态与冲突；context 不按系统/用户分组，也不提供另选来源的规则。
 
-结果保留固定根入口协同和入口搭档，并通过 `protected=true` 标明。ability-route 从下游候选中排除这些固定入口，按当前明确要求、有效原安排、适用项目预设及全局协同/搭档形成安排，再判断通用 Agent；context 不执行语义匹配或宣布选择成功。项目预设不会过滤此全局集合，显式配置来源只解析对应项；只有用户或已确认范围明确限定源时才使用 --source 范围查询，不把该范围冒充全局。
+结果保留固定根入口助理和入口搭档，并通过 `protected=true` 标明。ability-route 从下游候选中排除这些固定入口，按当前明确要求、有效原安排、适用项目预设及全局助理/搭档形成安排，再判断通用 Agent；context 不执行语义匹配或宣布选择成功。项目预设不会过滤此全局集合，显式配置来源只解析对应项；只有用户或已确认范围明确限定源时才使用 --source 范围查询，不把该范围冒充全局。
 
 只输出选定的发现字段，不返回原始元数据映射、版本、修订、正文、声明依赖、基本功、数据包或附属资源。对象底层会读取并校验对象定义，读取不代表这些内容已进入 Agent 上下文，也不代表专业适用性已验证。候选正文继续通过对应对象 `read` 命令按需取得。
 
 ## 文本与 JSON
 
-文本先显示总体完整性，再显示 Cooperations、Partners；各组标明 complete/incomplete，空组显示 `(empty)`。每项提供名称、ID、定义路径、固定入口标记和完整 description。原始描述保留首尾空白和换行，不缩写或增加业务解释。
+文本先显示总体完整性，再显示 Assistants、Partners；各组标明 complete/incomplete，空组显示 `(empty)`。每项提供名称、ID、定义路径、固定入口标记和完整 description。原始描述保留首尾空白和换行，不缩写或增加业务解释。
 
 JSON 沿用统一信封：
 
@@ -51,7 +51,7 @@ JSON 沿用统一信封：
   "operation": "capabilities",
   "data": {
     "complete": true,
-    "cooperations": { "complete": true, "objects": [] },
+    "assistants": { "complete": true, "objects": [] },
     "partners": { "complete": true, "objects": [] }
   },
   "errors": []
@@ -74,7 +74,7 @@ Core 源码仓库不要求创建用户能力目录，未创建的用户范围视
 | 1 | 不完整或执行失败，仍需读取 stdout 中的有效项与错误 |
 | 2 | 操作、参数或调用格式错误 |
 
-发现不完整时，Agent 可以继续核对不依赖缺失范围的候选，不能宣称已排除全库协同或直接据此决定不存在匹配。详细处理沿用 ability-route。启动层尚未进入业务处理器时可能只有 stderr，不保证业务 JSON 已产生。
+发现不完整时，Agent 可以继续核对不依赖缺失范围的候选，不能宣称已排除全库助理或直接据此决定不存在匹配。详细处理沿用 ability-route。启动层尚未进入业务处理器时可能只有 stderr，不保证业务 JSON 已产生。
 
 ## 文件影响、实现与验证
 
@@ -85,19 +85,19 @@ CLI 适配在 `runtime/src/commands/context.js`，组合服务在 `runtime/src/s
 ### 首次 context 命令验证（2026-10-15，macOS ARM64）
 
 - 当时通过随包入口执行 `ksf test`，123 项全部通过，其中 context 新增 13 项；没有跳过或失败。四类能力模型调整后的回归见[对象验证记录](objects-validation.md)。
-- 真实执行文本命令，并从其他工作目录执行 JSON 命令，均退出 0、complete=true。该次验证返回 1 个固定入口协同、2 个搭档，其中入口搭档为 protected；普通下游候选为 ksf能力管理搭档。
-- 路由走查采用模拟输入“完善一个搭档的职责与基本功配置”。实际取得上述摘要，排除固定入口后没有普通协同，依据摘要选择能力管理搭档；实际通过 `partner read partner.ksf.ability-manager --part all --json` 读取正文，再按其精确声明读取 `competency.ksf.partner-design@0.1.0`，两次均退出 0、errors 为空。确认该任务属于搭档设计责任，下一步应取得目标搭档与实际问题，再按方法处理。
+- 真实执行文本命令，并从其他工作目录执行 JSON 命令，均退出 0、complete=true。该次验证返回 1 个固定入口助理、2 个搭档，其中入口搭档为 protected；普通下游候选为 ksf能力搭档。
+- 路由走查采用模拟输入“完善一个搭档的职责与基本功配置”。实际取得上述摘要，排除固定入口后没有普通助理，依据摘要选择能力搭档；实际通过 `partner read partner.ksf.ability-manager --part all --json` 读取正文，再按其精确声明读取 `competency.ksf.partner-design@0.1.0`，两次均退出 0、errors 为空。确认该任务属于搭档设计责任，下一步应取得目标搭档与实际问题，再按方法处理。
 - 这是当前 Agent 的路由走查，使用了真实程序和正文读取；没有执行新的搭档设计任务，也没有独立会话、多 Agent 或长期效果验证。
 
 工作上下文装配接口见下文；它只组合明确绑定的定义和文件，不提供语义调度、项目任务管理或全库资料检索。[最小运行闭环](../runtime/minimal-runtime.md)中的项目发现与根卡读取使用 [project CLI](project.md)，资料和知识仍按基本功按需读取，不是新增的 context 程序接口。
 
 返回[命令索引](index.md)。
 
-2026-10-16 重构后，当前完整发现为 1 个固定入口协同和 3 个搭档：runtime 固定保护，maintainer 与能力管理搭档为普通候选。真实 CLI 已核对 complete=true、errors=[]；维护角色可发现和派生，固定入口仍从下游候选排除。
+2026-10-16 重构后，当前完整发现为 1 个固定入口助理和 3 个搭档：runtime 固定保护，maintainer 与能力搭档为普通候选。真实 CLI 已核对 complete=true、errors=[]；维护角色可发现和派生，固定入口仍从下游候选排除。
 
 ## 能力源过滤
 
-默认聚合个人、全部已关联源和系统的有效协同/搭档。--source <源ID> 则聚合个人、指定源和系统，保留个人优先与固定入口。每项新增 source，源对象还含 source_root 和实际绝对 path；description 仍原样提供。多源同 ID 歧义返回 SOURCE_AMBIGUOUS 和候选，按明确源重新发现，不按配置顺序猜测。详情见[能力源协议](../sources.md)。
+默认聚合个人、全部已关联源和系统的有效助理/搭档。--source <源ID> 则聚合个人、指定源和系统，保留个人优先与固定入口。每项新增 source，源对象还含 source_root 和实际绝对 path；description 仍原样提供。多源同 ID 歧义返回 SOURCE_AMBIGUOUS 和候选，按明确源重新发现，不按配置顺序猜测。详情见[能力源协议](../sources.md)。
 
 未初始化的 Core 模板或原始更新包优先返回 mode=instance-setup，固定定义引导显式 instance init。入口本身只读本地状态，不联网查版本；成功初始化后重新取入口，再进入 incubation/runtime。正式 Core 源仓库依据自身 Git 根与官方 origin 识别，不在官方源上创建个人资料。
 
@@ -105,11 +105,11 @@ CLI 适配在 `runtime/src/commands/context.js`，组合服务在 `runtime/src/s
 
 `context entry --json` 保留原data.entry的所选入口、原文、版本与SHA-256。正常模式使用 `protocol=ksf-entry-context-v3`，items只包含runtime的contentRef，expanded可选。v3沿用v2的入口/items布局，增加文件展开项；不恢复v1的五个固定items。初始化/孵化仍只提供其所选入口。
 
-正常入口将Runtime交公共对象读取服务，沿references的标记深度优先展开。当前Runtime以 `#` 引用人设路由，以无前缀的精确引用保留能力/项目路由依赖；人设路由的 `+/USER.md`、`+/BOT.md` 将基础卡原文一并带出。正常基础集合为Runtime、人设路由、USER/BOT四项；能力/项目路由的正文由Runtime在使用前按需读取。程序不维护专业路由或人设文件加载名单，展开仍只由元数据标记决定，无前缀引用继续校验依赖。
+正常入口将总助理交公共对象读取服务，沿references标记深度优先展开。总助理直接声明`+/USER.md`、`+/BOT.md`，以无前缀精确引用保留能力、项目、知识路由及人设管理依赖。正常基础集合为总助理和USER/BOT三项；三路由正文使用前按需读取，知识路由只用于显式数据包定位。程序不维护专业路由或人设文件加载名单，无前缀引用继续校验依赖。
 
 `data.context.expanded` 的能力项保持 `{reference,object}`；文件项为 `{reference,kind:"file",file}`，file提供source/path、可选source_root、state、sha256、content。JSON/文本均完整传递内容。missing是明确缺失结果，原文/摘要为null，不初始化文件；不可读、编码无效、超限和符号链接等错误保留部分结果并使complete=false。调用方必须逐项核对state，不能以complete替代业务资料齐备判断。
 
-人设路由核对并采用已展开的USER/BOT，避免重复读取。单独只读到路由主文、基础卡未提供或已知发生变化时，按方法使用 `config read collaboration.user/bot --json` 补读，新原文位于data.values.text，版本为etag。维护写入继续使用同一配置接口。方法已加载、资料已读、实际采用和业务执行分别表达；capabilities及orphan-competencies仍只提供发现摘要，文件不被当作能力候选或自动参与登记。
+总助理核对并采用已展开的USER/BOT，避免重复读取。基础卡未提供、正文丢失或已知发生变化时，按定义使用 `config read collaboration.user/bot --json` 补读，新原文位于data.values.text，版本为etag。维护写入继续使用同一配置接口。方法已加载、资料已读、实际采用和业务执行分别表达；capabilities及orphan-competencies仍只提供发现摘要，文件不被当作能力候选或自动参与登记。
 
 `context orphan-competencies [--source <源ID>] --json` 返回 `{complete,objects}` 与顶层 errors。候选为当前有效、未被任何有效搭档通过正式引用直接或间接关联的基本功，排除固定入口方法与匹配支持本身。每项含完整 description、精确来源、版本、路径和 definition_digest。查询只读、实时计算，没有持久候选索引；来源歧义或依赖损坏为不完整结果，退出 1。程序不判断语义适配，不动态改变引用。
 
@@ -161,14 +161,8 @@ work、current及对象read保持只读；bind、accept、reset/--reload和hooks
 
 SDK `createWorkContextClient(context, {host,sessionId})` 提供 read/bind/current/accept/reset，调用 filesystem 权限保护的 work-context 公共服务；必须显式传原生身份，不推断其他会话。CLI、SDK、Hook 共用同一装配与并发校验服务。业务承接、切换、暂停/结束和退出适用规则由 Runtime 持有，本文仅说明程序契约。
 
-## 当前任务执行占用
+## 同任务多聊天协作
 
-绑定及读取不取得占用。schema2任务实际执行前，以当前原生聊天身份调用：
+同一taskRef可由多个聊天或窗口同时采用，分别处理不同编号文档。Core不取得聊天独占，不使用执行令牌，也不因历史占用记录阻止读取或保存。context work/current与Hook的execution为null；executionBlocked仅保留项目归档等原有只读判断。
 
-```sh
-.agents/ksf context execute --data '{"action":"acquire"}' --json
-.agents/ksf context execute --data '{"action":"check","token":"返回的令牌"}' --json
-.agents/ksf context execute --data '{"action":"release","token":"返回的令牌"}' --json
-```
-
-status只读。takeover须提供最新claim.etag作为ifMatch、具体reason及previousRunSettled:true；调用方先取得明确接手意图，核对旧运行及未知操作已结束。时间不自动解除占用。current/work及Hook返回占用来源和executionBlocked，业务状态和授权分别判断。执行保存沿治理请求execution:{task_id,token}核验；明确用户工作台维护保留并发合并，执行者继续前重读。暂停绑定、退出或切换taskRef释放本聊天占用，任务暂停/结束提交释放对应占用。旧令牌不能释放或覆盖新执行者。实现见runtime/src/projects/task-execution.js，不新增调度器或长期历史。
+旧context execute的status/acquire/check/release/takeover保留兼容回执，返回supported:false、mode:parallel、claim:null、blocked:false，不读写占用记录。新流程无需调用。任务状态、授权、依赖及未知外部动作对账分别核对；管理文件保存继续使用最新版本条件和冲突合并。

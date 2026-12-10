@@ -146,9 +146,9 @@ test('missing latest payload cannot cause the last still usable rollback to be d
   assert.equal(result.removed.length, 0);
   assert(result.retained.some(x => x.path === `${available}/previous-core`));
 });
-test('cooperation migration journal is checked using its actual persisted schema', t => {
+test('assistant migration journal is checked using its actual persisted schema', t => {
   const f = fixture(t); f.switchRun('2026-01-01'); f.switchRun('2026-01-02');
-  const path = '.agents/runtime-data/cooperation-migration/state.json';
+  const path = '.agents/runtime-data/assistant-migration/state.json';
   // The migration writer records realpath(root); temp roots such as macOS /var are symlinked.
   f.put(path, { schemaVersion: 1, root: realpathSync(f.root), status: 'applying', actions: [] });
   assert.throws(() => cleanupRuntimeArtifacts({ root: f.root, apply: true }), { code: 'MIGRATION_PENDING' });

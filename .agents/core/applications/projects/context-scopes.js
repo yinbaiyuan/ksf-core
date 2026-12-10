@@ -1,6 +1,9 @@
+import {milestoneCode,taskLabel} from './hierarchy-model.js';
+
 const parent=path=>path.slice(0,path.lastIndexOf('/'));
 const labels={project:'项目',milestone:'里程碑',task:'任务'};
 const matches=(doc,ref)=>!!ref&&doc?.path===ref.path&&doc.metadata.id===ref.id;
+const ownerName=doc=>doc.metadata.kind==='task'?taskLabel(doc):[doc.metadata.kind==='milestone'?milestoneCode(doc):null,doc.metadata.name].filter(Boolean).join(' · ');
 
 // Follow registered ownership only; never infer ancestors from directory names.
 export function contextOwners(record,current){
@@ -26,7 +29,7 @@ export function retainContextSubject(record,previousPath,current){
 
 export function contextScopes(record,current){
   return contextOwners(record,current).map((doc,index)=>({
-    objectPath:doc.path,root:parent(doc.path),label:labels[doc.metadata.kind]+' · '+doc.metadata.name,
+    objectPath:doc.path,root:parent(doc.path),label:labels[doc.metadata.kind]+' · '+ownerName(doc),
     current:index===0,
   })).reverse();
 }
@@ -35,7 +38,7 @@ export function contextScopes(record,current){
 export function contextPanels(record,current){
   return contextOwners(record,current).map((doc,index)=>({
     owner:doc,objectPath:doc.path,root:parent(doc.path),kind:labels[doc.metadata.kind]??'记录',
-    name:doc.metadata.name,label:labels[doc.metadata.kind]+' · '+doc.metadata.name,
+    name:ownerName(doc),label:labels[doc.metadata.kind]+' · '+ownerName(doc),
     notePath:parent(doc.path)+'/灵感闪现.md',current:index===0,
   })).reverse();
 }

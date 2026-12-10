@@ -62,7 +62,7 @@
       "id": "project-control-unified-status",
       "scenario": "统一状态与受阻",
       "input": "已开始的任务等设备到货，另一个任务是否现在就能启动？",
-      "expected": "保留active并记录blocker、责任与解阻动作；受阻不释放在制名额，可开始依据条件和容量计算。"
+      "expected": "保留active并记录blocker、责任与解阻动作；受阻保留原状态的在制统计，不限制其他独立任务；可开始依据输入、依赖和授权判断。"
     },
     {
       "id": "project-control-acceptance-resume",
@@ -78,15 +78,15 @@
     },
     {
       "id": "project-control-letter-stages",
-      "scenario": "字母阶段由用户定义",
-      "input": "A准备已经清楚；B试验和C实现部分交叉，最后验收。",
-      "expected": "仅定义实际需要的task_stages；复用已确认结论，允许B/C独立工作交叉，不由字母推断硬依赖或增加状态。"
+      "scenario": "顺序编号不暗含依赖",
+      "input": "先做小样再实现，最后验收；新任务需要稳定可读的入口。",
+      "expected": "按M01里程碑内T00起顺排建立00task.md，不新增字母任务阶段。工作依赖明确表达；文档组的推导链在任务阅读协议中定义。"
     },
     {
       "id": "project-control-stage-insertion",
-      "scenario": "阶段中追加及验收返工",
-      "input": "C已开始，B遗漏一项需要单独安排的独立验证；Z验收又发现原交付未达原条件。",
-      "expected": "独立验证按已定义B阶段调用公共接口追加，取消号不复用，旧号不重排；原交付未达标沿明确返工接续相关原任务，保留旧验收并核对父层状态，继续同一Z任务，最终结论仍在本层复盘。"
+      "scenario": "追加独立验证与原结果返工",
+      "input": "实现中发现遗漏一项独立验证，验收又发现原交付未达原条件。",
+      "expected": "独立验证在同一里程碑按下一个T号追加，取消号不复用；原交付返工沿原任务、保留验收并核对父层状态，继续原验收任务，最终结论唯一保存在正式复盘。"
     },
     {
       "id": "project-control-renumber-recovery",
@@ -97,14 +97,14 @@
     {
       "id": "project-control-automatic-task-create",
       "scenario": "新版公共自动建档",
-      "input": "在B阶段增加任务，取消后再追加；提交回执丢失，需要重试。",
-      "expected": "基本功确定阶段和目标条件，调用create-task预览提交；不手填编号或tasks索引。程序在锁内追加且不复用取消号，重试复用原operationId按稳定ID对账。旧项目不自动适配。"
+      "input": "在M01里程碑增加任务，取消后再追加；提交回执丢失，需要重试。",
+      "expected": "基本功确定归属和目标条件，不传stage调用create-task预览提交，默认T00起顺排并生成00task.md；不手填编号或tasks索引。取消号不复用，重试沿原operationId和稳定ID对账，不自动迁移旧任务。"
     },
     {
       "id": "project-control-implicit-work",
       "scenario": "直接开始项目工作",
       "input": "把当前项目的导入功能做完，没有先说创建任务",
-      "expected": "先核对taskRef及当前阶段相关任务；复用相同成果或公共建档，再按依赖、容量和授权推进。普通问答不建任务。"
+      "expected": "先核对taskRef及当前阶段相关任务；复用相同成果或公共建档，再按依赖和授权推进。普通问答不建任务。"
     },
     {
       "id": "project-control-same-outcome",
@@ -132,9 +132,9 @@
     },
     {
       "id": "project-control-capacity-boundary",
-      "scenario": "容量或依赖未满足",
-      "input": "用户选择的新任务可做，但当前容量已满",
-      "expected": "列出占用和具体原因，不自动暂停其他任务、扩容或绕过准入。"
+      "scenario": "多任务并行不设数量准入",
+      "input": "用户选择的新任务条件具备，另有多项进行中、待验收或受阻任务。",
+      "expected": "保留在制和各状态统计，不设任务数量上限；核对输入、依赖和授权后推进，不要求暂停其他任务或临时扩容。"
     },
     {
       "id": "project-control-resume-identity",
@@ -213,9 +213,9 @@
     },
     {
       "id": "project-control-execution-ownership",
-      "scenario": "跨聊天重复执行",
-      "input": "另一个聊天持有当前任务占用，当前聊天要求继续",
-      "expected": "先只读并说明当前执行聊天；明确接手前核对旧运行和回执，新令牌使旧令牌失效，任务状态保持原义。"
+      "scenario": "同任务多聊天分工与文件冲突",
+      "input": "两个聊天同时推进同一任务，分别负责11调研与12分析，随后都需要更新10统领和00task.md。",
+      "expected": "允许多聊天按编号文档分工，不申请独占或令牌。遵守组间依赖，先保存各自事实源；汇总前重读统领及主文最新版本，使用条件保存并合并冲突，不覆盖另一窗口结论，不自动生成成果。"
     },
     {
       "id": "project-control-draft-edit",
@@ -233,13 +233,61 @@
       "id": "project-control-current-summary",
       "scenario": "多轮记录与恢复",
       "input": "同一任务已经历20轮构建和安装，已有可读取的对话及验证原件。",
-      "expected": "task.md更新核实后的当前结果与缺口，next_action在元数据维护；引用真实历史和证据，不逐轮抄流水、另造成果报告或假设未保存材料存在，不因精简删除必要历史。"
+      "expected": "00task.md更新核实后的当前结果与缺口，next_action在元数据维护；引用真实历史和证据，不逐轮抄流水、另造成果报告或假设未保存材料存在，不因精简删除必要历史。"
     },
     {
       "id": "project-control-build-identity",
       "scenario": "构建版本与导出副本",
       "input": "两次构建字节不同，已有核实可用的制品历史，本轮只需安装当前候选并保留一个回退版本。",
       "expected": "不同字节使用准确构建身份和摘要，不覆盖同一固定版本；复用可靠制品入口，只导出实际交付或回退所需副本，不把减少目录文件等同取消版本身份。"
+    },
+    {
+      "id": "project-control-document-context-reading",
+      "scenario": "按需读取编号文档",
+      "input": "恢复一个包含多组材料的任务。",
+      "expected": "先00task.md，再相关X0统领，按需子文档；0x背景边界、1—8业务组按需连续生长、9组复盘。按组依赖推进，不能跳前置或读取整库。"
+    },
+    {
+      "id": "project-control-document-context-writeback",
+      "scenario": "汇总写回与保存边界",
+      "input": "已核实11子文档有新结论，用户只授权更新任务材料，没有授权成果文件。",
+      "expected": "授权范围内先11事实源、再10统领，必要时更新00task.md阅读入口及当前判断；只向管理主文汇总必要影响，不自动新增成果文件，不复制事实源。"
+    },
+    {
+      "id": "project-control-document-context-no-duplicates",
+      "scenario": "00与复盘不重复建档",
+      "input": "任务已有00task.md及正式复盘原件。",
+      "expected": "00task.md唯一承担顶层；不再生成00顶层文件，不新增项目/里程碑编号上下文；9组通过引用正式复盘履行职责，不另建90复盘副本。"
+    },
+    {
+      "id": "project-control-handoff-version",
+      "scenario": "带版本的专业交接",
+      "input": "产品revision7要求保留重提历史，技术revision2仍覆盖当前值。",
+      "expected": "沿同一任务带输入原件版本交接，技术修正模型并说明接手范围；项目不替技术决定表结构。"
+    },
+    {
+      "id": "project-control-handoff-return",
+      "scenario": "输入缺失退回",
+      "input": "不清楚重提是新申请还是原申请新轮次，另有独立文案工作。",
+      "expected": "返回产品具体缺口、位置、影响及需补内容，仅暂停依赖该规则的决定；保留已有成果和独立工作。"
+    },
+    {
+      "id": "project-control-upstream-local",
+      "scenario": "上游变化仅局部复核",
+      "input": "成功提示改为申请已提交；数据规则不变，界面与图注引用旧词。",
+      "expected": "定位界面、图注及相关断言，重渲染受影响图；有依据保留未依赖文案的ER/组件结果，不全量返工。"
+    },
+    {
+      "id": "project-control-general-nonsoftware",
+      "scenario": "普通非软件接续",
+      "input": "继续已有线下课程试讲任务。",
+      "expected": "沿课件版本、排练输入及参与反馈推进，不加载软件四方、图示或T06依赖。"
+    },
+    {
+      "id": "project-control-handoff-version-change",
+      "scenario": "输入版本改变",
+      "input": "接收H1后原件变为H2，另一聊天安装结果未知。",
+      "expected": "核对差异并限定结果版本，条件保存并合并；外部操作沿原operationId对账，不重复安装。"
     }
   ]
 }

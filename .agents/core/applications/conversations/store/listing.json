@@ -11,5 +11,8 @@
       "path": "cards.png",
       "alt": "工作统计卡片；虚构桌面同时展示两种示例卡片"
     }
-  ]
+  ],
+  "icon": {
+    "path": "icon.png"
+  }
 }
