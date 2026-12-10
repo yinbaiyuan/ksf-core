@@ -127,8 +127,8 @@ export const runtimeOnlyCore = new Set([
 export const runtimeOnlyTest = test => runtimeOnlyNative.has(test.id)||runtimeOnlyCore.has(test.id);
 export const targets = [
   {target:'shared-linux',profile:'shared',platform:'linux',architecture:'x64',os:'ubuntu-24.04',prepared:'Linux',toolchains:true,limit:3},
-  {target:'mac-runtime',profile:'native',platform:'darwin',architecture:'arm64',os:'xcode-27',prepared:'macOS-runtime',toolchains:false,limit:4},
-  {target:'mac',profile:'all',platform:'darwin',architecture:'arm64',os:'xcode-27',prepared:'macOS',toolchains:true,limit:1},
+  {target:'mac-runtime',profile:'native',platform:'darwin',architecture:'arm64',os:'macos-26',prepared:'macOS-runtime',toolchains:false,limit:4},
+  {target:'mac',profile:'all',platform:'darwin',architecture:'arm64',os:'macos-26',prepared:'macOS',toolchains:true,limit:1},
   {target:'win-runtime',profile:'native',platform:'win32',architecture:'x64',os:'windows-2025',prepared:'Windows-runtime',toolchains:false,limit:10},
   {target:'win',profile:'native',platform:'win32',architecture:'x64',os:'windows-2025',prepared:'Windows',toolchains:true,limit:2},
   {target:'linux22',profile:'native',platform:'linux',architecture:'x64',os:'ubuntu-22.04',prepared:null,toolchains:true,limit:2},
