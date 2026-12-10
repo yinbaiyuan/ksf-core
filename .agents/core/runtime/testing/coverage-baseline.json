@@ -2573,7 +2573,17 @@
         "darwin",
         "win32",
         "linux"
-      ]
+      ],
+      "amendment": {
+        "hash": "88285ebdad1719b6b6d40b6ffa2f36a38cc7c35029af8da2b24af3e2fae833b5",
+        "originalAssertions": [
+          "44675f9dbc62a1908b690c0fa97142aafa8dd28162963198061acb8c1ed5c625",
+          "3485281fa3ca59d497aa14f810e5caf96dba6d5aa85655bd61260cd55c48eb0c",
+          "393efacddf5cb5b57ae133219ede1379b96e6b6cf62c62536b03004c47f2da35",
+          "61930cdd0758242f44f79e9b4da160defc0aab30650ecc301c672e919e9d3e8e"
+        ],
+        "reason": "实际CLI并发测试改用同一后端中的双请求屏障，排除180ms时间窗口假设；保留ok、SDK、PID一致和服务运行全部原断言，新增两请求均实际进入的断言。平台声明与真实CLI执行不变。"
+      }
     },
     {
       "path": ".agents/core/runtime/tests/background-service.test.js",
