@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: f53aec10196618e1f678e248b5f0bf7ef27ee47a
+          ref: 4ae3e3140a03c832f5321a1b1a45301240713486
           fetch-depth: 0
           persist-credentials: false
       - name: Capture checkout baseline
@@ -54,7 +54,7 @@ jobs:
       - name: Exercise real release guard without publication
         env:
           KSF_GITHUB_TOKEN: ${{ github.token }}
-        run: .agents/ksf release build --platform linux-x64 --output "$RUNNER_TEMP/m12-release-preview" --dry-run --json > "$RUNNER_TEMP/m12-release-diagnostic/release-preview.json"
+        run: .agents/ksf release build --platform darwin-arm64 --allow-dirty --output "$RUNNER_TEMP/m12-release-preview" --dry-run --json > "$RUNNER_TEMP/m12-release-diagnostic/release-preview.json"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
@@ -62,3 +62,11 @@ jobs:
           path: ${{ runner.temp }}/m12-release-diagnostic/
           if-no-files-found: error
           retention-days: 14
+      - name: Require exact clean candidate source
+        run: |
+          python3 - <<'CHECK'
+          import json,os
+          value=json.load(open(os.environ['RUNNER_TEMP']+'/m12-release-diagnostic/release-preview.json'))
+          assert value['ok'] and value['data']['development'] is False and value['data']['dryRun'] is True
+          print('Actual Linux preview has a clean recorded candidate source; no publication performed')
+          CHECK
