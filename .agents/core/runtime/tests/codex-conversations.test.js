@@ -323,9 +323,13 @@ test('queued Desktop creation persists identity before dispatch, wakes only afte
 });
 
 test('queue availability recognizes the standalone client identity and verifies home/project without creating any thread',async t=>{
-  const root=await fixture(t),executable=join(root,'check-codex'),log=join(root,'check-log');
-  writeNodeExecutable(executable,`#!${process.execPath}\nconst fs=require('fs'),os=require('os'),path=require('path'),rl=require('readline').createInterface({input:process.stdin});rl.on('close',()=>process.exit(0));rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},m.method+'\\n');if(!m.id)return;let result={};if(m.method==='initialize')result={userAgent:'ksf_workbench/0.173.0-alpha.4.1',codexHome:process.env.CODEX_HOME||path.join(os.homedir(),'.codex')};if(m.method==='project/list')result={data:[{id:'native-project',roots:[{path:${JSON.stringify(root)}}]}]};process.stdout.write(JSON.stringify({id:m.id,result})+'\\n')});`);
-  assert.equal((await checkQueuedDesktop({root,executable})).transport,'desktop-queue');
+  const root=await fixture(t),executable=join(root,'check-codex'),log=join(root,'check-log'),codexDirectory=join(root,'codex-home');
+  await mkdir(codexDirectory);
+  const script=`#!${process.execPath}\nconst fs=require('fs'),os=require('os'),path=require('path'),rl=require('readline').createInterface({input:process.stdin});rl.on('close',()=>process.exit(0));rl.on('line',line=>{const m=JSON.parse(line);fs.appendFileSync(${JSON.stringify(log)},m.method+'\\n');if(!m.id)return;let result={};if(m.method==='initialize')result={userAgent:'ksf_workbench/0.173.0-alpha.4.1',codexHome:process.env.CODEX_HOME||path.join(os.homedir(),'.codex')};if(m.method==='project/list')result={data:[{id:'native-project',roots:[{path:${JSON.stringify(root)}}]}]};process.stdout.write(JSON.stringify({id:m.id,result})+'\\n')});`;
+  writeNodeExecutable(executable,script);
+  assert.equal((await checkQueuedDesktop({root,executable,codexDirectory})).transport,'desktop-queue');
+  writeNodeExecutable(executable,script.replace('codexHome:process.env.CODEX_HOME','codexHome:'+JSON.stringify(root)+'||process.env.CODEX_HOME'));
+  await assert.rejects(()=>checkQueuedDesktop({root,executable,codexDirectory}),{code:'CODEX_HOME_MISMATCH'});
   const logText=await readFile(log,'utf8');assert.ok(logText.includes('project/list'));assert.ok(!logText.includes('thread/'));
 });
 

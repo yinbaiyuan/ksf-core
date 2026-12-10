@@ -17,10 +17,10 @@ export async function locateCLI() {
   throw failure('CODEX_CLI_MISSING', '未找到 Codex Desktop 随包 CLI。');
 }
 export class AppServer {
-  constructor(executable, cwd) { this.executable = executable; this.cwd = cwd; this.pending = new Map(); this.next = 0; }
+  constructor(executable, cwd, {codexDirectory = codexHome()} = {}) { this.executable = executable; this.cwd = cwd; this.codexDirectory = codexDirectory; this.pending = new Map(); this.next = 0; }
   async start() {
     if (this.child) return;
-    const env = { ...process.env, CODEX_HOME: codexHome() };
+    const env = { ...process.env, CODEX_HOME: this.codexDirectory };
     // A Web host started from a Codex terminal must not lend its parent chat's
     // native identity to another App Server process.
     delete env.CODEX_THREAD_ID; delete env.CODEX_TURN_ID;
@@ -86,8 +86,8 @@ async function checkedPermissions(server, root, execution) {
   if (!found) throw failure('CODEX_PERMISSIONS_UNAVAILABLE', '当前 Codex 不允许使用已选择的 KSF 聊天状态权限。');
   return permissions;
 }
-export async function checkQueuedDesktop({root, executable}) {
-  const server = new AppServer(executable??await locateCLI(), root);
+export async function checkQueuedDesktop({root, executable, codexDirectory = codexHome()}) {
+  const server = new AppServer(executable??await locateCLI(), root, {codexDirectory});
   try {
     await server.start();
     // The bundled CLI and Desktop ship together. Require the generation with
@@ -95,7 +95,7 @@ export async function checkQueuedDesktop({root, executable}) {
     // replacement socket or borrowing the parent chat's tool connection.
     const version=/^(?:Codex Desktop|ksf_workbench)\/(\d+)\.(\d+)\.(\d+)/.exec(server.info?.userAgent??'');
     if (!version || !(Number(version[1])>0 || Number(version[2])>=149)) throw failure('CODEX_INCOMPATIBLE','当前 Codex 不支持桌面队列交接，请更新客户端。');
-    if (realpathSync(server.info.codexHome)!==realpathSync(codexHome())) throw failure('CODEX_HOME_MISMATCH','Codex 返回的用户目录与当前配置不一致。');
+    if (realpathSync(server.info.codexHome)!==realpathSync(codexDirectory)) throw failure('CODEX_HOME_MISMATCH','Codex 返回的用户目录与当前配置不一致。');
     await desktopProjectForRoot(server,root); await checkedPermissions(server,root);
     return {transport:'desktop-queue',intent:'create'};
   } finally { await server.close(); }

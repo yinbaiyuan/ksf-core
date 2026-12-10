@@ -1,6 +1,6 @@
 // Explicit, offline identity migration. Historical chats/evidence are never rewritten.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,readdirSync,lstatSync,unlinkSync,renameSync,realpathSync} from 'node:fs';
-import {join,dirname,relative,resolve} from 'node:path';
+import {join,dirname,relative,resolve,posix} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {sha256} from '../shared/hash.js';
 import {withExclusiveLock} from '../shared/files.js';
@@ -12,7 +12,7 @@ export function rewriteAssistantText(text){return text.replace(/\.agents\/core\/
 const read=p=>existsSync(p)?readFileSync(p):null;
 const hash=p=>{const b=read(p);return b===null?null:sha256(b);};
 function safe(root,path){const target=resolve(root,path),rel=relative(root,target);if(rel==='..'||rel.startsWith('../')||rel.startsWith('..\\')||resolve(target)===root)fail('Migration path escapes root.','MIGRATION_PATH_INVALID');let at=root;for(const part of rel.split(/[\\/]/)){at=join(at,part);try{if(lstatSync(at).isSymbolicLink())fail('Migration refuses symlinks: '+path,'MIGRATION_PATH_INVALID');}catch(e){if(e.code!=='ENOENT')throw e;}}return target;}
-function files(root,folder){const base=safe(root,folder);if(!existsSync(base))return [];return readdirSync(base,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(e=>{if(['node_modules','.git','.venv','__pycache__','.cache'].includes(e.name))return [];const p=join(folder,e.name);if(e.isSymbolicLink())fail('Migration refuses symlink: '+p,'MIGRATION_PATH_INVALID');return e.isDirectory()?files(root,p):e.isFile()?[p]:[];});}
+function files(root,folder){const base=safe(root,folder);if(!existsSync(base))return [];return readdirSync(base,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(e=>{if(['node_modules','.git','.venv','__pycache__','.cache'].includes(e.name))return [];const p=posix.join(folder,e.name);if(e.isSymbolicLink())fail('Migration refuses symlink: '+p,'MIGRATION_PATH_INVALID');return e.isDirectory()?files(root,p):e.isFile()?[p]:[];});}
 const canonical=v=>JSON.stringify(Array.isArray(v)?v.map(x=>JSON.parse(canonical(x))):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(canonical(v[k]))])):v);
 function mergeValues(records){const values={};for(const r of records)for(const [key,value]of Object.entries(r.values??{})){if(Object.hasOwn(values,key)&&canonical(values[key])!==canonical(value))fail('Conflicting variable or setting: '+key);values[key]=value;}return values;}
 export function mergeAssistantRecords(records,turnIds){
