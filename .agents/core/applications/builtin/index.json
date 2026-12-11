@@ -1470,6 +1470,89 @@
         "sha256": "181c4f8890dd10b96a78ce5ed64c310b047eb1a0e9968bd5e73cd0979cfdbc1f",
         "size": 6666984
       }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.ksf.projects",
+        "name": "KSF项目",
+        "version": "0.12.5",
+        "description": "查看和编辑项目、里程碑与任务的属性及Markdown正文，保留项目目录、上下文文件与原保存机制。",
+        "author": "KSF",
+        "icon": "package",
+        "sdkVersion": 1,
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "permissions": [
+          "filesystem",
+          "shell",
+          "codex-conversations"
+        ],
+        "window": {
+          "entry": "frontend/index.js",
+          "styles": [
+            "frontend/assets/projects-Djs0BaeR.css"
+          ],
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1180,
+            "height": 760
+          },
+          "minSize": {
+            "width": 540,
+            "height": 420
+          }
+        },
+        "minCoreVersion": "0.6.0",
+        "dataStores": [
+          {
+            "name": "conversations.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          },
+          {
+            "name": "preferences.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          },
+          {
+            "name": "project-briefs.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          }
+        ],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0"
+      },
+      "listing": {
+        "subtitle": "查看项目属性与Markdown正文。",
+        "description": "项目列表独立成页，以卡片呈现项目名称、状态与说明，保留固定项目并按最近访问排列其他项目。进入项目后保留对象导航、上下文文件与正文三栏。项目、里程碑和任务的原有元数据按属性展示并允许手动修改，正文原样显示和编辑，沿用现有保存机制。",
+        "releaseNotes": "0.12.0：全应用采用公共KSF组件；独立项目卡片目录保留固定项目与最近访问排序。对象详情简化为属性与原样Markdown正文，分别编辑，保留三栏结构和原保存机制。本轮候选先供用户审查。",
+        "icon": {
+          "url": "store/icon.png",
+          "sha256": "b0fe6fef954b6794c9e2d66cc833353bcd456ba3605aee74bf2bbf6f4fb6d9e0",
+          "size": 1198361
+        },
+        "screenshots": [
+          {
+            "url": "store/catalog-cards-012.png",
+            "sha256": "019a64e8b964b795dea7389675319f9baf163d2d9cc67c4314f3d90d79c5e166",
+            "size": 69625,
+            "alt": "虚构项目的独立卡片目录：已固定项目与最近访问排序，默认KSF组件主题"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.projects-0.12.5.ksfapp",
+        "sha256": "fd4ed6ff54df6f4122d525b39a38ebea822088eadb9ba1d661aef816a10f79d8",
+        "size": 6660880
+      }
     }
   ]
 }

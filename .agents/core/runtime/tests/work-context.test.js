@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { writeFileSync, readFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync, existsSync, unlinkSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { routingFixture } from './helpers/routing-fixture.js';
 import { enableChat, readChat, readChatContext } from '../src/services/chat.js';
@@ -89,6 +89,20 @@ test('entry without a native identity stays usable and reports why no delivery w
 test('turn-local support never changes primary binding and clear retires current work',t=>{
  const f=fixture(t);f.bind();f.accept(f.get());const p=f.get({extras:[{ref:'competency.test.b@0.1.0',source:'system'}]});assert.equal(readCurrentWork(f.o).current.executor.ref,'competency.test.a@0.1.0');f.accept(p);
  assert(f.get().retired.some(x=>x.purposes.includes('turn-support')));f.bind(null);assert.equal(readCurrentWork(f.o).current,null);assert(f.get().retired.some(x=>x.purposes.includes('executor')));
+});
+test('transcript-free native helpers neither request context recovery nor change an existing binding or cache',t=>{
+ const f=fixture(t);f.bind();f.accept(f.get());
+ const snapshot=()=>readdirSync(f.root,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>[join(e.parentPath,e.name),readFileSync(join(e.parentPath,e.name),'base64')]).sort((a,b)=>a[0].localeCompare(b[0]));
+ const before=snapshot();
+ for(const event of ['SessionStart','UserPromptSubmit'])for(const path of [undefined,null]){
+  const input={session_id:f.identity.sessionId,hook_event_name:event,...(path===undefined?{}:{transcript_path:path})};
+  assert.deepEqual(workContextHook({root:f.root,input}),{});
+  assert.deepEqual(snapshot(),before);
+ }
+ assert.equal(f.get().pending.length,0);
+ const broken=workContextHook({root:f.root,input:{session_id:f.identity.sessionId,hook_event_name:'UserPromptSubmit',transcript_path:join(f.root,'missing-native.jsonl')}});
+ assert.match(broken.hookSpecificOutput.additionalContext,/"error":"ENOENT"/);
+ assert.match(broken.hookSpecificOutput.additionalContext,/"reloadRequired":true/);
 });
 test('native Hook is small and body-free; SessionStart restores without fake turns; installation preserves other hooks',t=>{
  const f=fixture(t);f.bind();f.accept(f.get());const path=join(f.root,'native.jsonl');writeFileSync(path,JSON.stringify({type:'session_meta',payload:{id:f.identity.sessionId,cwd:f.root,timestamp:'2026-01-02T00:00:00Z'}})+'\n');

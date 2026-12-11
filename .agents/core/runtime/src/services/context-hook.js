@@ -26,6 +26,9 @@ export function installContextHooks({ root }) {
 }
 export function workContextHook({ root, input }) {
   if (!input || !['UserPromptSubmit', 'SessionStart'].includes(input.hook_event_name) || typeof input.session_id !== 'string') invalid('Unsupported context Hook payload.');
+  // Codex ephemeral helpers have no transcript. They cannot own persistent
+  // work context, so do not inject a recovery request or reset chat state.
+  if (input.transcript_path == null) return {};
   const event = input.hook_event_name, identity = { host: 'codex', sessionId: input.session_id };
   let payload;
   try {
