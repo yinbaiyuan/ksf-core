@@ -10,6 +10,7 @@ import { runTaskCommand } from '../src/commands/tasks.js';
 import { listRoutes } from '../src/services/routes.js';
 import { parseTranscript } from '../src/task-capture/codex.js';
 import { spawn } from 'node:child_process';
+import { enableChat } from '../src/services/chat.js';
 
 function fixture(t) {
   const f = routingFixture(t), home = join(f.root, 'host'), path = join(home, 'sessions/rollout-test.jsonl');
@@ -229,6 +230,19 @@ test('route archive exceeds both v1 limits and preserves explicit selection reas
   const projection = taskRouteProjections(f.root).records[0];
   assert.equal(projection.history.length, 50); assert.equal(projection.historyDropped, 4050);
   assert.equal(f.read('new').routes[0].reason, '明确的安排说明');
+});
+test('transcript-free native helpers do not register turns, advertise capture or write archives', async t => {
+  const f=fixture(t);enableChat({root:f.root,at:'2026-01-01T00:00:00Z'});
+  const snapshot=()=>readdirSync(f.root,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>[join(e.parentPath,e.name),readFileSync(join(e.parentPath,e.name),'base64')]).sort((a,b)=>a[0].localeCompare(b[0]));
+  const before=snapshot();
+  for(const event of ['UserPromptSubmit','PreCompact','Stop','Interrupt'])for(const path of [undefined,null]){
+    const input={session_id:f.env.CODEX_THREAD_ID,turn_id:'ephemeral-turn',hook_event_name:event,...(path===undefined?{}:{transcript_path:path})};
+    assert.deepEqual(await taskHook({root:f.root,env:f.env,input}),{});
+    assert.deepEqual(snapshot(),before);
+  }
+  const broken=await taskHook({root:f.root,env:f.env,input:{session_id:f.env.CODEX_THREAD_ID,turn_id:'broken-turn',hook_event_name:'UserPromptSubmit',transcript_path:join(f.root,'missing-native.jsonl')}});
+  assert.match(broken.hookSpecificOutput.additionalContext,/CHAT_SOURCE_IDENTITY/);
+  assert.match(broken.hookSpecificOutput.additionalContext,/Capture errors: ENOENT/);
 });
 test('Hooks merge without replacing handlers, remain nonblocking and bind native IDs', async t => {
   const f = fixture(t); mkdirSync(join(f.root, '.codex'));

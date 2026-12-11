@@ -474,6 +474,9 @@ export async function taskHook({ root, input, env = process.env }) {
   catch (error) { chatContext = `KSF chat tracking unavailable: ${error.code ?? 'CHAT_FAILED'}. Do not guess the current turn number.`; }
   if (!captureEnabled && !chatEnabled && !chatContext && !captureError) return {};
   if (!input || !isToken(input.turn_id) || !['UserPromptSubmit', 'PreCompact', 'Stop', 'Interrupt'].includes(input.hook_event_name) || typeof input.session_id !== 'string') fail('INVALID_ARGUMENTS', 'Unsupported Codex hook payload.');
+  // Native ephemeral helpers deliberately have no transcript to track or
+  // capture. Do not advertise a task or a failed-capture recovery for them.
+  if (input.transcript_path == null) return {};
   let chatSourceValid = false, chatMeta = null;
   if (input.transcript_path) {
     try {
