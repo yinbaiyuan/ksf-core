@@ -1,0 +1,144 @@
+/* Month picker, forecast timeline and the weekly time editor share a date vocabulary.
+   Preserve calendar track positions: drag and selection depend on the original grid. */
+.tm-app .of-directory .of-forecast-directory {padding:10px 10px 16px}
+.tm-app .of-forecast-directory .of-forecast-range {
+  background:var(--tm-face);box-shadow:var(--tm-key-shadow);color:var(--tm-text);border-radius:8px;
+}
+.tm-app .of-forecast-directory .of-forecast-range.selected {
+  background:var(--tm-soft);box-shadow:var(--tm-down);color:var(--tm-accent)
+}
+.tm-app .of-month-heading {padding:15px 0 10px;font-size:13px;color:var(--tm-text)}
+.tm-app .of-month-heading button.ksf-button,.tm-app .review-heading-actions button {
+  display:grid;place-items:center;width:var(--tm-s);height:var(--tm-s);padding:0;border-radius:50%;
+}
+.tm-app .review-heading-actions button {color:var(--tm-muted);background:var(--tm-face);box-shadow:var(--tm-key-shadow)}
+.tm-app .of-month-heading button:disabled,.tm-app .review-heading-actions button:disabled {
+  opacity:.45;box-shadow:none;background:transparent;
+}
+.tm-app .of-month-weekdays {font-size:11px;margin-bottom:7px}
+.tm-app .of-month-grid {
+  position:relative;gap:0;border-radius:8px;padding:4px;background:var(--tm-sheet);
+  box-shadow:0 0 0 1px var(--tm-line),0 1px var(--tm-bg),0 2px 4px var(--tm-line);margin-bottom:14px;
+}
+.tm-app .of-month-grid button {
+  background:none;border-radius:6px;min-width:0;height:40px;gap:1px;justify-content:center;align-items:center;
+  box-shadow:none;transition:background-color .16s,color .16s;
+}
+.tm-app .of-month-grid button small {font-size:11px;color:inherit}
+.tm-app .of-month-grid button.is-today {color:var(--tm-accent);box-shadow:inset 0 0 0 1px var(--tm-accent)}
+.tm-app .of-month-grid button:enabled:hover {background:var(--tm-soft)}
+.tm-app .of-month-grid button.selected,
+.tm-app .of-month-grid button.selected:enabled:hover {background:var(--tm-blue);color:#fff;box-shadow:var(--tm-key-shadow)}
+.tm-app .of-month-grid button.selected:focus-visible {outline-offset:1px}
+.tm-app .of-month-grid button.selected .review-calendar-marker {color:#fff}
+/* Keep the date baseline stable for empty, busy-only and task-heavy days.
+   Review calendars keep their own marker layout. */
+.tm-app .of-month-weekdays--aligned {padding-inline:4px}
+.tm-app .of-month-grid--aligned {grid-auto-rows:44px}
+.tm-app .of-month-grid--aligned button {
+  height:44px;display:grid;grid-template-rows:18px 16px;gap:2px;
+  align-content:center;justify-content:stretch;justify-items:center;padding:4px 0;
+  font-variant-numeric:tabular-nums;
+}
+.tm-app .of-month-grid--aligned .of-month-date {
+  display:block;font-size:12px;line-height:18px;font-weight:500;
+}
+.tm-app .of-month-grid--aligned .of-month-meta {
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  height:16px;min-width:0;line-height:16px;white-space:nowrap;
+}
+.tm-app .of-month-grid--aligned .forecast-calendar-count {font-size:12px;line-height:16px;font-weight:650}
+.tm-app .of-month-grid--aligned .forecast-calendar-busy {
+  display:inline-flex;align-items:center;gap:2px;font-size:10px;line-height:16px;color:inherit;
+}
+.tm-app .of-month-grid--aligned .forecast-calendar-busy svg {flex:none}
+.tm-app .of-month-grid--aligned button.is-today .of-month-date {font-weight:700}
+.tm-app .attention-scope-note {margin:14px 2px;color:var(--tm-muted);font-size:12px;line-height:1.65}
+.tm-app .of-forecast-strip {
+  gap:3px;padding:3px;background:var(--tm-trough);box-shadow:var(--tm-down);
+  border-radius:11px;border:0;margin-bottom:16px;scrollbar-width:thin;
+}
+.tm-app .of-forecast-strip button {border-radius:8px;transition:background-color 160ms}
+.tm-app .of-forecast-strip button:hover {background:var(--tm-line)}
+.tm-app .of-forecast-strip button.selected {color:var(--tm-accent);background:var(--tm-face);box-shadow:var(--tm-key-shadow)}
+.tm-app .of-forecast-strip button:focus-visible {outline-offset:-2px}
+.tm-app .forecast-calendar {background:var(--tm-bg);border-color:var(--tm-line);box-shadow:0 1px 3px var(--tm-line)}
+.tm-app .forecast-axis-hours {color:var(--tm-muted);background:var(--tm-panel);border-radius:5px}
+.tm-app .of-forecast .forecast-timeline-heading {gap:10px;flex-wrap:wrap}
+.tm-app .of-forecast .forecast-day-heading {margin:0 0 12px}
+.tm-app .of-forecast .of-text-command {border-radius:6px;color:var(--tm-accent);min-height:var(--tm-s);padding:0 7px}
+.tm-app .of-forecast .of-text-command:hover {background:var(--tm-soft)}
+.tm-app .workspace-content>.settings-layout {padding:19px 4px;gap:26px}
+.tm-app .settings-layout .settings-nav {padding:0;flex-shrink:0}
+.tm-app .settings-nav li button {color:var(--tm-muted);border-radius:8px;min-height:var(--tm-l);font-weight:480}
+.tm-app .settings-nav li[data-selected=true] button {background:var(--tm-face);box-shadow:var(--tm-key-shadow);color:var(--tm-accent);font-weight:600}
+.tm-app .settings-content h1 {font-size:22px;line-height:30px;font-weight:650}
+.tm-app .settings-content .help {color:var(--tm-muted);line-height:1.65}
+.tm-app .journal-modes {display:flex;max-width:100%;margin-bottom:16px}
+.tm-app .journal-modes .ksf-segmented {max-width:100%}
+.tm-app .time-grid {border-radius:9px;box-shadow:0 2px 4px var(--tm-line)}
+.tm-app .time-grid-heading button {font-size:12px}
+.tm-app .time-grid-period .time-grid-period-surface {
+  border-radius:4px;box-shadow:inset 0 1px var(--tm-lip),inset 3px 0 color-mix(in srgb,var(--period-color) 68%,transparent);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--period-color) 10%,var(--tm-bg)),color-mix(in srgb,var(--period-color) 19%,var(--tm-bg)));
+}
+.tm-app .time-grid-period .time-grid-period-caption {padding-left:5px}
+.tm-app .daily-review .review-overview {padding-block:14px;gap:12px;flex-wrap:wrap;border-color:var(--tm-line)}
+.tm-app .daily-review .review-heading-actions {gap:8px}
+.tm-app .daily-review .review-task-table thead th {background:var(--tm-panel);font-weight:560;font-size:12px}
+.tm-app .daily-review .review-task-table thead th:first-child {border-radius:7px 0 0 7px}
+.tm-app .daily-review .review-task-table thead th:last-child {border-radius:0 7px 7px 0}
+.tm-app .daily-review .review-task-table :is(td,th) {border-color:var(--tm-line)}
+.tm-app .review-table-scroll {scrollbar-width:thin}
+.tm-app .review-writing textarea.ksf-textarea {
+  line-height:24px;font-size:14px;background:var(--tm-sheet);
+  background-image:repeating-linear-gradient(transparent 0 23px,var(--tm-paper-rule) 23px 24px);
+  background-position:0 6px;box-shadow:var(--tm-down)
+}
+.tm-app .review-footer {box-shadow:0 -5px 12px -9px var(--tm-wall);border-color:var(--tm-line)}
+.tm-app.omni-app .workspace-content.is-review {padding-bottom:0;scroll-padding-bottom:94px}
+.tm-app .daily-review .review-footer .ksf-button {height:var(--tm-m);min-height:var(--tm-m)}
+.tm-app .review-list-tools {flex-wrap:wrap}
+.tm-app .ref-workspace .ref-list-index-row {padding:13px 10px;min-height:66px;border-color:var(--tm-line);border-radius:8px}
+.tm-app .ref-workspace .ref-list-index-row>svg:first-child {color:var(--tm-accent)}
+.tm-app .ref-workspace .ref-list-index-row:hover {background:var(--tm-panel)}
+.tm-app .workspace-content .outline-group {color:var(--tm-muted);border-color:var(--tm-line)}
+.tm-app .workspace-content .of-group-title {font-weight:600}
+.tm-app .workspace-content .of-tag-group {color:var(--tm-text)}
+.tm-app .workspace-content .attention-empty {
+  color:var(--tm-muted);background:transparent;min-height:170px;padding:20px;line-height:1.6;
+}
+.tm-app .attention-empty>svg {color:var(--tm-accent)}
+.tm-app .toast {color:var(--tm-text);background:var(--tm-face);border:1px solid var(--tm-line);box-shadow:var(--tm-key-shadow),0 7px 24px var(--tm-wall)}
+@container task-paper (max-width:480px) {
+  .tm-app .workspace-content>.settings-layout {padding-inline:0;gap:16px}
+  .tm-app .journal-modes .ksf-segmented label {padding-inline:6px;font-size:12px}
+  .tm-app .daily-review .review-heading-actions {margin-left:auto}
+  .tm-app .review-writing {min-width:0}
+  .tm-app .review-footer {gap:6px}
+  .tm-app .of-forecast-strip button {min-width:54px}
+}
+
+.tm-app .of-forecast-strip button.selected {
+  color:white;background:var(--tm-blue);box-shadow:var(--tm-key-shadow);
+}
+.tm-app .of-forecast-strip button.selected i:not(.overdue) {background:#ffffffad}
+.tm-app .of-forecast-strip button strong {font-size:15px;font-weight:610}
+.tm-app .of-forecast-strip button:active:not(.selected) {box-shadow:var(--tm-down)}
+.tm-app .forecast-calendar .forecast-axis-hours {background:linear-gradient(var(--tm-bg),var(--tm-panel))}
+.tm-app .forecast-calendar-canvas {margin-top:0}
+.tm-app .forecast-calendar-canvas .forecast-track-tick {border:0;background:linear-gradient(var(--tm-border) 6px,var(--tm-line) 6px)}
+.tm-app .forecast-calendar-canvas .forecast-now {
+ position:absolute;inset-block:0;width:1px;background:#f17a31;pointer-events:none
+}
+.tm-app .forecast-now::before {
+ content:"";position:absolute;top:0;left:-4px;width:9px;height:10px;
+ background:linear-gradient(#ff9e49,#ef591a);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)
+}
+.tm-app .forecast-calendar-empty span {padding-inline:10px;background:var(--tm-bg);line-height:21px}
+.tm-app .forecast-calendar-event {box-shadow:inset 0 1px var(--tm-lip),inset 3px 0 var(--tm-accent);padding-inline-start:10px}
+.tm-app .forecast-calendar-event.compact-event {padding-inline:0}
+@media(prefers-reduced-motion:no-preference) {
+ .tm-app .of-forecast-strip button.selected strong {animation:journal-count 240ms var(--tm-ease)}
+ .tm-app .of-month-grid button.selected small {animation:journal-count 160ms var(--tm-ease)}
+}

@@ -85,6 +85,12 @@
         ".agents/core/applications/terminal/tests"
       ],
       "coverageNotes": "No app-owned business tests; declared shared host/model coverage does not certify complete app behavior."
+    },
+    "app:com.yinbaiyuan.time-management": {
+      "directory": ".agents/core/applications/time-management",
+      "testRoots": [
+        ".agents/core/applications/time-management/tests"
+      ]
     }
   },
   "risks": [
@@ -3597,6 +3603,61 @@
       ]
     },
     {
+      "id": "core:file-placement",
+      "path": ".agents/core/runtime/tests/file-placement.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1.5,
+        "linux": 1
+      },
+      "timingBasis": "Estimated from the context CLI integration suite with isolated temporary directories.",
+      "verification": {
+        "lane": "shared",
+        "kind": "integration",
+        "reason": "Business/protocol and policy combinations execute once; native persistence, transport, launcher and transaction boundaries have independent coverage.",
+        "nativeContracts": [
+          "core:metadata",
+          "core:application-data"
+        ]
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/commands/context.js",
+        ".agents/core/runtime/src/services/file-placement.js",
+        ".agents/core/runtime/src/routing/storage.js",
+        ".agents/core/abilities/assistants/ksf-entry/assistant.md"
+      ]
+    },
+    {
       "id": "core:context-cli",
       "path": ".agents/core/runtime/tests/context-cli.test.js",
       "owner": "core",
@@ -6755,6 +6816,204 @@
         ".agents/core/runtime/src/services/process-metrics.js",
         ".agents/core/runtime/src/services/runtime-monitor.js",
         ".agents/core/runtime/src/services/workbench-terminal.js"
+      ]
+    },
+    {
+      "id": "core:history",
+      "path": ".agents/core/runtime/tests/history.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools/core-history.py"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 10,
+        "win32": 10
+      },
+      "timingBasis": "Initial conservative scheduling estimate for storage tests.",
+      "verification": {
+        "lane": "native",
+        "kind": "contract",
+        "reason": "Verify macOS archive recovery, rotation and shared block custody."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/tools/core-history.py",
+        ".agents/core/runtime/src/distribution/history.js",
+        ".agents/core/runtime/src/distribution/system.js",
+        ".agents/core/runtime/src/distribution/retention.js",
+        ".agents/core/runtime/src/services/storage-browser.js",
+        ".agents/core/runtime/src/services/storage-maintenance.js"
+      ]
+    },
+    {
+      "id": "core:local-retention",
+      "path": ".agents/core/runtime/tests/local-retention.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 10,
+        "win32": 10
+      },
+      "timingBasis": "Initial conservative scheduling estimate for storage tests.",
+      "verification": {
+        "lane": "native",
+        "kind": "contract",
+        "reason": "Exercise local package retention, restore, locks and stale selections."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/applications/local-retention.js",
+        ".agents/core/runtime/src/applications/protocol.js",
+        ".agents/core/runtime/src/services/storage-browser.js",
+        ".agents/core/runtime/src/services/storage-maintenance.js"
+      ]
+    },
+    {
+      "id": "core:runtime-copies",
+      "path": ".agents/core/runtime/tests/runtime-copies.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 10,
+        "win32": 10
+      },
+      "timingBasis": "Initial conservative scheduling estimate for storage tests.",
+      "verification": {
+        "lane": "native",
+        "kind": "contract",
+        "reason": "Verify matching rehearsal copies, file identities and filesystem boundaries."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/services/runtime-copies.js",
+        ".agents/core/runtime/src/services/workspace-index.js",
+        ".agents/core/runtime/src/services/workspace-storage.js",
+        ".agents/core/runtime/src/services/storage-maintenance.js"
+      ]
+    },
+    {
+      "id": "core:workspace-storage",
+      "path": ".agents/core/runtime/tests/workspace-storage.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 10,
+        "win32": 10
+      },
+      "timingBasis": "Initial conservative scheduling estimate for storage tests.",
+      "verification": {
+        "lane": "native",
+        "kind": "contract",
+        "reason": "Check native links and file identities before selecting workspace items."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/services/workspace-index.js",
+        ".agents/core/runtime/src/services/workspace-storage.js",
+        ".agents/core/runtime/src/services/storage-maintenance.js"
       ]
     },
     {
@@ -16801,6 +17060,3092 @@
       "selectionInputs": [
         ".agents/core/applications/projects",
         ".agents/core/applications/projects/tests/project-switcher.test.mjs"
+      ]
+    },
+    {
+      "id": "web:icon-hover",
+      "path": ".agents/core/runtime/web/tests/icon-hover.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for icon-hover with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/icon-hover.ts"
+      ]
+    },
+    {
+      "id": "web:icon-motion",
+      "path": ".agents/core/runtime/web/tests/icon-motion.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for icon-motion with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/icon-motion.ts",
+        ".agents/core/runtime/web/src/desktop/summit-objects.ts"
+      ]
+    },
+    {
+      "id": "web:settings-categories",
+      "path": ".agents/core/runtime/web/tests/settings-categories.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for settings-categories with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/settings-categories.ts"
+      ]
+    },
+    {
+      "id": "web:summit-desktop",
+      "path": ".agents/core/runtime/web/tests/summit-desktop.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for summit-desktop with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/shared/preferences-validation.js",
+        ".agents/core/runtime/web/src/desktop-model.ts",
+        ".agents/core/runtime/web/src/desktop/summit-model.ts"
+      ]
+    },
+    {
+      "id": "web:summit-objects",
+      "path": ".agents/core/runtime/web/tests/summit-objects.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for summit-objects with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/applications/icon-layers/keys.js",
+        ".agents/core/runtime/web/src/desktop/background-apps-model.ts",
+        ".agents/core/runtime/web/src/desktop/summit-objects.ts",
+        ".agents/core/runtime/web/src/desktop/summit-time.ts",
+        ".agents/core/runtime/web/src/material-settings.ts"
+      ]
+    },
+    {
+      "id": "web:summit-surfaces",
+      "path": ".agents/core/runtime/web/tests/summit-surfaces.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "react"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for summit-surfaces with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/summit-material.ts",
+        ".agents/core/runtime/web/src/desktop/summit-motion.ts"
+      ]
+    },
+    {
+      "id": "web:time-roam",
+      "path": ".agents/core/runtime/web/tests/time-roam.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for time-roam with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/time-roam-model.ts"
+      ]
+    },
+    {
+      "id": "web:window-placement",
+      "path": ".agents/core/runtime/web/tests/window-placement.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for window-placement with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop-model.ts",
+        ".agents/core/runtime/web/src/desktop/window-placement.ts"
+      ]
+    },
+    {
+      "id": "web:workspace-layout",
+      "path": ".agents/core/runtime/web/tests/workspace-layout.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for workspace-layout with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop-model.ts",
+        ".agents/core/runtime/web/src/desktop/summit-model.ts",
+        ".agents/core/runtime/web/src/desktop/workspace-model.ts"
+      ]
+    },
+    {
+      "id": "sdk:day-switch",
+      "path": ".agents/core/applications/sdk/tests/day-switch.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for day-switch with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/controls/day-switch-art.ts"
+      ]
+    },
+    {
+      "id": "sdk:entry-styles",
+      "path": ".agents/core/applications/sdk/tests/entry-styles.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for entry-styles with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/server/entry-styles.mjs"
+      ]
+    },
+    {
+      "id": "sdk:icon-motion",
+      "path": ".agents/core/applications/sdk/tests/icon-motion.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [
+        "rolldown",
+        "es-module-lexer",
+        "postcss"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for icon-motion with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/server/pack.mjs",
+        ".agents/core/applications/sdk/server/protocol.js",
+        ".agents/core/applications/sdk/src/shared/icon-motion.js"
+      ]
+    },
+    {
+      "id": "sdk:porcelain",
+      "path": ".agents/core/applications/sdk/tests/porcelain.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for porcelain with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/component-catalog.js",
+        ".agents/core/applications/sdk/src/refraction/records.js",
+        ".agents/core/applications/sdk/components",
+        ".agents/core/applications/sdk/src"
+      ]
+    },
+    {
+      "id": "sdk:react-close-bridge",
+      "path": ".agents/core/applications/sdk/tests/react-close-bridge.test.ts",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for react-close-bridge with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/apps/app-services.ts"
+      ]
+    },
+    {
+      "id": "sdk:refraction",
+      "path": ".agents/core/applications/sdk/tests/refraction.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for refraction with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/component-catalog.js",
+        ".agents/core/applications/sdk/src/refraction/motion.js",
+        ".agents/core/applications/sdk/src/refraction/records.js",
+        ".agents/core/applications/sdk/components",
+        ".agents/core/applications/sdk/src"
+      ]
+    },
+    {
+      "id": "sdk:showcase-contract",
+      "path": ".agents/core/applications/sdk/tests/showcase-contract.test.mjs",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for showcase-contract with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/component-catalog.js",
+        ".agents/core/applications/sdk/components",
+        ".agents/core/applications/sdk/src"
+      ]
+    },
+    {
+      "id": "sdk:window-key-motion",
+      "path": ".agents/core/applications/sdk/tests/window-key-motion.test.ts",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk"
+      ],
+      "requirements": [],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for window-key-motion with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/desktop/window-key-motion.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.projects:native-file-manager",
+      "path": ".agents/core/applications/projects/tests/native-file-manager.test.mjs",
+      "owner": "app:com.ksf.projects",
+      "covers": [
+        "app:com.ksf.projects"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/projects",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/projects/backend.mjs",
+        ".agents/core/applications/projects/native-file-manager.mjs"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:appointments",
+      "path": ".agents/core/applications/time-management/tests/appointments.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:attention-dates",
+      "path": ".agents/core/applications/time-management/tests/attention-dates.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for attention-dates with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:attention",
+      "path": ".agents/core/applications/time-management/tests/attention.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for attention with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:automatic-sync",
+      "path": ".agents/core/applications/time-management/tests/automatic-sync.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-holiday-layer",
+      "path": ".agents/core/applications/time-management/tests/calendar-holiday-layer.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for calendar-holiday-layer with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-model",
+      "path": ".agents/core/applications/time-management/tests/calendar-model.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for calendar-model with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-periods",
+      "path": ".agents/core/applications/time-management/tests/calendar-periods.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-recommendations",
+      "path": ".agents/core/applications/time-management/tests/calendar-recommendations.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-reference",
+      "path": ".agents/core/applications/time-management/tests/calendar-reference.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:calendar-unknown",
+      "path": ".agents/core/applications/time-management/tests/calendar-unknown.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:container-options",
+      "path": ".agents/core/applications/time-management/tests/container-options.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for container-options with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:core-objects",
+      "path": ".agents/core/applications/time-management/tests/core-objects.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:core",
+      "path": ".agents/core/applications/time-management/tests/core.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:daily-review",
+      "path": ".agents/core/applications/time-management/tests/daily-review.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:daily",
+      "path": ".agents/core/applications/time-management/tests/daily.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:date-entry",
+      "path": ".agents/core/applications/time-management/tests/date-entry.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:date_modes",
+      "path": ".agents/core/applications/time-management/tests/date_modes.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:desktop-card",
+      "path": ".agents/core/applications/time-management/tests/desktop-card.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:draft-history",
+      "path": ".agents/core/applications/time-management/tests/draft-history.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for draft-history with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:edit-queue",
+      "path": ".agents/core/applications/time-management/tests/edit-queue.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for edit-queue with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:forecast-calendar",
+      "path": ".agents/core/applications/time-management/tests/forecast-calendar.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for forecast-calendar with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:forecast-day",
+      "path": ".agents/core/applications/time-management/tests/forecast-day.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:future-guide",
+      "path": ".agents/core/applications/time-management/tests/future-guide.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for future-guide with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:history",
+      "path": ".agents/core/applications/time-management/tests/history.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:holiday-settings",
+      "path": ".agents/core/applications/time-management/tests/holiday-settings.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for holiday-settings with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:holidays",
+      "path": ".agents/core/applications/time-management/tests/holidays.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:identity",
+      "path": ".agents/core/applications/time-management/tests/identity.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:inbox-branches",
+      "path": ".agents/core/applications/time-management/tests/inbox-branches.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for inbox-branches with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:inbox-history",
+      "path": ".agents/core/applications/time-management/tests/inbox-history.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:inbox-perspective",
+      "path": ".agents/core/applications/time-management/tests/inbox-perspective.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:inbox-view",
+      "path": ".agents/core/applications/time-management/tests/inbox-view.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for inbox-view with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:inbox",
+      "path": ".agents/core/applications/time-management/tests/inbox.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:independent-appointments",
+      "path": ".agents/core/applications/time-management/tests/independent-appointments.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:journal",
+      "path": ".agents/core/applications/time-management/tests/journal.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for journal with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:local-repetition",
+      "path": ".agents/core/applications/time-management/tests/local-repetition.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:matching-preferences",
+      "path": ".agents/core/applications/time-management/tests/matching-preferences.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for matching-preferences with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:native-perspective-contract",
+      "path": ".agents/core/applications/time-management/tests/native-perspective-contract.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:native-repetition",
+      "path": ".agents/core/applications/time-management/tests/native-repetition.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:object-deletion",
+      "path": ".agents/core/applications/time-management/tests/object-deletion.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:object-directory",
+      "path": ".agents/core/applications/time-management/tests/object-directory.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:outline-navigation",
+      "path": ".agents/core/applications/time-management/tests/outline-navigation.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for outline-navigation with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:platform",
+      "path": ".agents/core/applications/time-management/tests/platform.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:queued-date-mode",
+      "path": ".agents/core/applications/time-management/tests/queued-date-mode.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for queued-date-mode with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:reference-lists",
+      "path": ".agents/core/applications/time-management/tests/reference-lists.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:reference-structure",
+      "path": ".agents/core/applications/time-management/tests/reference-structure.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for reference-structure with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:repetition-model",
+      "path": ".agents/core/applications/time-management/tests/repetition-model.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for repetition-model with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:review-inbox",
+      "path": ".agents/core/applications/time-management/tests/review-inbox.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:reviews",
+      "path": ".agents/core/applications/time-management/tests/reviews.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:sidebar-menu",
+      "path": ".agents/core/applications/time-management/tests/sidebar-menu.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for sidebar-menu with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:simple-task-time",
+      "path": ".agents/core/applications/time-management/tests/simple-task-time.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:sqlite",
+      "path": ".agents/core/applications/time-management/tests/sqlite.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:sync",
+      "path": ".agents/core/applications/time-management/tests/sync.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:tag-view",
+      "path": ".agents/core/applications/time-management/tests/tag-view.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:task-appointments",
+      "path": ".agents/core/applications/time-management/tests/task-appointments.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:task-create",
+      "path": ".agents/core/applications/time-management/tests/task-create.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:task-menu",
+      "path": ".agents/core/applications/time-management/tests/task-menu.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for task-menu with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:task-processing",
+      "path": ".agents/core/applications/time-management/tests/task-processing.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:time-calendar-editor",
+      "path": ".agents/core/applications/time-management/tests/time-calendar-editor.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for time-calendar-editor with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:time-calendar-layout",
+      "path": ".agents/core/applications/time-management/tests/time-calendar-layout.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for time-calendar-layout with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:unified-arrangement",
+      "path": ".agents/core/applications/time-management/tests/unified-arrangement.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "full",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 3,
+        "win32": 3
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Exercises native filesystem, SQLite or process behavior in isolated application fixtures."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
+      ]
+    },
+    {
+      "id": "app:com.yinbaiyuan.time-management:workspace-store",
+      "path": ".agents/core/applications/time-management/tests/workspace-store.test.mjs",
+      "owner": "app:com.yinbaiyuan.time-management",
+      "covers": [
+        "app:com.yinbaiyuan.time-management"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/time-management",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/package-lock.json"
+      ],
+      "requirements": [
+        "yaml"
+      ],
+      "timeoutMs": 60000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Conservative scheduling estimate for new tests, pending hosted measurements.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Pure model or static source contract for workspace-store with no host-specific side effects."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/time-management/domain",
+        ".agents/core/applications/time-management/ui",
+        ".agents/core/applications/time-management/backend.mjs",
+        ".agents/core/applications/time-management/tools"
       ]
     }
   ],

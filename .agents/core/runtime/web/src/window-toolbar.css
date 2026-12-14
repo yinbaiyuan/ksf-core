@@ -1,1 +1,3 @@
 @import "../../../applications/sdk/src/window-toolbar.css";
+@import "../../../applications/sdk/src/desktop/window-controls.css";
+@import "./desktop/window-material.css";

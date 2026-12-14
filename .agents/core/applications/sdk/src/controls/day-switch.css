@@ -1,0 +1,172 @@
+.ksf-day-switch {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 166px;
+  --day-scale: 0.74107143;
+  max-width: 100%;
+  aspect-ratio: 224/106;
+  padding: 0;
+  border: 0;
+  border-radius: 6.25% / 13.21%;
+  appearance: none;
+  background: transparent;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.ksf-day-switch[data-size='small'] {
+  width: 110px;
+  --day-scale: 0.49107143;
+}
+.ksf-day-switch[data-size='large'] {
+  width: 224px;
+  --day-scale: 1;
+}
+.ksf-day-switch:active {
+  cursor: grabbing;
+}
+.ksf-day-switch:focus-visible {
+  outline: 2px solid var(--ksf-color-focus-ring);
+  outline-offset: 4px;
+}
+.ksf-day-switch:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ksf-day-frame,
+.ksf-day-frame span,
+.ksf-day-frame canvas,
+.ksf-day-rim::after,
+.ksf-day-rim::before {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.ksf-day-frame {
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  transform: scale(var(--day-scale));
+  --shine: #fff;
+  --occlusion: color-mix(in srgb, #24365424 var(--day), #02050a6e);
+  --umbra: color-mix(in srgb, #182d4b42 var(--day), #030715ab);
+  isolation: isolate;
+  width: 224px;
+  height: 106px;
+  border-radius: 14px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--ksf-recess-base) var(--day), #080b10),
+    color-mix(in srgb, var(--ksf-glaze-mid) var(--day), #0d1117) 64%,
+    color-mix(in srgb, #e7ebf2 var(--day), #171d26)
+  );
+  box-shadow:
+    inset 0 1.5px 2px var(--occlusion),
+    inset 0 4px 6px -2px var(--umbra),
+    inset 0 0 0 1.2px var(--occlusion),
+    0 1.4px 1px color-mix(in srgb, #fffffffc var(--day), #eeeef128);
+}
+.ksf-day-frame[data-sky='dark'] {
+  --shine: #a1b1ce47;
+}
+.ksf-day-trail {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ksf-day-aura {
+  width: 114px;
+  height: 96px;
+  left: -4px;
+  top: 5px;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--fire) 20%, transparent),
+    transparent
+  );
+  opacity: var(--ambient);
+  z-index: -1;
+}
+.ksf-day-tile {
+  top: 6px;
+  left: 6px;
+  width: 94px;
+  height: 94px;
+  border-radius: 9px;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #fff var(--day), #393e4a),
+    color-mix(in srgb, #fafbfd var(--day), #252932) 56%,
+    color-mix(in srgb, #e9edf2 var(--day), #161820)
+  );
+  --contact: 0;
+  --bias: 0;
+  --lift: calc(1 - var(--contact));
+  --side-height: calc(0.35px + 1.05px * var(--lift));
+  --edge-offset: calc(0.28px - var(--bias) * 0.86px);
+  box-shadow:
+    inset 0.8px 1px 1.2px #ffffffb0,
+    inset 0 0 0 1px #ffffff31,
+    inset 0 -1.9px 2.7px #2735500e,
+    0 var(--side-height) 0.5px color-mix(in srgb, #a6b0c1 var(--day), #080e1b),
+    var(--edge-offset) 1.2px 2.5px var(--occlusion),
+    var(--edge-offset) calc(1px + var(--lift) * 2px) 4px -1px var(--umbra),
+    var(--edge-offset) calc(2px + var(--lift) * 7px) calc(3px + var(--lift) * 10px) -4px var(--umbra);
+}
+.ksf-day-light {
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--hot);
+  background: radial-gradient(
+    ellipse 88% 70% at var(--lightX) var(--lightY),
+    color-mix(in srgb, var(--fire) 39%, white) -5%,
+    color-mix(in srgb, var(--fire) 16%, transparent) 42%,
+    transparent 100%
+  );
+}
+.ksf-day-rim {
+  inset: -0.7px;
+  border-radius: 9.7px;
+  opacity: var(--hot);
+  filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--fire) 55%, transparent))
+    drop-shadow(0 0 3px color-mix(in srgb, var(--fire) 17%, transparent));
+  z-index: 2;
+}
+.ksf-day-rim:before,
+.ksf-day-rim:after {
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    var(--fire) 6deg,
+    var(--core) 17deg,
+    white 50deg,
+    var(--core) 98deg,
+    var(--fire) 107deg,
+    transparent 115deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.ksf-day-rim:after {
+  inset: 3.15px;
+  padding: 0.9px;
+  opacity: 0.78;
+  border-radius: 6.55px;
+}
+.ksf-day-tile canvas {
+  width: 66px;
+  height: 66px;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  filter: drop-shadow(0 0 2px var(--scatter));
+}

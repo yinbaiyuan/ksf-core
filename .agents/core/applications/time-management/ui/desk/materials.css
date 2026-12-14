@@ -1,0 +1,65 @@
+/* KSF V2.0. The SDK mounts the content, window navigation and dialogs in separate roots. */
+.tm-app, .of-toolbar, .ksf-dialog-panel:where(:has(>.ksf-dialog-body .tm-app)) {
+  --tm-s:var(--ksf-size-sm,24px);
+  --tm-m:var(--ksf-size-md,32px);
+  --tm-l:var(--ksf-size-lg,40px);
+  --tm-bg:#fff;
+  --tm-text:#142646;
+  --tm-muted:#506480;
+  --tm-panel:#f3f6fc;
+  --tm-sheet:#fff;
+  --tm-paper-rule:#24396412;
+  --tm-sidebar:#e9eff9;
+  --tm-accent:#164eba;
+  --tm-soft:#e6efff;
+  --tm-success:#156951;
+  --tm-flag:#af3813;
+  --tm-wall:#1b315125;
+  --tm-lip:#ffffffed;
+  --tm-edge:#8491a8;
+  --tm-line:#24365b1d;
+  --tm-border:#23386333;
+  --tm-book:linear-gradient(153deg,#316bca 0%,#1b4da0 41%,#173c7d 74%,#112e62);
+  --tm-thread:var(--desk-weave);
+  --tm-grain:var(--desk-grain);
+  --tm-face:linear-gradient(176deg,#fff 4%,#fafcff 52%,#e5ecf7);
+  --tm-trough:linear-gradient(176deg,#d7dee9,#edf1f7);
+  --tm-blue:linear-gradient(176deg,#548afa 0%,#3267da 20%,#2053cc 68%,#153fa3);
+  --tm-key-shadow:inset 0 1px 1px var(--tm-lip),inset 0 -1.5px 1.6px #0a214312,0 0 0 .65px var(--tm-wall),0 1.4px 1.3px var(--tm-wall),0 3px 4px -2px var(--tm-wall);
+  --tm-down:inset 0 1.6px 2.4px var(--tm-wall),inset 0 0 0 .7px var(--tm-wall),0 1px var(--tm-lip);
+  --tm-inset:var(--tm-down),inset 0 0 0 .8px var(--tm-edge);
+  --tm-book-shadow:inset 0 1px #ffffff57,inset -1px 0 #071b4538,inset -5px 0 9px #00184438;
+  --tm-ease:cubic-bezier(.2,.74,.24,1);
+  font-variant-numeric:tabular-nums;
+  color:var(--tm-text);
+}
+[data-ksf-theme="dark"] :is(.tm-app,.of-toolbar,.ksf-dialog-panel:has(.tm-app)), :is(.tm-app,.of-toolbar,.ksf-dialog-panel:has(.tm-app))[data-ksf-theme="dark"] {
+  --tm-bg:#111622;
+  --tm-text:#f6f8ff;
+  --tm-muted:#b3bfd5;
+  --tm-panel:#171c28;
+  --tm-sheet:#202b3d;
+  --tm-paper-rule:#dbe6ff18;
+  --tm-sidebar:#182235;
+  --tm-accent:#8bbcff;
+  --tm-soft:#1e3459;
+  --tm-success:#67dcb8;
+  --tm-flag:#ff9e70;
+  --tm-wall:#03091488;
+  --tm-lip:#bcd7ef37;
+  --tm-edge:#8291a9;
+  --tm-line:#c2d3ff20;
+  --tm-border:#bacdf13d;
+  --tm-book:linear-gradient(153deg,#244d96,#173567 48%,#0e2046);
+  --tm-face:linear-gradient(176deg,#46556c,#334156 51%,#293547);
+  --tm-trough:linear-gradient(176deg,#101724,#233048);
+}
+.tm-app.omni-app {font-size:14px; line-height:1.5; --of-content-inset:6px}
+/* Native fallback. SDK fields and buttons own their focus geometry. */
+:where(.tm-app,.of-toolbar) :where(button,input,textarea,select):focus-visible {outline:2px solid var(--tm-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce) {
+  :is(.tm-app,.of-toolbar) *, :is(.tm-app,.of-toolbar) *::before, :is(.tm-app,.of-toolbar) *::after {
+    animation-duration:0s !important;animation-delay:0s !important;transition-duration:0s !important;
+    scroll-behavior:auto !important;
+  }
+}

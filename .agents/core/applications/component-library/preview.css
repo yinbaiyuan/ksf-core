@@ -42,9 +42,9 @@
   .theme-preview-pair {grid-template-columns:minmax(0,1fr)}
 }
 .component-library .detail-preview-canvas {padding:36px 28px;min-height:170px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--ksf-color-border);border-radius:6px;background:var(--ksf-color-background)}
-.component-library .detail-preview-canvas output:not(:where(.detail-preview-canvas [class^="ksf-"] *, .detail-preview-canvas [class*=" ksf-"] *)) {font-size:13px;color:var(--ksf-color-muted-foreground);border-top:1px solid var(--ksf-color-border);padding-top:16px}
-.component-library .detail-preview-canvas label:not(:where(.detail-preview-canvas [class^="ksf-"] *, .detail-preview-canvas [class*=" ksf-"] *)) {font-size:13px;max-width:100%}
-.component-library .detail-preview-canvas input:not([class]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(:where(.detail-preview-canvas [class^="ksf-"] *, .detail-preview-canvas [class*=" ksf-"] *)) {font:inherit;box-sizing:border-box;max-width:100%;min-height:32px;padding:5px 10px;border:1px solid var(--ksf-color-border-strong);border-radius:4px;background:var(--ksf-color-surface);color:var(--ksf-color-foreground)}
+.component-library .detail-preview-canvas output:not(:where(.detail-preview-canvas [class^="ksf-"] output, .detail-preview-canvas [class*=" ksf-"] output)) {font-size:13px;color:var(--ksf-color-muted-foreground);border-top:1px solid var(--ksf-color-border);padding-top:16px}
+.component-library .detail-preview-canvas label:not(:where(.detail-preview-canvas [class^="ksf-"] label, .detail-preview-canvas [class*=" ksf-"] label)) {font-size:13px;max-width:100%}
+.component-library .detail-preview-canvas input:not([class]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(:where(.detail-preview-canvas [class^="ksf-"] input, .detail-preview-canvas [class*=" ksf-"] input)) {font:inherit;box-sizing:border-box;max-width:100%;min-height:32px;padding:5px 10px;border:1px solid var(--ksf-color-border-strong);border-radius:4px;background:var(--ksf-color-surface);color:var(--ksf-color-foreground)}
 .component-library button.theme-demo-button {padding:9px 16px;background:var(--ksf-color-primary);color:var(--ksf-color-on-primary);border:1px solid var(--ksf-color-primary);align-self:flex-start;font-weight:550}
 @container ksf-components (max-width:660px) {
   .component-library .detail-preview-canvas {padding:26px 20px}

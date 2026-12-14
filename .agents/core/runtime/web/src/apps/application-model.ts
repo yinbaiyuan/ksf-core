@@ -2,7 +2,7 @@ export interface ApplicationEntry {entry:string;styles?:string[]}
 export interface ApplicationCard extends ApplicationEntry {id:string;name:string;description:string;icon?:string;defaultSize:{w:number;h:number};minSize:{w:number;h:number}}
 export interface ApplicationManifest {
   
-  schemaVersion:1;minCoreVersion:string;dataStores:{name:string;scope:'user'|'runtime';schemaVersion:number;migrateFrom:number[]}[];id:string;name:string;version:string;description:string;author?:string;icon?:string;sdkVersion:1;sdkApiVersion?:string;builtWithSdkVersion?:string;
+  schemaVersion:1;minCoreVersion:string;dataStores:{name:string;scope:'user'|'runtime';schemaVersion:number;migrateFrom:number[]}[];id:string;name:string;version:string;description:string;author?:string;icon?:string;iconMotion?:import('../../../../applications/sdk/src/shared/icon-motion.js').IconMotion|false;sdkVersion:1;sdkApiVersion?:string;builtWithSdkVersion?:string;
   window?:(ApplicationEntry&{multiInstance?:boolean;defaultSize?:{width:number;height:number};minSize?:{width:number;height:number}});cards?:ApplicationCard[];
   backend?:{runtime:string;entry:string;lifecycle:'on-demand'|'resident'};permissions:string[];target?:string;nodeAbi?:string;
   cli?:{contractVersion:1;entry:string;documentation:string;commands:{id:string;description?:string;inputSchema?:string;outputSchema?:string}[]};

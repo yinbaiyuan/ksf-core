@@ -1,6 +1,7 @@
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {guideSection} from '../../src/component-guide.js';
 import {searchComponentRecords} from '../../src/component-catalog.js';
 import {loadRegistry, publicEntry, runtimeNames, bytes, json, digest} from './registry.mjs';
 import {resolveTarget} from './target.mjs';
@@ -12,9 +13,23 @@ const issue = (status, reason, message) => ({status, reason, ...(message ? {mess
 const errorResult = (operation, code, message, extra = {}) => ({...extra, protocol, ok: false, operation, error: {code, message}, canGenerateSdkUsage: false});
 
 async function executeQuery({operation, selector = '', appDir, sdkRoot: explicitSDK, includePlanned = false, includeProposal = false, limit = 20, library, kind} = {}) {
-  if (!['search', 'read', 'example'].includes(operation) || typeof selector !== 'string' || !Number.isInteger(limit) || limit < 1 || limit > 200 || typeof includePlanned !== 'boolean' || typeof includeProposal !== 'boolean' || library !== undefined && typeof library !== 'string' || kind !== undefined && !['component','composition'].includes(kind) || appDir !== undefined && typeof appDir !== 'string' || explicitSDK !== undefined && typeof explicitSDK !== 'string') return errorResult(operation, 'COMPONENT_QUERY_INVALID', '查询操作、选择器或参数不正确。');
+  if (!['search', 'read', 'example', 'guide'].includes(operation) || typeof selector !== 'string' || !Number.isInteger(limit) || limit < 1 || limit > 200 || typeof includePlanned !== 'boolean' || typeof includeProposal !== 'boolean' || library !== undefined && typeof library !== 'string' || kind !== undefined && !['component','composition'].includes(kind) || appDir !== undefined && typeof appDir !== 'string' || explicitSDK !== undefined && typeof explicitSDK !== 'string') return errorResult(operation, 'COMPONENT_QUERY_INVALID', '查询操作、选择器或参数不正确。');
   let reference;
   try {reference = await loadRegistry(sdkRoot);} catch (error) {return errorResult(operation, error.code ?? 'COMPONENT_REFERENCE_INVALID', error.message);}
+  if (operation==='guide') {
+    if(appDir || explicitSDK || includePlanned || includeProposal || library || kind)
+      return errorResult(operation,'COMPONENT_QUERY_INVALID','guide 只读取本 SDK 的设计资料，目标应用支持请用 read 核对。');
+    const pages=[];
+    for(const file of selector === 'full' ? ['DESIGN.md','components/guide.md'] : ['DESIGN.md']){
+      const source=await bytes(reference.root,file);
+      if(digest(source)!==reference.integrity.files[file])return errorResult(operation,'SDK_CHANGED_DURING_QUERY','规范在读取中改变，请重试。');
+      pages.push(source.toString());
+    }
+    const source = selector === 'full' ? pages.join('\n') : guideSection(pages[0], reference.groups, reference.contracts, selector);
+    if (!source) return errorResult(operation,'COMPONENT_GUIDE_NOT_FOUND','未找到该章节、分类或组件编号。运行 components guide --json 查看目录。');
+    return {protocol,ok:true,operation,catalogSource:reference.identity,canGenerateSdkUsage:false,
+      guide:{format:'markdown',source}};
+  }
   const resolution = await resolveTarget({appDir, sdkRoot: explicitSDK});
   const base = {protocol, ok: true, operation, catalogSource: reference.identity, target: resolution.target};
   // The reference was just fully verified. Reuse it only for this query when
@@ -123,7 +138,7 @@ export async function queryComponents(request = {}) {
   catch (error) {return errorResult(request?.operation, error.code ?? 'COMPONENT_QUERY_FAILED', error.message);}
 }
 
-export const componentQueryHelp = {operations: ['search <关键词>', 'read <组件编号或名称>', 'example <示例编号>'], options: ['--app-dir <应用源码目录>', '--sdk-root <显式SDK目录>', '--include-planned', '--include-proposal', '--limit <1..200>', '--library <Ant Design|Kokonut UI>', '--kind <component|composition>', '--json'], note: '离线只读；不安装依赖，不执行应用代码，不推测未交付入口。支持结论不代替宿主或业务验收。'};
+export const componentQueryHelp = {operations: ['guide', 'search <关键词>', 'read <组件编号或名称>', 'example <示例编号>'], options: ['--app-dir <应用源码目录>', '--sdk-root <显式SDK目录>', '--include-planned', '--include-proposal', '--limit <1..200>', '--library <Ant Design|Kokonut UI>', '--kind <component|composition>', '--json'], note: 'guide 默认返回目录，可指定 rule:12、group:actions、ACT-01 或 full（完整导出）。离线只读。不安装依赖，不执行应用代码，不推测未交付入口。支持结论不代替宿主或业务验收。'};
 
 export async function runComponentsCLI(args) {
   if (!args.length || args.includes('--help')) return {protocol, ok: true, help: componentQueryHelp};
@@ -144,6 +159,6 @@ export async function runComponentsCLI(args) {
       } else return errorResult(operation, 'COMPONENT_QUERY_INVALID', '未知参数：' + value);
     } else values.push(value);
   }
-  if (values.length > 1 || !values.length && operation !== 'search' || options.sdkRoot && !options.appDir) return errorResult(operation, 'COMPONENT_QUERY_INVALID', '需要一个选择器；--sdk-root 须同时指定目标应用。');
+  if (values.length > 1 || !values.length && operation !== 'search' && operation !== 'guide' || options.sdkRoot && !options.appDir) return errorResult(operation, 'COMPONENT_QUERY_INVALID', '需要一个选择器；--sdk-root 须同时指定目标应用。');
   return queryComponents({operation, selector: values[0] ?? '', ...options});
 }

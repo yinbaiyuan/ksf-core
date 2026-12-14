@@ -467,7 +467,7 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 2%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-flip .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-flip .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -713,7 +713,7 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 98%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-flip[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-flip[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));

@@ -64,7 +64,7 @@ const nameOf = (animation: Animation) => (animation as CSSAnimation).animationNa
 
 
 export interface BentoEntry {frame:HTMLElement;visual:HTMLElement;box:MotionBox;visible:boolean}
-const controls='button,a,input,textarea,select,summary,[role=button],[contenteditable=true],[data-no-card-drag]';
+const controls='button,a,input,textarea,select,summary,[role=button],[role=menuitem],[role=slider],[role=switch],[role=checkbox],[role=radio],[role=tab],[contenteditable=true],[data-no-card-drag],.work-stats-switch';
 const TILT=6, MAGNET=6, STAGGER=80;
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
 export function createMagicBentoEngine(root:HTMLElement,getEntries:()=>BentoEntry[],enabled:()=>boolean){
@@ -264,13 +264,17 @@ export function createMagicBentoEngine(root:HTMLElement,getEntries:()=>BentoEntr
         light.ready = true;
       }
       const follow = 1 - Math.exp(-dt / 0.05);
-      light.x += (pointer.x - light.x) * follow;
-      light.y += (pointer.y - light.y) * follow;
+      // A pointer over a window is outside the grid. Fade the last spot
+      // in place instead of writing coordinates through every card on drag.
+      if (near) {
+        light.x += (pointer.x - light.x) * follow;
+        light.y += (pointer.y - light.y) * follow;
+      }
       const fade = 1 - Math.exp(-dt / (near > light.near ? 0.12 : 0.4));
       light.near += (near - light.near) * fade;
       if (Math.abs(near - light.near) < 0.002) light.near = near;
       else busy = true;
-      if (Math.abs(pointer.x - light.x) + Math.abs(pointer.y - light.y) > 0.3) busy = true;
+      if (near && Math.abs(pointer.x - light.x) + Math.abs(pointer.y - light.y) > 0.3) busy = true;
 
       let waveRadius = 0;
       let waveAlpha = 0;
@@ -397,7 +401,9 @@ export function createMagicBentoEngine(root:HTMLElement,getEntries:()=>BentoEntr
     };
 
     const cardIndex = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) return -1;
+      // Route both down and click (including keyboard clicks) to one surface.
+      // A nested SVG or text span belongs to its nearest interactive ancestor.
+      if (!(target instanceof Element) || target.closest(controls)) return -1;
       const card = target.closest('.magic-bento__card');
       return card instanceof HTMLElement ? cardRefs.current.indexOf(card) : -1;
     };

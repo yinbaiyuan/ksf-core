@@ -369,7 +369,7 @@ export default function AIModelSelector({
   return (
     <>
       <div className={cn("@container/model w-full max-w-sm", className)} ref={node=>{rootRef.current=node;if(typeof controlRef==='function')return controlRef(node);if(controlRef)controlRef.current=node;}}>
-        <div className="relative flex h-11 items-center rounded-full bg-black/5 px-1.5 dark:bg-white/5">
+        <div data-ksf-depth="well" className="relative flex h-11 items-center rounded-full bg-black/5 px-1.5 dark:bg-white/5">
           <button
             disabled={disabled||models.every(model=>model.disabled)}
             aria-haspopup="dialog"

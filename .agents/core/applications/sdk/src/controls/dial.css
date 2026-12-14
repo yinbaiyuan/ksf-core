@@ -1,0 +1,109 @@
+.ksf-dial {
+  width: fit-content;
+  align-items: center;
+  gap: clamp(8px, 1.9vw, 24px);
+  font-family: var(--ksf-font-ui);
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] [role='slider'] {
+  background: radial-gradient(
+    ellipse 88% 95% at 21% 12%,
+    light-dark(#fff, #494f5a),
+    light-dark(var(--ksf-glaze-mid), #303745) 62%,
+    light-dark(var(--ksf-glaze-rim), #282e3b)
+  );
+  box-shadow:
+    inset 1px 1.5px 1.6px var(--ksf-edge),
+    inset 0 -2px 3px var(--ksf-contact),
+    0 0 0 1px var(--ksf-contact),
+    0 1.5px 0.6px var(--ksf-contact),
+    0 5px 7px -3px var(--ksf-umbra);
+  border: none;
+  transition:
+    box-shadow 0.19s,
+    scale 0.24s var(--ksf-ease-spring);
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] [role='slider']:focus-visible {
+  outline: 2px solid var(--ksf-color-focus-ring);
+  outline-offset: 3px;
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] [role='slider']:active {
+  box-shadow: var(--ksf-shadow-key);
+  scale: 0.974;
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] [role='slider'] > div:first-child > span {
+  height: 21%;
+  top: 8%;
+  width: 4px;
+  background: var(--ksf-face-blue);
+  border-radius: 1.2px;
+  box-shadow:
+    inset 0 1px 1px #11276458,
+    0 1px 1px var(--ksf-edge);
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] svg line {
+  stroke: light-dark(#b0b9cc, #576884);
+}
+.ksf-dial .ksf-kokonut--detent-dial [data-dial] svg line[data-lit] {
+  stroke: light-dark(#1659fd, #7dbfff);
+}
+.ksf-dial [data-dial='compact'] > span,
+.ksf-dial [data-dial='compact'] [data-dial-value] {
+  clip-path: inset(50%);
+}
+.ksf-dial [data-dial='compact'] [role='slider']:before {
+  content: '';
+  position: absolute;
+  inset: 40%;
+  background: radial-gradient(circle, light-dark(#8c9dc0, #76839b) 0.8px, transparent 1.15px) center/4px 4px;
+  mask-image: radial-gradient(ellipse, black, transparent);
+}
+.ksf-dial-meter {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 121px;
+  min-width: 0;
+  width: 121px;
+  max-width: 124px;
+  color: var(--ksf-color-foreground);
+  font-size: 17px;
+}
+.ksf-dial-meter > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ksf-dial-meter .ksf-reading {
+  font:
+    500 34px/1.06 'Helvetica Neue',
+    var(--ksf-font-ui);
+}
+.ksf-dial-meter .ksf-graduations i {
+  flex: 1;
+  height: 9px;
+  max-width: 4px;
+  border-radius: 0.6px;
+}
+.ksf-dial-meter .ksf-graduations {
+  gap: 2px;
+}
+.ksf-dial-meter .ksf-graduations i:nth-child(5n + 1) {
+  height: 12px;
+}
+.ksf-dial-meter .ksf-graduations i[data-cursor] {
+  position: relative;
+}
+.ksf-dial-meter .ksf-graduations i[data-cursor]::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  translate: -50% 0;
+  width: 7px;
+  height: 1.6px;
+  background: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-dial .ksf-kokonut--detent-dial [data-dial] [role='slider'] {
+    transition: none;
+  }
+}

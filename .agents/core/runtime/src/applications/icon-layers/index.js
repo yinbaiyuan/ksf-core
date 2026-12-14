@@ -142,6 +142,27 @@ export function createIconLayers(root, {readImage, workerOptions} = {}) {
     }
     return result;
   }
+  // Cache only derived PNGs. Look up the installed digest first, then
+  // validate the original once per digest, sharing pending work across tabs.
+  const thumbnails=new Map();
+  async function thumbnail(release,local){
+    const image=release.listing?.icon??local?.listing?.icon;
+    const digest=image?.sha256;
+    if(closed||!hex(digest))return null;
+    if(thumbnails.has(digest))return thumbnails.get(digest);
+    if(thumbnails.size>=64)thumbnails.delete(thumbnails.keys().next().value);
+    const work=processor.process(async()=>{
+      const bytes=await readImage(release,local,image);
+      if(bytes.length!==image.size||sha(bytes)!==digest)return {result:{status:'fallback'}};
+      return {bytes,thumbnail:true};
+    }).then(result=>{
+      if(result.status==='ready')return Buffer.from(result.png);
+      if(thumbnails.get(digest)===work)thumbnails.delete(digest);
+      return null;
+    });
+    thumbnails.set(digest,work);
+    return work;
+  }
   async function asset(key, digest) {
     if (!hex(key) || !hex(digest)) throw problem('APP_ASSET_NOT_FOUND', '图标资源不存在。', 404);
     try {
@@ -152,5 +173,5 @@ export function createIconLayers(root, {readImage, workerOptions} = {}) {
       return {bytes, type: 'image/png'};
     } catch { throw problem('APP_ASSET_NOT_FOUND', '图标资源不存在，请等待重新准备。', 404); }
   }
-  return {prepare, snapshot, asset, async close() { closed = true; await processor.close(); await Promise.allSettled([...pending.values()]); }};
+  return {prepare, snapshot, asset, thumbnail, async close() { closed = true; await processor.close(); await Promise.allSettled([...pending.values()]); }};
 }

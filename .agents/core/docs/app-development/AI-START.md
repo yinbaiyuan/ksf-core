@@ -2,6 +2,10 @@
 
 应用流程由 [KSF 应用管理](../../abilities/partners/app-manager/partner.md)组织，按当前任务读取 [开发规范](../../abilities/competencies/app-development/competency.md)、[验收](../../abilities/competencies/app-acceptance/competency.md)、[安装更新](../../abilities/competencies/app-installation/competency.md)或[发布](../../abilities/competencies/app-publishing/competency.md)。本页负责技术定位，不另定一套工作流程，也不作为业务程序的运行依赖。
 
+## 界面开发按需读取
+
+开发基本功会附带组件库短入口。独立工程可在应用根目录运行 `node node_modules/@ksf/sdk/scripts/ksf-app.mjs components guide --json`，读取 `guide.source`。依据任务选读章节、组件和单例，接入前用 `read`、`example` 配合 `--app-dir` 核对实际支持。详见 [SDK 组件查询](../../applications/sdk/COMPONENTS.md)。纯后台任务跳过。
+
 ## 先核对实际支持
 
 读取工程 Manifest、SDK 引用和锁文件、目标宿主信息及当前工具帮助。字段、版本与兼容结果以 SDK 类型、校验器和实际宿主返回为准，不从旧例子猜测。公共接口使用 [技术手册](README.md) 定位；接口不一致时保留具体差异，不绕到 Core 私有实现。

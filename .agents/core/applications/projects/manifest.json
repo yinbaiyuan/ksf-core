@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.ksf.projects",
   "name": "KSF项目",
-  "version": "0.12.5",
+  "version": "0.12.6",
   "description": "查看和编辑项目、里程碑与任务的属性及Markdown正文，保留项目目录、上下文文件与原保存机制。",
   "author": "KSF",
   "icon": "package",
@@ -54,5 +54,16 @@
     }
   ],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 600,
+    "body": {"pivot":[38,114],"frames":[{"rotate":0},{"rotate":-2},{"rotate":1},{"rotate":0}]},
+    "paths": [
+      {"d":"M 37 49 L 109 37 L 106 20 Q 105 15 99 16 L 41 25 Q 33 26 35 34 Z","fill":"#f7fcff","frames":[{"opacity":0,"y":13},{"opacity":1,"y":-3},{"opacity":1,"y":1},{"opacity":1}]},
+      {"d":"M 44 34 L 66 30","stroke":"#009e9c","width":5,"frames":[{"opacity":0,"y":13},{"opacity":1,"y":-3},{"opacity":1,"y":1},{"opacity":1}]},
+      {"d":"M 45 40 L 90 32","stroke":"#8eaccb","width":2.4,"frames":[{"opacity":0,"y":13},{"opacity":1,"y":-3},{"opacity":1,"y":1},{"opacity":1}]},
+      {"d":"M 26 117 Q 37 64 47 61 L 130 42","stroke":"#ffdcfd","width":3,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.67},{"draw":0.7,"opacity":0.67},{"draw":1,"opacity":0}],"trail":0.29}
+    ]
+  }
 }

@@ -1,3 +1,4 @@
+import {SourceLines} from './source-lines';
 import {useEffect,useId,useRef,useState} from 'react';
 import {Button} from '@ksf/sdk/button';
 import {ScrollArea} from '@ksf/sdk/scroll-area';
@@ -11,12 +12,15 @@ import {Heading,Text,InlineCode} from '@ksf/sdk/typography';
 import {readComponentRecord,catalogIdentity,componentReferences} from '@ksf/sdk/component-catalog';
 import type {ApiRow,ComponentContract} from './component-contracts';
 export function CodeView({source,label='完整示例'}:{source:string;label?:string}){
+ const [wrap,setWrap]=useState(true);
  const [feedback,setFeedback]=useState(''),root=useRef<HTMLDivElement>(null),sequence=useRef(0);
  useEffect(()=>{setFeedback('');sequence.current++;return()=>{sequence.current++;};},[source]);
  const copy=async()=>{const id=++sequence.current;try{const clipboard=root.current?.ownerDocument.defaultView?.navigator.clipboard;if(!clipboard)throw Error('Clipboard unavailable');await clipboard.writeText(source);if(sequence.current===id)setFeedback('已复制');}catch{if(sequence.current===id)setFeedback('复制不可用，请选择下方文本复制');}};
- return <div ref={root} className="detail-code"><div className="library-code-heading"><Text size="small">{label}</Text><Button variant="text" size="small" onClick={()=>void copy()}>复制{label==='完整示例'?'示例':label}</Button></div>
+ return <div ref={root} className="detail-code"><div className="library-code-heading"><Text size="small">{label}</Text>
+   <Button variant="text" size="small" aria-pressed={wrap} onClick={()=>setWrap(w=>!w)}>自动换行</Button>
+   <Button variant="text" size="small" onClick={()=>void copy()}>复制{label==='完整示例'?'示例':label}</Button></div>
   {feedback==='已复制'&&<Text size="caption" tone="success" role="status">已复制</Text>}{feedback&&feedback!=='已复制'&&<InlineAlert tone="warning" heading="复制不可用">请直接选择下方完整文本复制。</InlineAlert>}
-  <ScrollArea label={`${label}代码`} orientation="both" tabIndex={-1} className="library-code-scroll library-scroll-area"><pre tabIndex={0}><code>{source}</code></pre></ScrollArea>
+  <ScrollArea label={`${label}代码`} orientation="both" tabIndex={-1} className="library-code-scroll library-scroll-area"><pre tabIndex={0} data-wrap={wrap||undefined}><SourceLines source={source}/></pre></ScrollArea>
  </div>;
 }
 export function ApiTable({rows,name,caption,proposed=false}:{rows:ApiRow[];name:string;caption?:string;proposed?:boolean}){
@@ -42,7 +46,7 @@ export function AgentGuide({contract, exampleId}: {contract: ComponentContract; 
 ksf-app components read ${contract.id} --app-dir ./my-app --json
 ksf-app components example ${example?.id ?? contract.id} --app-dir ./my-app --json`;
   return <section className="detail-agent" aria-labelledby={headingId}>
-    <Heading level={3} id={headingId}>Agent 查询</Heading>
+    <Heading level={3} id={headingId} className="library-sr-only">Agent 查询</Heading>
     <ol className="detail-steps"><li><strong>查找组件</strong><span>按编号、名称、别名和用途查找，区分已具备与待实现。</span></li><li><strong>核对目标 SDK</strong><span>读取真实依赖与构建来源，核对公共导出、契约摘要和示例类型。</span></li><li><strong>获取同一示例</strong><span>支持核对通过才返回源码；待实现、未知或不支持时明确说明原因。</span></li></ol>
     <p>将 ./my-app 替换为目标应用源码目录。工具随 SDK 提供，离线只读，不执行应用代码或安装依赖。已有且适合的组件可直接使用，应用仍可自行选择其他组件库。</p>
     <CodeView source={commands} label="SDK 查询命令"/>

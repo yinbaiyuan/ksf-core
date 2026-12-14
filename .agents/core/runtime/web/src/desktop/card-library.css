@@ -1,0 +1,125 @@
+/* Shared shell for the card catalog and per-card settings. */
+.ksf-window-layer:has(> .desktop-card-dialog) > .ksf-window-scrim {
+  background:#071b3c61;
+  backdrop-filter:blur(4px);
+}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog {
+  --catalog-muted:var(--ksf-color-muted-foreground);
+  padding:0;overflow:hidden;border-radius:16px;isolation:isolate;
+  box-shadow:0 2px 4px #11203c3b,0 22px 70px #07193245;
+}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog > .ksf-dialog-header {
+  background:repeating-linear-gradient(90deg,#d8e8ff50 0 3px,transparent 3px 6px) 0 calc(100% - 3px)/100% 1px no-repeat,
+    linear-gradient(#ffffff0a,transparent 55%,#091e541c),var(--ksf-book-thread),var(--ksf-book);
+  margin:0;padding:12px 16px 13px 22px;align-items:center;
+  color:white;box-shadow:inset 0 1px #ffffff36,inset 0 -1px #0004;
+}
+.card-catalog .catalog-title {display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600;color:white}
+.card-catalog .catalog-title svg {width:28px;height:28px;filter:drop-shadow(0 2px 2px #06215b88)}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog .ksf-dialog-header button.ksf-dialog-close {
+  position:static;min-width:32px;width:32px;height:32px;background:none;color:white;outline-color:white
+}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog .ksf-dialog-header button.ksf-dialog-close:hover:enabled {
+  color:white;box-shadow:inset 0 1px 3px #09215577;background:#0e286b66
+}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog>.ksf-dialog-body {padding:17px 24px 23px;scrollbar-gutter:auto}
+.card-catalog .catalog-destination {
+  display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;color:var(--catalog-muted);margin-bottom:14px;line-height:20px
+}
+.catalog-destination strong {color:var(--ksf-color-foreground);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.catalog-destination svg,.catalog-destination span {flex:none}
+.card-catalog .catalog-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+.card-catalog .catalog-option {min-width:0;display:flex;flex-direction:column;gap:13px}
+.catalog-details {flex:1;padding:0 2px;overflow-wrap:anywhere}
+.catalog-details .catalog-name {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.catalog-name h3 {font-size:16px;font-weight:600;line-height:24px;margin:0}
+.catalog-name span {flex:none;font-size:12px;color:var(--catalog-muted);font-variant-numeric:tabular-nums}
+.catalog-details small {color:var(--catalog-muted);font-size:12px;display:block;line-height:20px}
+.catalog-details p {font-size:13px;line-height:21px;margin:8px 0 0;color:var(--catalog-muted)}
+.catalog-action {display:flex;justify-content:space-between;gap:6px;align-items:center;padding-inline:2px}
+.catalog-action>span {color:var(--catalog-muted);font-size:12px}
+.catalog-action button.ksf-button {min-width:88px;flex:none}
+.catalog-action button.ksf-button:enabled {color:var(--ksf-color-primary)}
+.catalog-action button.ksf-button:disabled {opacity:1;color:var(--catalog-muted);background:transparent;box-shadow:none;border-color:transparent}
+.ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog>.ksf-dialog-footer {border-top:1px solid var(--ksf-color-border);margin:0;padding:14px 24px 16px;align-items:center;flex-wrap:wrap;gap:12px}
+.catalog-feedback {margin-right:auto;min-width:0;flex:1;color:var(--catalog-muted);overflow-wrap:anywhere;font-size:13px}
+.catalog-feedback[data-alert] {color:var(--ksf-color-danger)}
+.desktop-card-dialog .ksf-dialog-footer button.ksf-button {min-width:80px}
+
+.catalog-sample {
+  display:grid;place-items:center;overflow:hidden;position:relative;isolation:isolate;
+  height:166px;border-radius:11px;
+  background:radial-gradient(circle,#6484af24 .85px,transparent 1px) center/12px 12px,
+    linear-gradient(145deg,light-dark(#f1f6fc,#303e53),light-dark(#dbe7f8,#1b2536));
+  box-shadow:inset 0 1px 4px #12284a23,inset 0 0 0 1px #15387112,0 1px #ffffff44;
+}
+.catalog-sample[data-kind=clock] {
+  background:linear-gradient(#163c7d26,#0b2b5f6b 59%,transparent),var(--workbench-wallpaper) center 46%/cover;
+}
+.catalog-slip {
+  width:76%;max-width:202px;padding:10px 12px;border-radius:8px;
+  color:var(--ksf-color-foreground);background:var(--ksf-page);
+  box-shadow:inset 0 1px #ffffff57,inset 0 -2px 2px #42567627,0 1px 2px #233c6242,0 6px 12px #1b345627;
+}
+.catalog-slip strong {display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:6px}
+.catalog-slip strong i {width:20px;height:20px;background:center/contain no-repeat}
+.catalog-slip .catalog-task-art {background-image:url('../assets/task-slip.webp?inline')}
+.catalog-slip .catalog-stats-art {background-image:url('../assets/weekly-figure.webp?inline')}
+.catalog-line {display:flex;align-items:center;gap:6px;line-height:23px;font-size:10px;border-top:1px solid var(--ksf-color-border)}
+.catalog-line i {display:grid;place-items:center;border:1px solid #809bc0;border-radius:50%;width:11px;height:11px}
+.catalog-line small {margin-left:auto;font-size:9px;color:var(--catalog-muted);font-variant-numeric:tabular-nums}
+.catalog-line:last-child i {border-color:transparent;background:#2966db;color:white}
+.catalog-line:last-child span {text-decoration:line-through;color:var(--catalog-muted)}
+.catalog-graph {
+  height:52px;display:flex;align-items:end;justify-content:space-around;border-bottom:1px solid var(--ksf-color-border);
+  background:repeating-linear-gradient(to top, transparent 0 16px,var(--ksf-color-border) 16px 17px)
+}
+.catalog-graph i {
+  width:9%;border-radius:3px 3px 0 0;background:linear-gradient(#a4c2ff,#5d8def 12%,#1953cf 76%,#153e98);
+  box-shadow:inset 1px 0 2px #fff6,0 1px 2px #18499445;transform-origin:bottom
+}
+.catalog-clock {
+  text-align:center;color:white;text-shadow:0 1px 4px #0c225ea6;display:grid;justify-items:center;
+  gap:7px;margin-bottom:27px
+}
+.catalog-clock strong {font:350 37px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1px}
+.catalog-clock b {font-size:10px;line-height:12px;margin:-5px 0 -3px 3px;font-variant-numeric:tabular-nums}
+.catalog-clock i {width:98px;height:5px;background:repeating-linear-gradient(90deg,#fffd 0 1px, transparent 1px 4px);position:relative}
+.catalog-clock i::after {content:'';position:absolute;top:-2px;left:48%;width:3px;height:9px;background:#ff852f;box-shadow:0 0 0 1px white}
+.catalog-clock span {font-size:10px;letter-spacing:1.5px}
+.catalog-generic {color:var(--ksf-color-primary)}
+@media (prefers-reduced-motion:no-preference) {
+  .catalog-option:is(:hover,:focus-within) .catalog-graph i {animation:catalog-bars 460ms var(--ksf-ease-out)}
+  .catalog-option:is(:hover,:focus-within) .catalog-clock i {animation:catalog-mark 560ms var(--ksf-ease-out)}
+  .catalog-option:is(:hover,:focus-within) .catalog-line svg path {stroke-dasharray:32;animation:catalog-tick 420ms var(--ksf-ease-out)}
+  .catalog-action>span {animation:catalog-count 200ms var(--ksf-ease-out)}
+}
+@keyframes catalog-bars {0%{transform:scaleY(.62)}70%{transform:scaleY(1.04)}}
+@keyframes catalog-mark {from{background-position:8px 0}to{background-position:0 0}}
+@keyframes catalog-tick {from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+@keyframes catalog-count {from{opacity:.2;transform:translateY(3px)}}
+@media(max-width:790px) {
+  .ksf-window-layer[data-presentation=dialog]>.ksf-dialog-panel.card-catalog {max-width:min(550px,calc(100% - 24px))}
+  .card-catalog .catalog-grid {grid-template-columns:1fr;gap:16px}
+  .card-catalog .catalog-option {display:grid;grid-template-columns:40% minmax(0,1fr);gap:8px 16px}
+  .catalog-sample {grid-row:1/3;height:100%;min-height:144px}
+  .catalog-slip {width:88%;padding:8px}
+  .catalog-details p {margin-top:4px}
+  .catalog-option+.catalog-option {border-top:1px solid var(--ksf-color-border);padding-top:16px}
+}
+@media(max-width:500px) {
+  .ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog>.ksf-dialog-body {padding:12px 14px 16px}
+  .ksf-window-layer[data-presentation=dialog] > .ksf-dialog-panel.desktop-card-dialog>.ksf-dialog-footer {padding:12px 14px;gap:8px}
+  .card-catalog .catalog-option {grid-template-columns:100px minmax(0,1fr);gap:8px 12px}
+  .catalog-sample {grid-row:1/3;min-height:100px}
+  .catalog-slip {width:144px;max-width:none;zoom:.6}
+  .catalog-clock {zoom:.7}
+  .catalog-name h3 {font-size:15px}
+  .catalog-action button.ksf-button {min-width:84px;padding-inline:8px}
+  .catalog-feedback {flex:1 0 100%;font-size:12px}
+}
+
+@media(max-width:359px) {
+  .catalog-sample {grid-row:1;align-self:start;height:100px}
+  .catalog-action {grid-column:1/-1}
+}

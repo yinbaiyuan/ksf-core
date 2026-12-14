@@ -223,7 +223,7 @@ export function DocumentSurface({ formatHost, ...props }: Props & { formatHost?:
     }
     if(reading||split)preview.current?.querySelectorAll('h1,h2,h3,h4,h5,h6')[index]?.scrollIntoView({block:'start'});
   }
-  return <div className="pg-file-surface">
+  return <div className="pg-file-surface" data-view={mode}>
     {!reading && writable && canEdit && (formatHost?createPortal(<EditToolbar view={view} writable={writable&&canEdit} markdown={!!isMarkdown} onUpload={onUpload} revision={toolbarRevision} />, formatHost):<div className="project-file-format"><EditToolbar view={view} writable={writable&&canEdit} markdown={!!isMarkdown} onUpload={onUpload} revision={toolbarRevision}/></div>)}
     <div className="pg-file-panes">
       <SplitView collapseButtons="hidden" disabled={!split} defaultSizes={[50,50]} collapsed={reading?['source']:split?[]:['preview']} panels={[

@@ -12,8 +12,8 @@ export interface WindowAction {
   id: string; label: string; icon: LucideIcon; shortcut?: string; badge?: number | string;
   disabled?: boolean; busy?: boolean; pressed?: boolean; priority?: number;commandId?:string;allowEditable?:boolean;onAction: () => void;
 }
-export interface WindowToolbarProps { object?:WindowObject; navigation?: ReactNode; actions: WindowAction[]; label?: string }
-export function WindowToolbar({ object, navigation, actions, label = '应用快捷操作' }: WindowToolbarProps) {
+export interface WindowToolbarProps { object?:WindowObject; navigation?: ReactNode; actions: WindowAction[]; label?: string; layout?:'standard'|'stacked' }
+export function WindowToolbar({ object, navigation, actions, layout:appearance='standard', label = '应用快捷操作' }: WindowToolbarProps) {
   const scope=useSurfaceScope(),context = useWindowContext(), host = context.toolbarHost;
   const commandPrefix='toolbar.'+useId(),latest=useRef(actions);latest.current=actions;
   const handles=useRef(new Map<string,{id:string;registration:ReturnType<ApplicationCommands['register']>}>()),managedMenu=useRef(false);
@@ -46,7 +46,7 @@ export function WindowToolbar({ object, navigation, actions, label = '应用快�
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     update();const observer=new ResizeObserver(schedule);observer.observe(node);if(nav.current)observer.observe(nav.current);for(const item of meter.children)observer.observe(item);
     return()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame);};
-  }, [host,actions]);
+  }, [host,actions,appearance]);
   useEffect(()=>{if(!root.current||!context.active||!context.enabled)return;return installWindowToolbarHints(root.current);},[host,context.active,context.enabled]);
   const layout = toolbarLayout(actions, measure.width, measure.navigation,{widths:measure.widths,overflowWidth:measure.overflowWidth}), overflow = actions.filter(action => layout.overflow.includes(action.id));
   const placement=JSON.stringify([layout.visible,layout.overflow]);
@@ -73,7 +73,7 @@ export function WindowToolbar({ object, navigation, actions, label = '应用快�
     if(current.commandId)return;
     try{await current.onAction();}catch(error){setFeedback(current.label+'：'+(error instanceof Error?error.message:String(error)));}
   };
-  const content = <div ref={root} className={`ksf-sdk-surface ${scope} window-toolbar ksf-toolbar-refined ${layout.labels ? 'with-labels' : 'icons-only'}`} role="toolbar" aria-label={label}
+  const content = <div ref={root} data-ksf-toolbar-layout={appearance} className={`ksf-sdk-surface ${scope} window-toolbar ksf-toolbar-refined ${layout.labels ? 'with-labels' : 'icons-only'}`} role="toolbar" aria-label={label}
     onFocusCapture={event=>{ownedFocus.current=true;focusedAction.current=(event.target as Element).closest<HTMLButtonElement>('button')?.dataset.windowAction??null;}}
     onBlurCapture={event=>{if(event.relatedTarget&&!root.current?.contains(event.relatedTarget as Node))ownedFocus.current=false;}}>
     <div ref={nav} className="window-navigation">{navigation}</div><div className="window-actions">
@@ -94,4 +94,15 @@ export function WindowToolbar({ object, navigation, actions, label = '应用快�
   </div>;
   const failure=feedback&&createPortal(<div className={`ksf-sdk-surface ${scope} window-command-feedback`} role="alert"><span>{feedback}</span><button type="button" aria-label="关闭操作提示" onClick={()=>setFeedback('')}><X size={14}/></button></div>,context.overlayHost??host??document.body);
   return <>{host?createPortal(content,host):context.id==='standalone'?content:null}{failure}</>;
+}
+
+/** One physical object and its visible caption form a single keyboard action.
+ * Use in WindowToolbar's navigation when a workspace supplies its own tools. */
+export function StackedTool({label,artwork,...props}: Omit<import('react').ButtonHTMLAttributes<HTMLButtonElement>,'children'|'type'> & {
+  label:string; artwork:ReactNode;
+}) {
+  return <button type="button" {...props} data-ksf-object-tool="" aria-label={props['aria-label']??label}>
+    <span aria-hidden="true" data-ksf-artwork="">{artwork}</span>
+    <span data-ksf-caption="">{label}</span>
+  </button>;
 }

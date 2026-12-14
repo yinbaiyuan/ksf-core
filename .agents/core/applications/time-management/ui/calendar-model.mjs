@@ -1,0 +1,2 @@
+/** Calendar navigation includes every date, including months occupying six week rows. */
+export function monthGrid(base){const first=new Date(base.slice(0,7)+'-01T12:00:00Z');if(!Number.isFinite(first.getTime()))throw Error('无效月份');const days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate(),offset=first.getUTCDay(),length=Math.max(35,Math.ceil((offset+days)/7)*7),start=first.getTime()-offset*86400000;return Array.from({length},(_,i)=>new Date(start+i*86400000).toISOString().slice(0,10));}

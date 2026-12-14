@@ -17,6 +17,7 @@ import {evidenceReferences,criteriaContent} from './governance-model.js';
 import {projectPlanReferences} from './project-plan-model.js';
 import {taskReadyRequest,objectReadyRequest} from './task-ready.js';
 import {createProjectBrief} from './project-brief.mjs';
+import {createNativeFileManager} from './native-file-manager.mjs';
 
 const MAX_TEXT = 2 * 1024 * 1024;
 const states = new Set(['in_progress','paused','blocked','completed','cancelled']);
@@ -50,7 +51,7 @@ export function sections(body) {
   return result.map(({lines,...item})=>({...item,body:lines.join('\n').trim()}));
 }
 
-export function createBackend(context, {cli: injectedCLI, management: injectedManagement, governance: injectedGovernance,lifecycle:injectedLifecycle,catalogTimeoutMs=15000} = {}) {
+export function createBackend(context, {cli: injectedCLI, management: injectedManagement, governance: injectedGovernance,lifecycle:injectedLifecycle,catalogTimeoutMs=15000,nativeFiles=createNativeFileManager()} = {}) {
   let disposed = false; const children = new Set(); let writes = Promise.resolve();
   const reviewSessions=new Set();
   const root = resolve(context.workspace), data = resolve(context.dataDirectory);
@@ -329,6 +330,16 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
   const lifecycleService=createLifecycleService({workspace:root,readProject:project,transition:lifecycle,governance});
   async function call(method,params={},caller={}) {
     requireLive();
+    if(method==='file-manager.info')return nativeFiles.info();
+    if(method==='file.reveal'){
+      const p=await project(params),path=string(params.path);
+      assert(inside(resolve(root,p.directory),resolve(root,path)),'请选择当前项目内的文件或文件夹。');
+      let target;
+      try{target=await safePath(path);const info=await lstat(target);assert(info.isFile()||info.isDirectory(),'仅支持定位文件或文件夹。');}
+      catch(error){if(error.code==='ENOENT')throw Error('文件或文件夹已不存在，请刷新列表。');throw error;}
+      try{return await nativeFiles.reveal(target);}
+      catch(error){throw Error(nativeFiles.info().label+'失败：'+error.message);}
+    }
     if(method==='diagram.render')return diagrams.render(params);
     if(['brief.profiles','brief.read','brief.generate'].includes(method))return briefs.call(method,params);
     if(['lifecycle.preview','lifecycle.pause','lifecycle.archive','lifecycle.restore'].includes(method)){

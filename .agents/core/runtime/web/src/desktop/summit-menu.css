@@ -1,0 +1,153 @@
+/* The porcelain signature is always a direct action. Adjacent commands are
+   printed on the cloth, with a single recess while a menu is open. */
+.summit-desktop .os-statusbar .status-left {
+  gap:13px;
+  container: summit-navigation / inline-size;
+}
+.summit-desktop .status-left .ksf-system-trigger {
+  --signature:linear-gradient(175deg,#fff 8%,#f5f9ff 60%,#d8e4f5);
+  position:relative;isolation:isolate;flex:none;
+  width:auto;height:var(--desk-size-sm);min-width:var(--desk-size-sm);
+  padding:0 9px 0 6px;border:0;border-radius:6px;
+  color:#133976;background:var(--signature);
+  box-shadow:inset 0 1px #fff,inset 0 -1px 1px #7289ad8c,inset 0 0 0 .65px #fff,
+    0 .8px .7px #041d53ba,0 2px 3px #02183e48;
+}
+.summit-desktop .status-left .ksf-logo {
+  display:flex;flex-direction:row;width:auto;gap:4px;align-items:center;
+}
+.summit-desktop .status-left .ksf-logo strong {
+  margin:0;font:730 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  color:inherit;letter-spacing:.7px;text-indent:0;text-shadow:0 .6px #fff;
+}
+.summit-desktop .status-left .ksf-system-trigger:is(:hover,:focus-visible) {
+  background:linear-gradient(174deg,#fff 27%,#f5faff 75%,#e0ebfb);
+  color:#103c93;
+}
+.summit-desktop .status-left .ksf-system-trigger:is(:active,[aria-expanded=true]) {
+  background:linear-gradient(#d1e0f7,#fff);
+  box-shadow:0 1px #d4e3ff60,inset 0 1.2px 2px #243f6766,0 0 0 1px #123276;
+}
+.summit-desktop .os-statusbar .status-left .ksf-system-trigger:focus-visible {
+  outline:2px solid #163c82;outline-offset:-2px;
+}
+.summit-ridge-light{stroke-dasharray:.24 1;stroke-dashoffset:.25;opacity:0}
+.summit-system-hint {
+  position:absolute;top:calc(100% + 10px);left:0;display:flex;gap:7px;
+  background:var(--summit-panel);color:var(--summit-ink);font:530 12px/18px -apple-system,BlinkMacSystemFont,sans-serif;
+  border:1px solid var(--summit-edge);border-radius:7px;box-shadow:var(--summit-shadow);
+  padding:6px 10px;align-items:center;white-space:nowrap;width:max-content;
+  max-width:calc(100vw - 48px);pointer-events:none;
+}
+.summit-system-hint small{
+  flex:1;overflow:hidden;text-overflow:ellipsis;font:inherit;color:var(--summit-muted);
+  border-left:1px solid var(--summit-fine);padding-left:7px;
+}
+.summit-desktop .os-statusbar:has([aria-expanded=true],.summit-panel) .summit-system-hint{display:none}
+.summit-desktop .status-left .summit-menu,
+.summit-desktop .status-left .os-application-menubar{
+  display:flex;align-items:center;gap:2px;position:relative;isolation:isolate;
+}
+.summit-desktop .status-left .summit-menu {flex:none}
+.summit-desktop .status-left :is(.summit-menu,.os-application-menubar)>button{
+  height:var(--desk-size-sm);min-width:24px;flex:none;position:relative;
+  border:none;padding:0 10px;border-radius:5px;color:#f8fbff;background:transparent;
+  font-size:14px;font-weight:510;line-height:20px;letter-spacing:.025em;
+  text-shadow:0 .8px 1.5px #0b2368a3;white-space:nowrap;cursor:pointer;
+}
+.summit-desktop .status-left .summit-menu button{display:flex;align-items:center;justify-content:center;padding-inline:12px}
+.summit-desktop .status-left :is(.summit-menu button:first-child,.is-application-name){font-weight:615}
+.summit-desktop .os-statusbar .status-left :is(.summit-menu,.os-application-menubar)>button:focus-visible{
+  outline:1.5px solid #e4efff;outline-offset:-1.5px;
+}
+.summit-desktop .status-left :is(.summit-menu,.os-application-menubar):not(:has([aria-expanded=true]))>button:enabled:hover {
+  background:linear-gradient(#fbfdff2b,#d6e7ff20);box-shadow:inset 0 1px #ffffff2c;
+}
+.summit-desktop .status-left .summit-menu::before,
+.summit-desktop .status-left .os-application-menubar>button[aria-expanded=true]{
+  border-radius:6px;background:linear-gradient(174deg,#071f55a6,#082c71b5);
+  box-shadow:inset 0 1px 2px #0316408c,inset 0 0 0 .65px #051d4e4a,0 1px #d5e8ff60;
+}
+.summit-desktop .status-left .summit-menu::before{
+  content:'';position:absolute;pointer-events:none;inset:0;opacity:0;
+}
+.summit-desktop .status-left .summit-menu:has([aria-expanded=true])::before{opacity:1}
+.summit-desktop .status-left :is(.summit-menu,.os-application-menubar)>button:disabled {opacity:.6;cursor:default}
+
+/* Use the same floating surface as the other status menus. */
+.summit-desktop .os-statusbar .summit-panel.at-left{
+  top:calc(var(--desktop-statusbar-height) + 5px);right:auto;
+  width:min(228px,calc(100vw - 16px));max-width:calc(100vw - 16px);padding:6px;
+  background:var(--summit-panel);border:1px solid var(--summit-edge);border-radius:11px;
+}
+.summit-desktop .summit-panel.at-left .summit-list{gap:1px}
+.summit-desktop .summit-panel.at-left .summit-list button{
+  position:relative;min-height:var(--desk-size-lg);gap:11px;padding:5px 11px 5px 9px;
+  justify-content:flex-start;border-radius:6px;letter-spacing:.018em;
+  font-size:14px;line-height:20px;font-weight:510;cursor:pointer;
+}
+.summit-panel.at-left.page-workbench .summit-list{max-height:calc(100dvh - var(--desktop-statusbar-height) - 35px)}
+.summit-desktop .summit-panel.at-left .summit-list button:is(:hover,:focus-visible):enabled {
+  background:linear-gradient(170deg,color-mix(in srgb,var(--summit-tint) 60%,var(--summit-paper)),var(--summit-tint));
+  box-shadow:inset 0 0 0 .75px color-mix(in srgb,var(--summit-accent) 14%,transparent),inset 0 1px var(--desk-edge);
+  color:var(--summit-accent);
+}
+.summit-desktop .summit-panel.at-left .summit-list button:enabled:active {box-shadow:var(--summit-recess)}
+.summit-art{display:block;overflow:visible;filter:drop-shadow(0 1px .75px #0c21513b)}
+.summit-art .art-part{transform-box:fill-box;transform-origin:center}
+
+@container summit-navigation (width < 254px) {
+  .summit-desktop .status-left .summit-menu button{padding-inline:6px}
+  .summit-desktop .status-left .os-application-menubar>button{padding-inline:6px}
+}
+@container summit-navigation (width < 216px) {
+  .summit-desktop .status-left .ksf-logo strong{display:none}
+  .summit-desktop .status-left .ksf-system-trigger{padding-inline:4px}
+}
+@container summit-navigation (width < 160px) {
+  .summit-desktop .status-left .summit-menu button{padding-inline:3px;font-size:13px}
+  .summit-desktop .status-left .os-application-menubar>button{padding-inline:4px;font-size:13px}
+  .summit-desktop .status-left .os-application-menubar .is-application-name{flex:0 1 auto;min-width:30px}
+}
+@container summit-navigation (width < 116px){
+  .summit-desktop .status-left .ksf-system-trigger{padding-inline:3px}
+  .summit-desktop .status-left .summit-menu button{padding-inline:2px;font-size:12px;letter-spacing:0}
+}
+@media(max-width:860px){.summit-desktop .os-statusbar .status-left{gap:6px}}
+@media(max-width:500px){.summit-desktop .os-statusbar .status-left{gap:3px}}
+
+@media(prefers-reduced-motion:no-preference){
+  .summit-desktop:not(.no-host-motion){
+    & .ksf-system-trigger:is(:hover,:focus-visible) .summit-daybreak{
+      animation:peak-rise 520ms var(--summit-ease)
+    }
+    & .ksf-system-trigger:is(:hover,:focus-visible) .summit-ridge-light{
+      animation:peak-trace 560ms var(--summit-ease)
+    }
+    & .summit-system-hint{animation:command-arrive var(--desk-motion-change) var(--summit-ease)}
+    & .summit-menu::before{transition:opacity var(--desk-motion-change) var(--summit-ease)}
+    & .summit-panel.at-left .summit-list{animation:command-arrive var(--desk-motion-change) var(--summit-ease)}
+    & .summit-panel.at-left .summit-list button:is(:hover,:focus-visible) {
+      & .art-arrange .art-part{animation:command-pencil 460ms var(--summit-ease)}
+      & .art-arrange .ink-line{stroke-dasharray:1;animation:command-ink 460ms var(--summit-ease)}
+      & .art-add .art-part{animation:command-spread 400ms var(--summit-ease)}
+      & .art-manage .art-part{animation:command-dial 450ms var(--summit-ease)}
+      & .art-appearance .art-part{animation:command-brush 460ms var(--summit-ease)}
+    }
+  }
+}
+@keyframes peak-rise{0%,100%{transform:translate(0,0)}35%{transform:translate(-1px,1.8px)}72%{transform:translate(.75px,-1.5px)}}
+@keyframes peak-trace{0%{opacity:0;stroke-dashoffset:.25}22%,65%{opacity:1}100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes command-arrive{from{opacity:.5;transform:translateY(-3px)}}
+@keyframes command-pencil{0%{translate:-4px 0}35%{translate:-2px -2px}70%{translate:2px .4px}100%{translate:0}}
+@keyframes command-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes command-spread{35%{translate:1px -2px;rotate:6deg}65%{translate:0 .3px}}
+@keyframes command-dial{to{rotate:90deg}}
+@keyframes command-brush{38%{rotate:-15deg;translate:-2px -.8px}72%{rotate:6deg}}
+@media(forced-colors:active){
+  .summit-desktop .os-statusbar .status-left :is(.ksf-system-trigger,button[aria-expanded=true]){
+    color:ButtonText;outline:1px solid Highlight;outline-offset:-1px;text-shadow:none
+  }
+  .summit-desktop .status-left button:focus-visible {outline:2px solid Highlight}
+  .summit-art,.ksf-system-trigger .ksf-mark {forced-color-adjust:none;filter:none}
+}

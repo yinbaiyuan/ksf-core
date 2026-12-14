@@ -245,8 +245,8 @@
 .ksf-kokonut.ksf-kokonut--ai-prompt .h-11 {
     height: calc(var(--spacing) * 11);
   }
-.ksf-kokonut.ksf-kokonut--ai-prompt .min-h-\[56px\] {
-    min-height: 56px;
+.ksf-kokonut.ksf-kokonut--ai-prompt .min-h-\[38px\] {
+    min-height: 38px;
   }
 .ksf-kokonut.ksf-kokonut--ai-prompt .min-h-\[80px\] {
     min-height: 80px;

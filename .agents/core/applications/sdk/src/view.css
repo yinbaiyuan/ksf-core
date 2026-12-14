@@ -17,3 +17,6 @@
   color: var(--ksf-view-foreground);
 }
 .ksf-view[data-ksf-view-direction="row"] { flex-direction: row; }
+@media(prefers-reduced-motion:no-preference){
+ .ksf-view {transition:gap var(--ksf-motion-change) var(--ksf-ease-out)}
+}

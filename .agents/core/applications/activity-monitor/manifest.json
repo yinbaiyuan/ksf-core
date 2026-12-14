@@ -4,7 +4,7 @@
   "id": "com.ksf.activity-monitor",
   "name": "活动监视器",
   "description": "查看 KSF 正在执行的任务、后台应用和资源占用，并管理它们的运行。",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "author": "KSF",
   "icon": "activity",
   "minCoreVersion": "0.6.0",
@@ -27,5 +27,13 @@
     "runtime.manage"
   ],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 780,
+    "paths": [
+      {"d":"M 24 77 L 44 77 L 47 74 L 52 85 L 60 50 L 68 96 L 76 77 L 93 77 L 100 60 L 106 84 L 109 77 L 117 77","stroke":"#deffff","width":4.5,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":1},{"draw":0.7,"opacity":1},{"draw":1,"opacity":0}],"trail":0.25},
+      {"d":"M 111 113 L 112 113","stroke":"#acffef","width":5,"frames":[{"opacity":0},{"opacity":0.08},{"opacity":0.16},{"opacity":1},{"opacity":0.2}]}
+    ]
+  }
 }

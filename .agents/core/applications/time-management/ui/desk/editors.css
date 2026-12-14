@@ -1,0 +1,194 @@
+/* Dialog roots also carry .tm-app. The SDK keeps ownership of focus, field behavior and portals. */
+.tm-app .ksf-field-label {color:var(--tm-muted);font-size:13px;line-height:20px}
+.tm-app .ksf-field:focus-within .ksf-field-label {color:var(--tm-accent)}
+.tm-app .ksf-window-panel,.ksf-dialog-panel.tm-app {background:var(--tm-sheet);color:var(--tm-text)}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) {
+  border-radius:15px;
+  box-shadow:inset 0 0 0 1px var(--tm-lip),0 0 0 1px var(--tm-line),0 4px 9px #0b17372b,0 24px 60px -12px #06183a40;
+}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app))>.ksf-dialog-header {
+  position:relative;align-items:center;min-height:60px;padding:12px 18px 14px;margin:0;gap:12px;
+  background:var(--tm-thread),var(--tm-book);box-shadow:var(--tm-book-shadow);color:white;
+}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app))>.ksf-dialog-header::after {
+  content:"";pointer-events:none;position:absolute;inset:auto 0 5px;height:1px;
+  background:repeating-linear-gradient(90deg,#ffffff63 0 4px,transparent 4px 7px);
+}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) .ksf-dialog-header :is(h1,h2,h3,.capture-heading) {font-size:16px;font-weight:600;color:white}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) .ksf-dialog-header .ksf-dialog-close {
+  position:static;flex:none;width:var(--tm-m);min-width:var(--tm-m);height:var(--tm-m);min-height:var(--tm-m);
+  padding:0;color:#fff;background:#0819444a;box-shadow:inset 0 1px 2px #08194470,0 1px #ffffff47;border-radius:50%;
+}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) .ksf-dialog-close:is(:focus-visible,:enabled:hover) {outline:2px solid white;outline-offset:1px}
+.ksf-window-layer[data-presentation]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) .ksf-dialog-close:enabled:hover path {animation:tm-ink .4s var(--tm-ease)}
+.ksf-window-layer[data-presentation=dialog]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app)) {
+  padding:0;background:var(--tm-sheet);overflow:hidden;box-sizing:border-box;
+}
+.ksf-window-layer[data-presentation=dialog]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app))>.ksf-dialog-body {padding:16px 20px 20px}
+.ksf-window-layer[data-presentation=dialog]>.ksf-dialog-panel:is(.tm-app,:has(.tm-app))>.ksf-dialog-footer {padding:4px 20px 16px;margin:0}
+.ksf-window-layer[data-presentation=drawer]>.ksf-dialog-panel:has(.inspector-scroll)>.ksf-dialog-body {padding:4px 6px 12px;background:var(--tm-panel)}
+.ksf-window-layer .ksf-dialog-panel:has(.tm-app) .ksf-dialog-header .ksf-dialog-description {color:#e7f1ff}
+.tm-app.capture-dialog .capture-heading {gap:12px}
+.tm-app.capture-dialog .capture-heading>svg {display:none}
+.tm-app.capture-dialog .capture-heading::before {
+  content:"";width:34px;height:34px;flex:none;background:url("./capture.webp") center/contain no-repeat;filter:drop-shadow(0 1px 1px #09204977);
+}
+.tm-app.capture-dialog .capture-form {gap:12px;padding-top:4px}
+.tm-app .capture-form .capture-writing {padding:0;border:0;display:grid;gap:12px}
+
+.tm-app .capture-form .capture-writing .ksf-input-container {height:var(--tm-l);min-height:var(--tm-l);box-sizing:border-box}
+.tm-app .capture-writing .capture-title {
+  font-size:15px;letter-spacing:0;line-height:22px;height:var(--tm-l);min-height:0;padding:0 12px;color:var(--tm-text);
+}
+.tm-app .capture-form .ksf-textarea {padding:9px 12px;font-size:14px;line-height:22px}
+.tm-app .capture-form .capture-footer {padding-top:16px;margin:0;gap:10px}
+.tm-app .capture-footer button.ksf-button {height:var(--tm-l);min-height:var(--tm-l);border-radius:9px;font-size:14px}
+.tm-app .capture-form .capture-key-hint kbd {background:var(--tm-face);box-shadow:var(--tm-key-shadow);border:0}
+.tm-app .new-task-row {
+  background:linear-gradient(155deg,var(--tm-sheet),var(--tm-bg));
+  border:1px solid var(--tm-border);border-radius:11px;box-shadow:0 2px 3px var(--tm-line),0 6px 16px var(--tm-line);
+}
+
+/* Keep the sheet and its clip in the scroll container, never above an interactive field. */
+.tm-app .inspector, .tm-app .inspector-scroll {
+  background:var(--tm-grain),linear-gradient(130deg,var(--tm-panel),var(--tm-sidebar));
+  --of-section-space:14px;--of-field-gap:8px;
+}
+.tm-app .inspector-scroll {padding:26px 11px 14px;min-width:0;box-shadow:inset 4px 0 8px -6px var(--tm-wall)}
+.tm-app .inspector-scroll :is(.inspector-editor,.object-editor) {
+  position:relative;box-sizing:border-box;min-width:0;padding:26px 12px 18px;margin:0 0 6px;gap:0;
+  background:var(--tm-sheet);border:1px solid var(--tm-line);border-radius:6px;
+  box-shadow:inset 0 1px var(--tm-lip),inset 0 -2px 2px var(--tm-line),0 2px 3px var(--tm-wall),0 9px 17px -7px var(--tm-wall);
+}
+.tm-app .inspector-scroll :is(.inspector-editor,.object-editor)::before {
+  content:"";position:absolute;inset:7px 10px auto;height:5px;pointer-events:none;
+  background:radial-gradient(circle,var(--tm-border) 1.3px,transparent 1.7px) center/13px 5px;
+}
+.tm-app .inspector-scroll :is(.inspector-editor,.object-editor)::after {
+  content:"";position:absolute;top:-18px;left:12px;width:29px;height:46px;pointer-events:none;
+  background:var(--desk-clip) center/contain no-repeat;filter:drop-shadow(.7px 1.3px .7px #131f4c40);transform:rotate(12deg);
+}
+.tm-app .inspector-scroll .inspector-section {gap:7px;padding:14px 0;border-bottom-color:var(--tm-line)}
+.tm-app .inspector-scroll .inspector-section h3 {font-size:13px;line-height:20px;font-weight:600;color:var(--tm-text)}
+.tm-app .inspector-scroll .of-title-section {padding:4px 0 12px}
+.tm-app .inspector-scroll textarea.ksf-textarea.inspector-title-input:not([aria-invalid=true]) {
+  font-size:16px;line-height:25px;letter-spacing:0;font-weight:600;
+  border:0;border-radius:4px;box-shadow:none;min-height:56px;
+  background:repeating-linear-gradient(transparent 0 24px,var(--tm-paper-rule) 24px 25px);
+  color:var(--tm-text);padding:1px 4px 4px;
+}
+.tm-app .inspector-scroll .inspector-title-input:hover {background-color:var(--tm-panel)}
+.tm-app .inspector-scroll .of-status-section>.ksf-button:first-child {margin-bottom:6px}
+.tm-app .of-segments {
+  position:relative;isolation:isolate;height:var(--tm-m);min-height:var(--tm-m);box-sizing:border-box;
+  padding:2px;gap:3px;border-radius:9px;background:var(--tm-trough);box-shadow:var(--tm-down);
+}
+.tm-app .of-segments button {
+  border:none;box-shadow:none;background:none;border-radius:7px;color:var(--tm-muted);
+  height:calc(var(--tm-m) - 4px);padding:0 4px;transition:color 160ms;
+}
+.tm-app .of-segments button:focus-visible {outline-offset:-2px}
+.tm-app .of-segments button[aria-pressed=true] {color:#fff;background:var(--tm-blue);box-shadow:var(--tm-key-shadow);border-radius:7px}
+.tm-app .of-segments button[aria-pressed=true]:focus-visible {outline-color:white}
+@supports selector(:has(*)) {
+  .tm-app .of-status-controls .of-segments:has(>button:nth-child(3):last-child):has([aria-pressed=true])::before {
+    content:"";position:absolute;z-index:-1;inset:2px auto 2px 2px;
+    width:calc((100% - 10px) / 3);background:var(--tm-blue);box-shadow:var(--tm-key-shadow);
+    border-radius:7px;translate:var(--index,0) 0;transition:translate 240ms var(--tm-ease);
+  }
+  .tm-app .of-status-controls .of-segments:has(>button:nth-child(2)[aria-pressed=true]) {--index:calc(100% + 3px)}
+  .tm-app .of-status-controls .of-segments:has(>button:nth-child(3)[aria-pressed=true]) {--index:calc(200% + 6px)}
+  .tm-app .of-status-controls .of-segments:has(>button:nth-child(3):last-child) button[aria-pressed=true] {background:none;box-shadow:none}
+}
+.tm-app .of-status-controls .of-flag-control, .tm-app .of-project-field>button {
+  box-sizing:border-box;width:var(--tm-m);min-width:var(--tm-m);height:var(--tm-m);
+  box-shadow:var(--tm-key-shadow);background:var(--tm-grain),var(--tm-face);color:var(--tm-muted);border-radius:8px;
+}
+.tm-app :is(.of-flag-control,.of-project-field>button):enabled:active {box-shadow:var(--tm-down)}
+.tm-app .inspector-scroll .of-project-field :is(.ksf-choice-button,.ksf-choice-trigger),
+.tm-app .inspector-scroll .of-duration-field,
+.tm-app .inspector-scroll .of-duration-field .ksf-input-container,
+.tm-app .inspector-scroll .of-date-input :is(.ksf-date-field,.ksf-time-field,.ksf-input-container) {
+  box-sizing:border-box;min-height:var(--tm-m);height:var(--tm-m);border-radius:7px;
+}
+.tm-app .inspector-scroll :is(.of-project-field .ksf-choice-button,.of-duration-field,.of-date-input .ksf-date-field) {
+  background-color:var(--tm-bg);box-shadow:var(--tm-down);
+}
+.tm-app .inspector-scroll .of-duration-field .ksf-input-container {box-shadow:none}
+.tm-app .inspector-scroll .of-quick-bar {
+  margin-top:5px;min-height:var(--tm-s);border-radius:6px;background:var(--tm-panel);box-shadow:var(--tm-down);
+}
+.tm-app .inspector-scroll .of-quick-bar>button {font-size:11px;min-height:var(--tm-s);padding-inline:1px}
+.tm-app .inspector-scroll .of-quick-bar>button:focus-visible {outline-offset:-2px}
+.tm-app .inspector .of-notes-section .ksf-textarea {
+  background:repeating-linear-gradient(transparent 0 23px,var(--tm-paper-rule) 23px 24px);line-height:24px;
+}
+/* SplitView can mount its panels before their width is settled. Let the UA wrap the real value. */
+@supports (field-sizing:content) {
+  .tm-app .inspector-scroll textarea.inspector-title-input {
+    field-sizing:content;max-height:157px;overflow-y:auto;height:auto !important;
+  }
+}
+.tm-app .new-task-row .new-task-title .ksf-button {height:var(--tm-m);min-width:var(--tm-m);padding:0}
+.tm-app .new-task-row .new-task-context :is(.ksf-choice-trigger,.ksf-date-field) {min-height:var(--tm-s)}
+.tm-app .new-task-row .new-task-context .ksf-choice-button {min-height:calc(var(--tm-s) - 2px)}
+@container task-paper (max-width:328px) {
+  .tm-app .new-task-row {padding-inline:8px;margin-inline:1px}
+  .tm-app .new-task-row .new-task-context {grid-template-columns:minmax(0,1fr);margin:0}
+  .tm-app .new-task-footer {margin:0;flex-direction:column;align-items:stretch}
+  .tm-app .new-task-footer>div {justify-content:flex-end}
+}
+.tm-app .processing-options {gap:6px;border:none}
+.tm-app .processing-options>button {
+  border-radius:8px;border:1px solid var(--tm-line);padding:11px 14px;background:var(--tm-face);box-shadow:var(--tm-key-shadow)
+}
+.tm-app .processing-options>button:enabled:hover {border-color:var(--tm-accent);background:var(--tm-soft)}
+.tm-app .processing-options>button:enabled:active {box-shadow:var(--tm-down)}
+.tm-app .processing-options>button>span {font-weight:600;font-size:14px}
+.tm-app .processing-options>button>svg {color:var(--tm-accent)}
+.tm-app .processing-options>button:hover>svg {transform:translateX(2px)}
+@media(max-width:500px){
+  .tm-app.capture-dialog .capture-footer {gap:8px;flex-wrap:wrap}
+  .tm-app .capture-actions {margin-left:auto}
+}
+
+.tm-app .journal-inspector-head {
+ display:flex;align-items:center;padding:14px 16px 0 21px;gap:7px;flex:none;
+ font:550 13px/20px -apple-system,"PingFang SC",sans-serif;color:var(--tm-muted)
+}
+.tm-app .journal-inspector-head .inspector-save-state {flex:1;justify-content:flex-end;min-width:0;font-size:11px}
+
+.tm-app .task-inspector .inspector-scroll {padding:23px 16px 15px}
+.tm-app.inspector-drawer-body {height:100%;min-height:0;display:flex;flex-direction:column}
+.tm-app.inspector-drawer-body .inspector-drawer-scroll {flex:1;min-height:0}
+
+.inspector-drawer-title {display:inline-flex;align-items:center;gap:6px}
+.ksf-dialog-header .inspector-drawer-title button.ksf-button {
+  width:32px;height:32px;padding:0;color:inherit;outline-color:currentColor
+}
+.ksf-dialog-header .inspector-drawer-title button.ksf-button:is(:hover,:focus-visible) {
+  color:inherit;background:color-mix(in srgb,currentColor 14%,transparent)
+}
+.ksf-dialog-header .inspector-drawer-title button.ksf-button:active {
+  background:color-mix(in srgb,currentColor 22%,transparent)
+}
+.inspector-drawer-title .ksf-button .ksf-button-icon,
+.inspector-drawer-title .ksf-button .ksf-button-icon svg {width:19px;height:19px}
+.tm-app .inspector-scroll .task-title-section {display:flex;align-items:flex-start;flex-direction:row;gap:4px;padding-bottom:10px}
+.tm-app .task-title-section>.instant-field {flex:1;min-width:0}
+.tm-app .task-title-section .of-status-controls {flex:none;max-width:42%}
+.tm-app .task-title-section .instant-field[data-field=flagged] {width:auto;display:flex;align-items:end;flex-direction:column}
+.tm-app .task-title-section .of-status-controls .of-flag-control {
+  min-width:32px;width:32px;height:32px;background:none;box-shadow:none;border:0;cursor:pointer;color:var(--tm-muted)
+}
+.tm-app .task-title-section .of-status-controls .of-flag-control:hover {background:var(--tm-soft);color:var(--tm-flag)}
+.tm-app .inspector-scroll .task-title-section textarea.ksf-textarea.inspector-title-input:not([aria-invalid=true]) {
+  background:transparent;min-height:32px;padding:3px 0
+}
+.tm-app .inspector-scroll .inspector-editor {border-radius:9px}
+.tm-app .inspector-scroll .inspector-section .of-quick-bar button {transition:background-color 160ms,box-shadow 80ms}
+.tm-app .of-quick-bar button:enabled:active {box-shadow:var(--tm-down)}
+@media (prefers-reduced-motion:no-preference) {
+  .tm-app .inspector-page {animation:journal-page 200ms var(--tm-ease)}
+}
+@keyframes journal-page {from{opacity:.72;transform:translateY(4px)}}

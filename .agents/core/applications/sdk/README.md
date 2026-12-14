@@ -1,5 +1,11 @@
 # KSF 应用 SDK 1.2.0 开发版
 
+[书布与瓷白 · 设计规范 V2.0](DESIGN.md) · [逐项要求与示例](components/guide.md) · [Agent 按需读取与目标核对](COMPONENTS.md)
+
+在本目录运行 `node scripts/ksf-app.mjs components guide --json`，从 `guide.source` 取得简短目录。用 `guide rule:12`、`guide group:actions` 或 `guide ACT-01` 选读一章、一类索引或一个组件。原合并全文改用 `guide full --json` 导出。
+
+[书布与瓷白组件设计规范](DESIGN.md) · [公共配色与尺度](THEME-COLORS.md) · [组件目录](COMPONENTS.md)
+
 SDK API 1.2.0兼容API 1.0.0—1.1.0；构建工具包版本、服务API目标和最低Core分别记录，按声明的兼容范围核验，见[兼容契约](../../docs/app-development/sdk-compatibility.md)。宿主协议仍为 SDK v1；schemaVersion 与 sdkVersion 均为 1，旧包保留原字节和摘要。当前为开发候选，尚未正式发行。应用流程由[KSF 应用管理](../../abilities/partners/app-manager/partner.md)及其基本功持有；接口与工具说明见[应用开发者手册](../../docs/app-development/README.md)和[AI 技术入口](../../docs/app-development/AI-START.md)。
 
 本目录提供公共类型、React适配、文件/AI客户端、JSON持久化、五个模板及ksf-app create/check/build。普通应用的模型执行统一经过宿主AI服务；应用不保存模型密钥或自行启动模型CLI。
@@ -18,6 +24,8 @@ node scripts/ksf-app.mjs create ../my-app --template window
 `protocol:check` 与 `scripts/sync-protocol.mjs` 仅供 Core 维护者生成/核对运行时副本；独立开发包不包含该副本，应用开发只需 create/check/build 与模板验收，不执行该维护脚本。
 
 商店图标、截图和更新说明见[展示资料规范](../../docs/app-development/store-listing.md)。应用图标仅支持 PNG（可带透明通道）；截图支持 PNG、JPEG 和 WebP。应用在固定 `store/` 目录定义资料，程序与资料构建为同一个 `.ksfapp`；修改资料须递增版本并重新打包。
+
+[工作台动态图标与可复制示例](ICON-MOTION.md)说明如何在应用清单声明 `iconMotion`。安装后工作台自动读取图层、路径与关键帧。
 
 新增接口见[应用包内 CLI](../../docs/app-development/cli.md)与[通信、后台和工作流](../../docs/app-development/communication.md)。新建 --template collaboration 可获得包内 CLI 与消息激活的独立工作流示例；任务、等待和审批状态均由应用保存。
 
@@ -86,7 +94,7 @@ import { Button } from '@ksf/sdk/button';
 
 `ButtonProps` 继承原生 `button` 属性并转发 `HTMLButtonElement` ref。`variant` 支持 `default`（默认）、`primary`、`subtle`；`type` 默认 `button`，表单提交需显式声明 `type="submit"`，还原用 `type="reset"`。`disabled`、`onClick`、表单属性、`aria-*` 和键盘行为沿用原生元素，应用处理具体业务及异步反馈。按钮只渲染原生 button；导航使用链接，图标按钮需提供可访问名称。
 
-Button自动带入自己的样式，使用公共 `--ksf-color-*`，放在View或bindTheme已接入的主题范围内。不另行订阅宿主或覆盖主题，可继承应用局部颜色。单一基础尺寸（最小高度32px、14px文字、4px圆角），不增加密度、动效、加载或业务状态接口。组件随应用打包；旧 `@ksf/sdk/components/ui/button` 兼容入口保持原实现，不能将旧入口的 `size/asChild/ghost` 等接口视为新Button接口。
+Button自动带入自己的样式，使用公共 `--ksf-color-*`，放在View或bindTheme已接入的主题范围内。不另行订阅宿主或覆盖主题，可继承应用局部颜色。常规尺寸最小高度 32px，14px 文字、5px 圆角。小号和大号沿用 size，按钮形状按 shape 指定。组件随应用打包；旧 `@ksf/sdk/components/ui/button` 兼容入口保持原实现，不能将旧入口的 `size/asChild/ghost` 等接口视为新Button接口。
 
 组件库应用 `?app=com.ksf.component-library&section=button` 提供真实点击、禁用、ref聚焦、原生表单和浅深示例。
 
@@ -94,7 +102,7 @@ Button自动带入自己的样式，使用公共 `--ksf-color-*`，放在View或
 
 `@ksf/sdk/theme` 提供 `ColorTheme`、`ThemeMode`、`ThemeColorName`、`ThemeColors` 类型，以及 `themeColors`（原始色值）、`themeVars`（CSS 引用）、`themeColorProperties`（CSS 属性名）和配色用途说明。完整浅深配色见 [公共配色表](THEME-COLORS.md)，组件库应用中的“主题颜色”使用同一来源展示。只有 light／dark 两套颜色；system 是跟随系统的选择方式。
 
-后续 SDK 组件优先消费语义变量，不自行复制色值。背景、正文、边界、主操作与提示色按用途取用；这不引入密度、动效或控件状态矩阵。应用可以直接使用已有配色，也可以选其他组件库；普通应用不自动加载主题。
+后续 SDK 组件优先消费语义变量，不自行复制色值。背景、正文、边界、主操作与提示色按用途取用；尺寸、明暗层次和状态转换见书布与瓷白规范。应用可以直接使用已有配色，也可以选其他组件库；普通应用不自动加载主题。
 
 ```tsx
 import { View } from '@ksf/sdk/view';

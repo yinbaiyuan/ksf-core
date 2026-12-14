@@ -154,6 +154,22 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
     item.previous=isLocalSource(item.pending.source)&&!isLocalSource(item.active.source)?null:item.active;item.active=item.pending;item.pending=null;
 
   }
+  // Desktop polling needs only the registry revision, failures and live
+  // background apps. Leave full manifests, hold reports and icon scans out.
+  async function desktopStatus() {
+    const [state,policy]=await Promise.all([readState(),runtimePolicy()]);
+    const applications=[];
+    for(const [id,app] of Object.entries(state.installed)){
+      if(!app.enabled||policy.stopped.includes(id)||parked.get(id)?.digest===app.active.digest)continue;
+      const live=[...runtimes.values()].filter(r=>r.appId===id&&!r.closed);
+      if(!live.length)continue;
+      const {name,backend,window}=app.active.manifest;
+      applications.push({id,name,enabled:true,state:'running',lifecycle:backend?.lifecycle??'frontend',hasWindow:!!window,runtimes:live.map(({id})=>({id}))});
+    }
+    const failures=[...instances.values()].filter(i=>i.closed&&i.error).map(({id,error})=>({id,error}));
+    return {revision:state.revision,applications,failures};
+  }
+
   async function snapshot() {
     await ensureDefaults();
     const state = await readState();
@@ -409,6 +425,13 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
         delete app.development;app.local=linked;await settlePending(state,appId);return {appId,pending:!!app.pending,local:app.local,release};
       });
       await (async()=>{const current=(await readState()).installed[appId];await iconLayers.prepare(appId,committed.release??current.pending??current.active,current.local);})().catch(()=>{});
+      if(committed.release && !committed.pending){
+        try {
+          const {afterLocalInstall}=await import('./local-retention.js');
+          const report=await afterLocalInstall(root,appId);
+          if(report)committed.retention={moved:report.moved,bytes:report.bytes,skipped:report.skipped.length};
+        } catch(e){committed.retention={error:e.code??'STORAGE_UNAVAILABLE'};}
+      }
       return committed;
     }finally{await rm(staging,{recursive:true,force:true});}
   }
@@ -428,7 +451,10 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
       const state=await readState();
       for(const [id,app] of Object.entries(state.installed))if(isCoreApplication(id))assert(app.active.source.id==='core'||isLocalSource(app.active.source),'APP_CORE_ID_CONFLICT','Core 内置应用标识被其他来源占用，请显式处理来源冲突。',409);
       const legacyCooperation=Object.keys(state.installed).some(id=>['yinbaiyuan.lan-messenger','com.yinbaiyuan.lan-messenger'].includes(id));
-      const missing=DEFAULT_APPLICATIONS.filter(id=>!state.defaults?.includes(id)&&!(legacyCooperation&&id==='com.ksf.cooperation-center'));
+      // Hosts predating the minimum supported time-management runtime retain their original defaults.
+      const missing=DEFAULT_APPLICATIONS.filter(id=>
+        (id!=='com.yinbaiyuan.time-management'||compareVersions(coreVersion,'0.6.22')>=0)&&
+        !state.defaults?.includes(id)&&!(legacyCooperation&&id==='com.ksf.cooperation-center'));
       if(!missing.length)return;
       const entries=(await parseIndex(await readFile(join(storeDirectory,'index.json')),CORE_APPLICATION_SOURCE,true)).filter(entry=>isCoreApplication(entry.manifest.id));
       // Validate all candidates first. Test stores without bundled defaults are supported.
@@ -726,9 +752,16 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
   }
   async function storeAsset(name) { assert(name === 'index.json' || /^[a-zA-Z0-9_.-]+\.ksfapp$/.test(name) || storeMediaPath(name), 'APP_ASSET_NOT_FOUND', '应用源资源不存在。', 404); return readFile(join(storeDirectory, name)); }
   const mediaCache=new Map(),mediaPending=new Map(),storePackages=new Map();
-  async function media({sourceId,appId,version,digest}){
+  async function media({sourceId,appId,version,digest,thumbnail=false}){
     assert(/^[a-f0-9]{64}$/.test(digest??''),'APP_ASSET_NOT_FOUND','商店图片不存在。',404);
     const state=await readState(),installed=state.installed[appId]?.active;
+    if(thumbnail&&installed?.manifest.version===version){
+      const local=state.installed[appId]?.local;
+      if((installed?.listing?.icon??local?.listing?.icon)?.sha256===digest){
+        const bytes=await iconLayers.thumbnail(installed,local);
+        if(bytes)return {bytes,type:'image/png',thumbnail:true};
+      }
+    }
     if(installed&&installed.manifest.version===version){const image=[installed.listing?.icon,...(installed.listing?.screenshots??[])].find(i=>i?.sha256===digest);if(image){const info=await verifyRelease(installed),file=info.files[image.url];assert(file&&file.sha256===digest,'APP_PACKAGE_INTEGRITY','已安装商店素材声明无效。');const bytes=await readFile(join(directory(installed),image.url));return {bytes,type:storeImageType(bytes)};}}
     if(sourceId==='local-app'){
       const app=state.installed[appId],listing=app?.local?.listing;assert(app?.active.source.id==='local-app'&&app.active.manifest.version===version,'APP_ASSET_NOT_FOUND','本地应用不存在。',404);const image=[listing?.icon,...(listing?.screenshots??[])].find(i=>i?.sha256===digest);assert(image&&(storeMediaPath(image.url)||image===listing.icon&&/^media\/[a-f0-9]{64}\.png$/.test(image.url)),'APP_ASSET_NOT_FOUND','本地图片不存在。',404);let path=join(home,'local');for(const part of image.url.split('/')){path=join(path,part);assert(!(await lstat(path)).isSymbolicLink(),'APP_ASSET_NOT_FOUND','本地图片路径无效。',404);}const stat=await lstat(path);assert(stat.isFile()&&stat.size<=MAX_STORE_IMAGE,'APP_ASSET_NOT_FOUND','本地图片容量无效。',404);const bytes=await readFile(path);assert(bytes.length===image.size&&checksum(bytes)===digest,'APP_PACKAGE_INTEGRITY','本地图片完整性校验失败。');return {bytes,type:storeImageType(bytes)};
@@ -798,5 +831,5 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
     return withStateLock(async()=>{const value=await readState();const releases=Object.values(value.installed).filter(app=>app.enabled).flatMap(app=>[app.active,app.pending].filter(Boolean));return action(structuredClone(releases));});
   }
   const batchUpdates=createApplicationBatchUpdates(root,{snapshot,detail:storeDetail,install,now});
-  return { iconLayerAsset:iconLayers.asset, withFrontendConsumers,previewSourceSwitch,previewBatchUpdates:batchUpdates.preview,applyBatchUpdates:batchUpdates.apply,previewIdentityMigration,applyIdentityMigration:identityMigration.apply,resumeIdentityMigration:identityMigration.resume, resolveApplicationId,applicationIdentityMap,authorizeMonitor,monitorSnapshot,monitorCancelTask,monitorCloseTerminal:input=>terminal.monitorClose(input),resume:()=>{accepting=true;},quiesce,runtimeManage,runtimeSnapshot,snapshot, catalog, localApplication, storeDetail,previewInstall,storeVersions, install, prepareImport,installImport,discardImport,invoke,invokeWorkflow, notify, ensureDefaults, startBackground,getBackgroundErrors:()=>structuredClone(backgroundErrors),saveSource, removeSource, asset, launch, call, release, heartbeat, changeApp, storeAsset, media,download,caller,fileCaller,listApplications,cliDocs,cliExec,messageRoute,messageRoutes,deliverMessage,backgroundHolds,communicationPermission,close };
+  return { desktopStatus, iconLayerAsset:iconLayers.asset, withFrontendConsumers,previewSourceSwitch,previewBatchUpdates:batchUpdates.preview,applyBatchUpdates:batchUpdates.apply,previewIdentityMigration,applyIdentityMigration:identityMigration.apply,resumeIdentityMigration:identityMigration.resume, resolveApplicationId,applicationIdentityMap,authorizeMonitor,monitorSnapshot,monitorCancelTask,monitorCloseTerminal:input=>terminal.monitorClose(input),resume:()=>{accepting=true;},quiesce,runtimeManage,runtimeSnapshot,snapshot, catalog, localApplication, storeDetail,previewInstall,storeVersions, install, prepareImport,installImport,discardImport,invoke,invokeWorkflow, notify, ensureDefaults, startBackground,getBackgroundErrors:()=>structuredClone(backgroundErrors),saveSource, removeSource, asset, launch, call, release, heartbeat, changeApp, storeAsset, media,download,caller,fileCaller,listApplications,cliDocs,cliExec,messageRoute,messageRoutes,deliverMessage,backgroundHolds,communicationPermission,close };
 }

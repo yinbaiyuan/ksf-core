@@ -72,3 +72,65 @@
 .ksf-sdk-surface.ksf-toolbar-refined .window-toolbar-measure-command>svg { width:20px; height:20px; flex:none; }
 .ksf-sdk-surface.ksf-toolbar-refined :is(.command-badge,[data-variant="window"] .ksf-toolbar-badge) { position:static; display:inline-block; min-width:16px; box-sizing:border-box; padding:0 4px; border-radius:4px; background:color-mix(in srgb,currentColor 13%,transparent); color:inherit; font:500 11px/16px system-ui; }
 @media(pointer:coarse) { .ksf-sdk-surface.ksf-toolbar-refined :is(.window-command,[data-variant="window"] .ksf-toolbar-actions button[data-ksf-component="button"]) { min-height:44px; } }
+
+/* Stacked command and hidden ruler share width and line layout. */
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] {
+  --ksf-command-font:500 12px/16px var(--ksf-font-ui,system-ui);
+  min-width:0;align-items:center;
+  --ksf-object-lane:var(--ksf-host-object-lane,52px);--ksf-object-art:var(--ksf-host-object-art,28px);--ksf-object-gap:var(--ksf-host-object-gap,2px);
+}
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] :is(
+ .window-actions>button.window-command,.window-toolbar-measure-command[data-measure-command]) {
+  display:inline-flex;position:relative;align-items:center;justify-content:center;flex-direction:column;
+  box-sizing:border-box;gap:var(--ksf-object-gap,2px);padding:0 8px;
+  height:var(--ksf-object-lane,52px);min-height:0;min-width:60px;
+  border-radius:8px;font:var(--ksf-command-font);white-space:nowrap;
+}
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] .window-actions>button.window-command>.command-label {
+ display:block;font:inherit
+}
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] :is(.window-actions>button.window-command,.window-toolbar-measure-command[data-measure-command])>svg {
+ width:var(--ksf-object-art,28px);height:var(--ksf-object-art,28px);stroke-width:1.55;flex:none
+}
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] :is(.window-actions>button.window-command,.window-toolbar-measure-command[data-measure-command])>small {position:absolute;top:1px;right:1px}
+.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] .window-overflow>button.window-command {height:32px;min-height:32px;padding-block:0}
+@media(prefers-reduced-motion:no-preference) {
+ .window-toolbar[data-ksf-toolbar-layout=stacked] .window-actions>button.window-command:enabled:is(:hover,:focus-visible) svg:not(.toolbar-spin) path {animation:ksf-command-stroke 420ms ease-out}
+}
+@keyframes ksf-command-stroke {from{stroke-dasharray:80;stroke-dashoffset:80}to{stroke-dasharray:80;stroke-dashoffset:0}}
+
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] .window-navigation > :is(button,.window-nav-button):not([data-ksf-object-tool]) {
+  height:32px;min-height:32px;min-width:32px;box-sizing:border-box;padding-block:0
+}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] .window-navigation > button:has(> svg:only-child):not([data-ksf-object-tool]) {
+  width:32px;padding:0;border-radius:50%;background-image:var(--ksf-face);box-shadow:var(--ksf-shadow-key)
+}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar[data-ksf-toolbar-layout=stacked] .window-navigation > button[aria-pressed=true]:has(> svg:only-child):not([data-ksf-object-tool]) {
+  color:#fff;background-image:var(--ksf-face-blue);box-shadow:var(--ksf-shadow-blue)
+}
+/* A custom navigation may supply photographic artwork via StackedTool. */
+.ksf-sdk-surface.ksf-toolbar-refined .window-navigation button[data-ksf-object-tool],
+.ksf-sdk-surface button[data-ksf-object-tool] {
+  display:inline-flex;position:relative;flex:none;flex-direction:column;align-items:center;justify-content:center;
+  box-sizing:border-box;gap:var(--ksf-object-gap,4px);padding:0 5px;min-width:60px;
+  min-height:0;height:var(--ksf-object-lane,64px);color:inherit;
+  background:transparent;border:0;border-radius:8px;box-shadow:none;
+  font:500 12px/16px var(--ksf-font-ui,system-ui);cursor:pointer;white-space:nowrap
+}
+button[data-ksf-object-tool] [data-ksf-artwork] {
+ display:grid;place-items:center;width:var(--ksf-object-art,35px);height:var(--ksf-object-art,35px);
+ flex:none;pointer-events:none;overflow:clip
+}
+button[data-ksf-object-tool] [data-ksf-artwork]>:is(img,i,svg) {width:100%;height:100%;object-fit:contain}
+button[data-ksf-object-tool] [data-ksf-caption] {display:block;font:inherit}
+.ksf-toolbar-refined .window-navigation button[data-ksf-object-tool][aria-pressed=true] [data-ksf-caption] {
+  color:var(--host-accent,var(--ksf-color-primary));text-shadow:0 .25px currentColor
+}
+.ksf-sdk-surface button[data-ksf-object-tool]:enabled:hover {background-color:color-mix(in srgb,currentColor 6%,transparent)}
+.ksf-sdk-surface button[data-ksf-object-tool]:focus-visible {outline:2px solid var(--ksf-color-focus-ring);outline-offset:-2px}
+.ksf-sdk-surface button[data-ksf-object-tool]:disabled {opacity:.48;filter:grayscale(.55);cursor:default}
+.ksf-sdk-surface button[data-ksf-object-tool]:enabled:active [data-ksf-artwork] {translate:0 1px}
+@media(prefers-reduced-motion:no-preference){
+  button[data-ksf-object-tool]:enabled:is(:hover,:focus-visible) [data-ksf-artwork] {animation:ksf-object-pick 465ms cubic-bezier(.2,.74,.24,1)}
+}
+@keyframes ksf-object-pick {32%{transform:translate(-.75px,-2px) rotate(-5deg)}68%{transform:translate(.25px,0) rotate(2deg)}}

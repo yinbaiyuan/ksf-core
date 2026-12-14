@@ -1,0 +1,301 @@
+.porcelain-studio {
+  --ks-grain: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDUiIGhlaWdodD0iMTQxIiB2aWV3Qm94PSIwIDAgMTQ1IDE0MSI+PGZpbHRlciBpZD0ibiIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIHNlZWQ9IjE5IiBiYXNlRnJlcXVlbmN5PSIuOTEiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48ZmVDb2xvck1hdHJpeCB0eXBlPSJzYXR1cmF0ZSIgdmFsdWVzPSIwIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjA5MiIvPjwvZmVDb21wb25lbnRUcmFuc2Zlcj48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbikiLz48L3N2Zz4=');
+  --ks-clip: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI3NCIgdmlld0JveD0iMCAwIDQ4IDc0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImVuYW1lbCIgeDE9IjAiIHkxPSIwIiB4Mj0iLjg2IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzIzNThjZSIvPjxzdG9wIG9mZnNldD0iLjE5IiBzdG9wLWNvbG9yPSIjNTU4YWY4Ii8+PHN0b3Agb2Zmc2V0PSIuMzMiIHN0b3AtY29sb3I9IiMxYzU2ZGEiLz48c3RvcCBvZmZzZXQ9Ii42NCIgc3RvcC1jb2xvcj0iIzE3M2ZhYiIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiMzMDY5ZTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwOTJlODQiLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGlkPSJ3aXJlIiBkPSJNMzUgMTdWMTJDMzUgMCAxMCAwIDEwIDEzTDEwIDUwQzEwIDY5IDI5IDY5IDI5IDUyVjIyQzI5IDExIDE3IDExIDE3IDIzVjQ2Ii8+PC9kZWZzPjxnIHRyYW5zZm9ybT0icm90YXRlKDE0IDIzIDIwKSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48dXNlIGhyZWY9IiN3aXJlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxIDIpIiBzdHJva2U9IiMxNDJkNTciIG9wYWNpdHk9Ii4yMCIgc3Ryb2tlLXdpZHRoPSI1LjgiLz48dXNlIGhyZWY9IiN3aXJlIiBzdHJva2U9IiMxMTI5NzQiIHN0cm9rZS13aWR0aD0iNC45Ii8+PHVzZSBocmVmPSIjd2lyZSIgc3Ryb2tlPSJ1cmwoI2VuYW1lbCkiIHN0cm9rZS13aWR0aD0iNC4yNSIvPjx1c2UgaHJlZj0iI3dpcmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0uNzUgLS42NSkiIHN0cm9rZT0iI2JkZGVmZiIgb3BhY2l0eT0iLjg1IiBzdHJva2Utd2lkdGg9Ii43NyIvPjx1c2UgaHJlZj0iI3dpcmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC43MiAuMjUpIiBzdHJva2U9IiMwYzM3YTAiIG9wYWNpdHk9Ii41NSIgc3Ryb2tlLXdpZHRoPSIuNjgiLz48L2c+PC9zdmc+');
+}
+.porcelain-studio {
+  container: sample-desk / inline-size;
+  margin-bottom: 26px;
+  min-inline-size: 0;
+  color: var(--ksf-color-foreground);
+}
+.studio-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-block: 2px 14px;
+}
+.studio-title h2 {
+  font: 640 16px/24px var(--ksf-font-ui);
+  margin: 0;
+  white-space: nowrap;
+}
+.studio-title h2 small {
+  display: inline-block;
+  color: var(--inlay);
+  font: 600 12px/20px var(--digits);
+  margin-left: 3px;
+}
+.studio-title > span {
+  color: var(--subtle);
+  font: 12px/18px var(--ksf-font-ui);
+}
+.studio-title > button {
+  margin-inline-start: auto;
+}
+.sample-board {
+  --pad: clamp(10px, 1.7cqi, 24px);
+  --gap: clamp(14px, 2cqi, 31px);
+  background:
+    var(--ks-grain), linear-gradient(165deg, light-dark(#fdfefe, #212733), light-dark(var(--ksf-glaze-mid), #1d232e));
+  box-shadow:
+    inset 0 1px 1px light-dark(#fff, #fff1),
+    0 0 0 0.8px var(--hairline),
+    0 3px 7px -5px var(--ksf-umbra);
+  border-radius: 11px;
+}
+.instrument-line,
+.instrument-grid,
+.instrument-panels,
+.instrument-pad,
+.record-fields,
+.record-tree,
+.record-commands,
+.record-paper,
+.sample-slot,
+.sample-surface {
+  display: grid;
+  min-inline-size: 0;
+  align-items: center;
+}
+.sample-slot {
+  gap: 5px;
+  align-self: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sample-slot .bench-link {
+  width: fit-content;
+  justify-self: start;
+  font: 590 12.5px/18px var(--ksf-font-ui);
+  letter-spacing: 0.02em;
+  color: light-dark(#455d7b, #bdc9da);
+  white-space: nowrap;
+  gap: 3px;
+}
+.sample-slot .bench-link span {
+  font-size: 11px;
+  opacity: 0;
+}
+.sample-slot:is(:hover, :focus-within) > .bench-link span {
+  opacity: 0.7;
+}
+.sample-surface {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  min-height: 39px;
+}
+.instrument-line {
+  position: relative;
+  grid-template-columns: 166fr 407fr 180fr 251fr;
+  padding: 16px var(--pad) 20px;
+  gap: var(--gap);
+  border-bottom: 1px solid var(--hairline);
+  background:
+    var(--ks-grain), linear-gradient(154deg, light-dark(var(--ksf-glaze-high), #282e39), light-dark(#ecf0f6, #212832));
+  border-radius: 11px 11px 0 0;
+}
+.instrument-line .sample-surface {
+  min-height: 80px;
+}
+.instrument-grid {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 35%);
+  gap: var(--gap);
+  padding: 16px var(--pad) 21px;
+}
+.instrument-panels {
+  align-content: space-between;
+  align-self: stretch;
+  gap: 20px;
+}
+.instrument-pad {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.45cqi, 22px) var(--gap);
+}
+.instrument-pad + .instrument-pad {
+  border-top: 1px solid var(--hairline);
+  padding-top: 20px;
+}
+.instrument-pad .sample-slot {
+  max-width: 236px;
+  width: 100%;
+  justify-self: center;
+}
+.record-paper {
+  border-radius: 6px;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px clamp(11px, 1.3cqi, 18px) 14px;
+  gap: 13px;
+  align-self: start;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 0.8px var(--hairline),
+    0 1px var(--ksf-color-border),
+    0 3px var(--ksf-paper),
+    0 4px 1px var(--ksf-color-border-strong),
+    0 5.5px var(--ksf-paper),
+    0 7px 1px var(--ksf-color-border),
+    1px 10px 14px -7px var(--ksf-umbra);
+  background: var(--ks-grain), var(--ksf-page);
+}
+.record-clip {
+  position: absolute;
+  right: 21%;
+  top: -17px;
+  width: 28px;
+  height: 44px;
+  background: var(--ks-clip) center/contain no-repeat;
+  pointer-events: none;
+  transform-origin: 46% 37%;
+  filter: drop-shadow(0.6px 1px 0.65px var(--ksf-contact));
+}
+.record-table:before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 25%;
+  width: 41%;
+  height: 6px;
+  background: radial-gradient(circle, var(--sample-tint) 1.4px, transparent 1.8px) 50% 50%/16px 6px;
+  opacity: 0.35;
+}
+.record-fields {
+  grid-template-columns: 191fr 159fr;
+  align-items: start;
+  gap: 6.4%;
+}
+.record-tree {
+  gap: 14px;
+  align-content: start;
+}
+.record-tree .sample-surface,
+.record-commands .sample-surface {
+  min-height: 0;
+}
+.record-commands {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.4%;
+}
+.record-paper > .sample-slot > .bench-link:after {
+  content: '本地模拟';
+  position: absolute;
+  right: 16px;
+  color: var(--subtle);
+  font: 11px/18px var(--ksf-font-ui);
+}
+.studio-examples {
+  margin-block: 18px 0;
+  max-width: 420px;
+}
+.studio-examples > summary {
+  cursor: pointer;
+  font: 550 12px/22px var(--ksf-font-ui);
+  color: var(--subtle);
+  margin-bottom: 8px;
+}
+@container sample-desk (max-width:1099px) {
+  .instrument-line {
+    grid-template-columns: 166fr 362fr 170fr 220fr;
+    gap: 16px;
+  }
+  .instrument-line .sample-surface {
+    min-height: 64px;
+  }
+  .instrument-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(336px, 39%);
+    gap: 18px;
+  }
+  .instrument-panels {
+    align-self: start;
+    gap: 16px;
+  }
+  .instrument-pad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+  .instrument-pad > .sample-slot:last-child {
+    grid-column: 1/-1;
+  }
+  .record-paper {
+    gap: 16px;
+  }
+}
+@container sample-desk (max-width:755px) {
+  .instrument-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    row-gap: 15px;
+  }
+  .instrument-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .instrument-pad {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .instrument-pad > .sample-slot:last-child {
+    grid-column: auto;
+  }
+  .record-paper {
+    max-width: 406px;
+    justify-self: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+@container sample-desk (max-width:632px) {
+  .studio-title > span {
+    display: none;
+  }
+  .instrument-pad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .instrument-pad > .sample-slot:last-child {
+    grid-column: 1/-1;
+  }
+}
+@container sample-desk (max-width:445px) {
+  .instrument-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .instrument-line [data-control='slider'],
+  .instrument-line [data-control='dial'] {
+    grid-column: 1/-1;
+  }
+  .instrument-line [data-control='switch'] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .instrument-pad {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-commands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+  }
+  .record-commands .sample-slot {
+    max-width: 88px;
+    justify-self: center;
+  }
+  .record-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .record-fields > .sample-slot {
+    max-width: 191px;
+    width: 100%;
+    justify-self: center;
+  }
+  .record-tree {
+    max-width: 159px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+
+.sample-sheet-blank{background:var(--ksf-deck);box-shadow:inset 0 0 0 1px var(--ksf-contact);width:100%;opacity:.55;border-radius:6px}
+
+/* Measurements inside a control stay local while its neighbors initialize. */
+.sample-board .sample-surface {
+  contain: layout style;
+}

@@ -24,7 +24,7 @@ test('foundation public entries preserve document semantics and one accessible n
       <Heading level={1} id="title">标题</Heading><Heading level={6}>六级标题</Heading>
       <Text as="p" size="small" tone="muted" aria-describedby="hint" className="local">正文 &amp; <InlineCode>value &lt; 3</InlineCode></Text>
       <Text>行内文字</Text><Icon icon={Glyph}/><Icon icon={Glyph} label="  搜索  " size={24} data-local="named"/>
-      <Icon icon={Glyph} label="  "/><Kbd aria-label="Command K" data-local="key">⌘ K</Kbd>
+      <Icon icon={Glyph} label="  "/><Kbd pressed aria-label="Command K" data-local="key">⌘ K</Kbd>
     </>);`);
   const {build} = await import(pathToFileURL(webRequire.resolve('vite')).href);
   await build({root, configFile: false, logLevel: 'silent',
@@ -40,6 +40,7 @@ test('foundation public entries preserve document semantics and one accessible n
   assert.equal([...markup.matchAll(/<svg[^>]*aria-hidden="true"[^>]*focusable="false"/g)].length,3);
   assert.match(markup,/style="width:24px;height:24px"/);
   assert.match(markup,/<kbd[^>]*aria-label="Command K"[^>]*>⌘ K<\/kbd>/);
+  assert.match(markup,/<kbd[^>]*data-pressed="true"/);
   assert.doesNotMatch(markup,/role="button"|tabindex|data-ksf-theme=/);
 });
 

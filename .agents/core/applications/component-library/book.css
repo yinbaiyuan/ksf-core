@@ -1,0 +1,169 @@
+/* Application surfaces only. The preview area always uses public SDK controls. */
+.component-library .component-library-content {background:var(--ksf-color-background);color:var(--ksf-color-foreground)}
+.component-library :is(.library-overview-heading,.manual-head) {min-height:52px}
+.component-library .library-stats b {font-size:16px;font-variant-numeric:tabular-nums}
+.component-library :is(.category-index,.library-overview-heading,.bench-caption) small {color:var(--inlay)}
+.component-library .library-sidebar,.library-directory-drawer .library-directory {
+  --spine-ink:#f9fbff;--spine-detail:#dce9ff;
+  position:relative;isolation:isolate;color:var(--spine-ink);
+  background:var(--ksf-book-thread),var(--ksf-book);
+  box-shadow:inset -2px 0 4px #0919443d,inset 0 1px #ffffff2b
+}
+.component-library .library-sidebar::before,.library-directory-drawer .library-directory::before {
+  content:"";position:absolute;inset:0 auto 0 5px;width:1px;
+  pointer-events:none;background:repeating-linear-gradient(#d2deff80 0 4px,transparent 4px 7px)
+}
+.library-sidebar .library-directory,.library-directory-drawer .library-directory {--subtle:#dce9ff;--hairline:#e3f0ff42}
+.library-directory .library-directory-heading>.ksf-heading,.library-directory .library-directory-heading b,
+.library-directory .library-directory-heading span {color:var(--spine-ink);text-shadow:0 1px 1px #04194352}
+.library-directory .library-directory-heading svg {filter:drop-shadow(0 1px 2px #0d224a52)}
+.library-directory .library-directory-nav.ksf-navigation-list {
+  --ksf-color-foreground:var(--spine-ink);--ksf-color-muted-foreground:var(--spine-detail);
+  --ksf-color-focus-ring:#fff;--ksf-color-primary:var(--spine-ink);
+  --ksf-color-primary-surface:#ffffff1f;--ksf-color-surface:#ffffff17;
+  --ksf-color-border:#ffffff26;--inlay:var(--spine-detail);
+  background:transparent
+}
+.library-directory-nav.ksf-navigation-list>ul>li>button[data-nav-focus],
+.library-directory-nav.ksf-navigation-list>ul>li>.ksf-nav-row>button[data-nav-focus] {height:40px;min-height:40px}
+.library-directory-nav.ksf-navigation-list .ksf-nav-row>.ksf-nav-toggle {
+  width:32px;min-width:32px;padding:0;color:var(--spine-detail)
+}
+.library-directory .library-directory-nav.ksf-navigation-list button[data-nav-focus] {
+  min-height:32px;border-radius:7px;color:var(--spine-ink);text-shadow:0 1px 1px #001b4a55
+}
+.library-directory .library-directory-nav.ksf-navigation-list button[data-nav-focus]:hover:not([aria-current=page]) {
+  background:#ffffff1c;box-shadow:none
+}
+.library-directory-nav.ksf-navigation-list .ksf-nav-row {border-radius:7px}
+.library-directory-nav.ksf-navigation-list button .library-group-symbol {color:inherit}
+/* The background switches in one frame. Keep the press motion without fading the ink. */
+.library-directory-nav.ksf-navigation-list button[data-nav-focus] > .ksf-nav-label {
+  transition-property:translate
+}
+/* The SDK uses primary for selected branches and muted foreground for counts.
+   Set both on the porcelain tab only, so the adjacent toggle stays on the cloth. */
+.library-directory .library-directory-nav.ksf-navigation-list button[data-nav-focus][aria-current=page] {
+  --ksf-color-primary:#173f89;--ksf-color-foreground:var(--ksf-color-primary);
+  --ksf-color-muted-foreground:#284b87;
+  position:relative;color:var(--ksf-color-primary);text-shadow:0 1px #fff;outline-color:#194fc5;
+  font-weight:600;background:var(--ksf-book-tab);
+  box-shadow:inset 0 1px #fff,0 1px #bfcee4,0 2px 3px #00143359
+}
+.library-directory .library-directory-nav.ksf-navigation-list button[aria-current=page]::after {
+  content:"";position:absolute;inset:6px auto 6px 0;width:4px;border-radius:1px 3px 3px 1px;
+  background:linear-gradient(90deg,#ed4706,#ff7826)
+}
+.library-directory-nav.ksf-navigation-list>ul>li:is(:nth-child(2),:nth-child(7),:nth-child(11)) {
+  margin-block-start:12px;border-block-start:1px solid #f7f8ff32;padding-block-start:8px
+}
+.library-directory .library-orbit {pointer-events:none;opacity:.95;mix-blend-mode:screen}
+.library-directory .library-directory-scroll {scrollbar-color:#dbe8ff77 transparent}
+.library-directory .library-directory-filters .ksf-field .ksf-input-container,
+.ksf-window-panel.library-directory-drawer .library-directory .library-directory-filters .ksf-field .ksf-input-container {
+  background:var(--ksf-color-surface-raised);
+  box-shadow:var(--ksf-shadow-well)
+}
+.library-directory .library-directory-filters .ksf-field .ksf-input-container:focus-within {
+  outline:2px solid var(--spine-ink);outline-offset:2px
+}
+.library-window-controls.ksf-theme {display:flex;gap:10px;align-items:center;justify-content:space-between;color:var(--host-ink,var(--ksf-color-foreground))}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme :is(button.library-directory-command,button.library-more,button.library-theme-command){
+  padding:0;min-height:32px;height:32px;min-width:32px;outline-offset:1px;border-radius:16px;border:none;
+  background-image:var(--ksf-face);color:var(--ksf-color-foreground);box-shadow:var(--ksf-shadow-key)
+}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme button.library-directory-command[aria-pressed=true] {
+  background-image:var(--ksf-face-blue);color:white;box-shadow:var(--ksf-shadow-blue)
+}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme button.library-directory-command {width:32px}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme button.library-theme-command {padding-inline:9px}
+.library-window-controls .library-theme-controls {margin-left:0}
+.library-window-controls .library-objects {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;margin-inline:auto}
+.library-objects .library-art {display:block;background:center/contain no-repeat}
+.library-objects .library-art[data-art="01"] {background-image:url('./materials/tool-01.webp');background-size:110%}
+.library-objects .library-art[data-art="04"] {background-image:url('./materials/tool-04.webp');background-size:105%}
+.library-objects .library-art[data-art="08"] {background-image:url('./materials/tool-08.webp');background-size:105%}
+.library-objects .library-art[data-art="G"] {background-image:url('./materials/tool-G.webp');background-size:106%}
+.library-objects button[data-ksf-object-tool]:nth-child(4) {margin-inline-start:10px}
+.library-objects button[data-ksf-object-tool]:nth-child(4)::after {
+  content:"";position:absolute;inset-inline-start:-10px;width:1px;height:26px;background:var(--ksf-color-border);
+  box-shadow:1px 0 var(--ksf-edge)
+}
+.library-window-controls[data-fit=tight] {gap:3px}
+.library-window-controls[data-fit=tight] .library-objects {gap:4px}
+.library-window-controls :is(.library-more,.library-theme-command,.library-directory-command):enabled:hover {filter:brightness(.96)}
+.library-window-controls button.library-theme-command svg {width:16px;height:16px}
+.ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme[data-fit=tight] button.library-theme-command {width:32px;padding:0}
+
+.manual-sheet {color:var(--ksf-color-foreground);padding-block-end:28px;container:manual / inline-size}
+.manual-sheet .manual-head {display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--hairline);margin-bottom:22px}
+.manual-head h1 {font:650 22px/30px var(--ksf-font-ui);margin:0}
+.manual-head>span,.manual-sheet p,.manual-source .manual-readout {font:400 14px/22px var(--ksf-font-ui);color:var(--ksf-color-muted-foreground)}
+.manual-reader {display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(18px,3.2cqi,42px)}
+.manual-reader nav {display:flex;flex-direction:column;gap:4px}
+.manual-reader :is(nav button,article header) {display:flex;align-items:center;gap:10px}
+.manual-reader nav button {
+  cursor:pointer;min-height:40px;background:none;color:inherit;font:500 13px/20px var(--ksf-font-ui);
+  text-align:left;padding:5px 10px;border:0;border-radius:8px
+}
+.manual-reader nav button:focus-visible {outline:2px solid var(--ksf-color-focus-ring)}
+.manual-reader nav button:hover {background:var(--ksf-color-surface)}
+.manual-reader nav button[aria-current] {color:var(--ksf-color-primary);background:var(--ksf-color-primary-surface);font-weight:620}
+.manual-reader :is(nav button,article header) i {font:italic 560 15px/20px Georgia,serif;color:var(--ksf-color-primary)}
+.manual-reader article header i {font-size:23px;border-inline-end:1px solid var(--hairline);padding-inline-end:12px}
+.manual-reader article {min-width:0;max-width:850px;font:400 14px/1.7 var(--ksf-font-ui)}
+.manual-reader article h2 {margin:0;font-size:19px}
+.manual-reader article h3 {font-size:16px;margin:24px 0 8px}
+.manual-reader article :is(ul,ol) {padding-inline-start:21px}
+.manual-reader article li {margin-block:8px}
+.manual-reader :is(code,pre),.manual-source pre {background:var(--ksf-color-surface);font:13px/1.6 var(--digits);overflow-wrap:anywhere}
+.manual-reader code {padding:1px 4px;border-radius:3px}
+.manual-sheet pre {padding:12px;overflow:auto;border-radius:8px}
+.manual-table {overflow:auto;border-radius:9px;border:1px solid var(--hairline);margin-block:16px}
+.manual-table table {width:100%;min-width:520px;text-align:left;border-collapse:collapse;font:400 13px/21px var(--ksf-font-ui)}
+.manual-table :is(th,td) {padding:10px;border-block-end:1px solid var(--hairline)}
+.manual-table th,.manual-table td:first-child {white-space:nowrap}
+.manual-table th {background:var(--ksf-color-surface);font-weight:550}
+.manual-table td:first-child {font-weight:550;color:var(--ksf-color-primary)}
+.manual-reader article footer {display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.manual-sheet .ruler-options {gap:16px;padding-block:8px}
+.manual-sheet .manual-readout,.ruler-section header {display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin:8px 0;font-size:12px}
+.manual-source textarea {
+  display:block;box-sizing:border-box;width:100%;height:clamp(224px,48vh,680px);padding:18px;resize:vertical;
+  border:1px solid var(--ksf-color-border-strong);border-radius:10px;background:var(--ksf-paper);box-shadow:var(--ksf-shadow-well);
+  font:13px/1.72 var(--digits);color:inherit
+}
+.ruler-section {padding-block:19px 27px;border-block-end:1px solid var(--hairline)}
+.ruler-section h2 {margin:0;font:600 16px/24px var(--ksf-font-ui)}
+.ruler-section small {font:400 13px/20px var(--digits);color:var(--ksf-color-muted-foreground);margin-left:8px}
+.ruler-section output {color:var(--ksf-color-danger);font-size:13px}
+.ruler-section output[data-pass=true] {color:var(--ksf-color-success)}
+.ruler-section>[data-ksf-size-row] {gap:12px;margin-top:12px;position:relative}
+.component-ruler[data-guides=true] .ruler-section>[data-ksf-size-row]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ruler-lines,none)
+}
+@container manual (max-width:710px){
+ .manual-reader {display:flex;flex-direction:column}
+ .manual-reader nav {flex-direction:row;position:relative;overflow-x:auto;gap:4px;scrollbar-width:thin;padding:3px 3px 6px}
+ .manual-reader nav button {flex:none;padding:4px 9px;gap:6px;font-size:13px;min-height:32px}
+ .manual-sheet .manual-head {gap:4px;padding-bottom:10px}
+}
+@media(forced-colors:active){
+ .library-directory .library-directory-nav button[aria-current=page] {outline:2px solid Highlight}
+ .component-ruler .ruler-section>[data-ksf-size-row]::after {display:none}
+}
+
+.manual-source .guide-tools {display:grid;grid-template-columns:auto 1fr 1fr 1.35fr;gap:10px;align-items:center}
+.manual-source :is(.guide-tools,.guide-picker)>* {min-width:0;max-width:100%}
+.manual-source :is(.guide-picker,.guide-matches) {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.manual-source .guide-picker>:first-child:not(button) {width:min(100%,360px)}
+.manual-source .manual-readout {margin:18px 0 10px}
+.manual-source .manual-readout b {margin-right:auto;color:var(--ksf-color-foreground);font-size:14px}
+@container manual (max-width:680px) {
+  .manual-source .guide-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.manual-source input[type="search"]::-webkit-search-cancel-button {appearance:none}
+@container manual (max-width:300px) {
+  .manual-source .guide-tools {grid-template-columns:minmax(0,1fr)}
+}

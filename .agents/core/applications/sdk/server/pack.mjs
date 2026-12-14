@@ -1,3 +1,4 @@
+import {checkIconMotion} from '../src/shared/icon-motion.js';
 import {realpathSync,existsSync} from 'node:fs';
 import { readdir, lstat, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname, basename, resolve, posix } from 'node:path';
@@ -8,7 +9,7 @@ import {atomicWrite,withStoreLock} from './publication.mjs';
 import {init,parse} from 'es-module-lexer';
 
 export async function validateBuiltPackage(bytes){
- const decoded=decodePackage(bytes);if([...decoded.files.keys()].some(path=>/\.(?:node|dll|exe|dylib)$/.test(path))&&!decoded.manifest.target)throw Error('包含平台二进制的应用包必须声明 target。');await init;
+ const decoded=decodePackage(bytes);checkIconMotion(decoded.manifest.iconMotion);if([...decoded.files.keys()].some(path=>/\.(?:node|dll|exe|dylib)$/.test(path))&&!decoded.manifest.target)throw Error('包含平台二进制的应用包必须声明 target。');await init;
  const reference=(owner,spec)=>{if(!spec||spec.startsWith('data:')||spec.startsWith('#'))return;if(!spec.startsWith('.'))throw Error(`未打包的前端依赖: ${owner} → ${spec}`);const target=posix.normalize(posix.join(posix.dirname(owner),spec.split(/[?#]/)[0]));if(!target.startsWith('frontend/')||!decoded.files.has(target))throw Error(`资源不存在或越界: ${owner} → ${spec}`);};
  for(const [path,file] of decoded.files){if(!path.startsWith('frontend/'))continue;const source=file.data.toString('utf8');if(/\.m?js$/.test(path)){for(const item of parse(source)[0])if(item.n)reference(path,item.n);}if(path.endsWith('.css'))for(const item of source.matchAll(/url\(\s*["']?([^\s)"']+)/g))reference(path, /^[a-zA-Z]+:|^[./#]/.test(item[1])?item[1]:'./'+item[1]);}
  if(decoded.manifest.dataStores.some(store=>store.migrateFrom.length)){

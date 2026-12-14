@@ -547,13 +547,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 2%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -823,10 +823,10 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 83%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));
@@ -899,14 +899,14 @@
     --tw-ring-color: var(--color-zinc-300);
   }
 .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:aria-disabled\:text-zinc-600[aria-disabled="true"] {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 @media (hover: hover) {
     .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:aria-disabled\:hover\:bg-transparent[aria-disabled="true"]:hover {
       background-color: transparent;
     }
     .ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme="dark"] .dark\:aria-disabled\:hover\:text-zinc-600[aria-disabled="true"]:hover {
-      color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+      color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
     }
   }
 .ksf-kokonut.ksf-kokonut--page-flip .\[\&_svg\]\:pointer-events-none svg {

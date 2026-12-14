@@ -1,3 +1,4 @@
+import {Slider} from '@ksf/sdk/slider';
 import {useState} from 'react';
 import {View} from '@ksf/sdk/view';
 import {Toolbar, type ToolbarAction} from '@ksf/sdk/toolbar';
@@ -12,7 +13,7 @@ export function ToolbarBasicExample() {
     {id: 'reset', label: '重置示例', group: 'view', priority: 10, onAction: () => setFeedback('已重置本地示例')},
   ];
   return <View style={{gap: 18}}>
-    <label style={{display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap'}}>工具栏预览宽度 <input type="range" aria-label="工具栏预览宽度" min={180} max={680} value={width} onChange={event => setWidth(Number(event.target.value))}/><span>{width}px</span></label>
+    <Slider label="工具栏预览宽度" showLabel showValue min={180} max={680} value={width} onValueChange={setWidth} formatValue={v=>v+"px"}/>
     <div style={{width: `min(100%, ${width}px)`}}><Toolbar label="示例内容工具栏" items={items}/></div>
     <output role="status">{feedback}</output>
   </View>;

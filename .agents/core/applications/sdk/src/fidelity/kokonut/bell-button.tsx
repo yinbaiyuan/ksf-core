@@ -277,7 +277,7 @@ export default function BellButton({
   },[subscribed,kick,flare]);
 
   return (
-    <button {...nativeProps} disabled={disabled} ref={controlRef}
+    <button data-ksf-depth="key" {...nativeProps} disabled={disabled} ref={controlRef}
       aria-label={nativeProps?.['aria-label']??(variant === "icon" ? label : undefined)}
       aria-pressed={subscribed}
       className={cn(

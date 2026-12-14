@@ -178,6 +178,7 @@ export default function LiquidSlider({
 
   const surfaceRef = useRef<SVGPathElement>(null);
   const bodyRef = useRef<SVGPathElement>(null);
+  const gripRef = useRef<SVGGElement>(null);
   const lipRef = useRef<SVGPathElement>(null);
   const bubblesRef = useRef<(SVGCircleElement | null)[]>([]);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -251,6 +252,7 @@ export default function LiquidSlider({
   const draw = useCallback(() => {
     const s = sim.current;
     const y = levelToY(s.level);
+    gripRef.current?.setAttribute("transform", `translate(${CX} ${f(y)})`);
     surfaceRef.current?.setAttribute("d", surfacePath(y, s.heights));
     bodyRef.current?.setAttribute("d", bodyPath(y, s.heights));
     lipRef.current?.setAttribute("d", lipPath(y, s.heights));
@@ -691,6 +693,14 @@ export default function LiquidSlider({
           y1={RIM_Y + 22}
           y2={FLOOR_Y - 14}
         />
+        {!disabled && (
+          <g ref={gripRef} transform={`translate(${CX} ${initialY})`} pointerEvents="none">
+            <rect x={-19} y={-4} width={38} height={12} rx={6} fill="var(--ksf-umbra)" />
+            <rect x={-19} y={-6} width={38} height={12} rx={6}
+              fill="var(--ksf-color-surface-raised)" stroke="var(--ksf-color-primary)" />
+            <path d="M-8 -1.5H8 M-8 1.5H8" stroke="var(--ksf-color-primary)" strokeLinecap="round" />
+          </g>
+        )}
       </svg>
     </div>
   );

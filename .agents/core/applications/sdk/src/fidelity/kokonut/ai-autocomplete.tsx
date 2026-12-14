@@ -143,7 +143,7 @@ function AcceptBar({
         <kbd className="rounded border border-zinc-200 px-1 font-sans text-[10px] dark:border-zinc-800">
           Tab
         </kbd>
-        Accept
+        采纳
       </button>
       <button
         className="flex items-center gap-1.5 rounded-full px-1.5 py-1 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
@@ -155,13 +155,13 @@ function AcceptBar({
         <kbd className="rounded border border-zinc-200 px-1 font-sans text-[10px] dark:border-zinc-800">
           →
         </kbd>
-        Word
+        分段
       </button>
       <span className="ml-1 hidden sm:inline">
         <kbd className="rounded border border-zinc-200 px-1 font-sans text-[10px] dark:border-zinc-800">
           Esc
         </kbd>{" "}
-        Dismiss
+        忽略
       </span>
     </div>
   );

@@ -1,0 +1,45 @@
+.settings-window .collaboration-sheet {
+  min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;
+  border-radius:12px;border:1px solid var(--settings-edge);background:var(--settings-card);
+  box-shadow:var(--settings-lift),0 4px 14px #10274808;
+}
+.collaboration-feedback {max-height:40%;overflow:auto;padding:10px 14px}
+.collaboration-document {flex:1;min-width:0;min-height:0;transform:translateZ(0);border-radius:inherit}
+.collaboration-document .ksf-md-editor {
+  border-radius:inherit;background:var(--settings-card);font:400 15px/1.8 var(--ksf-font-ui);
+}
+.collaboration-document .ksf-md-editor-host {border-radius:inherit}
+.collaboration-document .ksf-md-editor>.ksf-md-chrome {
+  border-radius:11px 11px 0 0;padding:8px 12px;gap:6px 12px;
+}
+.collaboration-document .ksf-md-source .cm-editor:not(:has(.cm-gutters)) .cm-content,.collaboration-document .ksf-md-reading {
+  padding:16px clamp(14px,3cqi,28px) 36px;
+}
+.collaboration-document .ksf-md-source .cm-editor:not(:has(.cm-gutters)) .cm-line:has(>br:only-child) {line-height:1.15}
+.collaboration-document .ksf-md-preview :is(h1,h2,h3,h4,h5,h6){font-weight:650}
+.collaboration-document .ksf-md-preview ul {list-style:disc;padding-inline-start:1.4em}
+.collaboration-document .ksf-md-preview ol {list-style:decimal;padding-inline-start:1.55em}
+.collaboration-document .ksf-md-preview .task-list-item {list-style:none}
+.collaboration-document .ksf-md-document-actions {
+  border-top:1px solid var(--settings-edge);min-height:42px;padding:6px 14px;
+  font:13px/20px var(--ksf-font-ui);color:var(--ksf-color-muted-foreground);
+}
+.collaboration-document .ksf-md-document-actions button:last-of-type {color:var(--ksf-color-primary)}
+.settings-window:has(.collaboration-document [data-focused=true]) .settings-layout>.ksf-app-layout-body>aside {display:none}
+.settings-window:has(.collaboration-document [data-focused=true])>.ksf-dialog-header>div {clip-path:inset(100%);height:1px;overflow:hidden}
+.settings-window:has(.collaboration-document [data-focused=true]) .settings-page-heading {padding-inline-start:var(--settings-title-left)}
+.collaboration-document .ksf-md-editor[data-focused] {padding:0}
+/* The collaboration documents have no attachment storage. */
+.collaboration-document [data-md-tool=image]:disabled {display:none}
+.collaboration-document .ksf-md-toolbar .ksf-button svg {width:16px;height:16px}
+.collaboration-document .ksf-md-view-tools .ksf-button svg {width:15px;height:15px}
+@container settings-content (max-width:860px) {
+  .collaboration-document .ksf-md-view-controls {width:100%;justify-content:space-between}
+}
+@container settings-content (max-width:580px) {
+  .collaboration-document .ksf-md-editor>.ksf-md-chrome {padding:6px;gap:4px}
+  .collaboration-document .ksf-md-view-controls {flex-wrap:wrap;max-width:100%}
+}
+@container settings-content (max-width:340px) {
+  .collaboration-document .ksf-md-view-controls .ksf-segmented[data-size=small]>label {padding-inline:3px}
+}

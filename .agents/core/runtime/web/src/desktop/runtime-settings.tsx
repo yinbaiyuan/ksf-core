@@ -90,7 +90,9 @@ export function RuntimeSettingsContent({ onMonitor }: {
     const navigate = useSettingsNavigation(), app = view?.kind === 'app' ? apps.find(item => item.id === view.appId) : undefined;
     const title = view?.kind === 'app' ? (app?.name ?? '应用后台') : view?.kind === 'service' ? '主服务管理' : view?.kind === 'logs' ? '服务与应用日志' : view?.kind === 'diagnosis' ? '运行诊断' : '';
     useSettingsDraft(false, busy);
-    useSettingsDetail(view ? view.kind + ('appId' in view ? ':' + view.appId : '') : null, title, () => { setView(view?.kind === 'logs' || view?.kind === 'diagnosis' ? view.from : null); setConfirmation(null); });
+    const parent=view?.kind==='logs'||view?.kind==='diagnosis'?view.from:null;
+    const parentLabel=parent?.kind==='service'?'主服务管理':parent?.kind==='app'?apps.find(item=>item.id===parent.appId)?.name??'应用后台':undefined;
+    useSettingsDetail(view ? view.kind + ('appId' in view ? ':' + view.appId : '') : null, title, () => { setView(view?.kind === 'logs' || view?.kind === 'diagnosis' ? view.from : null); setConfirmation(null); },parentLabel);
     async function load() { try {
         const [s, a, config] = await Promise.all([request<Service>('/api/runtime/service'), request<{
                 applications: App[];

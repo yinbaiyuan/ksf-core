@@ -1,10 +1,11 @@
 ---
 id: "competency.ksf.app-development"
 name: "KSF应用接入与开发"
-description: "把 KSF 应用需求和现有工程转为明确的开发约束、公共 SDK 接入检查及本地构建候选；用于新建、完善和核对应用，规范身份、接口、数据、生命周期和本机迭代，不规定业务代码或视觉设计方法。"
+description: "把 KSF 应用需求和现有工程转为明确的开发约束、公共 SDK 接入检查及本地构建候选；用于新建、完善和核对应用，核对组件库设计指南、接口、数据、生命周期和本机迭代。"
 version: 0.1.3
 status: active
-references: []
+references:
+  - +/.agents/core/applications/sdk/components/guide-index.md
 ---
 
 # KSF应用接入与开发
@@ -14,6 +15,15 @@ references: []
 输入是本次业务目标、允许改动的工程及实际 SDK/宿主条件；结果是可执行的 KSF 接入约束、逐项核对结果和本地候选，供开发者及验收继续使用。只审查时返回有源码依据的差异，不自动改代码。
 
 本方法持有开发接入流程。Manifest、包、权限、版本和接口字段由当前 SDK 类型、校验器及宿主程序模型持有；技术文档用于定位和解释，不成为应用的运行依赖或另一个业务规则来源。入口见 [契约与工具定位](references/contracts.md)。
+
+## 组件库指南
+
+本方法随正文附带 SDK 生成的 `components/guide-index.md`。新建或修改应用窗口、卡片、布局、样式、交互时，先读短入口再设计。不要求用户另行提供指南或指定组件。纯后台、数据与脚本改动跳过以下视觉选读，直接按后文核对接入。
+
+- 新界面按目录选读设计依据、尺寸、色彩、文字与布局，按需要补窗口或卡片。局部调整只读相关章节和单项。按钮、搜索框等先核对第 12 章的凹凸层次，工具栏重点核对窗口、图标与状态。视觉与动作原文由 SDK 维护。
+- 入口缺失、版本变化或独立工程接入时，从 KSF 根运行 `node .agents/core/applications/sdk/scripts/ksf-app.mjs components guide --json`，读取 `guide.source`。无全局命令时沿用此命令前缀。独立应用从工程根调用 `node node_modules/@ksf/sdk/scripts/ksf-app.mjs`。对旧版先看 `components --help` 是否支持分段，避免旧版默认返回全文。无分段工具时从可用规范按标题取相关段，缺失或校验失败要说明。
+- 例如 `components guide rule:12 --json` 取一章，`components guide group:actions --json` 取一类索引。已知组件可直接 `components guide ACT-01 --json`，未知时先 search。查到所需信息即停，不默认取 full、整库示例或历史快照。
+- 已有且适用的组件优先复用。按下方步骤核对实际目标，只有目标查询 `canGenerateSdkUsage` 为真才生成 SDK 调用。设计指南不能证明项目已支持。确需自定义时说明原因及相应状态、交互和无障碍处理。向验收交回实际依据的章节、组件编号与例号（如有），同一份有效内容可复用。
 
 ## 核对与落实
 

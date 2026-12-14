@@ -437,13 +437,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 17%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -540,7 +540,7 @@
     }
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker .placeholder\:text-zinc-400::placeholder {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 @media (hover: hover) {
     .ksf-kokonut.ksf-kokonut--avatar-picker .hover\:bg-red-500\/90:hover {
@@ -709,10 +709,10 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 96%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--avatar-picker[data-ksf-reference-theme="dark"] .dark\:text-zinc-700 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 25%,var(--ksf-color-background));

@@ -1,0 +1,1 @@
+export{t as default}from"./remark-math-rm-TGNe1.js";

@@ -9,3 +9,10 @@ export function objectMetadataEdit(current,next){
  const metadata={...current,...next};
  return {metadata,verification:JSON.stringify(current.verification)!==JSON.stringify(metadata.verification)||JSON.stringify(current.criterion_results)!==JSON.stringify(metadata.criterion_results)};
 }
+
+// Presentation hints only. Keep Markdown intact for anchors, copying and editing.
+export function readingHeadings(text, titles){
+ const first=/^(?:[ \t]*\r?\n)* {0,3}#[ \t]+([^\n]+)/.exec(text)?.[1].trim();
+ const numbered=/^ {0,3}##[ \t]+(?:第[一二三四五六七八九十百\d]+[章节部分篇]|[（(]?[一二三四五六七八九十百\d]+[）)、.．\s])/m.test(text);
+ return {repeated:!!first&&titles.includes(first),numbered};
+}

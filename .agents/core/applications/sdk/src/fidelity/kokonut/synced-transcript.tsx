@@ -485,12 +485,17 @@ export default function SyncedTranscript({
           role="slider"
           tabIndex={0}
         >
-          <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+          <div data-ksf-depth="well" className="h-1 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
               className="h-full w-full origin-left rounded-full bg-zinc-900 dark:bg-zinc-100"
               style={{ transform: `scaleX(${time / duration})` }}
             />
           </div>
+          <span
+            aria-hidden="true"
+            data-ksf-depth="thumb"
+            style={{ left: `${(time / duration) * 100}%` }}
+          />
         </div>
         <span className="w-9 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
           {formatTime(duration)}

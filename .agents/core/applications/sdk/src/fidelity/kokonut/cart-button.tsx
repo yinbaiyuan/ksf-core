@@ -236,6 +236,7 @@ export function AddToCartButton({
       </AnimatePresence>
 
       <motion.div
+        data-ksf-depth={open ? undefined : "key"}
         animate={{ width: open ? WIDTH_OPEN : WIDTH_CLOSED }}
         className={cn(
           "relative h-9 overflow-hidden rounded-full ring-1 transition-colors duration-200 motion-reduce:transition-none",
@@ -266,6 +267,7 @@ export function AddToCartButton({
           <fieldset className="contents">
             <legend className="sr-only">{`Quantity of ${name}`}</legend>
             <motion.button
+              data-ksf-depth="key"
               animate={{ opacity: 1, x: 0 }}
               aria-label={value === 1 ? `Remove ${name}` : `One less ${name}`}
               className="absolute inset-y-0 left-0 flex w-9 items-center justify-center rounded-full outline-none transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-inset active:bg-white/20 dark:active:bg-black/10 dark:focus-visible:ring-black/30 dark:hover:bg-black/5"
@@ -309,6 +311,7 @@ export function AddToCartButton({
             </motion.output>
 
             <button
+              data-ksf-depth="key"
               aria-disabled={atMax}
               aria-label={`One more ${name}`}
               className={cn(

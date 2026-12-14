@@ -1,0 +1,5389 @@
+{
+  "doctor": {
+    "description": "Inspect the running app, transport, version, and native features.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "capabilities": {
+    "description": "List the fixed operation surface without contacting OmniFocus.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "schema": {
+    "description": "Return the parameter schema for one operation.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.list": {
+    "description": "List paginated objects; names are discovery only.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "tasks.search": {
+    "description": "Search names or notes; return all duplicate-name candidates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.count": {
+    "description": "Count using the exact same predicate as list.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "tasks.get": {
+    "description": "Read by stable ID.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.delete": {
+    "description": "Delete the exact object and its contained children.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowChildren": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.list": {
+    "description": "List paginated objects; names are discovery only.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "projects.search": {
+    "description": "Search names or notes; return all duplicate-name candidates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.count": {
+    "description": "Count using the exact same predicate as list.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "projects.get": {
+    "description": "Read by stable ID.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.delete": {
+    "description": "Delete the exact object and its contained children.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowChildren": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.list": {
+    "description": "List paginated objects; names are discovery only.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "folders.search": {
+    "description": "Search names or notes; return all duplicate-name candidates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.count": {
+    "description": "Count using the exact same predicate as list.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "folders.get": {
+    "description": "Read by stable ID.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.delete": {
+    "description": "Delete the exact object and its contained children.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowChildren": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.list": {
+    "description": "List paginated objects; names are discovery only.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "tags.search": {
+    "description": "Search names or notes; return all duplicate-name candidates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.count": {
+    "description": "Count using the exact same predicate as list.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "tags.get": {
+    "description": "Read by stable ID.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.delete": {
+    "description": "Delete the exact object and its contained children.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowChildren": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.create": {
+    "description": "Create an inbox task or a child; parent determines its project.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "estimatedMinutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "deferDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "plannedDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "shouldUseFloatingTimeZone": {
+          "type": "boolean"
+        },
+        "sequential": {
+          "type": "boolean"
+        },
+        "completedByChildren": {
+          "type": "boolean"
+        },
+        "tagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "repetitionRule": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "ruleString": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "Fixed",
+                "DeferUntilDate",
+                "DueDate",
+                "None"
+              ]
+            },
+            "scheduleType": {
+              "type": "string",
+              "enum": [
+                "Regularly",
+                "FromCompletion",
+                "None"
+              ]
+            },
+            "anchorDateKey": {
+              "type": "string",
+              "enum": [
+                "DeferDate",
+                "PlannedDate",
+                "DueDate"
+              ]
+            },
+            "catchUpAutomatically": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ruleString"
+          ],
+          "additionalProperties": false
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.update": {
+    "description": "Patch fields; omitted means preserve, null clears nullable values.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "estimatedMinutes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "deferDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "shouldUseFloatingTimeZone": {
+              "type": "boolean"
+            },
+            "sequential": {
+              "type": "boolean"
+            },
+            "completedByChildren": {
+              "type": "boolean"
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "repetitionRule": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "ruleString": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "Fixed",
+                    "DeferUntilDate",
+                    "DueDate",
+                    "None"
+                  ]
+                },
+                "scheduleType": {
+                  "type": "string",
+                  "enum": [
+                    "Regularly",
+                    "FromCompletion",
+                    "None"
+                  ]
+                },
+                "anchorDateKey": {
+                  "type": "string",
+                  "enum": [
+                    "DeferDate",
+                    "PlannedDate",
+                    "DueDate"
+                  ]
+                },
+                "catchUpAutomatically": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "ruleString"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.move": {
+    "description": "Move a task with cycle and destination preflight.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.reorder": {
+    "description": "Move a task with cycle and destination preflight.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.duplicate": {
+    "description": "Duplicate natively with children and optionally rename.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.complete": {
+    "description": "Complete once; suppressRepeat restores an already-recorded instance without generating another successor.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "suppressRepeat": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.reopen": {
+    "description": "Restore a completed or dropped item.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.drop": {
+    "description": "Drop one occurrence or all remaining occurrences.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allOccurrences": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.complete": {
+    "description": "Complete once; return the completed and next repeating instance.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.reopen": {
+    "description": "Restore a completed or dropped item.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.drop": {
+    "description": "Drop one occurrence or all remaining occurrences.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allOccurrences": {
+          "type": "boolean"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.toProject": {
+    "description": "Promote a task using the native conversion API.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folderId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.create": {
+    "description": "Create a project, optionally inside a folder.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "estimatedMinutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "deferDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "plannedDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "shouldUseFloatingTimeZone": {
+          "type": "boolean"
+        },
+        "sequential": {
+          "type": "boolean"
+        },
+        "completedByChildren": {
+          "type": "boolean"
+        },
+        "tagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "repetitionRule": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "ruleString": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "Fixed",
+                "DeferUntilDate",
+                "DueDate",
+                "None"
+              ]
+            },
+            "scheduleType": {
+              "type": "string",
+              "enum": [
+                "Regularly",
+                "FromCompletion",
+                "None"
+              ]
+            },
+            "anchorDateKey": {
+              "type": "string",
+              "enum": [
+                "DeferDate",
+                "PlannedDate",
+                "DueDate"
+              ]
+            },
+            "catchUpAutomatically": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ruleString"
+          ],
+          "additionalProperties": false
+        },
+        "containsSingletonActions": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "OnHold",
+            "Done",
+            "Dropped"
+          ]
+        },
+        "reviewInterval": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "days",
+                "weeks",
+                "months",
+                "years"
+              ]
+            }
+          },
+          "required": [
+            "steps",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "nextReviewDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "lastReviewDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "folderId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.update": {
+    "description": "Patch project fields including review metadata.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "estimatedMinutes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "deferDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "shouldUseFloatingTimeZone": {
+              "type": "boolean"
+            },
+            "sequential": {
+              "type": "boolean"
+            },
+            "completedByChildren": {
+              "type": "boolean"
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "repetitionRule": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "ruleString": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "Fixed",
+                    "DeferUntilDate",
+                    "DueDate",
+                    "None"
+                  ]
+                },
+                "scheduleType": {
+                  "type": "string",
+                  "enum": [
+                    "Regularly",
+                    "FromCompletion",
+                    "None"
+                  ]
+                },
+                "anchorDateKey": {
+                  "type": "string",
+                  "enum": [
+                    "DeferDate",
+                    "PlannedDate",
+                    "DueDate"
+                  ]
+                },
+                "catchUpAutomatically": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "ruleString"
+              ],
+              "additionalProperties": false
+            },
+            "containsSingletonActions": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Active",
+                "OnHold",
+                "Done",
+                "Dropped"
+              ]
+            },
+            "reviewInterval": {
+              "type": "object",
+              "properties": {
+                "steps": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "days",
+                    "weeks",
+                    "months",
+                    "years"
+                  ]
+                }
+              },
+              "required": [
+                "steps",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "nextReviewDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "lastReviewDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "projects.move": {
+    "description": "Move or reorder a section/tag with cycle protection.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.move": {
+    "description": "Move or reorder a section/tag with cycle protection.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.move": {
+    "description": "Move or reorder a section/tag with cycle protection.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "relativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "beginning",
+            "ending",
+            "before",
+            "after"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.create": {
+    "description": "Create one object with an optional parent.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "Dropped"
+          ]
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "folders.update": {
+    "description": "Patch explicitly supplied fields.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Active",
+                "Dropped"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.create": {
+    "description": "Create one object with an optional parent.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "OnHold",
+            "Dropped"
+          ]
+        },
+        "allowsNextAction": {
+          "type": "boolean"
+        },
+        "childrenAreMutuallyExclusive": {
+          "type": "boolean"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tags.update": {
+    "description": "Patch explicitly supplied fields.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "Active",
+                "OnHold",
+                "Dropped"
+              ]
+            },
+            "allowsNextAction": {
+              "type": "boolean"
+            },
+            "childrenAreMutuallyExclusive": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.tags.add": {
+    "description": "Change task tags, enforcing exclusive sibling groups.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tagIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.tags.remove": {
+    "description": "Change task tags, enforcing exclusive sibling groups.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tagIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tasks.tags.replace": {
+    "description": "Change task tags, enforcing exclusive sibling groups.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tagIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "notes.append": {
+    "description": "Append without overwriting the current note.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "repetition.get": {
+    "description": "Read a task/project recurrence without flattening its rule.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "repetition.set": {
+    "description": "Set or clear the native recurrence value object.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "ruleString": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "Fixed",
+                "DeferUntilDate",
+                "DueDate",
+                "None"
+              ]
+            },
+            "scheduleType": {
+              "type": "string",
+              "enum": [
+                "Regularly",
+                "FromCompletion",
+                "None"
+              ]
+            },
+            "anchorDateKey": {
+              "type": "string",
+              "enum": [
+                "DeferDate",
+                "PlannedDate",
+                "DueDate"
+              ]
+            },
+            "catchUpAutomatically": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ruleString"
+          ],
+          "additionalProperties": false
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "rule"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "notifications.list": {
+    "description": "Read reminder metadata and actual initial fire dates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "notifications.add": {
+    "description": "Add an absolute or due-relative reminder; offset is seconds.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "offsetSeconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "notifications.remove": {
+    "description": "Remove one reminder with a fresh fingerprint.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "attachments.list": {
+    "description": "List embedded attachment names and fingerprints.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "attachments.read": {
+    "description": "Read a regular file attachment as base64 (10 MiB maximum).",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "attachments.add": {
+    "description": "Attach the explicitly named local regular file.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "attachments.remove": {
+    "description": "Remove an attachment with a fresh fingerprint.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "links.list": {
+    "description": "Read linked file URLs.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "links.add": {
+    "description": "Change one explicitly supplied linked file URL.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "links.remove": {
+    "description": "Change one explicitly supplied linked file URL.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "reviews.list": {
+    "description": "List projects due for review.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "reviews.mark": {
+    "description": "Mark one project reviewed at the supplied time or now.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "reviews.set": {
+    "description": "Set review cadence and/or next review time.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewInterval": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "days",
+                "weeks",
+                "months",
+                "years"
+              ]
+            }
+          },
+          "required": [
+            "steps",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "nextReviewDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "views.get": {
+    "description": "Read a business view through native task status/date properties.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "exactName": {
+              "type": "boolean"
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "parentId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "folderId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tagIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "tagsMatch": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "status": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
+            },
+            "inInbox": {
+              "type": "boolean"
+            },
+            "flagged": {
+              "type": "boolean"
+            },
+            "hasChildren": {
+              "type": "boolean"
+            },
+            "hasEstimate": {
+              "type": "boolean"
+            },
+            "estimateMax": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dueBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "dueAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "deferAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "plannedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "completedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "modifiedAfter": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "inbox",
+            "flagged",
+            "forecast",
+            "available",
+            "completed",
+            "review"
+          ]
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "organization.options": {
+    "description": "Read the explicit task-settings profile and current tag/project candidates.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "organization.preview": {
+    "description": "Plan task organization without changing tags, dates, projects or files.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "type": "object",
+          "properties": {
+            "actionability": {
+              "type": "string",
+              "enum": [
+                "无用垃圾",
+                "将来也许",
+                "参考资料",
+                "需要行动"
+              ]
+            },
+            "actionType": {
+              "type": "string",
+              "enum": [
+                "2分钟做完",
+                "下一步行动",
+                "安排为项目",
+                "指派给他人",
+                "日程表任务"
+              ]
+            },
+            "withWhom": {
+              "type": "string",
+              "enum": [
+                "自己",
+                "和团队",
+                "和家人"
+              ]
+            },
+            "energyDepth": {
+              "type": "string",
+              "enum": [
+                "碎片",
+                "专注",
+                "心流-工作",
+                "心流-成长"
+              ]
+            },
+            "estimatedMinutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "上午",
+                "下午",
+                "晚上"
+              ]
+            },
+            "projectId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assigneeTagId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assigneeName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "allowChildren": {
+              "type": "boolean"
+            },
+            "tagSelections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "preserveExisting": {
+              "type": "boolean"
+            },
+            "referencePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "planning": {
+              "type": "object",
+              "properties": {
+                "withWhom": {
+                  "type": "string",
+                  "enum": [
+                    "自己",
+                    "和团队",
+                    "和家人"
+                  ]
+                },
+                "energyDepth": {
+                  "type": "string",
+                  "enum": [
+                    "碎片",
+                    "专注",
+                    "心流-工作",
+                    "心流-成长"
+                  ]
+                },
+                "estimatedMinutes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "上午",
+                    "下午",
+                    "晚上"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "calendar": {
+              "type": "object",
+              "properties": {
+                "startDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "durationMinutes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "calendarName": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "startDate",
+                "durationMinutes",
+                "calendarName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "actionability"
+          ],
+          "additionalProperties": false
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "decision"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "organization.apply": {
+    "description": "Apply a complete organization plan with optimistic context verification.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "type": "object",
+          "properties": {
+            "actionability": {
+              "type": "string",
+              "enum": [
+                "无用垃圾",
+                "将来也许",
+                "参考资料",
+                "需要行动"
+              ]
+            },
+            "actionType": {
+              "type": "string",
+              "enum": [
+                "2分钟做完",
+                "下一步行动",
+                "安排为项目",
+                "指派给他人",
+                "日程表任务"
+              ]
+            },
+            "withWhom": {
+              "type": "string",
+              "enum": [
+                "自己",
+                "和团队",
+                "和家人"
+              ]
+            },
+            "energyDepth": {
+              "type": "string",
+              "enum": [
+                "碎片",
+                "专注",
+                "心流-工作",
+                "心流-成长"
+              ]
+            },
+            "estimatedMinutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "上午",
+                "下午",
+                "晚上"
+              ]
+            },
+            "projectId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assigneeTagId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assigneeName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "allowChildren": {
+              "type": "boolean"
+            },
+            "tagSelections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "preserveExisting": {
+              "type": "boolean"
+            },
+            "referencePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "planning": {
+              "type": "object",
+              "properties": {
+                "withWhom": {
+                  "type": "string",
+                  "enum": [
+                    "自己",
+                    "和团队",
+                    "和家人"
+                  ]
+                },
+                "energyDepth": {
+                  "type": "string",
+                  "enum": [
+                    "碎片",
+                    "专注",
+                    "心流-工作",
+                    "心流-成长"
+                  ]
+                },
+                "estimatedMinutes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "上午",
+                    "下午",
+                    "晚上"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "calendar": {
+              "type": "object",
+              "properties": {
+                "startDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "durationMinutes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "calendarName": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "startDate",
+                "durationMinutes",
+                "calendarName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "actionability"
+          ],
+          "additionalProperties": false
+        },
+        "ifModified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "planToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calendarReceipt": {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "userConfirmation",
+                "calendarTool"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendarName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "endDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "eventId",
+            "source",
+            "title",
+            "calendarName",
+            "startDate",
+            "endDate"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "decision",
+        "planToken"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.list": {
+    "description": "List built-in and custom perspectives.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.get": {
+    "description": "Read the complete archived rule tree.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.update": {
+    "description": "Edit in place, preserving unknown/disabled rules.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowRuleRemoval": {
+          "type": "boolean"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "aggregation": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any",
+                "none"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "ifSnapshot": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "aggregation": {
+              "type": "string"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "aggregation",
+            "rules"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.items": {
+    "description": "Read the native content tree, restoring window state afterward.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "id",
+            "name",
+            "dueDate",
+            "deferDate",
+            "plannedDate",
+            "added",
+            "modified",
+            "completionDate"
+          ]
+        },
+        "descending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.diagnose": {
+    "description": "Explain each rule and current task availability; unknown stays unknown.",
+    "mutates": false,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "taskId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.create": {
+    "description": "Not supported in this version; no database workaround.",
+    "mutates": false,
+    "supported": false,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "perspectives.delete": {
+    "description": "Not supported in this version; no database workaround.",
+    "mutates": false,
+    "supported": false,
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "batch": {
+    "description": "Preflight up to 100 independent writes, execute serially, stop on failure.",
+    "mutates": true,
+    "supported": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "op",
+              "args"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

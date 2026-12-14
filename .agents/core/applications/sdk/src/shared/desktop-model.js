@@ -2,7 +2,7 @@ import {migrateDesktopApplicationIds} from './application-identities.js';
 export const LEGACY_DESKTOP_KEY = 'ksf.workbench.desktop.v1';
 export const PREVIOUS_DESKTOP_KEY = 'ksf.workbench.desktop.v2';
 export const DESKTOP_KEY = 'ksf.workbench.desktop.v3';
-export const SQUARE_GRID = { version: 'square-v1', cell: 96, gap: 32, maxCols: 12 };
+export const SQUARE_GRID = { version: 'square-v1', cell: 96, gap: 32, defaultCols: 12, maxCols: 128, maxSpan: 12 };
 export const DOCK_SIZE = { min: 28, max: 72, default: 44 };
 export function dockIconSize(value) {
     return Number.isFinite(value) ? Math.max(DOCK_SIZE.min, Math.min(DOCK_SIZE.max, Math.round(value))) : DOCK_SIZE.default;
@@ -42,7 +42,7 @@ const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h
 function integralItem(item, cols) {
     if (item.kind === 'app') item = { ...item, w: 1, h: 1, minW: 1, minH: 1 };
     const minW = Math.min(cols, item.minW ?? 1), minH = item.minH ?? 1;
-    const w = Math.max(minW, Math.min(cols, Math.round(item.w))), h = Math.max(minH, Math.min(12, Math.round(item.h)));
+    const w = Math.max(minW, Math.min(cols, SQUARE_GRID.maxSpan, Math.round(item.w))), h = Math.max(minH, Math.min(12, Math.round(item.h)));
     return { ...item, w, h, x: Math.max(0, Math.round(item.x)), y: Math.max(0, Math.round(item.y)), minW, minH };
 }
 function firstFree(item, placed, cols) {
@@ -68,11 +68,13 @@ export function fitWidgetLayout(layout, cols) {
 }
 export function appendWidget(layout, item, cols) {
     if (item.kind === 'app' && layout.some(other => other.kind === 'app' && other.appId === item.appId)) return layout;
-    const placed = fitWidgetLayout(layout, cols);
-    return [...placed, firstFree(integralItem(item, cols), placed, cols)];
+    // A new shortcut must not commit a narrow projection of the other tiles.
+    const visible = fitWidgetLayout(layout, cols);
+    const next = integralItem(item, SQUARE_GRID.maxCols);
+    return [...layout, firstFree(next, [...layout, ...visible], Math.max(cols, next.w))];
 }
 export function migrateSquareLayout(layout) {
-    return fitWidgetLayout(layout.map(item => ({ ...item, x: Math.floor(item.x * 2 / 3), y: Math.floor(item.y / 2), w: Math.max(1, Math.round(item.w * 2 / 3)), h: Math.max(1, Math.ceil(item.h / 2)), minW: 1, minH: 1 })), SQUARE_GRID.maxCols);
+    return fitWidgetLayout(layout.map(item => ({ ...item, x: Math.floor(item.x * 2 / 3), y: Math.floor(item.y / 2), w: Math.max(1, Math.round(item.w * 2 / 3)), h: Math.max(1, Math.ceil(item.h / 2)), minW: 1, minH: 1 })), SQUARE_GRID.defaultCols);
 }
 export function fitBounds(bounds, area, minimum = { width: 480, height: 420 }) {
     const width = Math.min(Math.max(minimum.width, bounds.width), area.width), height = Math.min(Math.max(minimum.height, bounds.height), area.height);
@@ -108,7 +110,13 @@ export function removeGroup(value, id) {
     if (value.groups.length <= 1 || index < 0)
         return value;
     const groups = value.groups.filter(group => group.id !== id);
-    return { ...value, groups, activeGroupId: value.activeGroupId === id ? groups[Math.max(0, index - 1)].id : value.activeGroupId };
+    const activeGroupId = value.activeGroupId === id ? groups[Math.max(0, index - 1)].id : value.activeGroupId;
+    const next = { ...value, groups, activeGroupId };
+    // Move the installation target in the same write. Keep the installation history
+    // so deleting a group does not restore its shortcuts on the remaining desktop.
+    if (value.shortcuts?.homeGroupId === id)
+        next.shortcuts = { ...value.shortcuts, homeGroupId: activeGroupId };
+    return next;
 }
 export function sameLayout(a, b) {
     return a.length === b.length && a.every(item => b.some(other => ['i', 'x', 'y', 'w', 'h'].every(key => item[key] === other[key]) && JSON.stringify(item.config) === JSON.stringify(other.config)));
@@ -198,7 +206,7 @@ export function settleWidgetDrop(stored, projected, id, destination, cols = SQUA
     const packed = packSwapItems(hits, before, occupied, displaced);
     return packed && resolve(packed) || stored;
 }
-function parseLayout(value, known, fallback) {
+function parseLayout(value, known, fallback, columns) {
     if (!Array.isArray(value))
         return fallback;
     const seen = new Set(), apps = new Set();
@@ -211,9 +219,9 @@ function parseLayout(value, known, fallback) {
         const legacy = item.i === 'work-stats' ? { appId: 'com.ksf.conversations', cardId: 'work-stats', config: {}, name: '工作统计' } : {};
         const base = { ...(known.find(x => x.i === item.i) ?? {}), ...legacy, ...item };
         seen.add(item.i);
-        if (item.kind === 'app') { apps.add(item.appId); return [{ i:item.i, kind:'app', appId:item.appId, name:item.name, x:Math.max(0,Math.min(11,Math.round(item.x))), y:Math.max(0,Math.round(item.y)), w:1, h:1, minW:1, minH:1 }]; }
-        const w = Math.max(base.minW ?? 1, Math.min(12, Math.round(item.w))), h = Math.max(base.minH ?? 1, Math.min(12, Math.round(item.h)));
-        return [{ ...base, w, h, x: Math.max(0, Math.min(12 - w, Math.round(item.x))), y: Math.max(0, Math.min(60, Math.round(item.y))) }];
+        if (item.kind === 'app') { apps.add(item.appId); return [{ i:item.i, kind:'app', appId:item.appId, name:item.name, x:Math.max(0,Math.min(columns-1,Math.round(item.x))), y:Math.max(0,Math.round(item.y)), w:1, h:1, minW:1, minH:1 }]; }
+        const w = Math.max(base.minW ?? 1, Math.min(SQUARE_GRID.maxSpan, Math.round(item.w))), h = Math.max(base.minH ?? 1, Math.min(12, Math.round(item.h)));
+        return [{ ...base, w, h, x: Math.max(0, Math.min(columns - w, Math.round(item.x))), y: Math.max(0, Math.min(60, Math.round(item.y))) }];
     });
 }
 export function parseDesktop(value, known = defaultLayout()) {
@@ -230,7 +238,7 @@ export function parseDesktop(value, known = defaultLayout()) {
     const readLayout = (layout, fallbackLayout) => {
         if (!Array.isArray(layout))
             return fallbackLayout;
-        const parsed = parseLayout(layout, known, fallbackLayout);
+        const parsed = parseLayout(layout, known, fallbackLayout, v.grid === SQUARE_GRID.version ? SQUARE_GRID.maxCols : SQUARE_GRID.defaultCols);
         return v.grid === SQUARE_GRID.version ? fitWidgetLayout(parsed, SQUARE_GRID.maxCols) : migrateSquareLayout(parsed);
     };
     if (v.bounds && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(v.bounds[k])))
@@ -289,7 +297,7 @@ export function adjustWidgetLayout(layout, id, dx, dy, resize = false, cols = SQ
         return next;
     const destination = { ...item };
     if (resize && item.kind !== 'app') {
-        destination.w = Math.max(Math.min(cols, item.minW ?? 1), Math.min(cols - item.x, Math.round(item.w + dx)));
+        destination.w = Math.max(Math.min(cols, item.minW ?? 1), Math.min(SQUARE_GRID.maxSpan, cols - item.x, Math.round(item.w + dx)));
         destination.h = Math.max(item.minH ?? 1, Math.min(12, Math.round(item.h + dy)));
     }
     else if (!resize) {
@@ -302,11 +310,13 @@ export function adjustWidgetLayout(layout, id, dx, dy, resize = false, cols = SQ
 /** Reconcile a complete installed snapshot only. The marker and layout commit together. */
 export function reconcileApplicationShortcuts(value, installed, cols, createId) {
     const first = !value.shortcuts?.initialized, ids = new Set(installed.map(app => app.id));
-    let groups = value.groups.map(group => ({ ...group, layout:group.layout.filter(item => item.kind !== 'app' || ids.has(item.appId)) }));
-    let home = groups.find(group => group.id === (value.shortcuts?.homeGroupId ?? 'home'));
-    if (!home) home = groups.find(group => group.name === '主页');
-    if (!home) { home = {id:createId(), name:'主页', icon:'home', layout:[]}; groups.push(home); }
-    const target = first ? (groups.find(group => group.id === value.activeGroupId) ?? home) : home;
+    const groups = value.groups.map(group => ({ ...group, layout:group.layout.filter(item => item.kind !== 'app' || ids.has(item.appId)) }));
+    const active = groups.find(group => group.id === value.activeGroupId) ?? groups[0];
+    // Only legacy layouts need a name lookup. A stale target must not create a desktop.
+    const home = groups.find(group => group.id === (value.shortcuts?.homeGroupId ?? 'home'))
+        ?? (first ? groups.find(group => group.name === '主页') : undefined)
+        ?? active;
+    const target = first ? active : home;
     const installations = Object.fromEntries(installed.map(app => [app.id,app.installationId]));
     for (const app of installed) if (app.hasWindow && (first || value.shortcuts.installations[app.id] !== app.installationId)) {
         target.layout = appendWidget(target.layout, {i:createId(),kind:'app',appId:app.id,name:app.name,x:0,y:0,w:1,h:1,minW:1,minH:1}, cols);

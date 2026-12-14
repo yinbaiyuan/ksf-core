@@ -74,7 +74,7 @@ export function stageApplicationPackages(root,plan){
   }
 }
 function coreApplicationDirectory(targetCore){const builtin=join(targetCore,'applications/builtin');return existsSync(join(builtin,'index.json'))?builtin:join(targetCore,'applications/store');}
-export async function planCoreApplications(root,targetCore,{rollbackRecord,environment={}}={}){
+export async function planCoreApplications(root,targetCore,{rollbackRecord,environment={},adoptLocal}={}){
   const {raw,state}=readApplicationState(root),next=structuredClone(state),version=json(join(targetCore,'build.json')).version,sdkCompatibility=targetSDK(targetCore);
   const storage=createApplicationStorage(root),entries=[],packages=[],changes={},blocked=[];
   function block(id,error){entries.push({appId:id,action:'block',from:state.installed[id]?.active?.manifest.version??null,to:null,reason:error.message});blocked.push({appId:id,error});}
@@ -107,18 +107,26 @@ export async function planCoreApplications(root,targetCore,{rollbackRecord,envir
       const old=state.installed[id];
       try{
       if(old)for(const release of [old.active,old.pending,old.previous].filter(Boolean))verifyInstalledRelease(root,release);
-      if([old?.active,old?.pending].some(release=>['local-app','local-import'].includes(release?.source.id))){publish(id,old,'keep','保留本地应用的安装来源和当前构建。');continue;}
+      // A local development release stays pinned unless the operator explicitly
+      // names that installation and both immutable packages. Never adopt a pending update.
+      const adopt=adoptLocal?.appId===id;
+      if(adopt)assert(old?.active.source.id==='local-app'&&old.active.localBuild&&!old.pending&&
+        old.installationId===adoptLocal.installationId&&old.active.digest===adoptLocal.fromDigest,
+        'APP_STATE_CHANGED','本地构建已经变更，无法转交系统维护。',409);
+      if(!adopt&&[old?.active,old?.pending].some(release=>['local-app','local-import'].includes(release?.source.id))){publish(id,old,'keep','保留本地应用的安装来源和当前构建。');continue;}
       if(!old&&(!DEFAULT_APPLICATIONS.includes(id)||state.defaults?.includes(id))){entries.push({appId:id,action:'skip',from:null,to:null,reason:'保留未安装或卸载意图。'});continue;}
       if(id==='com.ksf.cooperation-center'&&Object.keys(state.installed).some(key=>['com.yinbaiyuan.lan-messenger','yinbaiyuan.lan-messenger'].includes(key))){entries.push({appId:id,action:'skip',from:null,to:null,reason:'旧合作身份需显式迁移。'});continue;}
       const candidates=index.apps.filter(e=>e.manifest.id===id).filter(e=>{try{check({manifest:e.manifest});return true;}catch{return false;}}).sort((a,b)=>compareVersions(b.manifest.version,a.manifest.version)||Number(!!b.manifest.target)-Number(!!a.manifest.target)||Number(!!b.manifest.nodeAbi)-Number(!!a.manifest.nodeAbi));
       const baseline=candidates[0];
+      if(adopt)assert(baseline&&baseline.package.sha256===adoptLocal.toDigest&&compareVersions(baseline.manifest.version,old.active.manifest.version)>0,
+        'APP_RELEASE_CHANGED','系统接管需要核对较新内置包的摘要。',409);
       if(!baseline){if(old){check(old.active);if(old.pending)check(old.pending);}entries.push({appId:id,action:'skip',from:old?.active.manifest.version??null,to:old?.active.manifest.version??null,reason:'目标Core没有此应用的适用随包版本。'});continue;}
       assert(/^[A-Za-z0-9_.-]+\.ksfapp$/.test(baseline.package?.url),'APP_SOURCE_INVALID','随包应用包路径无效。');
       const archive=readFileSync(join(store,baseline.package.url));
       assert(archive.length===baseline.package.size&&checksum(archive)===baseline.package.sha256,'APP_PACKAGE_INTEGRITY','随包应用包摘要不一致。');
       const decoded=decodePackage(archive);assert(sameManifest(decoded.manifest,baseline.manifest),'APP_PACKAGE_INTEGRITY','随包清单与应用包不一致。');
       immutableHistory(root,baseline.manifest,baseline.package.sha256);
-      assert(!old||old.active.source.id===CORE_APPLICATION_SOURCE.id,'APP_CORE_ID_CONFLICT','Core 内置应用标识被其他来源占用，需显式处理来源冲突。',409);
+      assert(!old||adopt||old.active.source.id===CORE_APPLICATION_SOURCE.id,'APP_CORE_ID_CONFLICT','Core 内置应用标识被其他来源占用，需显式处理来源冲突。',409);
       for(const installed of [old?.active,old?.pending].filter(Boolean)){
         assert(compareVersions(installed.manifest.version,baseline.manifest.version)<=0,'APP_CORE_INCOMPATIBLE','已安装或待生效的内置版本高于目标 Core 载荷，请显式处理后重试。',409);
         if(installed.manifest.version===baseline.manifest.version&&installed.manifest.target===baseline.manifest.target&&installed.manifest.nodeAbi===baseline.manifest.nodeAbi)assert(installed.digest===baseline.package.sha256,'APP_VERSION_REUSED','已安装包与 Core 同版本摘要冲突。');
@@ -129,6 +137,7 @@ export async function planCoreApplications(root,targetCore,{rollbackRecord,envir
       const changed=!old||old.active.digest!==selected.digest;
       if(!packages.some(p=>p.release.digest===selected.digest))verifyInstalledRelease(root,selected);
       const record=old?{...old,active:selected,previous:changed?old.active:old.previous??null,pending:null}:{installationId:randomUUID(),enabled:true,active:selected,previous:null,pending:null};
+      if(adopt)delete record.local;
       publish(id,record,changed?(old?'update':'install'):'keep',changed?'采用目标 Core 声明的内置版本。':'内置版本已与目标 Core 一致。');
       if(!next.defaults?.includes(id)&&DEFAULT_APPLICATIONS.includes(id))next.defaults=[...(next.defaults??[]),id];
       }catch(error){block(id,error);}

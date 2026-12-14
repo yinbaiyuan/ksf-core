@@ -309,7 +309,7 @@ export default function ClipTrimmer({
           ref={stripRef}
         >
           {/* Filmstrip: one wide shot, cut into frames. */}
-          <div className="absolute inset-0 flex overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+          <div data-ksf-depth="rail" className="absolute inset-0 flex overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
             {Array.from({ length: FRAMES }, (_, i) => (
               <div
                 className="relative h-full flex-1 border-black/10 border-r last:border-r-0"
@@ -347,10 +347,10 @@ export default function ClipTrimmer({
           {/* Playhead */}
           <div
             className={cn(
-              "pointer-events-none absolute -inset-y-1 left-0 w-full transition-opacity duration-150 ease-out",
+              "pointer-events-none absolute -inset-y-1 w-px transition-opacity duration-150 ease-out",
               trimming ? "opacity-0" : "opacity-100"
             )}
-            style={{ transform: `translateX(${pct(time)}%)` }}
+            style={{ left: `${pct(time)}%` }}
           >
             <div className="relative h-full w-px -translate-x-1/2 bg-zinc-900 dark:bg-white">
               <span className="absolute -top-0.5 left-1/2 size-[7px] -translate-x-1/2 rounded-full bg-zinc-900 dark:bg-white" />
@@ -385,6 +385,7 @@ export default function ClipTrimmer({
                 data-part={part}
                 key={part}
                 onKeyDown={handleKeyDown(part)}
+                data-ksf-depth="grip"
                 role="slider"
                 tabIndex={0}
               >

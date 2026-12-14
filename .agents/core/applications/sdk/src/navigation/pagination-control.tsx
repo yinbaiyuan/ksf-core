@@ -1,3 +1,5 @@
+import {useTransfer} from '../primitives/transfer';
+import {useElementRef as usePagerRef} from '../primitives/state';
 import {forwardRef,useEffect,useState} from 'react';
 import {useValue,cx} from '../primitives/state';
 import {useWindowContext} from '../window-context';
@@ -22,7 +24,9 @@ export const Pagination=forwardRef<HTMLElement,PaginationProps>(function Paginat
  const change=(requested:number)=>{if(unavailable||!Number.isFinite(requested))return;const next=Math.max(1,Math.min(pages,Math.floor(requested)));setSimple(String(next));if(next!==current)setPage(next);};
  const commit=(value:string)=>{if(value.trim()&&/^\d+$/.test(value.trim()))change(Number(value));else setSimple(String(current));};
  const range={from:count?(current-1)*safeSize+1:0,to:Math.min(count,current*safeSize),total:count},changer=showSizeChanger??count>50;
- return <nav {...props} ref={ref} aria-label={label} className={cx('ksf-pagination',className)} data-align={align} data-size={controlSize} data-disabled={unavailable||undefined}>
+ const [nav,assign]=usePagerRef<HTMLElement>(ref);
+ useTransfer(nav,current,'[aria-current="page"]','slide');
+ return <nav {...props} ref={assign} aria-label={label} className={cx('ksf-pagination',className)} data-align={align} data-size={controlSize} data-disabled={unavailable||undefined}>
   {showTotal&&<span className="ksf-pagination-total">{typeof showTotal==='function'?showTotal(range):`共 ${count} 项`}</span>}
   <Button className="ksf-pagination-direction" wave={false} variant="text" size={controlSize==='small'?'small':'medium'} aria-label="上一页" disabled={unavailable||current<=1} onClick={()=>change(current-1)}>{previousLabel??<ControlIcon name="LeftOutlined"/>}</Button>
   {compact?<label className="ksf-pagination-simple"><input type="text" inputMode="numeric" aria-label="当前页码" disabled={unavailable} value={simple} onChange={event=>setSimple(event.target.value)} onBlur={()=>commit(simple)} onKeyDown={event=>{if(event.defaultPrevented||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;if(event.key==='Enter'){event.preventDefault();commit(simple);}else if(event.key==='Escape'){event.preventDefault();setSimple(String(current));}else if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();change(current+(event.key==='ArrowUp'?1:-1));}}}/><span>/</span>{pages}</label>:pageTokens(current,pages).map(value=>typeof value==='number'?<Button key={value} className="ksf-pagination-page" wave={false} size={controlSize==='small'?'small':'medium'} aria-label={`第${value}页`} aria-current={current===value?'page':undefined} disabled={unavailable||count===0} onClick={()=>change(value)}>{renderPage?renderPage(value,current===value):value}</Button>:<Button key={value} className="ksf-pagination-jump" wave={false} variant="text" size={controlSize==='small'?'small':'medium'} aria-label={value==='before'?'向前跳五页':'向后跳五页'} disabled={unavailable} onClick={()=>change(current+(value==='before'?-5:5))}><span className="ksf-pagination-ellipsis" aria-hidden="true">•••</span><ControlIcon className="ksf-pagination-jump-icon" name={value==='before'?'DoubleLeftOutlined':'DoubleRightOutlined'}/></Button>)}

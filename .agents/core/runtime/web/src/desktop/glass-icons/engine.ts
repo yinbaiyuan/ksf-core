@@ -294,7 +294,10 @@ const poseOf = (state: Motion, s: Settings) => {
   let liftY = 0;
   let glassScale = 1;
   if (!clear && s.hover === 'lift') liftY = -0.08 * size * hover;
-  if (!clear && s.hover === 'float') liftY = -0.14 * size * hover;
+  if (!clear && s.hover === 'float') {
+    liftY = size * (-.074 * hover + .047 * state.p);
+    glassScale = 1 - .055 * state.p;
+  }
   if (s.hover === 'press') {
     liftY = clear ? 0 : -0.03 * size * hover;
     glassScale = 1 - 0.08 * state.p;
@@ -309,10 +312,12 @@ const poseOf = (state: Motion, s: Settings) => {
     angle = (s.tilt + 10 * lift) * swing;
     offset = [-0.08 * size * lift, -0.08 * size * lift];
   } else if (s.plate === 'offset') {
-    // The Dock keeps its offset plate while allowing a separate user tilt.
+    // Keep the printed layer under the artwork through lift, press and reversal.
     angle = s.tilt * swing;
     const reach = s.spread * (0.26 + 0.08 * lift) * size * swing;
-    offset = [reach, -reach];
+    offset = [reach, -reach + liftY];
+    shift[0] *= .24;
+    shift[1] *= .24;
   } else if (s.plate === 'circle') {
     const reach = (s.spread * (0.24 + 0.06 * lift) + 0.06 * lift) * size * swing;
     offset = [reach, -reach];
@@ -329,7 +334,7 @@ const poseOf = (state: Motion, s: Settings) => {
     faceY: (clear ? -0.05 * size * hover : liftY) + glyphRise,
     faceScale: glassScale,
     faceAlpha: fade(0.3, 0.85, enter),
-    plateScale: (s.hover === 'press' ? 1 - 0.08 * state.p : 1) * grow,
+    plateScale: glassScale * grow,
     shift,
     angle,
     offset,
@@ -353,7 +358,8 @@ export function createGlassEngine(root:HTMLElement,canvas:HTMLCanvasElement,read
     const layout = { width: 1, height: 1, margin: 0, dpr: 1, opacities: [] as number[], centers: [] as number[][] };
     const paint = document.createElement('canvas');
     const paintContext = paint.getContext('2d');
-    let gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    // Let the browser choose the CSS glass path when WebGL would be prohibitively slow.
+    let gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
     let program: WebGLProgram | null = null;
     let buffer: WebGLBuffer | null = null;
     let texture: WebGLTexture | null = null;
@@ -450,17 +456,23 @@ export function createGlassEngine(root:HTMLElement,canvas:HTMLCanvasElement,read
       const s = settingsRef.current;
       const margin = Math.ceil(s.tile * 0.7);
       layout.margin = margin;
-      layout.width = Math.max(1, root.clientWidth + margin * 2);
-      layout.height = Math.max(1, root.clientHeight + margin * 2);
-      layout.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.style.left = `${-margin}px`;
-      canvas.style.top = `${-margin}px`;
-      canvas.style.width = `${layout.width}px`;
-      canvas.style.height = `${layout.height}px`;
-      const width = Math.round(layout.width * layout.dpr);
-      const height = Math.round(layout.height * layout.dpr);
-      if (canvas.width !== width) canvas.width = width;
-      if (canvas.height !== height) canvas.height = height;
+      if (gl) {
+        // Resizing a live WebGL backing store can synchronously drain the GPU.
+        // The Dock rail animates its width. Reserve a small transparent gutter
+        // and clip it at the layer instead of reallocating on every frame.
+        const required = Math.max(1, root.clientWidth + margin * 2);
+        layout.width = s.plate === 'offset' ? Math.ceil(required / 256) * 256 : required;
+        layout.height = Math.max(1, root.clientHeight + margin * 2);
+        layout.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.style.left = `${-margin}px`;
+        canvas.style.top = `${-margin}px`;
+        canvas.style.width = `${layout.width}px`;
+        canvas.style.height = `${layout.height}px`;
+        const width = Math.round(layout.width * layout.dpr);
+        const height = Math.round(layout.height * layout.dpr);
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+      }
       const origin = root.getBoundingClientRect();
       const frame = read();
       layout.opacities=[];
@@ -667,7 +679,8 @@ export function createGlassEngine(root:HTMLElement,canvas:HTMLCanvasElement,read
         wake();
       }
     };
-    engineRef.current.sync();
+    // The host registers anchors and sets the viewport before its first sync.
+    if (read().anchors.length) engineRef.current.sync();
 
     const dispose = () => {
       alive = false;

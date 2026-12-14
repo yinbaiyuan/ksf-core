@@ -1,0 +1,6 @@
+import {wallTime} from '../domain/dates.mjs';
+const text=(v,tz)=>!v?'':v.kind==='datetime'?wallTime(Date.parse(v.value),tz):v.value;
+/** Compatibility reader: old range drafts keep their original object until explicit confirmation. */
+export function arrangementSeed(task,date,tz,roles={}){const currentProject=task.effective?.projectId||(task.container.kind==='project'?task.container.id:null),promote=task.container.kind==='inbox'||['week','month','quarter','year'].some(k=>roles[k]&&roles[k]===currentProject);return {route:'current',pool:'week',container:promote&&roles.noProject?task.returnTo||{kind:'project',id:roles.noProject}:task.container,planDate:text(task.plannedDate,tz).slice(0,10)||date,start:text(task.plannedDate,tz).slice(11,16),budget:String(task.estimatedMinutes??task.schedule?.budgetMinutes??'')};}
+export function simplePlanDraft(value){return Object.fromEntries(['route','pool','container','planDate','start','budget'].filter(k=>k in value).map(k=>[k,value[k]]));}
+export function sameArrangement(latest,base){const equal=(a,b)=>a===b||a!=null&&b!=null&&typeof a==='object'&&typeof b==='object'&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));return equal(simplePlanDraft(latest),{...simplePlanDraft(base),container:base.container??latest.container});}

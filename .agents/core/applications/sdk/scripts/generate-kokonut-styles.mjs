@@ -41,6 +41,9 @@ for(const name of (await readdir(resolve(sdk,'src/fidelity/kokonut'))).filter(n=
    d.value=d.value.replace(/var\(--color-(zinc|neutral|slate|gray)-(\d+)\)/g,(_,family,n)=>{n=Number(n);let dark=false;for(let p=d.parent;p;p=p.parent)if(p.selector?.includes('dark\\:'))dark=true;
     if(d.prop.includes('border')||d.prop==='outline-color')return `var(--ksf-color-${(dark?n<700:n>=400)?'border-strong':'border'})`;
     const shades={50:2,100:4,200:10,300:17,400:36,500:56,600:68,700:75,800:84,900:90,950:96};let weight=shades[n]??60;if(dark)weight=100-weight;
+    // Muted labels on neutral paper need more ink than edges of the same shade.
+    // Preserve inverse labels and independent embedded artwork.
+    if(d.prop==='color'&&(n===400||n===500||n===600))weight=Math.max(70,weight);
     if(weight===100)return 'var(--ksf-color-foreground)';if(weight===0)return 'var(--ksf-color-background)';return `color-mix(in srgb,var(--ksf-color-foreground) ${weight}%,var(--ksf-color-background))`;
    });
    if(d.prop==='background-color')d.value=d.value.replace(/var\(--color-white\)/g,'light-dark(var(--ksf-color-surface-raised),var(--ksf-color-foreground))').replace(/var\(--color-black\)/g,'light-dark(var(--ksf-color-foreground),var(--ksf-color-on-primary))');
@@ -51,7 +54,12 @@ for(const name of (await readdir(resolve(sdk,'src/fidelity/kokonut'))).filter(n=
  if(['contact-sheet.tsx','receipt-printer.tsx'].includes(name)){const extra=postcss.parse(await readFile(resolve(sdk,'src/fidelity/physical-material.css'),'utf8'));extra.walkRules(r=>{r.selector=postcss.list.comma(r.selector).map(s=>moduleScope+' '+s).join(',');});ast.append(...extra.nodes);}
  if(name==='carousel-cards.tsx'){const extra=postcss.parse(await readFile(resolve(sdk,'src/fidelity/rail-motion.css'),'utf8'));extra.walkRules(r=>{if(!isKeyframe(r))r.selector=postcss.list.comma(r.selector).map(s=>moduleScope+' '+s).join(',');});ast.append(...extra.nodes);}
  if(name==='liquid-glass-card.tsx'){const extra=postcss.parse(await readFile(resolve(sdk,'src/fidelity/now-playing-roll.css'),'utf8'));extra.walkRules(r=>{if(!isKeyframe(r))r.selector=postcss.list.comma(r.selector).map(s=>moduleScope+' '+s).join(',');});ast.append(...extra.nodes);}
- const css=ast.toString();await writeFile(resolve(sdk,'src/fidelity/styles',name.replace('.tsx','.css')),'/* Generated per module from fixed free Kokonut source; MIT notice is shipped with the SDK. */\n'+css);bytes+=css.length;count++;
+ // Keep the imperative keyframes and other hand-authored motion with their
+ // consumer chunk. Tailwind does not discover animation names used only in JS.
+ let extraMotion='';
+ try {extraMotion='\n'+await readFile(resolve(sdk,'src/fidelity/effects',name.replace('.tsx','.css')),'utf8');}
+ catch(error){if(error.code!=='ENOENT')throw error;}
+ const css=ast.toString()+extraMotion;await writeFile(resolve(sdk,'src/fidelity/styles',name.replace('.tsx','.css')),'/* Generated per module from fixed free Kokonut source; MIT notice is shipped with the SDK. */\n'+css);bytes+=css.length;count++;
  let text=await readFile(file,'utf8'),imp=`import '../styles/${name.replace('.tsx','.css')}';\n`;if(!text.includes(imp)){text=imp+text;await writeFile(file,text);}
 }
 try{await unlink(resolve(sdk,'src/fidelity/kokonut.css'));}catch(e){if(e.code!=='ENOENT')throw e;}

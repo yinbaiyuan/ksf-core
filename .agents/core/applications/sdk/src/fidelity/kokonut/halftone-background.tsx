@@ -20,6 +20,7 @@ import { cn } from "../../lib/utils";
 
 export interface HalftoneBackgroundProps {
   className?: string;
+  height?: number;
   /** Content shown over the dots. Pass `null` for a bare background. */
   children?: ReactNode;
   /**
@@ -169,6 +170,7 @@ function screen(
 
 export default function HalftoneBackground({
   className,
+  height: extent,
   children,
   src,
   cell = 9,
@@ -490,10 +492,11 @@ export default function HalftoneBackground({
         "@container relative flex min-h-[560px] w-full touch-pan-y items-center overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100",
         className
       )}
+      style={{minHeight:extent, background:'var(--ksf-color-background)',color:'var(--ksf-color-foreground)'}}
       ref={rootRef}
     >
       {/* Ink color for the canvas, so the dots follow the theme. */}
-      <span className="hidden text-zinc-900 dark:text-zinc-300" ref={inkRef} />
+      <span className="hidden text-zinc-900 dark:text-zinc-300" style={{color:'var(--ksf-color-primary)'}} ref={inkRef} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <canvas
           className="h-full w-full opacity-0 transition-opacity duration-300 ease-out"

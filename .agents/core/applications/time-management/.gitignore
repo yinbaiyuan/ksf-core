@@ -1,0 +1,8 @@
+node_modules/
+.build/
+.ksf-local/
+output/
+.playwright-cli/
+dist/
+test-results/
+.DS_Store

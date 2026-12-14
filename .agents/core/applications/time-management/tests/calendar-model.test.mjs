@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {monthGrid} from '../ui/calendar-model.mjs';
+test('a six-row month exposes its final dates and advances continuously',()=>{const days=monthGrid('2026-08-18');assert.equal(days.length,42);assert.ok(days.includes('2026-08-30'));assert.ok(days.includes('2026-08-31'));assert.equal(new Set(days).size,42);for(let i=1;i<days.length;i++)assert.equal(Date.parse(days[i])-Date.parse(days[i-1]),86400000);});
+test('month grid covers a short month and year boundary without skipping dates',()=>{assert.equal(monthGrid('2027-02-01').filter(d=>d.startsWith('2027-02')).length,28);const days=monthGrid('2026-12-01');assert.ok(days.includes('2026-12-31'));assert.ok(days.includes('2027-01-01'));});

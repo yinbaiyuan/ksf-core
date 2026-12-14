@@ -216,6 +216,9 @@
     --tw-pan-y: pan-y;
     touch-action: var(--tw-pan-x,) var(--tw-pan-y,) var(--tw-pinch-zoom,);
   }
+.ksf-kokonut.ksf-kokonut--cradle-text .resize {
+    resize: both;
+  }
 .ksf-kokonut.ksf-kokonut--cradle-text .items-center {
     align-items: center;
   }
@@ -356,9 +359,6 @@
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-.ksf-kokonut.ksf-kokonut--cradle-text .will-change-transform {
-    will-change: transform;
   }
 .ksf-kokonut.ksf-kokonut--cradle-text .outline-none {
     --tw-outline-style: none;

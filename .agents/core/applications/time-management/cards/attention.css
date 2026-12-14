@@ -1,0 +1,129 @@
+.tm-desktop-card{width:100%;height:100%;min-height:0;box-sizing:border-box;position:relative;overflow:hidden;background:transparent;color:var(--ksf-color-foreground);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;container:attention / size}
+.tm-desktop-card *{box-sizing:border-box}.tm-desktop-card button{font:inherit;color:inherit}.tm-desktop-card button:focus-visible{outline:2px solid var(--ksf-color-focus-ring);outline-offset:-2px}.tm-desktop-card ::selection{background:var(--ksf-color-selection);color:var(--ksf-color-selection-foreground)}
+.tm-card-header{display:flex;align-items:center;justify-content:space-between;padding:2px 10px 4px;gap:8px;flex:none}.tm-card-title{border:0;background:none;padding:0;display:flex;gap:6px;align-items:center;font-weight:650!important;font-size:15px!important;text-align:left;cursor:pointer}.tm-card-title svg{color:var(--ksf-color-muted-foreground)}
+.tm-card-header-right{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ksf-color-muted-foreground);white-space:nowrap}.tm-card-content{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ksf-color-border-strong) transparent}.tm-card-tasks{padding:0}.tm-card-task{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;min-height:62px;border-bottom:1px solid var(--ksf-color-border)}.tm-card-task:hover{background:var(--ksf-color-surface)}
+.tm-card-check{width:19px;height:19px;flex:none;border:1.5px solid var(--ksf-color-border-strong);border-radius:50%;background:transparent;margin:2px 0 0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ksf-color-primary)!important}.tm-card-check:hover:not(:disabled){border-color:var(--ksf-color-primary);background:var(--ksf-color-primary-surface)}.tm-card-check:disabled{cursor:default;opacity:.6}
+.tm-card-task-main{min-width:0;flex:1;border:0;background:none;text-align:left;padding:0;cursor:pointer}.tm-card-task-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;line-height:20px;overflow-wrap:anywhere}.tm-card-task-meta{display:flex;gap:8px;font-size:11px;line-height:17px;color:var(--ksf-color-muted-foreground);margin-top:2px;white-space:nowrap;overflow:hidden}.tm-card-task-meta>span{overflow:hidden;text-overflow:ellipsis}.tm-card-task-meta>span:last-child{flex-shrink:0}.tm-card-due{color:var(--ksf-color-danger)}
+.tm-card-more{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;border:0;background:none;color:var(--ksf-color-primary)!important;font-size:12px!important;cursor:pointer}.tm-card-empty{min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;color:var(--ksf-color-muted-foreground);text-align:center}.tm-card-empty small{font-size:11px}.tm-card-empty svg{color:var(--ksf-color-success)}
+.tm-card-agenda{margin-top:8px;border-top:1px solid var(--ksf-color-border);padding:8px 10px 4px}.tm-card-agenda>header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;color:var(--ksf-color-muted-foreground);font-size:11px}.tm-card-agenda>header>span{display:flex;gap:5px;align-items:center}.tm-card-agenda>header>button{display:flex;gap:3px;align-items:center;background:none;border:0;padding:0;font-size:11px;cursor:pointer}
+.tm-card-appointment{display:flex;align-items:center;gap:9px;min-height:39px;width:100%;border:0;background:none;padding:7px 0;text-align:left;cursor:pointer}.tm-card-appointment-time{font-size:11px;white-space:nowrap;color:var(--ksf-color-primary);font-variant-numeric:tabular-nums}.tm-card-appointment-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.tm-card-live{color:var(--ksf-color-primary);font-size:10px;white-space:nowrap}
+.tm-card-footer{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 6px;border-top:0;gap:8px}.tm-card-open{border:0;background:none;display:flex;align-items:center;gap:4px;padding:4px;cursor:pointer;font-size:11px!important;color:var(--ksf-color-muted-foreground)!important}.tm-card-error,.tm-card-pending{font-size:12px;margin:0 12px 6px;padding:7px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ksf-color-warning-surface);color:var(--ksf-color-warning);flex:none}.tm-card-error span{min-width:0;overflow-wrap:anywhere}.tm-card-stale{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ksf-color-muted-foreground);padding:0 16px 6px}.tm-card-notice{position:absolute;bottom:48px;left:12px;right:12px;display:flex;gap:7px;align-items:center;padding:8px 10px;background:var(--ksf-color-success-surface);color:var(--ksf-color-success);font-size:12px}.tm-card-notice span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm-card-spin{animation:tm-card-spin .8s linear infinite}@keyframes tm-card-spin{to{transform:rotate(360deg)}}
+@container(max-width:260px){.tm-card-header{padding:2px 6px 4px}.tm-card-header-right>span{display:none}.tm-card-task{padding-left:6px;padding-right:6px}.tm-card-task-meta>span:first-child:not(:last-child){display:none}.tm-card-agenda{padding:10px}.tm-card-appointment{flex-wrap:wrap;gap:2px 6px}.tm-card-appointment-title{flex-basis:100%}.tm-card-open{font-size:10px!important}}@media(prefers-reduced-motion:reduce){.tm-card-spin{animation:none}}
+.tm-card-compact .tm-card-header{padding:2px 10px 4px}.tm-card-compact .tm-card-task{padding-top:8px;padding-bottom:8px;min-height:58px}.tm-card-compact .tm-card-agenda{padding:6px 10px 4px;margin-top:3px}.tm-card-compact .tm-card-agenda>header{margin-bottom:0}.tm-card-compact .tm-card-footer{padding:0 6px}.tm-card-compact .tm-card-more{padding-top:6px;padding-bottom:6px}
+.tm-card-pending>div{min-width:0}.tm-card-recovery-error{margin:4px 0 0;font-size:11px;overflow-wrap:anywhere}
+.tm-card-error>button,.tm-card-pending>button{flex-shrink:0;white-space:nowrap}
+.tm-card-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 4px 6px;margin:0;border-bottom:1px solid var(--ksf-color-border);flex:none}
+.tm-card-summary>button{--tm-metric-color:var(--ksf-color-primary);min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;border:0;background:transparent;border-radius:6px;padding:4px 6px;cursor:pointer;transition:background-color .12s ease-out}
+.tm-card-summary>button:disabled{cursor:default;opacity:.55}.tm-card-summary>button:hover:not(:disabled){background:color-mix(in srgb,var(--ksf-color-foreground) 7%,transparent)}.tm-card-summary>button:active{background:color-mix(in srgb,var(--ksf-color-primary) 12%,transparent)}
+.tm-card-metric-label{display:block;font-size:11px;font-weight:500;color:var(--tm-metric-color);white-space:nowrap}.tm-card-metric-value{display:block;color:var(--tm-metric-color);margin-top:1px;font-size:23px;line-height:29px;font-weight:700;font-variant-numeric:tabular-nums}
+.tm-card-compact .tm-card-summary{padding:0 4px 4px}.tm-card-compact .tm-card-metric-value{font-size:21px;line-height:27px}.tm-card-task:last-child{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.tm-card-summary>button{transition:none}}
+
+.tm-card-task:hover{background:color-mix(in srgb,var(--ksf-color-foreground) 5%,transparent)}
+
+
+
+.tm-card-summary>button[data-metric="todayFlagged"]{--tm-metric-color:light-dark(#f28c00,#ffb347)}
+.tm-card-summary>button[data-metric="todayTodo"]{--tm-metric-color:var(--ksf-color-success)}
+.tm-card-summary>button[data-metric="todayDue"]{--tm-metric-color:var(--ksf-color-danger)}
+
+/* Keep action and date columns stable even when a task has a long title. */
+.tm-desktop-card .tm-card-header{padding:0 9px 7px;min-height:32px}
+.tm-desktop-card .tm-card-title{gap:7px;font-size:16px!important;font-weight:600!important}
+.tm-desktop-card .tm-card-tool{display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--ksf-color-foreground)}
+.tm-desktop-card .tm-card-menu{position:relative}
+.tm-desktop-card .tm-card-popover{position:absolute;top:100%;right:0;z-index:4;padding:5px;display:grid;gap:2px;background:#233e60f7;color:white;box-shadow:0 6px 20px #06142b33;border:1px solid #ffffff38;border-radius:13px}
+.tm-desktop-card .tm-card-popover button{display:flex;gap:8px;align-items:center;padding:6px 10px;background:transparent;border:0;border-radius:8px;font-size:13px;cursor:pointer}
+.tm-desktop-card .tm-card-popover button:disabled{opacity:.6}
+.tm-desktop-card .tm-card-tool:hover,.tm-desktop-card .tm-card-popover button:hover,.tm-desktop-card .tm-card-footer button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.tm-desktop-card .tm-card-summary{margin-inline:9px;padding:0 0 8px;gap:3px}
+.tm-desktop-card .tm-card-summary button{padding:2px 0 3px}
+.tm-desktop-card .tm-card-summary .tm-card-metric-value{order:-1;font-size:24px;font-weight:530;line-height:1.2;margin:0 0 3px}
+.tm-desktop-card .tm-card-summary .tm-card-metric-label{font-size:clamp(10px,3.1cqw,12px);color:var(--ksf-color-muted-foreground);font-weight:400}
+.tm-desktop-card .tm-card-tasks{padding:0 9px}
+.tm-desktop-card .tm-card-task{padding:5px 0;min-height:0;height:52px;align-items:center;gap:10px}
+.tm-desktop-card .tm-card-task-main{display:flex;align-items:center;gap:9px;min-height:39px}
+.tm-desktop-card .tm-card-check{margin:0;width:20px;height:20px;border-width:1px}
+.tm-card-task-copy{min-width:0;flex:1}
+.tm-desktop-card .tm-card-task-name,.tm-desktop-card .tm-card-task-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-desktop-card .tm-card-task-name{font-weight:480;font-size:13px}
+.tm-desktop-card .tm-card-task-meta{font-size:11px;font-weight:400;margin-top:1px}
+.tm-card-when,.tm-card-flag{flex:none}
+.tm-card-when{font-size:12px;font-weight:450;font-variant-numeric:tabular-nums}
+.tm-card-when[data-overdue=true]{color:var(--ksf-color-danger)}
+.tm-card-flag{color:var(--ksf-color-warning)}
+.tm-desktop-card .tm-card-footer{padding:5px 0 0;margin-inline:9px;border-top:1px solid var(--ksf-color-border)}
+.tm-desktop-card .tm-card-footer button{display:flex;align-items:center;gap:6px;background:none;color:var(--ksf-color-foreground)!important;border:0;font:inherit;font-size:12px!important;font-weight:400;padding:4px 0;border-radius:6px;cursor:pointer}
+@container(max-width:286px){
+ .tm-desktop-card .tm-card-summary,.tm-desktop-card .tm-card-footer{margin-inline:3px}
+ .tm-desktop-card .tm-card-task,.tm-desktop-card .tm-card-task-main{gap:4px}
+ .tm-card-when{font-size:10px}
+ .tm-desktop-card .tm-card-task-name{font-size:12px}
+ .tm-desktop-card .tm-card-footer button{gap:3px;font-size:11px!important}
+}
+
+.tm-desktop-card[data-dense=true] .tm-card-task-main{min-height:36px}
+.tm-desktop-card .tm-card-mini{display:none}
+@container attention (max-width:196px) or (max-height:132px){
+ .tm-desktop-card > :not(.tm-card-mini){display:none!important}
+ .tm-desktop-card .tm-card-mini{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;background:none;border:0;cursor:pointer;padding:0;font-size:13px}
+}
+@container attention (max-width:100px){
+ .tm-desktop-card .tm-card-mini{flex-direction:column}
+ .tm-desktop-card .tm-card-mini span{font-size:10px;white-space:nowrap}
+}
+
+/* Empty state centres in the list. Task lines stay at 52px with or without an agenda. */
+.tm-desktop-card .tm-card-tasks:only-child{min-height:100%}
+.tm-desktop-card .tm-card-tasks:only-child:has(.tm-card-empty){display:grid}
+.tm-desktop-card .tm-card-task-name{line-height:18px}
+.tm-desktop-card .tm-card-task-meta{line-height:16px}
+.tm-desktop-card .tm-card-tasks:only-child .tm-card-task:last-child{border-bottom:none}
+.tm-desktop-card .tm-card-task-name:only-child{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tm-desktop-card .tm-card-when[data-overdue=true]{display:flex;flex-direction:column;gap:2px;align-items:flex-end;font-weight:500;line-height:16px}
+.tm-desktop-card .tm-card-when b{font-size:10px;font-weight:600;letter-spacing:.04em;line-height:16px;padding-inline:6px;border-radius:6px;background:color-mix(in srgb,currentColor 15%,transparent)}
+
+/* Context and actions share one fixed line. The writing pitch never stretches. */
+.tm-desktop-card .tm-card-context{margin-inline:9px;display:flex;flex:none;align-items:center;justify-content:space-between;gap:4px;height:32px;font-size:12px;font-weight:530;color:var(--ksf-color-muted-foreground)}
+.tm-card-context [data-overdue=true]{color:var(--ksf-color-danger)}
+.tm-desktop-card .tm-card-context .tm-card-open{padding:0;height:24px;border-radius:4px;font-size:12px!important;color:var(--ksf-color-muted-foreground)!important}
+.tm-desktop-card .tm-card-context .tm-card-open:is(:hover,:focus-visible){color:var(--ksf-color-primary)!important}
+.tm-desktop-card .tm-card-add span{display:none}
+@container attention (min-width:324px) and (min-height:300px){
+ .tm-desktop-card .tm-card-header .tm-card-add{display:flex;align-items:center;justify-content:center;gap:3px;width:auto!important;padding-inline:7px 10px!important;font-size:13px;font-weight:530}
+ .tm-desktop-card .tm-card-add span{display:inline}
+}
+.tm-desktop-card .tm-card-task{position:relative;border-bottom:0}
+.tm-card-task::before{content:"";position:absolute;bottom:0;right:0;left:30px;height:1px;background:var(--ksf-color-border);pointer-events:none}
+.tm-desktop-card .tm-card-task[data-saved=true] .tm-card-check{opacity:1;background:var(--ksf-color-primary);color:white!important}
+.tm-card-task[data-saved=true] .tm-card-task-name{text-decoration:line-through}
+.tm-desktop-card .tm-card-agenda{margin:0 9px;padding:3px 0 0}
+.tm-desktop-card .tm-card-agenda header{height:24px;margin:0}
+.tm-desktop-card .tm-card-appointment{height:36px;min-height:0;padding:0;flex-wrap:nowrap;gap:6px}
+.tm-desktop-card .tm-card-appointment-title{flex:1 1 0;min-width:0}
+.tm-desktop-card .tm-card-content[data-short-agenda=true] .tm-card-agenda{display:flex;align-items:center;gap:5px}
+.tm-card-content[data-short-agenda=true] .tm-card-agenda header span{display:none}
+.tm-card-content[data-short-agenda=true] .tm-card-agenda header{order:1;flex:none}
+.tm-card-content[data-short-agenda=true] .tm-card-agenda header button{font-size:0!important;height:24px;width:24px;justify-content:center;gap:0;padding:0}
+.tm-card-content[data-short-agenda=true] .tm-card-agenda header button svg{width:14px;height:14px}
+.tm-card-content[data-short-agenda=true] .tm-card-appointment{min-width:0;flex:1}
+.tm-desktop-card .tm-card-tasks:has(+ .tm-card-agenda) .tm-card-empty{min-height:52px;padding:5px;gap:3px;font-size:12px}
+.tm-card-tasks:has(+ .tm-card-agenda) .tm-card-empty :is(small,svg){display:none}
+@media(prefers-reduced-motion:no-preference){
+ .tm-card-task[data-saved=true] .tm-card-check svg path{stroke-dasharray:24;animation:tm-check-ink 160ms ease-out both}
+ .tm-card-task[data-saved=true]{animation:tm-file-away 155ms 185ms ease-in both}
+ .tm-card-task[data-moving=true]{animation:tm-fill-line 170ms 175ms cubic-bezier(.22,.78,.26,1) both}
+}
+@keyframes tm-check-ink{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes tm-file-away{to{opacity:0;transform:translateX(6px)}}
+@keyframes tm-fill-line{to{transform:translateY(-52px)}}
+.tm-desktop-card .tm-card-content[data-short-agenda=true] .tm-card-empty{min-height:0;gap:4px;padding:6px;font-size:12px}
+.tm-desktop-card .tm-card-context>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tm-card-context [role=alert]{color:var(--ksf-color-danger)}
+.tm-card-context .tm-card-success{color:var(--ksf-color-success)}
+.tm-card-success svg{display:inline;vertical-align:middle;margin-right:5px}
+.tm-card-context .tm-card-open{flex:none}
+.tm-card-when[data-overdue=false]{color:var(--ksf-color-muted-foreground)}
+.tm-card-tasks[data-spare=true]::after{content:'';height:52px;display:block;margin-left:30px;box-sizing:border-box;border-bottom:1px solid var(--ksf-color-border);opacity:.65}
+.tm-card-tasks:has(+ .tm-card-agenda) .tm-card-task:last-child::before{display:none}
+.tm-desktop-card .tm-card-task:not([data-saved=true]) .tm-card-check:disabled{opacity:.85}

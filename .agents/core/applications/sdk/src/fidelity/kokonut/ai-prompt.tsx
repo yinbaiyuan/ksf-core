@@ -1,3 +1,5 @@
+import {useEditingEdge} from '../../primitives/edge-light';
+import {DotMark} from '../../primitives/instrument';
 import {AnimatePresence} from '../motion-provider';
 import '../styles/ai-prompt.css';
 // Adapted for KSF from the free MIT Kokonut UI source.
@@ -18,7 +20,6 @@ import {useScopedEffect as useEffect, useScopedReducedMotion as useReducedMotion
 
 import {
   AlignLeft,
-  ArrowUp,
   Bot,
   Check,
   ChevronDown,
@@ -310,7 +311,7 @@ function AttachmentChip({
         </span>
       </span>
       <button
-        aria-label={`Remove ${file.name}`}
+        aria-label={`移除 ${file.name}`}
         className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-blue-500 dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
@@ -373,7 +374,7 @@ function CommandMenu({
       transition={{ duration: 0.12, ease: EASE_OUT }}
     >
       {/* The highlight follows the keyboard instantly, without a transition. */}
-      <div aria-label="Commands" id={id} role="listbox">
+      <div aria-label="命令" id={id} role="listbox">
         {commands.map((command, i) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: options are driven from the textarea with the arrow keys
           <div
@@ -476,7 +477,7 @@ function SendButton({
     "absolute inset-0 flex items-center justify-center transition-[opacity,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]";
   return (
     <button
-      aria-label={responding ? "Stop response" : "Send message"}
+      aria-label={responding ? "停止回复" : "发送消息"}
       className={cn(
         "relative size-8 shrink-0 rounded-full",
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500/60",
@@ -498,7 +499,7 @@ function SendButton({
           responding ? "opacity-0 blur-[2px]" : "opacity-100 blur-0"
         )}
       >
-        <ArrowUp className="size-4" strokeWidth={2.25} />
+        <DotMark symbol="send"/>
       </span>
       <span
         aria-hidden="true"
@@ -615,7 +616,7 @@ function ModelMenu({
   return (
     <DropdownMenu disabled={disabled}>
       <DropdownMenuTrigger asChild>
-        <button disabled={disabled || !models.length} className={cn(ghostButton, "group pr-2")} type="button">
+        <button data-ksf-depth="well" disabled={disabled || !models.length} className={cn(ghostButton, "group pr-2")} type="button">
           <span className="flex items-center [&_svg]:size-3.5">
             {models.find(model=>model.name===selected)?.icon??getModelIcon(selected)}
           </span>
@@ -708,7 +709,8 @@ function EffortMenu({
       <DropdownMenuTrigger asChild>
         <button
           disabled={disabled}
-          aria-label={`Effort: ${value}. Change`}
+          data-ksf-depth="well"
+          aria-label={`推理强度 ${value}，点击切换`}
           className={ghostButton}
           type="button"
         >
@@ -792,7 +794,7 @@ export default function AI_Prompt({
   // The last message sent, for ↑ in an empty prompt (as in a terminal).
   const lastSentRef = useRef("");
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
-    minHeight: 56,
+    minHeight: 38,
     maxHeight: 280,
   });
   // A default that is not in `models` would show a model the menu can't pick.
@@ -860,6 +862,7 @@ export default function AI_Prompt({
   };
 
   // A dropped screenshot with no text is still a message.
+  useEditingEdge(textareaRef,'.ksf-composer-body');
   const canSend =
     (value.trim().length > 0 || attachments.length > 0) && !responding && !control?.disabled && !control?.inputProps?.readOnly;
 
@@ -979,7 +982,7 @@ export default function AI_Prompt({
 
   return (
     <div className={cn("@container/prompt w-full max-w-lg py-4", className)}>
-      <div className="rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]">
+      <div className="ksf-composer-frame rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/[0.04]">
         {headerText && (
           <PromoHeader
             action={headerAction}
@@ -999,7 +1002,7 @@ export default function AI_Prompt({
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
         <div
           className={cn(
-            "relative flex flex-col rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
+            "relative ksf-composer-body flex flex-col rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
             "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
             "transition-shadow duration-150 has-[textarea:focus-visible]:ring-black/20 dark:has-[textarea:focus-visible]:ring-white/25",
             isDragging && "ring-blue-500/60 dark:ring-blue-400/60"
@@ -1091,7 +1094,7 @@ export default function AI_Prompt({
             // shadow-none and md:text-[15px] beat the shadow-xs and
             // md:text-sm of the current shadcn Textarea. Touch screens get 16px so
             // iOS does not zoom into the field on focus.
-            className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-black leading-relaxed caret-blue-500 shadow-none placeholder:text-black/35 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-blue-400 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
+            className="min-h-[38px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-black leading-relaxed caret-blue-500 shadow-none placeholder:text-black/35 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-blue-400 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
             id={control?.inputProps?.id??textareaId}
             onBlur={event=>{control?.inputProps?.onBlur?.(event);setMenuDismissed(true);}}
             onChange={(e) => {
@@ -1117,7 +1120,7 @@ export default function AI_Prompt({
             value={value}
           />
 
-          <div className="flex items-center gap-1 px-2.5 pt-1 pb-2.5">
+          <div className="ksf-composer-tools flex items-center gap-1 px-2.5 pt-1 pb-2.5">
             {control ? <button type="button" aria-label="添加附件" disabled={control.disabled||!control.onPickFiles||responding} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/10 text-black/60 hover:bg-black/5 dark:ring-white/15 dark:text-white/60 dark:hover:bg-white/10 disabled:opacity-40" onClick={control.onPickFiles}><Plus aria-hidden="true" className="size-4"/></button> : (<label
               className={cn(
                 "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/10 dark:ring-white/15",

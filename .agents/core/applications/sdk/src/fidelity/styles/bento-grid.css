@@ -102,7 +102,6 @@
   --color-zinc-950: oklch(14.1% 0.005 285.823);
   --color-white: #fff;
   --spacing: 4px;
-  --container-4xl: 896px;
   --text-xs: 12px;
   --text-xs--line-height: calc(1 / 0.75);
   --text-sm: 14px;
@@ -278,9 +277,6 @@
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .w-px {
     width: 1px;
-  }
-.ksf-kokonut.ksf-kokonut--bento-grid .max-w-4xl {
-    max-width: var(--container-4xl);
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .min-w-0 {
     min-width: 0px;
@@ -579,13 +575,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 2%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid .text-zinc-700 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 75%,var(--ksf-color-background));
@@ -854,13 +850,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--bento-grid[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));

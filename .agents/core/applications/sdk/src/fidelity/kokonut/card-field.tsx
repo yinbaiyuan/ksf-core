@@ -874,6 +874,7 @@ export default function CardField({
       </div>
 
       <motion.div
+        data-ksf-depth="well"
         className={cn(
           "mt-2 flex h-12 items-center gap-3 rounded-xl border bg-white px-3 transition-[border-color,box-shadow] duration-150 dark:bg-zinc-950",
           rowTone(Boolean(error), focus !== null)

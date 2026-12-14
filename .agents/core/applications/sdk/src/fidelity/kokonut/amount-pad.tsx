@@ -437,6 +437,7 @@ export default function AmountPad({
       <div className="mt-4 grid grid-cols-3 gap-1">
         {KEYS.map((key) => (
           <button
+            data-ksf-depth="key"
             aria-label={KEY_LABELS[key] ?? key}
             className={cn(
               "flex h-14 items-center justify-center rounded-2xl font-medium text-2xl text-zinc-900 tabular-nums outline-none",

@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {editDraftHistory,travelDraft,resetDraftHistory,draftHistorySelection} from '../ui/draft-history.mjs';
+import {rebaseDraftValue} from '../ui/edit-queue.mjs';
+test('unchanged blur after a confirmed title leaves business undo available and preserves real edits',()=>{
+ const base={value:'已保存标题'};
+ const clean=editDraftHistory(null,{base,value:{...base},version:'v2'});
+ const target=draft=>draftHistorySelection({title:draft},['title'],[],'title','undo');
+ assert.deepEqual(target(clean),{key:null,blocked:false});
+ const changed=editDraftHistory(clean,{...clean,value:{value:'编辑中'}});
+ assert.equal(target(changed).key,'title');
+ const undone=travelDraft(changed,'undo');
+ const blurred=editDraftHistory(undone,{...undone,value:{...base}});
+ assert.deepEqual(target(blurred),{key:null,blocked:false});
+ assert.equal(travelDraft(blurred,'redo').value.value,'编辑中');
+});
+test('draft gestures undo and redo exact objects, survive serialization, and clear redo on new input',()=>{const base={periods:[]},value={periods:[{id:'one',days:[1,2,3,4,5],start:'09:00',end:'18:00'}]},draft=editDraftHistory(null,{base,value,version:'v1'});let undo=travelDraft(JSON.parse(JSON.stringify(draft)),'undo');assert.deepEqual(undo.value,base);assert.equal(undo.history.future.length,1);const redo=travelDraft(undo,'redo');assert.deepEqual(redo.value,value);undo=editDraftHistory(undo,{...undo,value:{periods:[{id:'two'}]}});assert.equal(undo.history.future.length,0);assert(!resetDraftHistory(undo).history);});
+test('continuous keyboard changes group as one step but independent drags do not',()=>{const base={start:540};let d=editDraftHistory(null,{base,value:{start:555}},{group:'keys',at:1000});d=editDraftHistory(d,{...d,value:{start:570}},{group:'keys',at:1200});assert.equal(d.history.past.length,1);d=editDraftHistory(d,{...d,value:{start:600}},{at:1250});assert.equal(d.history.past.length,2);assert.deepEqual(travelDraft(d,'undo').value,{start:570});assert.deepEqual(travelDraft(travelDraft(d,'undo'),'undo').value,base);});
+test('explicit partial discard clears its editor history while keeping other draft fields',()=>{let d=editDraftHistory(null,{base:{periods:[],busyBlocks:[]},value:{periods:[{id:'p'}],busyBlocks:[{id:'retained'}]}});d=editDraftHistory(d,{...d,value:{periods:[],busyBlocks:d.value.busyBlocks}},{resetHistory:true});assert(!d.history);assert.equal(d.value.busyBlocks[0].id,'retained');});
+test('rebase keeps the draft undo chain and follows unrelated new saved fields',()=>{const base={periods:[],name:'原名'},d=editDraftHistory(null,{base,value:{...base,periods:[{id:'p'}]},version:'v1'}),latest={...base,name:'新名称'},rebased=rebaseDraftValue(d,latest,'v2','v1'),undone=travelDraft(rebased,'undo');assert.deepEqual(rebased.value,{...latest,periods:[{id:'p'}]});assert.deepEqual(undone.value,latest);assert.deepEqual(travelDraft(undone,'redo').value,rebased.value);});
+test('empty dialogs isolate underlying calendar history and closing restores the previous owner',()=>{const calendar=editDraftHistory(null,{base:{periods:[]},value:{periods:[{id:'personal'}]}}),capture={base:{name:''},value:{name:''}},drafts={calendar,capture};assert.deepEqual(draftHistorySelection(drafts,['calendar','capture'],['capture'],'calendar','undo'),{key:null,blocked:true});drafts.capture=editDraftHistory(capture,{...capture,value:{name:'测试'}});assert.equal(draftHistorySelection(drafts,['calendar','capture'],['capture'],'calendar','undo').key,'capture');assert.equal(draftHistorySelection(drafts,['calendar'],[],'capture','undo').key,'calendar');});

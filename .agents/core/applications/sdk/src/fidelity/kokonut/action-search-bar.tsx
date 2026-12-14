@@ -934,14 +934,10 @@ function ActionSearchBar({
       ref={node=>{rootRef.current=node;if(typeof controlRef==='function')return controlRef(node);if(controlRef)controlRef.current=node;}}
     >
       <div
-        className={cn(
-          "@container/palette absolute inset-x-0 top-0 z-30 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
-          open
-            ? "shadow-[0_16px_40px_-16px_rgb(0_0_0/0.2)] dark:shadow-[0_16px_40px_-16px_rgb(0_0_0/0.7)]"
-            : "shadow-xs"
-        )}
+        data-ksf-depth={open ? "float" : "flat"}
+        className="@container/palette absolute inset-x-0 top-0 z-30 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
       >
-        <div className="flex h-11 items-center gap-2 px-3">
+        <div data-ksf-depth="well" className="flex h-11 items-center gap-2 px-3">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500"

@@ -3,7 +3,7 @@
   "sdkVersion": 1,
   "id": "com.ksf.documentation",
   "name": "KSF手册",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "离线阅读完整KSF手册，按路线浏览、搜索正文和跳转章节。",
   "author": "KSF",
   "icon": "manual",
@@ -26,5 +26,13 @@
     "filesystem"
   ],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 840,
+    "paths": [
+      {"d":"M 42 75 C 39 46 75 35 91 58","stroke":"#fff4cd","width":3.2,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.85},{"draw":0.7,"opacity":0.85},{"draw":1,"opacity":0}],"trail":0.28}
+    ],
+    "piece": {"polygon":[[100,72],[98.9,80.3],[95.7,88],[90.6,94.6],[84,99.7],[76.3,102.9],[68,104],[59.7,102.9],[52,99.7],[45.4,94.6],[40.3,88],[37.1,80.3],[36,72],[37.1,63.7],[40.3,56],[45.4,49.4],[52,44.3],[59.7,41.1],[68,40],[76.3,41.1],[84,44.3],[90.6,49.4],[95.7,56],[98.9,63.7]],"pivot":[68,72],"frames":[{},{"rotate":53,"scale":1.05},{"rotate":-17,"scale":1.045},{"rotate":6,"scale":1.045},{"rotate":0,"scale":1.04}]}
+  }
 }

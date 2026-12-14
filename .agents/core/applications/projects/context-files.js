@@ -10,6 +10,16 @@ const within = (path,folder) => path === folder || path.startsWith(folder+'/');
 const fileOrder = new Intl.Collator('zh-CN',{numeric:true});
 const SAVE_DELAY_MS = 800;
 
+// Older hosts send this capacity notice as prose. Keep unrelated warnings intact.
+const capacityNotice='本次审阅的内容较多，此文件仅提示变化，直接显示当前正文。';
+export function fileReviewNotice(file){
+  const warning=file.reviewWarning??'';
+  if(warning!==capacityNotice)return {warning};
+  if(typeof file.original==='string'||file.disk||file.deleted)return {};
+  const comparing=file.mode==='source'||file.mode==='split'||file.entry?.reason==='updated';
+  return comparing?{detail:'本次对比的内容超出大小限制，未保留此文件的旧版。当前正文可正常阅读。'}:{};
+}
+
 // A newly discovered file has no earlier content to review. Acknowledge only
 // the version actually opened, using the existing version-checked receipt.
 export async function readOpenedContextFile(entry,call,isCurrent=()=>true){
@@ -654,7 +664,7 @@ export function createContextFileWorkspace({
     const notice=readOnlyNotice?.(file.entry,file.base);
     const dirty=file.text!==file.base.text;
     const message=file.deleted?'文件已删除':file.disk?'待合并 · 自动保存暂停':file.saveError?'自动保存失败':
-      file.error||file.recoveryError||file.reviewWarning||(file.saving?'自动保存中…':file.uploading?'正在上传图片…':
+      file.error||file.recoveryError||fileReviewNotice(file).warning||(file.saving?'自动保存中…':file.uploading?'正在上传图片…':
         dirty?(file.base.writable?'待自动保存':'草稿未保存 · 只读'):file.message||(file.base.writable?'与原件一致':notice?.title??'只读'));
     if(status.textContent!==message)status.textContent=message;
     status.title=file.saveError&&!file.disk&&!file.deleted?file.saveError+' · 按 ⌘S / Ctrl+S 重试':message;

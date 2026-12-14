@@ -490,13 +490,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 17%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations .text-zinc-800 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 84%,var(--ksf-color-background));
@@ -632,7 +632,7 @@
   }
 @media (hover: hover) {
     .ksf-kokonut.ksf-kokonut--ai-citations .group-hover\/source\:text-zinc-600:is(:where(.group\/source):hover *) {
-      color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+      color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
     }
   }
 .ksf-kokonut.ksf-kokonut--ai-citations .first\:pt-2:first-child {
@@ -840,13 +840,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 83%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-citations[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));

@@ -1,3 +1,5 @@
+import {summitMaterial} from './summit-material';
+import {useMaterial} from '../components/material-provider';
 import {useDockTooltip} from './dock-tooltip';
 import {useHostTheme} from '../components/host-theme';
 import {useEffect,useLayoutEffect,useId,useRef,useState,type KeyboardEvent,type ReactNode} from 'react';
@@ -7,9 +9,10 @@ import {ArrowUpRight,ChevronLeft,ChevronRight,Pin,PinOff,X} from 'lucide-react';
 
 type MenuPosition={left:number;top:number};
 type SubPosition=MenuPosition&{stacked:boolean;compact:boolean;dense:boolean};
-type Props={appId:string;name:string;count:number;pinned:boolean;dragging:boolean;settling:boolean;move:(direction:-1|1)=>void;active:boolean;icon:ReactNode;onOpen:()=>void;onPin:()=>void;onClose?:()=>void;windowActions?:ReactNode};
-export function DockApp({appId,name,count,pinned,dragging,settling,move,active,icon,onOpen,onPin,onClose,windowActions}:Props){
-  const theme=useHostTheme(),present=useIsPresent();
+type Props={background:boolean;appId:string;name:string;count:number;pinned:boolean;dragging:boolean;settling:boolean;move:(direction:-1|1)=>void;active:boolean;icon:ReactNode;onOpen:()=>void;onPin:()=>void;onClose?:()=>void;windowActions?:ReactNode};
+export function DockApp({background,appId,name,count,pinned,dragging,settling,move,active,icon,onOpen,onPin,onClose,windowActions}:Props){
+  const {settings}=useMaterial();
+ const theme=useHostTheme(),present=useIsPresent();
   const trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null),subTrigger=useRef<HTMLButtonElement>(null),subMenu=useRef<HTMLDivElement>(null),focusSub=useRef(false);
   const subCloseTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const id=useId(),[position,setPosition]=useState<MenuPosition|null>(null),[subOpen,setSubOpen]=useState(false),[subPosition,setSubPosition]=useState<SubPosition>({left:8,top:8,stacked:false,compact:false,dense:false});
@@ -22,7 +25,7 @@ export function DockApp({appId,name,count,pinned,dragging,settling,move,active,i
     if(subOpen){if(focus)subMenu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus({preventScroll:true});return;}
     setSubPosition({left:8,top:8,stacked:false,compact:false,dense:false});setSubOpen(true);
   };
-  const showTooltip=tip.show;
+  const status=count?count+' 个窗口':background?'后台运行 · 无窗口':'未打开窗口';
   const showMenu=()=>{tip.hide();setSubOpen(false);setPosition({left:8,top:8});};
   useLayoutEffect(()=>{if(dragging||!present){tip.hide();dismiss();if(!present&&document.activeElement===trigger.current)trigger.current?.closest('.taskbar-center')?.querySelector<HTMLButtonElement>(':scope > button')?.focus({preventScroll:true});}},[dragging,present]);
   useEffect(()=>()=>clearTimeout(subCloseTimer.current),[]);
@@ -73,20 +76,19 @@ export function DockApp({appId,name,count,pinned,dragging,settling,move,active,i
     if(box&&(box.right+484<=innerWidth-8||box.left-484>=8))openSub();
   };
   return <>
-    <button ref={trigger} tabIndex={present?undefined:-1} data-dock-app={appId} data-dock-pinned={pinned} className={'dock-item'+(active?' is-active':'')+(dragging?' is-dragging':'')+(settling?' is-settling':'')} aria-current={active?'true':undefined} aria-label={`${name}，${count?count+' 个窗口':'未运行'}${pinned?'，已固定到 Dock':''}`} aria-description={pinned?'拖拽排序；Alt 加左右方向键也可调整固定顺序':undefined} aria-describedby={tooltipVisible?tooltipId:undefined} aria-haspopup="menu" aria-expanded={!!position} aria-controls={position?id:undefined}
-      onClick={()=>{tip.hide();dismiss();onOpen();}} onPointerDown={()=>tip.hide()} onPointerEnter={showTooltip} onPointerLeave={()=>tip.hide()} onFocus={showTooltip} onBlur={()=>tip.hide()}
+    <button ref={trigger} tabIndex={present?undefined:-1} data-dock-app={appId} data-dock-pinned={pinned} className={'dock-item'+(active?' is-active':'')+(dragging?' is-dragging':'')+(settling?' is-settling':'')} aria-current={active?'true':undefined} aria-label={`${name}，${status}${pinned?'，已固定到 Dock':''}`} aria-description={pinned?'拖拽排序；Alt 加左右方向键也可调整固定顺序':undefined} aria-describedby={tooltipVisible?tooltipId:undefined} aria-haspopup="menu" aria-expanded={!!position} aria-controls={position?id:undefined}
+      onClick={()=>{tip.hide();dismiss();onOpen();}} {...tip.events}
       onContextMenu={event=>{event.preventDefault();showMenu();}} onKeyDown={event=>{if(event.key==='Escape'&&tooltipVisible){event.preventDefault();event.stopPropagation();tip.hide();return;}if(pinned&&event.altKey&&['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();tip.hide();move(event.key==='ArrowLeft'?-1:1);return;}if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10'){event.preventDefault();showMenu();}}}>
       {icon}{count>0&&<span className="dock-running" aria-hidden="true"/>}
     </button>
-    {tip.node}
-    {position&&createPortal(<div ref={menu} id={id} className={`dock-context-menu dock-app-menu dock-main-menu host-surface ${theme}`} role="menu" aria-label={`${name}Dock 操作`} aria-hidden={subOpen&&subPosition.stacked?true:undefined} style={{...position,visibility:subOpen&&subPosition.stacked?'hidden':undefined}} onKeyDown={event=>menuKey(event)} onContextMenu={event=>event.preventDefault()}>
-      <h3>{name}<span>{count?count+' 个窗口':'未运行'}{pinned?' · 已固定':''}</span></h3>
+    {position&&createPortal(<div ref={menu} id={id} className={`dock-context-menu dock-app-menu dock-main-menu host-surface ${theme}`} role="menu" data-motion={settings.motion} aria-label={`${name}Dock 操作`} aria-hidden={subOpen&&subPosition.stacked?true:undefined} style={{...summitMaterial(theme),...position,visibility:subOpen&&subPosition.stacked?'hidden':undefined}} onKeyDown={event=>menuKey(event)} onContextMenu={event=>event.preventDefault()}>
+      <h3>{name}<span>{status}{pinned?' · 已固定':''}</span></h3>
       <button role="menuitem" onPointerEnter={event=>hoverMain(event.currentTarget)} onClick={()=>mainAction(onOpen)}><ArrowUpRight size={15}/>打开</button>
       <button role="menuitem" onPointerEnter={event=>hoverMain(event.currentTarget)} onClick={()=>mainAction(onPin)}>{pinned?<PinOff size={15}/>:<Pin size={15}/>} {pinned?'从 Dock 取消固定':'固定到 Dock'}</button>
       {windowActions&&<button ref={subTrigger} role="menuitem" aria-haspopup="menu" aria-expanded={subOpen} aria-controls={subOpen?id+'-windows':undefined} onPointerEnter={event=>hoverSub(event.currentTarget)} onClick={()=>openSub(true)}><span>窗口操作</span><ChevronRight size={15} className="dock-submenu-chevron"/></button>}
       {onClose&&<button role="menuitem" onPointerEnter={event=>hoverMain(event.currentTarget)} onClick={()=>mainAction(onClose)}><X size={15}/>关闭窗口</button>}
     </div>,document.body)}
-    {position&&subOpen&&windowActions&&createPortal(<div ref={subMenu} id={id+'-windows'} className={`dock-context-menu dock-app-menu dock-window-submenu host-surface ${theme}${subPosition.compact?' is-compact':''}${subPosition.dense?' is-dense':''}`} role="menu" aria-label={`${name}窗口操作`} style={{left:subPosition.left,top:subPosition.top}} onKeyDown={event=>menuKey(event,true)} onContextMenu={event=>event.preventDefault()} onPointerEnter={()=>clearTimeout(subCloseTimer.current)} onPointerMove={event=>(event.target as Element).closest<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})} onClick={event=>{if((event.target as Element).closest('[role="menuitem"]'))dismiss(true);}}>
+    {position&&subOpen&&windowActions&&createPortal(<div ref={subMenu} id={id+'-windows'} className={`dock-context-menu dock-app-menu dock-window-submenu host-surface ${theme}${subPosition.compact?' is-compact':''}${subPosition.dense?' is-dense':''}`} role="menu" data-motion={settings.motion} aria-label={`${name}窗口操作`} style={{...summitMaterial(theme),left:subPosition.left,top:subPosition.top}} onKeyDown={event=>menuKey(event,true)} onContextMenu={event=>event.preventDefault()} onPointerEnter={()=>clearTimeout(subCloseTimer.current)} onPointerMove={event=>(event.target as Element).closest<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})} onClick={event=>{if((event.target as Element).closest('[role="menuitem"]'))dismiss(true);}}>
       <h3>{subPosition.stacked&&<button type="button" className="dock-submenu-back" aria-label="返回主菜单" onClick={()=>closeSub(true)}><ChevronLeft size={14}/></button>}<span>窗口操作</span></h3>{windowActions}
     </div>,document.body)}
   </>;

@@ -111,11 +111,11 @@ const TONES = {
     perforation: "border-zinc-900/20 dark:border-white/25",
   },
   danger: {
-    paper: "bg-red-600 text-white",
+    paper: "bg-red-600 ksf-tear-danger",
     chip: "bg-white/15",
     chipDone: "bg-white text-red-600",
-    sub: "text-white/70",
-    stub: "text-white/75",
+    sub: "ksf-tear-detail",
+    stub: "ksf-tear-detail",
     perforation: "border-white/40",
   },
 } as const;

@@ -3,14 +3,19 @@ import { validSourceId } from '../sources/schema.js';
 import { invalid, MetadataError } from '../metadata/errors.js';
 import { contextCapabilities } from '../services/context.js';
 import { contextEntry } from '../services/entry-context.js';
+import { filePlacement } from '../services/file-placement.js';
 import { orphanCompetencies } from '../services/orphan-competencies.js';
 import { entryWorkDelivery } from '../services/work-context.js';
 import { runWorkContextCommand, workContextOperations, workContextHelp } from './work-context.js';
+
+const operations = ['capabilities', 'entry', 'orphan-competencies', 'placement'];
 
 export function contextHelp(operation) {
   return `KSF context${operation ? ` ${operation}` : ''}\n\nUsage:\n` +
     '  ksf context capabilities [--json] [--source <source-id>]\n' +
     '  ksf context entry [--json]\n\n' +
+    '  ksf context placement --path <relative-file> [--inbox] [--verify [--before <rootDigest>]] [--json]\n' +
+    '  Read-only preflight or verification for a new delivery. Use --inbox only after explicit selection.\n\n' +
     '  ksf context orphan-competencies [--source <source-id>] [--json]\n\n' +
     'entry returns the complete selected Core entry and its marked reference expansions.\n' +
     'It follows declared ability/file references without executing competency business steps.\n' +
@@ -25,15 +30,19 @@ export function contextHelp(operation) {
 function parseArgs(args) {
   if (!args.length || (args.length === 1 && ['--help', '-h'].includes(args[0]))) return { help: true };
   const [operation, ...options] = args;
-  if (!['capabilities','entry','orphan-competencies'].includes(operation)) invalid('Expected context capabilities, entry or orphan-competencies.');
+  if (!operations.includes(operation)) invalid('Expected context ' + operations.join(', ') + '.');
   if (options.length === 1 && ['--help', '-h'].includes(options[0])) return { operation, help: true };
   const parsed = { operation };
-  parseOptions(options, { result: parsed, options: optionSpecs(operation === 'entry' ? ['json'] : ['json', 'source']), invalid, target() { invalid('Context does not accept targets.'); } });
+  const specs = operation === 'placement'
+    ? optionSpecs(['json', 'path', 'inbox', 'verify', 'before'], { inbox: { kind: 'flag' }, verify: { kind: 'flag' } })
+    : optionSpecs(operation === 'entry' ? ['json'] : ['json', 'source']);
+  parseOptions(options, { result: parsed, options: specs, invalid, target() { invalid('Context does not accept targets.'); } });
   if (parsed.source !== undefined && !validSourceId(parsed.source)) invalid('Expected a linked source ID.');
   return parsed;
 }
 
 function render(result) {
+  if (result.operation === 'placement') return JSON.stringify(result.data ?? result.errors, null, 2) + '\n';
   if (result.operation === 'entry') {
     const d=result.data;
     const fixed=d?.context ? d.context.items.map(i=>`## ${i.key}\nSource: ${i.path}\nState: ${i.state}\nSHA256: ${i.sha256}\n\n${i.contentRef ? d.entry.content : i.content ?? ''}`).join('\n\n') : d?.entry.content ?? '';
@@ -71,7 +80,7 @@ function render(result) {
 
 export function runContextCommand(args, root, options = {}) {
   if (workContextOperations.includes(args[0])) return runWorkContextCommand(args, root, options);
-  const result = { ok: false, command: 'context', operation: ['capabilities','entry','orphan-competencies'].includes(args[0]) ? args[0] : null,
+  const result = { ok: false, command: 'context', operation: operations.includes(args[0]) ? args[0] : null,
     data: null, errors: [] };
   let exitCode;
   try {
@@ -88,6 +97,7 @@ export function runContextCommand(args, root, options = {}) {
       }
       response={data,errors:data.context?.errors ?? []};
     }
+    else if (parsed.operation === 'placement') response = filePlacement(root, parsed);
     else response = parsed.operation === 'orphan-competencies' ? orphanCompetencies(root,{source:parsed.source}) : contextCapabilities(root, { source: parsed.source });
     result.data = response.data;
     result.errors = response.errors;

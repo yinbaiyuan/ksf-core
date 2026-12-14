@@ -13,10 +13,11 @@
 .desktop-glass-face { z-index:2; display:grid; place-items:center; }
 .desktop-glass-face img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 1px 2px #17263d38); }
 .desktop-glass-icon.is-focused .desktop-glass-face { outline:2px solid var(--host-accent,#0865c9); outline-offset:3px; }
+.desktop-glass-layer:not(.is-gpu) canvas { display:none; }
 .desktop-glass-layer.is-gpu .desktop-glass-plate,.desktop-glass-layer.is-gpu .desktop-glass-material { visibility:hidden; }
-.desktop-glass-layer:not(.is-gpu) .desktop-glass-plate { transform:rotate(var(--desktop-glass-tilt,4deg))!important; opacity:1!important; }
-.desktop-glass-layer:not(.is-gpu) .desktop-glass-material { transform:none!important; opacity:var(--desktop-glass-opacity,1)!important; backdrop-filter:blur(var(--desktop-glass-blur,10px)) saturate(var(--desktop-glass-saturation,1.4)); }
-.desktop-glass-layer:not(.is-gpu) .desktop-glass-face { transform:none!important; opacity:1!important; }
+.desktop-glass-layer:not(.is-gpu,.dock-glass-layer) .desktop-glass-plate { transform:rotate(var(--desktop-glass-tilt,4deg))!important; opacity:1!important; }
+.desktop-glass-layer:not(.is-gpu) .desktop-glass-material { opacity:var(--desktop-glass-opacity,1)!important; backdrop-filter:blur(var(--desktop-glass-blur,10px)) saturate(var(--desktop-glass-saturation,1.4)); }
+.desktop-glass-layer:not(.is-gpu) .desktop-glass-face { opacity:1!important; }
 @media(forced-colors:active){.desktop-glass-layer{display:none}.desktop-layer-anchor[data-glass-rendered=true]>*{visibility:visible}}
 
 .desktop-glass-layer.is-flat .desktop-glass-material { display:none; }
@@ -25,7 +26,9 @@
 .dock-layer-anchor { width:var(--dock-icon-size); height:var(--dock-icon-size); flex-shrink:0; }
 .dock-glass-layer { position:absolute; z-index:3; }
 .dock-glass-layer .desktop-glass-plate { transform-origin:50% 50%; }
-.dock-glass-layer:not(.is-gpu) .desktop-glass-plate { transform:rotate(var(--desktop-glass-tilt,0deg)) translate(var(--dock-glass-offset),calc(-1 * var(--dock-glass-offset)))!important; }
+.dock-glass-layer:not(.is-gpu) .desktop-glass-plate { box-shadow:0 1px 2px #0c183742; }
+.dock-glass-layer .desktop-glass-material { background:rgb(230 236 249 / calc(.045 * var(--desktop-glass-intensity,1))); }
+.dock-glass-layer .desktop-glass-face img { filter:drop-shadow(0 1px .75px #14244735); }
 .dock-glass-layer .desktop-glass-icon.is-focused .desktop-glass-face { outline:none; }
 /* Paint breathing room scrolls with the rail and never changes the Dock height. */
 .os-desktop .dock-applications { padding-inline:var(--dock-glass-inline-pad,calc(var(--dock-icon-size) * .32)); padding-block:calc(var(--dock-icon-size) * .32); margin-block:calc(var(--dock-icon-size) * -.32); }

@@ -1,0 +1,189 @@
+/* Application composition around public SDK controls and the work-calendar canvas. */
+.tm-app .settings-layout{gap:24px;align-items:start}
+.tm-app .settings-nav{width:144px}
+.tm-app .settings-layout .settings-content{max-width:none}
+.tm-app .settings-layout .settings-content>.section,.tm-app .settings-layout .settings-content .section{border:0;border-radius:0;background:transparent;padding:18px 0;margin-top:14px;border-top:1px solid var(--tm-line)}
+.tm-app .settings-layout .settings-content .section>.section-heading{margin-bottom:12px}
+.tm-app .settings-layout .settings-content h1{margin:0}
+.tm-app .settings-layout .settings-content>.help{margin:8px 0 18px}
+.tm-app .settings-layout.compact-settings{gap:16px}
+.tm-app .compact-settings .settings-nav{width:100%}
+.tm-app .settings-diagnostics{margin-top:24px;border-top:1px solid var(--tm-line);padding-top:16px}
+.tm-app .settings-diagnostics summary{font-weight:600;cursor:pointer}
+.tm-app .settings-diagnostics pre{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:var(--tm-panel);border-radius:6px;margin:12px 0}
+.tm-app .settings-diagnostics .help{margin-top:10px}
+.tm-app .time-calendar-modes{display:flex;gap:3px;border-bottom:1px solid var(--tm-line);margin-bottom:18px;padding-bottom:7px}
+.tm-app .time-calendar-modes button{border:0;background:transparent;padding:7px 12px;border-radius:5px;color:var(--tm-muted);font-size:13px;white-space:nowrap}
+.tm-app .time-calendar-modes button:hover{background:var(--tm-panel);color:var(--tm-text)}
+.tm-app .time-calendar-modes button.selected{background:var(--tm-soft);color:var(--tm-accent)}
+.tm-app .time-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;min-height:32px}
+.tm-app .time-calendar-toolbar .inline{gap:5px}
+.tm-app .time-calendar-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.tm-app .time-calendar-layout.with-dates{grid-template-columns:180px minmax(0,1fr)}
+.tm-app .time-calendar-layout.with-editor{grid-template-columns:minmax(0,1fr) 250px}
+.tm-app .time-calendar-layout.with-dates.with-editor{grid-template-columns:180px minmax(0,1fr) 250px}
+.tm-app .time-calendar-layout.stacked-calendar.with-editor{grid-template-columns:minmax(0,1fr)}
+.tm-app .time-calendar-layout.stacked-calendar.with-dates{grid-template-columns:minmax(0,1fr)}
+.tm-app .time-calendar-layout.stacked-calendar .time-calendar-dates{display:flex;align-items:start;gap:22px;flex-wrap:wrap}
+.tm-app .time-calendar-dates{min-width:0}
+.tm-app .time-calendar-dates>div{max-width:100%}
+.tm-app .time-calendar-dates small{font-size:9px;color:var(--tm-accent)}
+.tm-app .time-date-range{margin-top:16px;min-width:180px;max-width:260px}
+.tm-app .time-date-range summary{cursor:pointer;font-weight:600;font-size:12px;margin-bottom:12px}
+.tm-app .time-date-range>div,.tm-app .time-date-range>button{margin-bottom:10px}
+.tm-app .time-calendar-grid-area{min-width:0}
+.tm-app .time-grid{border:1px solid var(--tm-border);border-radius:6px;overflow:hidden;background:var(--tm-bg)}
+.tm-app .time-grid-heading{display:grid;grid-template-columns:38px repeat(var(--time-columns),minmax(0,1fr));background:var(--tm-panel);border-bottom:1px solid var(--tm-border);min-height:32px}
+.tm-app .time-grid-heading>span{font-size:10px;padding:7px 3px;color:var(--tm-muted);text-align:center}
+.tm-app .time-grid-heading>button{border:0;border-left:1px solid var(--tm-line);border-radius:0;background:transparent;color:var(--tm-text);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:3px 2px;min-width:0}
+.tm-app .time-grid-heading>button strong{font-size:11px;font-weight:600;white-space:nowrap}
+.tm-app .time-grid-heading>button small{font-size:10px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tm-app .time-grid-heading>button.is-selected{background:var(--tm-soft);color:var(--tm-accent)}
+.tm-app .time-grid-canvas{overflow:visible;padding-block:6px}
+.tm-app .time-grid-body{height:204px;display:grid;grid-template-columns:38px repeat(var(--time-columns),minmax(0,1fr));position:relative}
+.tm-app .time-grid-hours{position:relative;background:var(--tm-panel);font-variant-numeric:tabular-nums}
+.tm-app .time-grid-hours time{position:absolute;right:5px;transform:translateY(-50%);font-size:10px;line-height:12px}
+.tm-app .time-grid-column{position:relative;border-left:1px solid var(--tm-line);touch-action:none;user-select:none;min-width:0}
+.tm-app .time-grid-column:focus-visible{outline:2px solid var(--tm-accent);outline-offset:-2px}
+.tm-app .time-grid-column.is-unknown{background:color-mix(in srgb,var(--tm-panel) 35%,var(--tm-bg))}
+.tm-app .time-grid-hour-line{position:absolute;left:0;right:0;border-top:1px solid var(--tm-line);pointer-events:none}
+.tm-app .time-grid-unknown{position:absolute;top:30%;left:0;right:0;text-align:center;color:var(--tm-muted);font-size:11px;pointer-events:none}
+.tm-app .time-grid-slot{position:absolute;left:3px;right:3px;display:flex;flex-direction:column;gap:2px;align-items:start;justify-content:start;text-align:left;padding:1px 2px;border:1px solid color-mix(in srgb,var(--tm-accent) 42%,var(--tm-border));border-radius:4px;background:color-mix(in srgb,var(--tm-accent) 14%,var(--tm-bg));color:var(--tm-text);overflow:hidden;touch-action:none;cursor:grab;min-width:0;z-index:1}
+.tm-app .time-grid-slot time,.tm-app .time-grid-slot small{color:inherit;opacity:.85;font-size:10px;line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm-app .time-grid-slot strong{font-size:11px;line-height:14px;font-weight:500;overflow:hidden;width:100%;white-space:nowrap;text-overflow:ellipsis}
+.tm-app .time-grid-slot.reserved{background:color-mix(in srgb,#7c64b5 16%,var(--tm-bg));border-color:color-mix(in srgb,#7c64b5 45%,var(--tm-border))}
+.tm-app .time-grid-slot.unavailable,.tm-app .time-grid-slot.unknown{background:var(--tm-panel);border-color:var(--tm-border);color:var(--tm-muted)}
+.tm-app .time-grid-slot.is-inherited{border-style:dashed}
+.tm-app .time-grid-slot.is-selected{outline:2px solid var(--tm-accent);outline-offset:0;z-index:3}
+.tm-app .time-grid-slot:hover{filter:brightness(.97)}
+.tm-app .time-slot-handle{position:absolute;left:0;right:0;height:2px;cursor:ns-resize;z-index:2}
+.tm-app .time-slot-handle.start{top:0}.tm-app .time-slot-handle.end{bottom:0}
+.tm-app .time-grid-new-slot{position:absolute;left:3px;right:3px;border:1px dashed var(--tm-accent);border-radius:4px;background:var(--tm-soft);color:var(--tm-accent);font-size:10px;z-index:4;pointer-events:none;padding:4px}
+.tm-app .time-grid-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0;font-size:11px;color:var(--tm-muted)}
+.tm-app .time-grid-legend>span{display:inline-flex;align-items:center;gap:5px}
+.tm-app .time-grid-legend>span::before{content:'';width:9px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--tm-accent) 30%,var(--tm-bg));border:1px solid var(--tm-accent)}
+.tm-app .time-grid-legend>.reserved::before{background:color-mix(in srgb,#7c64b5 25%,var(--tm-bg));border-color:#7c64b5}
+.tm-app .time-grid-legend>.unavailable::before{background:var(--tm-panel);border-color:var(--tm-border)}
+.tm-app .time-grid-legend>small{font-size:10px}
+.tm-app .time-slot-editor{display:flex;flex-direction:column;gap:13px;min-width:0;background:var(--tm-panel);border-radius:6px;padding:16px}
+.tm-app .time-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tm-app .time-endpoints{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tm-app .time-calendar-basics{border-top:1px solid var(--tm-line);margin-top:20px;padding-top:14px}
+.tm-app .time-calendar-basics summary{font-size:12px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
+.tm-app .time-calendar-basics summary small{font-weight:400;overflow-wrap:anywhere}
+.tm-app .time-calendar-basics .form-grid{margin-top:14px}
+.tm-app .time-single-day-picker{display:flex;gap:3px;margin-bottom:10px;overflow:auto}
+.tm-app .time-single-day-picker>button{flex:1;border:0;border-radius:4px;background:var(--tm-panel);color:var(--tm-text);padding:7px 3px;font-size:11px;white-space:nowrap}
+.tm-app .time-single-day-picker>button.selected{background:var(--tm-soft);color:var(--tm-accent)}
+.tm-app .time-calendar-notice{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--tm-panel);border-radius:5px;padding:8px 12px;margin:0 0 14px;font-size:12px}
+.tm-app .holiday-settings{display:flex;flex-direction:column;gap:16px;max-width:760px}
+.tm-app .holiday-source-heading{display:flex;align-items:start;gap:12px;margin:3px 0 7px}
+.tm-app .holiday-source-heading>svg{color:var(--tm-accent);flex:none;margin-top:2px}
+.tm-app .holiday-source-heading h2{margin-bottom:5px}
+.tm-app .holiday-settings .draft-bar{margin:0;padding-bottom:16px;border-top:0;border-bottom:1px solid var(--tm-line)}
+.tm-app .holiday-update-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.tm-app .holiday-years{list-style:none;padding:0;margin:0}
+.tm-app .holiday-years li{border-bottom:1px solid var(--tm-line);padding:12px 0}
+.tm-app .holiday-years li>div{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.tm-app .holiday-years li>div span{font-size:12px;color:var(--tm-muted)}
+.tm-app .holiday-years a{font-size:11px;margin-right:12px;overflow-wrap:anywhere}
+.tm-app .holiday-empty{padding:14px 0}
+.tm-app .independent-appointment-editor .sub-card{padding:0;border:0}
+.tm-app .independent-appointment-editor .form-grid{grid-template-columns:1fr 1fr}
+.tm-app .independent-appointment-actions{display:flex;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
+.tm-app .independent-appointment-actions>span{flex:1}
+.tm-app .view-manager-list{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.tm-app .view-manager-list>button{border:0;border-radius:5px;background:var(--tm-panel);color:var(--tm-text);padding:6px 10px;font-size:12px}
+.tm-app .view-manager-list>button.selected{background:var(--tm-soft);color:var(--tm-accent)}
+.tm-app .personal-views-manager .section{border:0;padding:0}
+.tm-app .of-manage-views{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:var(--tm-muted);padding:12px 2px;font-size:10px;border-radius:6px;width:100%}
+.tm-app .of-manage-views:hover{background:var(--tm-panel);color:var(--tm-text)}
+@container (max-width:540px){.tm-app .time-calendar-modes button{padding:7px 9px;font-size:12px}.tm-app .time-calendar-toolbar{gap:8px}.tm-app .time-calendar-toolbar>.inline{flex-wrap:wrap}.tm-app .time-calendar-notice{align-items:start;flex-wrap:wrap}.tm-app .time-grid-legend{gap:8px}.tm-app .independent-appointment-editor .form-grid{grid-template-columns:1fr}.tm-app .time-calendar-dates{max-width:100%}}
+.tm-app .calendar-conflicts{border-left:3px solid var(--tm-accent);background:var(--tm-panel);padding:10px 12px;margin:12px 0;font-size:12px;color:var(--tm-text);max-height:240px;overflow:auto}
+.tm-app .calendar-conflicts summary{cursor:pointer;font-weight:600;line-height:1.5}
+.tm-app .calendar-conflicts p,.tm-app .calendar-conflicts ul{margin:8px 0;line-height:1.6}
+.tm-app .calendar-conflicts>div{display:flex;gap:10px;align-items:start;margin-top:8px}
+.tm-app .calendar-conflicts>div>button{flex:none}
+.tm-app .calendar-conflicts>div>span{line-height:1.6}
+.tm-app .time-calendar-toolbar .time-calendar-navigation{flex-wrap:nowrap;flex-shrink:0}
+/* Compact work calendar: the week is the editor, the month only locates dates. */
+.tm-app .time-calendar-settings{max-width:760px}
+.tm-app .time-calendar-settings>.of-page-heading{margin-bottom:12px}
+.tm-app .time-calendar-settings>.of-page-heading h1{font-size:20px;line-height:26px}
+.tm-app .time-calendar-settings>.of-page-heading p{font-size:12px;line-height:18px;margin-top:2px}
+.tm-app .time-calendar-modes{margin-bottom:12px;padding-bottom:6px}
+.tm-app .time-calendar-modes button{padding:5px 10px}
+.tm-app .time-calendar-toolbar{margin-bottom:8px}
+.tm-app .time-grid-slot{min-height:0}
+.tm-app .time-calendar-basics{margin-top:12px;padding-top:10px}
+.tm-app .time-mini-month{width:180px;max-width:100%;color:var(--tm-text);font-size:11px}
+.tm-app .time-mini-month-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;height:28px}
+.tm-app .time-mini-month-heading>strong{font-size:12px;font-weight:600}
+.tm-app .time-mini-month-heading>button{padding:4px;min-width:24px;min-height:24px}
+.tm-app .time-mini-month table{width:100%;border-collapse:collapse;table-layout:fixed}
+.tm-app .time-mini-month th{height:20px;color:var(--tm-muted);font-size:10px;font-weight:400}
+.tm-app .time-mini-month td{padding:0;text-align:center}
+.tm-app .time-mini-month td>button{position:relative;display:block;width:24px;height:26px;margin:0 auto;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--tm-text);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.tm-app .time-mini-month td>button:hover{background:var(--tm-panel)}
+.tm-app .time-mini-month td>button[data-outside]{color:var(--tm-muted);opacity:.6}
+.tm-app .time-mini-month td>button[data-today]{border-color:var(--tm-accent)}
+.tm-app .time-mini-month td>button[data-selected]{background:var(--tm-soft);color:var(--tm-accent);font-weight:600;opacity:1}
+.tm-app .time-mini-month td>button:focus-visible{outline:2px solid var(--tm-accent);outline-offset:-1px}
+.tm-app .time-mini-month i{position:absolute;width:3px;height:3px;left:calc(50% - 1.5px);bottom:1px;border-radius:50%;background:var(--tm-accent)}
+.tm-app .time-mini-month i.holiday{background:#7c64b5}
+.tm-app .time-date-range{margin-top:12px}
+.tm-app .time-mini-month-disclosure summary{cursor:pointer;font-size:12px;font-weight:600;margin-bottom:8px}
+.tm-app .time-calendar-layout.stacked-calendar .time-date-range{margin-top:0}
+/* The whole day is a small canvas, with no scroll viewport or hidden hours. */
+.tm-app .time-calendar-modes,.tm-app .time-calendar-toolbar{max-width:616px}
+.tm-app .time-calendar-layout{grid-template-columns:minmax(0,420px);max-width:616px;gap:16px}
+.tm-app .time-calendar-layout.with-dates{grid-template-columns:180px minmax(0,420px)}
+.tm-app .time-calendar-grid-area{width:100%;max-width:420px}
+.tm-app .time-grid-heading>button small{display:none}
+.tm-app .time-grid-heading>button{justify-content:center}
+.tm-app .time-grid-slot .time-slot-times{display:flex;flex-direction:column;gap:0;font-size:9px;line-height:10px}
+.tm-app .time-grid-slot strong{font-size:9px;line-height:11px}
+.tm-app .time-grid-selection{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-height:30px;padding:5px 7px;border-top:1px solid var(--tm-line);font-size:11px;line-height:15px}
+.tm-app .time-grid-selection time{white-space:normal;font-variant-numeric:tabular-nums;color:var(--tm-text)}
+.tm-app .time-grid-selection>span{color:var(--tm-muted);overflow-wrap:anywhere}
+.tm-app .time-grid-selection>button{margin-left:auto;border:0;background:transparent;color:var(--tm-accent);font:inherit;cursor:pointer;padding:2px 4px}
+.tm-app .time-grid-legend{gap:10px;font-size:10px}
+.tm-app .time-grid-legend>small{display:block;width:100%;font-size:10px}
+.tm-app .time-calendar-layout.stacked-calendar .time-calendar-dates{gap:6px 12px}
+.tm-app .time-calendar-dates details:not([open])>summary{margin-bottom:0}
+.tm-app .time-grid-heading>button .time-grid-weekday{display:block;font-size:9px;line-height:11px}
+.tm-app .time-calendar-toolbar.is-weekly{max-width:420px}
+.tm-app .time-grid-selection>time+span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tm-app .time-period-days{display:flex;flex-wrap:wrap;gap:8px 12px}
+
+/* A cross-date period is one hit target above the day grid. */
+.tm-app .time-grid-period-layer{position:absolute;left:38px;right:0;top:0;bottom:0;pointer-events:none}
+.tm-app .time-grid-slot.time-grid-period{display:block;right:auto;padding:0;border:0;border-radius:0;background:transparent;overflow:visible;pointer-events:none;z-index:auto}
+.tm-app .time-grid-slot.time-grid-period:hover{filter:none}
+.tm-app .time-grid-period[data-category="work"]{--period-color:#3977c4}
+.tm-app .time-grid-period[data-category="study"]{--period-color:#a17712}
+.tm-app .time-grid-period[data-category="life"]{--period-color:#368166}
+.tm-app .time-grid-period{--period-color:var(--tm-muted)}
+.tm-app .time-grid-period-surface{position:absolute;top:0;bottom:0;border:1px solid color-mix(in srgb,var(--period-color) 45%,var(--tm-border));border-radius:4px;background:color-mix(in srgb,var(--period-color) 15%,var(--tm-bg));pointer-events:auto;z-index:1}
+.tm-app .time-grid-period:hover .time-grid-period-surface{background:color-mix(in srgb,var(--period-color) 21%,var(--tm-bg))}
+.tm-app .time-grid-period.is-selected{outline:0}
+.tm-app .time-grid-period.is-selected .time-grid-period-surface{outline:2px solid var(--period-color);outline-offset:-1px;z-index:2;background:color-mix(in srgb,var(--period-color) 20%,var(--tm-bg))}
+.tm-app .time-grid-period:focus-visible .time-grid-period-surface{outline:2px solid var(--tm-accent);outline-offset:-1px}
+.tm-app .time-grid-period.is-inherited .time-grid-period-surface{border-style:dashed}
+.tm-app .time-grid-period-caption{position:absolute;top:2px;display:flex;flex-direction:column;gap:1px;max-height:calc(100% - 3px);overflow:hidden;pointer-events:auto;z-index:8;text-align:left}
+.tm-app .time-grid-period-caption time,.tm-app .time-grid-period-caption strong{display:block;font-size:10px;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-app .time-grid-period.has-overlap .time-grid-period-caption{background:var(--tm-bg);border-radius:2px}
+.tm-app .time-grid-period .time-slot-handle{left:2px;right:2px;height:3px;pointer-events:auto;z-index:9}
+.tm-app .time-period-date-handle{position:absolute;top:0;bottom:0;width:5px;pointer-events:auto;cursor:ew-resize;z-index:10}
+.tm-app .time-period-date-handle.first{left:1px}.tm-app .time-period-date-handle.last{right:1px}
+
+/* Standard frames remain visible beneath date exceptions without becoming actual hours. */
+.tm-app .time-grid-period.is-reference .time-grid-period-surface{border-style:dashed;background:color-mix(in srgb,var(--period-color) 5%,var(--tm-bg));z-index:0}
+.tm-app .time-grid-period.is-reference.is-selected .time-grid-period-surface{background:color-mix(in srgb,var(--period-color) 12%,var(--tm-bg));z-index:2}
+.tm-app .time-grid-period.is-reference .time-grid-period-caption{color:var(--tm-text)}
+.tm-app .time-standard-reference-note{display:block;margin:0 0 8px;color:var(--tm-muted);font-size:10px;line-height:15px}
+
+/* Standard frames in date view are passive guides, including inherited hours. */
+.tm-app .time-grid-period.is-readonly,.tm-app .time-grid-period.is-readonly *{pointer-events:none;cursor:default;user-select:none}
+.tm-app .time-grid.is-date-grid .time-grid-column{cursor:crosshair}

@@ -5,9 +5,9 @@ final result: passed
 ## 视觉依据与归一
 
 - 来源：第三张选定概念图，任务目录“分类卡片重设计-v1/选定概念图.png”。原图1440×1093，按1080px宽归一，约1080×820。
-- 实现：output/playwright/ksf-category-redesign-native-hover.png，为实际安装构建139、1080×820 CSS viewport、deviceScaleFactor=1；深色、首页、AI卡片悬停。native-light.png和native-dark.png补充两主题静止状态。
-- 全景并排：output/playwright/ksf-category-redesign-native-compare-full.png。
-- 卡片局部并排：output/playwright/ksf-category-redesign-native-compare-focus.png。源与实现均按首张卡片左上角对齐，同为深色、AI卡片悬停；不把宿主工具栏、时钟及旧统计区域的差异作为本轮卡片偏差。
+- 实现：项目/ksf-develop/资料/界面验证/组件与SDK/ksf-category-redesign-native-hover.png，为实际安装构建139、1080×820 CSS viewport、deviceScaleFactor=1；深色、首页、AI卡片悬停。native-light.png和native-dark.png补充两主题静止状态。
+- 全景并排：项目/ksf-develop/资料/界面验证/组件与SDK/ksf-category-redesign-native-compare-full.png。
+- 卡片局部并排：项目/ksf-develop/资料/界面验证/组件与SDK/ksf-category-redesign-native-compare-focus.png。源与实现均按首张卡片左上角对齐，同为深色、AI卡片悬停；不把宿主工具栏、时钟及旧统计区域的差异作为本轮卡片偏差。
 
 ## 比较历史
 

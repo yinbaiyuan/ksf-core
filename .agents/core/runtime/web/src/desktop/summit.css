@@ -1,0 +1,630 @@
+@import './dock-system-icons.css';
+@import './summit-cards.css';
+@import './summit-objects.css';
+@import './summit-menu.css';
+
+/* Shared by the desktop and its own popovers. No change to app themes. */
+.summit-desktop, .application-launcher.host-surface, .host-surface:is(.dock-context-menu,.os-application-dropdown) {
+  --summit-app-radius:17%;
+  --summit-ink:var(--desk-ink);
+  --summit-muted:var(--desk-muted);
+  --summit-fine:var(--desk-fine);
+  --summit-edge:var(--desk-edge);
+  --summit-paper:var(--desk-paper);
+  --summit-panel:var(--desk-page);
+  --summit-glaze:var(--desk-page);
+  --summit-well:var(--desk-well);
+  --summit-key:var(--desk-face);
+  --summit-key-shadow:var(--desk-shadow-key);
+  --summit-recess:var(--desk-shadow-well);
+  --summit-shadow:var(--desk-shadow-float);
+  --summit-accent:var(--desk-accent);
+  --summit-blue:var(--desk-face-blue);
+  --summit-lit:var(--desk-shadow-blue);
+  --summit-hover:color-mix(in srgb,var(--desk-accent) 7%,transparent);
+  --summit-tint:var(--desk-active);
+  --summit-danger:var(--desk-error);
+  --summit-warm:var(--desk-warning);
+  --summit-green:var(--desk-success);
+  --summit-ease:var(--desk-ease-out);
+  --summit-return:var(--desk-ease-spring);
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .summit-desktop:is(.host-theme-light,.host-theme-dark), .application-launcher.host-surface {
+    --summit-panel:var(--summit-paper);
+    --summit-glaze:var(--summit-paper);
+  }
+}
+
+/* Host surfaces only. Running applications keep their own theme. */
+.os-desktop.summit-desktop {
+  --desktop-statusbar-height:32px;
+  --desktop-dock-height:max(44px,calc(var(--dock-icon-size) + 14px));
+  --desktop-dock-bottom:max(4px,env(safe-area-inset-bottom,0px));
+  --summit-highlight:rgba(239,248,255,.16);
+  --summit-line:1px solid var(--summit-fine);
+  --summit-rail:linear-gradient(160deg,#dce9ff25,transparent),#1729468f;
+}
+.os-desktop.summit-desktop .os-statusbar {
+  padding:0 clamp(14px,1.55vw,32px); z-index:1100; color:#fff; font-size:14px;-webkit-font-smoothing:antialiased;
+  border:0; box-shadow:inset 0 1px #ffffff27,0 1px 3px #10234638;
+}
+.summit-desktop .os-statusbar > .glass-surface,.summit-desktop .os-dock > .glass-surface{
+  background:transparent; box-shadow:none; border:0;
+}
+/* Keep native blur behind the cloth and porcelain. The intensity controls
+   should still work, even over a custom wallpaper. */
+.summit-desktop.os-desktop .os-statusbar::after{
+  opacity:calc(1 - .05 * var(--desk-top-frost,1));
+  background:repeating-linear-gradient(90deg,#d8e8ff38 0 3px,transparent 3px 6px) 0 calc(100% - 2px)/100% 1px no-repeat,linear-gradient(#fff1,transparent 32%,#02102c1f),var(--desk-book-thread),var(--desk-book);
+  box-shadow:inset 0 -1px #0419415e,inset 0 1px #fff2
+}
+.summit-desktop .status-right{gap:14px}
+.summit-desktop .summit-keys{display:flex;align-items:center;gap:3px;flex:none}
+.summit-desktop .summit-keys::before{margin-right:8px}
+.summit-desktop .summit-keys::after{margin-left:8px}
+.summit-desktop .background-apps:empty{display:none}
+.summit-desktop .background-apps:empty+.summit-keys::before{display:none}
+.summit-desktop .status-right time{font-size:15px;display:flex;max-width:none;align-items:baseline;gap:7px;font-weight:560;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;color:#fff;letter-spacing:normal}
+.summit-desktop .status-right .status-time{margin:0;text-align:right}
+.summit-desktop .status-right .status-date{display:inline;color:#f2f7ff;font-weight:480;word-spacing:2px}
+.summit-desktop .summit-keys button,.summit-desktop .background-app-menu summary{
+  display:flex;align-items:center;justify-content:center;color:inherit;border:0;background:none;min-height:24px;height:24px;padding:0 9px;border-radius:5px; font-size:14px; font-weight:480; white-space:nowrap;
+}
+.summit-desktop .summit-keys button{width:31px;padding:0}
+.summit-desktop .summit-keys svg {filter:drop-shadow(0 1px .65px #0a225372)}
+.summit-desktop .background-apps{gap:0}
+.summit-desktop .background-app-menu summary{width:29px;padding:0}
+.summit-desktop .background-apps .application-icon.status-app-icon[data-app-icon][data-icon]:not([data-workbench-object]){width:19px;height:19px;border-radius:var(--summit-app-radius);box-shadow:0 1px 3px #00153440,0 0 0 .5px #eff8ff6e}
+.summit-desktop .os-statusbar .summit-keys>button:is(:hover,[aria-expanded=true],[aria-pressed=true]),
+.summit-desktop .background-app-menu:is([open],:hover) summary{background:var(--summit-highlight)}
+.summit-desktop .os-statusbar :is(button,summary,input):focus-visible,.summit-desktop .os-dock .dock-item:focus-visible{outline:2px solid #fbfdff;outline-offset:-2px}
+.summit-desktop .os-statusbar .summit-panel,.summit-desktop .os-statusbar .background-apps .os-menu>div{
+  position:fixed;top:calc(var(--desktop-statusbar-height) + 7px);right:clamp(12px,2vw,46px);z-index:4;
+  border:1px solid var(--summit-edge);border-radius:12px;background:var(--summit-panel);color:var(--summit-ink);
+
+  box-shadow:var(--summit-shadow); padding:16px; width:clamp(340px,28.55vw,448px);max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - var(--desktop-statusbar-height) - 23px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  font-size:13px;font-weight:450;
+}
+.summit-desktop .os-statusbar .background-apps .os-menu>div{
+  right:auto;min-width:0;width:235px;border-radius:10px;padding:7px;
+}
+.summit-desktop .background-app-menu :is(h3,button,.background-state){color:var(--summit-ink)}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] h3{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:2px 0 0;
+  padding:6px 9px 1px;font-size:14px;font-weight:610;color:var(--summit-ink)
+}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] .background-state{
+  padding:2px 8px 9px 36px;margin:0 0 4px;border-bottom:var(--summit-line);color:var(--summit-muted);font-size:12px
+}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] button {
+  display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 11px;min-height:var(--desk-size-md);
+  color:var(--summit-ink);border-radius:5px;background:transparent
+}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] button svg{color:var(--summit-accent)}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] button:is(:hover,:focus-visible) {
+  background:var(--summit-tint);color:var(--summit-accent)
+}
+.summit-panel button,.summit-desktop .background-app-menu [role=menu] button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;min-width:0;color:inherit;
+  background:transparent;border:0;padding:6px 8px;line-height:1.35;border-radius:5px;
+}
+.summit-panel button svg{flex:none}
+.summit-panel button:hover:not(:disabled),.summit-desktop .background-app-menu [role=menu] button:hover{background-color:var(--summit-hover)}
+.summit-panel p{margin:10px 4px;color:var(--summit-muted);line-height:1.5}
+.summit-title,.summit-actions,.summit-label{display:flex;align-items:center}
+.summit-title{justify-content:space-between;gap:6px;margin:0 0 11px 3px}
+.summit-title strong{font-size:15px;font-weight:600}
+.summit-keys button:disabled{opacity:.45;cursor:default}
+.summit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 12px;max-height:min(48vh,390px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px;margin:-3px}
+.summit-grid .summit-choose{display:flex;width:100%;flex-direction:column;align-items:stretch;padding:0 0 1px;border-radius:7px;gap:5px}
+.summit-thumb{aspect-ratio:1.67;display:block;position:relative;isolation:isolate;border-radius:6px;background:var(--workbench-wallpaper) center/cover;box-shadow:0 0 0 1px #ffffff42;overflow:hidden}
+.is-current .summit-thumb{box-shadow:0 0 0 1px var(--summit-paper),0 0 0 3px var(--summit-accent)}
+.summit-label{gap:4px;min-height:23px;padding-left:4px;text-align:left;white-space:nowrap}
+.summit-label span,.summit-list button>span:not(.application-icon){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is-current .summit-label{color:var(--summit-accent);font-weight:610}
+.summit-micro{position:absolute;display:grid;place-items:center;pointer-events:none}
+.summit-micro .application-icon[data-app-icon]{width:clamp(5px,.46vw,8px);height:auto}
+.summit-micro i{position:absolute;inset:1px;border-radius:3px;background:linear-gradient(var(--summit-accent),var(--summit-accent)) 4px 4px / 39% 2px no-repeat,repeating-linear-gradient(var(--summit-fine) 0 1px,transparent 1px 5px) 4px 10px / 75% calc(100% - 12px) no-repeat,var(--summit-paper);box-shadow:0 1px 2px #081e4959}
+.summit-micro time{color:white;text-shadow:0 1px 3px #12244f;font-size:clamp(8px,.7vw,11px);font-weight:350;font-variant-numeric:tabular-nums}
+.summit-micro .status-date{display:none}.summit-micro .status-time{margin:0}
+.micro-dock{position:absolute;bottom:3%;left:35%;height:6%;width:30%;background:var(--summit-paper);border-radius:2px;border:1px solid #eaf6ff52}
+.summit-actions{gap:6px;padding-top:12px;border-top:var(--summit-line);margin-top:13px}
+.summit-actions button{flex:1;height:32px;background:var(--summit-key);box-shadow:var(--summit-key-shadow);white-space:nowrap;padding-inline:2px}
+.summit-list{display:grid;gap:1px;max-height:min(50vh,405px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.summit-list button,.summit-desktop .background-app-menu [role=menu] button{justify-content:flex-start;min-height:40px;gap:10px;padding-inline:10px}
+.summit-list button small,.summit-list button>svg:last-child:not(:first-child){margin-left:auto;color:var(--summit-muted)}
+.summit-panel .summit-back{margin-bottom:8px;font-size:14px;font-weight:550}
+.summit-pair{padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative;border-radius:9px;background:var(--summit-well);box-shadow:var(--summit-recess)}
+.summit-pair button{padding:clamp(16px,3.1vh,32px) 7px 19px;gap:13px;flex-direction:column;overflow:hidden;background:var(--summit-key);box-shadow:var(--summit-key-shadow);border-radius:5px 2px 2px 5px}
+.summit-pair button:nth-child(2){border-radius:2px 5px 5px 2px}
+.summit-pair .application-icon[data-app-icon]{width:40px;height:40px;border-radius:var(--summit-app-radius)}
+.summit-pair button>span:last-child{display:flex;gap:4px;align-items:center}
+.summit-pair .summit-swap{position:absolute;left:calc(50% - 16px);top:calc(50% - 16px);height:32px;width:32px;padding:0;border-radius:6px;background:var(--summit-key);color:var(--summit-accent);box-shadow:var(--summit-key-shadow)}
+.summit-pair .summit-swap:hover:not(:disabled){background:var(--summit-blue);color:#fff}
+.summit-panel .summit-apply{width:100%;height:40px;margin-top:12px;color:white;background:var(--summit-blue);box-shadow:var(--summit-lit);font-weight:570}
+.summit-panel .summit-apply:hover:not(:disabled){filter:brightness(1.09)}
+
+
+/* The usable grid is independent of the clock and the menu. */
+.os-desktop.summit-desktop .desktop-surface {
+  --side:20px;
+  inset:calc(var(--desktop-statusbar-height) + clamp(18px,7.1vh,86px)) var(--side) calc(var(--desktop-dock-height) + var(--desktop-dock-bottom) + 2.4vh);
+}
+.summit-desktop .desktop-grid-scroll{padding:0 16px;margin:0 -16px;outline:0;overflow-x:hidden;overflow-y:auto}
+.summit-desktop .desktop-grid{margin-inline:auto;min-height:100%;padding-bottom:1px}
+.summit-desktop .desktop-heading,.summit-desktop .desktop-save{
+  position:absolute;left:50%;transform:translateX(-50%);top:-54px;z-index:9;min-height:0;padding:5px 8px;border-radius:9px;
+  background:var(--summit-panel);color:var(--summit-ink);border:1px solid var(--summit-edge);box-shadow:var(--summit-shadow);width:max-content;max-width:98vw;
+}
+.summit-desktop .desktop-save{top:-38px;font-size:12px;pointer-events:none}
+.summit-desktop.os-desktop .desktop-actions{padding:0;gap:6px}
+.summit-desktop.os-desktop .desktop-actions>span{color:var(--summit-muted);font-size:12px;margin-inline:4px}
+.summit-desktop.os-desktop .desktop-actions>button:not(.os-glass-button){border:0;border-radius:5px;display:flex;align-items:center;gap:3px;background:var(--summit-key);box-shadow:var(--summit-key-shadow);color:var(--summit-ink);font-size:13px;height:var(--desk-size-md);padding:0 11px}
+.summit-desktop.os-desktop .desktop-actions>button.os-primary:not(.os-glass-button){background:var(--summit-blue);box-shadow:var(--summit-lit);color:white}
+.summit-desktop.os-desktop .desktop-actions>button:hover{filter:brightness(1.08)}
+.summit-desktop .desktop-grid-guides i,.summit-desktop .desktop-grid .react-grid-placeholder{border-radius:15px}
+.summit-desktop .desktop-grid .react-grid-item.react-grid-placeholder{background:linear-gradient(#f6faff14,#2a60bc26);box-shadow:inset 0 1px 8px #1336651c;border-radius:12px}
+.summit-desktop .desktop-grid .desktop-application{
+  inset:calc(50% - var(--desktop-icon-size) / 2 - 12px) auto auto calc(50% - var(--desktop-icon-size) / 2);
+  width:var(--desktop-icon-size);height:var(--desktop-icon-size);border-radius:20%;
+}
+.summit-desktop .desktop-application .application-shortcut-launch:not(:has([data-workbench-object])){border-radius:var(--summit-app-radius);box-shadow:0 1px 2px #081a3a38,0 5px 10px -3px #081a3a42}
+.summit-desktop .desktop-application .application-icon[data-app-icon][data-icon]:not([data-workbench-object]),
+.summit-desktop .desktop-application .desktop-layer-anchor:not(:has([data-workbench-object])){border-radius:var(--summit-app-radius);overflow:hidden}
+.summit-desktop .desktop-application .desktop-layer-anchor:not([data-glass-rendered=true],:has([data-workbench-object])){position:relative;isolation:isolate}
+.summit-desktop .desktop-application .desktop-layer-anchor:not([data-glass-rendered=true],:has([data-workbench-object]))::after{
+  content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(152deg,#ffffff33,transparent 40%,#1336650a 67%,#02163822);
+  box-shadow:inset 0 1px 1px #fffb,inset 0 0 0 .6px #ffffff65,inset 0 -2px 2px #08173529
+}
+.summit-desktop .desktop-grid .is-application>.widget-caption{
+  top:calc(50% + var(--desktop-icon-size) / 2 - 12px);padding-top:7px;width:var(--desktop-caption-width);
+  font-size:13px;font-weight:560;line-height:18px;letter-spacing:.01em;color:white;cursor:grab;-webkit-font-smoothing:antialiased;
+}
+.summit-desktop .desktop-grid .is-application .widget-caption>span{
+  -webkit-text-stroke:0;text-shadow:0 1px 1.5px #031632,0 1px 4px #071733eb,0 0 8px #142840be;filter:none;
+  position:relative;padding:0 2px;overflow:clip;overflow-clip-margin:5px;
+}
+.summit-desktop .desktop-tile:not(.is-application)>.widget-caption{display:none}
+.summit-desktop .desktop-card-frame,.summit-desktop .summit-clock-frame{cursor:grab}
+.summit-desktop .desktop-tile[data-grid-dragging] *{cursor:grabbing}
+.summit-desktop .summit-clock-frame{position:absolute;inset:0;display:grid;place-items:center;container:summit-clock/size;border-radius:13px;user-select:none;color:#fff}
+.summit-clock{-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2;text-shadow:0 2px 9px #0a234c77;white-space:nowrap;pointer-events:none}
+.summit-clock time{display:flex;align-items:center;text-shadow:none;filter:drop-shadow(0 1px 2px #142e5350) drop-shadow(0 2px 6px #0a234c4d);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:clamp(28px,min(23cqw,40cqh),112px);font-weight:310;line-height:1;letter-spacing:-.05em;padding-right:.05em}
+.summit-drum{display:block;overflow:clip;mask-image:linear-gradient(transparent,#000 11% 89%,transparent)}
+.summit-drum>span{position:relative;display:block}
+.summit-drum>span[data-from]::before{content:attr(data-from);position:absolute;inset:0;transform:translateY(-100%)}
+/* A fixed orange index sits above the travelling seconds scale. */
+.summit-seconds {
+  position:relative;display:grid;justify-items:center;
+  width:clamp(132px,min(60cqw,114cqh),300px);aspect-ratio:216/30;margin-top:2.9cqh;
+  filter:drop-shadow(0 1px 1.2px #0d284ba1);text-shadow:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+.second-tape {display:block;width:100%;mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
+.second-legend {
+  position:absolute;bottom:0;width:100%;font-size:9.5px;font-weight:520;opacity:0;
+}
+.summit-clock-frame:is(:hover,:focus-visible) .second-legend {opacity:.86}
+.second-index {position:absolute;bottom:-1%;width:4.6%}
+.second-value {
+  display:flex;position:absolute;bottom:56%;line-height:1;font-weight:550;letter-spacing:.015em;
+  font-size:clamp(14px,min(5cqw,9cqh),24px);
+}
+.second-value svg {position:absolute;left:calc(100% + .1em);top:.1em;width:.39em;color:#ffbf79}
+.summit-clock div{font-size:clamp(13px,min(5.2cqw,7.5cqh),20px);font-weight:510;letter-spacing:.045em;margin-top:3.5cqh}
+.summit-clock p{
+  font-size:clamp(12px,min(4.4cqw,6.1cqh),16px);margin:4.9cqh 0 0;letter-spacing:.15em;color:#f1f8ff;
+  max-width:94cqw;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden
+}
+.summit-clock-frame[data-lower=true]{background:radial-gradient(ellipse,#061d3e65,transparent 74%)}
+.summit-desktop.is-editing .summit-clock-frame{background-color:#0b274322;box-shadow:inset 0 0 0 1px #ffffff36}
+.summit-clock-frame .widget-edit-tools{position:absolute;right:8px;top:8px;z-index:5}
+.summit-clock-frame .widget-edit-tools button{border-radius:50%;width:24px;height:24px;background:#102b4b8e;color:white;display:grid;place-items:center;border:var(--summit-line)}
+@container summit-clock (height < 160px) or (width < 270px) {
+  .summit-seconds {width:min(85cqw,145cqh,190px);min-height:25px}
+  .second-value {font-size:14px;bottom:13px}
+  .second-tape {align-self:end}
+  .second-legend {display:none}
+  .second-index {width:7px}
+}
+@container summit-clock (height < 145px){.summit-clock p{display:none}.summit-clock div{margin-top:4cqh}}
+@container summit-clock (height < 90px) or (width < 138px){.summit-clock div,.summit-clock p{display:none}.summit-clock time{font-size:min(28cqw,51cqh)}}
+.os-desktop.summit-desktop.is-focused .desktop-tile:not(.is-clock),.summit-desktop.is-focused .desktop-grid .desktop-glass-layer,.summit-desktop.is-focused .desktop-empty{visibility:hidden}
+.summit-desktop.is-focused .desktop-grid-scroll{overflow:hidden}
+.summit-desktop .desktop-empty{color:white;text-shadow:0 1px 5px #001c3b88}
+.summit-desktop .desktop-application>.widget-edit-tools{top:-7px;right:-7px}
+.summit-desktop .desktop-tile .widget-edit-tools button{border-radius:50%;width:22px;height:22px;padding:0;background:#173455e6;color:#fff;border:1px solid #ffffff8c}
+.summit-desktop.is-editing .desktop-card-visual .widget-size{display:none}
+.summit-desktop.is-editing .desktop-card-visual .widget-content{pointer-events:none}
+.summit-desktop.is-editing .desktop-card-visual .work-stats-header{padding-right:28px}
+.summit-desktop.is-editing .desktop-card-visual .tm-card-header-right{margin-inline-end:18px}
+.summit-desktop.is-editing .desktop-grid .desktop-tile.resizing .widget-size{
+  display:block;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:6px 10px;color:white;background:#0a2144e0;border-radius:9px;font-size:13px
+}
+.os-desktop.summit-desktop.is-editing .desktop-grid .react-resizable-handle::after{border-color:#ffffffc4!important}
+.summit-desktop.is-editing .desktop-tile .react-resizable-handle{background:#122c4fa8;border-radius:30% 30% 65% 30%}
+.summit-desktop .desktop-grid .desktop-tile>.desktop-card-frame{inset:var(--card-inset-y,0px) var(--card-inset-x,0px)}
+.summit-desktop .desktop-grid .desktop-tile:not(.is-application)>.react-resizable-handle{bottom:calc(5px + var(--card-inset-y,0px));right:calc(5px + var(--card-inset-x,0px))}
+/* The Dock launcher owns the single app search, including the keyboard shortcut. */
+body .host-surface.application-launcher[data-ksf-component]{
+  flex-direction:column;gap:9px;border-radius:13px;padding:13px 15px;
+  -webkit-font-smoothing:antialiased
+}
+@media(prefers-reduced-transparency:no-preference) and (forced-colors:none){
+  body .host-surface.application-launcher[data-ksf-component]{
+    background:var(--summit-panel);box-shadow:var(--summit-shadow)
+  }
+}
+.application-launcher .launcher-search{display:flex;flex:none;align-items:center;gap:9px;padding:0 12px;height:40px;margin:2px 6px;
+  color:var(--host-muted);background:var(--summit-well);border-radius:6px;border:1px solid var(--summit-fine);box-shadow:var(--summit-recess)}
+.application-launcher .launcher-search:focus-within{border-color:var(--summit-accent)}
+body .application-launcher.host-surface[data-ksf-component] .launcher-search input[type=search]{
+  flex:1;min-width:0;padding:0;background:transparent!important;border:0;outline:0;box-shadow:none;font:inherit;font-size:14px;color:var(--summit-ink)
+}
+.launcher-search input::placeholder{color:var(--host-muted)}
+.launcher-no-match{grid-column:1/-1;text-align:center;color:var(--host-muted);font-size:14px;padding:30px}
+body .application-launcher.host-surface .launcher-application{padding:8px 2px;border-radius:7px}
+body .application-launcher.host-surface .launcher-application:hover{background:color-mix(in srgb,var(--host-ink) 7%,transparent)}
+.application-launcher .desktop-layer-anchor:not([data-glass-rendered=true],:has([data-workbench-object])){overflow:hidden;border-radius:var(--summit-app-radius);box-shadow:0 3px 8px #05132a26}
+.application-launcher .launcher-application-name{font-weight:480;text-wrap:balance}
+.application-launcher .launcher-application-name mark{color:var(--summit-accent);font-weight:650;background:var(--summit-tint);border-radius:2px}
+@media(forced-colors:active){
+  .application-launcher .launcher-search:focus-within{outline:2px solid Highlight}
+}
+
+/* A content-sized Dock retains the stock pin, drag and overflow controls. */
+.os-desktop.summit-desktop .os-dock{
+  position:absolute;left:50%;right:auto;bottom:var(--desktop-dock-bottom);width:max-content;max-width:calc(100vw - 28px);
+  transform:translateX(-50%);padding:3px 10px;gap:10px;isolation:isolate;
+  border:1px solid var(--desk-contact);border-radius:calc(var(--desktop-dock-height)*.24);
+  background:transparent;color:var(--summit-ink);
+  box-shadow:0 .5px 1px #04132a8c,0 4px 12px #04132a54,inset 0 1px var(--desk-edge),inset 0 -1.5px 1px var(--desk-contact);
+}
+.os-desktop.summit-desktop .os-dock::after{
+  border-radius:inherit;background:var(--desk-deck);opacity:calc(1 - .07 * var(--desk-dock-frost,1));
+  box-shadow:inset 0 1px var(--desk-edge),inset 0 -1px var(--desk-contact)
+}
+.summit-desktop .os-dock>.glass-surface{border-radius:inherit}
+.summit-desktop .os-dock .taskbar-center.dock-presence-center{position:relative;left:0;transform:none;max-width:none;min-width:0}
+.summit-desktop .os-dock .dock-icon-slot{height:calc(var(--dock-icon-size) + 6px)}
+.summit-desktop .os-dock .taskbar-tools{margin:0;gap:8px}
+.summit-desktop .os-dock .taskbar-tools::before{content:'';width:1px;height:26px;background:var(--desk-contact);box-shadow:1px 0 var(--desk-edge);margin-right:3px}
+.summit-desktop .os-dock .taskbar-tools .dock-item{display:grid;place-items:center;border:0;background:var(--summit-key);box-shadow:var(--summit-key-shadow);color:var(--summit-ink);border-radius:7px;width:var(--dock-icon-size);height:var(--dock-icon-size)}
+
+.summit-desktop .os-dock .dock-item .dock-running{border-radius:3px;background:#ffffffad;bottom:2px}
+.summit-desktop .os-dock .dock-item.is-active .dock-running{background:#9af3e5}
+.summit-desktop .os-window-area{bottom:calc(var(--desktop-dock-height) + var(--desktop-dock-bottom) + 4px)}
+@media(max-height:780px){
+  .os-desktop.summit-desktop .desktop-surface{top:calc(var(--desktop-statusbar-height) + 4.5vh)}
+  .os-desktop.summit-desktop.is-editing .desktop-surface{top:calc(var(--desktop-statusbar-height) + 58px)}
+  .summit-desktop .desktop-save{top:-26px}
+}
+@media(max-width:1199px){
+  .os-desktop.summit-desktop .desktop-surface{--side:3vw}
+  .summit-desktop .desktop-grid .is-application>.widget-caption{font-size:clamp(11px,1.05vw,12px)}
+  .summit-desktop .desktop-grid .is-application .widget-caption>span{padding-inline:0;letter-spacing:-.04em}
+  .summit-desktop .summit-keys{gap:1px}
+  .summit-desktop .status-right{gap:9px}
+}
+@media(max-width:860px){
+  .summit-desktop .background-app-menu summary{width:25px}
+  .summit-desktop .summit-keys button{width:28px}
+  .summit-desktop .status-right{gap:5px}
+}
+@media(max-width:690px){
+  .summit-desktop .summit-keys::before,.summit-desktop .summit-keys::after,.summit-desktop .desktop-actions>span{display:none}
+  .summit-desktop .os-statusbar .status-right{margin-left:4px}
+  .os-desktop.summit-desktop .os-statusbar{padding-inline:6px}
+}
+@media(max-width:500px){
+  .summit-desktop .summit-panel{padding:10px}
+  .summit-desktop .status-right time{gap:5px}
+}
+@media(max-width:410px){
+  .summit-desktop .os-statusbar .status-right {gap:3px}
+  .summit-desktop .summit-keys button {width:24px}
+  .summit-desktop .status-right time {gap:4px;font-size:14px}
+  .summit-desktop .status-right .status-date {word-spacing:0}
+}
+@media(max-width:359px){
+  .summit-desktop .status-right time {flex-direction:column;align-items:flex-end;font-size:12px;line-height:14px;gap:0}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .os-desktop.summit-desktop .os-dock{background:var(--summit-paper)}
+  .os-desktop.summit-desktop :is(.os-dock,.os-statusbar)::after{opacity:1}
+  .os-desktop.summit-desktop .os-statusbar{background:#1a365a}
+  .summit-desktop .desktop-card-visual::before{display:none}
+}
+@media(forced-colors:active){
+  .summit-desktop .os-statusbar,.summit-desktop .os-dock,.summit-desktop .summit-panel,.summit-desktop .summit-clock-frame,.summit-desktop .desktop-card-frame>.desktop-card-visual{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+  .summit-desktop .summit-keys button[aria-expanded=true],.summit-desktop .is-current .summit-choose{outline:2px solid Highlight}
+}
+
+
+/* Maximized and tiled windows use the entire work area. Dock reveal floats. */
+.summit-desktop.is-dock-auto .os-window-area{bottom:0}
+.os-desktop.summit-desktop.is-dock-auto .os-dock:not(.is-revealed,:hover):not(:has(:focus-visible,[aria-expanded=true])){
+  transform:translate(-50%,calc(100% + var(--desktop-dock-bottom) + 12px));opacity:0;pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+  .os-desktop.summit-desktop:not(.no-host-motion) .os-dock{transition:transform .18s cubic-bezier(.2,.78,.28,1),opacity .14s}
+}
+.summit-snap{
+  position:fixed;top:calc(var(--desktop-statusbar-height,32px) + 6px);bottom:6px;z-index:995;pointer-events:none;
+  border-radius:18px;border:2px solid #c9fff8d9;background:linear-gradient(165deg,#81ecec42,#7cccff30);
+  box-shadow:0 4px 28px #0c355939,inset 0 0 30px #b3fff43d
+}
+.summit-divider{
+  position:absolute;inset-block:0;display:grid;place-items:center;cursor:col-resize;touch-action:none;
+  pointer-events:auto;user-select:none;outline:none
+}
+.summit-divider:before{content:'';height:52px;width:4px;border-radius:6px;background:#f0faffb8;box-shadow:0 1px 4px #0a234c59}
+.summit-divider:is(:hover,:focus-visible,.is-dragging):before{height:82px;background:#a9fff1;box-shadow:0 0 0 2px #2365606b}
+.summit-divider span{position:absolute;pointer-events:none}
+.summit-divider.is-dragging span{top:calc(50% - 79px);font-size:12px;font-variant-numeric:tabular-nums;
+  background:#0e2b49eb;border-radius:10px;padding:5px 9px;color:#fff}
+
+/* Show the landing cell, without painting the whole grid during a normal move. */
+.summit-origin{position:absolute;z-index:0;pointer-events:none;border:1px dashed #e8f3ffbd;
+  box-shadow:inset 0 0 0 1px #17335036;border-radius:12px;background:#0c24521a}
+.summit-guides{position:absolute;pointer-events:none;z-index:0;color:#f4f9ff}
+.summit-guides::before{content:"";position:absolute;inset:-1px;border:2px solid #fbfdff;border-radius:12px;
+  mask:linear-gradient(#000 0 0) 0 0,linear-gradient(#000 0 0) 100% 0,
+       linear-gradient(#000 0 0) 0 100%,linear-gradient(#000 0 0) 100% 100%;
+  mask-size:23px 23px;mask-repeat:no-repeat
+}
+.summit-guides i{opacity:.6;position:absolute;inset:calc(-1 * var(--guide-top,34px)) 0 calc(-1 * var(--guide-bottom,34px));border-inline:1px solid currentColor;mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 32px),transparent)}
+.summit-guides i+i{inset:0 calc(-1 * var(--guide-right,34px)) 0 calc(-1 * var(--guide-left,34px));border:0;border-block:1px solid currentColor;mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
+.summit-desktop .desktop-surface[data-destinations] .desktop-heading,
+.summit-desktop .desktop-surface[data-destinations="over"] :is(.react-grid-placeholder,.desktop-tile.react-draggable-dragging){visibility:hidden}
+.summit-desktop :is(.summit-destinations,.summit-undo,.desktop-context){
+  position:fixed;z-index:1110;color:var(--summit-ink);background:var(--summit-panel);border:1px solid var(--summit-edge);
+  box-shadow:var(--summit-shadow);border-radius:9px;font-size:13px;padding:5px;
+}
+.summit-destinations,.summit-undo{
+  left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;display:flex;gap:6px;align-items:center;justify-content:center
+}
+.summit-destinations{top:calc(var(--desktop-statusbar-height) + 7px);pointer-events:none;flex-wrap:wrap;user-select:none}
+.summit-destinations>span,.summit-undo>span{padding-inline:8px;font-weight:500}
+.summit-destinations>span{display:flex;align-items:center;gap:8px;color:var(--summit-muted)}
+.summit-destinations>span>b{max-width:min(140px,24vw);color:var(--summit-ink)}
+.summit-destinations>div{padding:9px 13px;background:var(--summit-key);box-shadow:var(--summit-key-shadow);display:flex;gap:7px;align-items:center;border-radius:5px}
+.summit-destinations>div[aria-disabled=true]{color:var(--summit-muted)}
+.summit-destinations b,.summit-undo>span{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.summit-destinations>div[data-over=true]{background:var(--summit-blue);color:white}
+.summit-destinations>div[aria-disabled=true][data-over=true]{color:var(--summit-danger);background:#ff5b4821}
+.summit-undo{bottom:calc(var(--desktop-dock-height) + var(--desktop-dock-bottom) + 12px)}
+.summit-desktop :is(.desktop-context,.summit-undo) button{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;color:inherit;background:transparent;border:0;border-radius:5px;
+  cursor:pointer;font-size:13px;line-height:1.35;white-space:nowrap
+}
+.summit-desktop .summit-undo button{color:var(--summit-accent);background:var(--summit-tint);padding:6px 10px;gap:5px}
+.desktop-context{width:190px;max-width:96vw;max-height:96vh;overflow:auto}
+.desktop-context button{width:100%}
+.desktop-context [role=separator]{height:1px;background:var(--summit-fine);margin:4px 9px}
+.summit-desktop .desktop-context [role=separator]+button:is(:hover,:focus-visible):enabled {
+  color:var(--ksf-color-danger);background:color-mix(in srgb,var(--ksf-color-danger) 9%,transparent)
+}
+.summit-desktop .desktop-context [role=separator]+button:is(:hover,:focus-visible) svg {color:inherit}
+.summit-desktop :is(.desktop-context,.summit-undo) button:is(:focus-visible,:hover):enabled{outline:0;background:var(--summit-hover);color:var(--summit-accent)}
+.summit-desktop .desktop-context button:disabled{opacity:.42;cursor:default}
+
+/* The grid keeps the pointer target fixed. Only its visible surface moves. */
+.summit-desktop .os-statusbar .summit-keys>button[aria-expanded=true],
+.summit-desktop .background-app-menu[open] summary {
+  background:var(--summit-rail);box-shadow:inset 0 1px 3px #021d4a48,0 1px #e6f1ff35;
+}
+.summit-desktop .os-statusbar :is(.summit-panel,.background-app-menu [role=menu]) button:focus-visible,
+.summit-desktop .desktop-context button:focus-visible:enabled,
+.summit-desktop .summit-undo button:focus-visible:enabled {
+  outline:2px solid var(--summit-accent);outline-offset:-2px;
+}
+.summit-desktop .os-statusbar .summit-apply:focus-visible {outline-color:white;outline-offset:-4px}
+.summit-desktop .summit-list button:not(:disabled):is(:hover,:focus-visible),
+.summit-desktop .background-app-menu [role=menu] button:enabled:hover,
+.summit-desktop .summit-actions button:hover {color:var(--summit-accent)}
+.summit-desktop .summit-list button svg:first-child,.summit-desktop .desktop-context button svg {color:var(--summit-accent)}
+.summit-panel .summit-pair button:not(.summit-swap):is(:hover,:focus-visible) {color:var(--summit-accent)}
+.summit-pair button>span:first-child {line-height:0;display:flex}
+.summit-pair button>span:last-child {max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.summit-pair button>span:last-child svg {flex:none}
+/* The grabbed object casts a shadow. The single bracketed outline marks
+   the drop location, not the hand. Resizing keeps the full perimeter. */
+.summit-desktop .desktop-tile.react-draggable-dragging .summit-clock-frame {
+  background:radial-gradient(ellipse,#0a255477,transparent 74%);box-shadow:none
+}
+.summit-desktop .desktop-tile.resizing .widget-drag-handle {
+  outline:2px solid #f7faff;outline-offset:2px;
+}
+.summit-desktop .desktop-tile.react-draggable-dragging .desktop-application {border-radius:var(--summit-app-radius)}
+.summit-desktop .desktop-tile.react-draggable-dragging .widget-caption {outline:none}
+.summit-desktop .desktop-tile:is(.react-draggable-dragging,.resizing) .desktop-card-visual {box-shadow:0 10px 22px #13264d40}
+.summit-desktop .desktop-tile:not(.react-draggable-dragging) .desktop-application:has(.application-shortcut-launch:focus-visible)+.widget-caption>span {
+  background:#104bc3;color:white;border-radius:4px;text-shadow:none;
+}
+.summit-desktop .desktop-grid .is-application .application-shortcut-launch:focus-visible {
+  outline-color:#e1efff;border-radius:var(--summit-app-radius);box-shadow:0 0 0 3px #164db1;
+}
+.summit-desktop .os-dock .dock-item:focus-visible {border-radius:var(--summit-app-radius);outline-offset:1px;outline-color:var(--summit-accent)}
+.summit-desktop .os-dock .taskbar-tools .dock-item[aria-pressed=true] {
+  background:linear-gradient(180deg,light-dark(#dce8fc,#182a49),light-dark(#f6faff,#33496c));
+  box-shadow:var(--summit-recess),inset 0 0 0 .7px color-mix(in srgb,var(--summit-accent) 24%,transparent);
+  color:var(--summit-accent)
+}
+.summit-desktop .os-dock .taskbar-tools .dock-item:hover {filter:brightness(1.05)}
+.summit-desktop .os-dock .dock-item.is-active .dock-running {background:var(--summit-accent)}
+.summit-desktop .os-dock .dock-item .dock-running {height:3px;background:var(--summit-muted);box-shadow:0 1px var(--desk-edge)}
+.summit-desktop .os-dock .dock-item[aria-label="所有应用"] {border-radius:var(--summit-app-radius)}
+.launcher-search-hint {flex:none;color:var(--summit-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.launcher-search-hint kbd {font:500 11px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;padding:2px 6px;border-radius:4px;background:var(--summit-key);box-shadow:var(--summit-key-shadow)}
+.application-launcher.host-surface:has(.launcher-search:focus-within) .launcher-applications[data-searching=true] button:first-child,
+.application-launcher.host-surface .launcher-applications .launcher-application:focus-visible {
+  background:var(--summit-tint);box-shadow:inset 0 0 0 1px var(--summit-accent);
+}
+.summit-desktop .summit-panel {transform-origin:var(--summit-hinge,72%) top}
+.summit-desktop .desktop-context {transform-origin:left top}
+.summit-desktop .os-statusbar .background-app-menu [role=menu] {transform-origin:var(--summit-hinge,50%) top}
+.summit-desktop .tm-card-popover {transform-origin:calc(100% - 12px) top}
+.summit-desktop.no-host-motion {--stats-motion:0ms;--stats-press:1}
+@media(prefers-reduced-motion:no-preference) {
+  .summit-desktop:not(.no-host-motion) :is(.summit-panel,.desktop-context,.background-app-menu[open] [role=menu],.tm-card-popover) {
+    animation:summit-open var(--desk-motion-settle) var(--summit-ease);
+  }
+  .summit-desktop:not(.no-host-motion) :is(.summit-undo,.summit-destinations,.summit-snap) {animation:summit-arrive 175ms var(--summit-ease)}
+  .summit-desktop:not(.no-host-motion) .summit-flipped {animation:summit-flip 235ms var(--summit-return)}
+  .summit-desktop .summit-pair button:nth-child(2) .summit-flipped {--swap-start:-34px}
+  .summit-desktop:not(.no-host-motion) :is(.summit-menu,.summit-keys,.summit-panel,.desktop-context,.desktop-actions,.summit-undo,.tm-card-footer,.tm-card-popover) button,
+  .summit-desktop:not(.no-host-motion) :is(.tm-card-title,.work-stats-title,.summit-swap) svg,
+  .summit-desktop:not(.no-host-motion) :is(.tm-card-check,.summit-thumb,.summit-destinations>div) {
+    transition:translate 170ms var(--summit-return),scale 170ms var(--summit-return),background-color 105ms ease-out;
+  }
+  .summit-desktop:not(.no-host-motion) :is(.summit-menu,.summit-keys,.summit-panel,.desktop-context,.desktop-actions,.summit-undo,.tm-card-footer,.tm-card-popover) button:enabled:active {
+    translate:0 1px;scale:.975;transition-duration:var(--desk-motion-press);
+  }
+  .summit-desktop:not(.no-host-motion) .desktop-card-frame .tm-card-check::after {transition:opacity var(--desk-motion-press),clip-path var(--desk-motion-change) var(--summit-ease)}
+  .summit-desktop:not(.no-host-motion) .summit-choose:hover .summit-thumb {translate:0 -1px}
+  .summit-desktop:not(.no-host-motion) .summit-destinations>div[data-over=true] {scale:1.04}
+  .summit-desktop:not(.no-host-motion) .desktop-application .ksf-app-icon-visual {
+    transition:transform 225ms var(--summit-return);
+  }
+  .summit-desktop:not(.no-host-motion,.is-editing) .desktop-tile:not(.react-draggable-dragging) .desktop-application .application-shortcut-launch:active:not([aria-disabled=true]) .ksf-app-icon-visual {
+    transform:perspective(230px) rotateX(var(--press-x,0deg)) rotateY(var(--press-y,0deg)) translateY(1px) scale(.94);
+    transition-duration:65ms;
+  }
+  .summit-desktop:not(.no-host-motion) .os-dock .desktop-icon {transition:scale 150ms var(--summit-return)}
+  .summit-desktop:not(.no-host-motion) .os-dock button:active .desktop-icon {scale:.93}
+  .application-launcher[data-motion=true] .launcher-application .desktop-layer-anchor {transition:transform .18s var(--summit-return)}
+  .application-launcher[data-motion=true] .launcher-application:hover .desktop-layer-anchor {transform:translateY(-2px)}
+}
+@keyframes summit-open {from {opacity:0;transform:translateY(-4px) scale(.954,.94)}}
+@keyframes summit-arrive {from {opacity:.15;translate:0 5px}}
+@keyframes summit-flip {from {opacity:.35;transform:translateX(var(--swap-start,34px)) scale(.84)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame>.desktop-card-visual {background:var(--mb-surface)}
+}
+@media(forced-colors:active) {
+  .summit-desktop .summit-guides {outline:2px solid Highlight}
+  .summit-desktop .summit-origin {border-color:CanvasText}
+  .summit-desktop {--summit-fine:CanvasText;--summit-accent:Highlight;--summit-paper:Canvas;--summit-ink:CanvasText;--summit-muted:CanvasText}
+  .summit-desktop .desktop-card-frame .tm-card-check {outline:1px solid ButtonText}
+  .summit-desktop .desktop-card-frame .tm-card-check:focus-visible {outline:2px solid Highlight}
+  .summit-desktop .desktop-grid .is-application .widget-caption>span {background:Canvas;color:CanvasText;text-shadow:none}
+  .summit-desktop .summit-clock time,.summit-desktop .summit-seconds {filter:none}
+  .summit-desktop .second-value svg {color:CanvasText}
+  .summit-desktop .second-index path {fill:Highlight;stroke:CanvasText}
+  .summit-desktop .summit-drum{mask:none}
+}
+
+@keyframes summit-second-step {from {transform:var(--notch)} to {transform:rotate(0rad)}}
+@keyframes summit-second-click {35% {transform:translateY(1px) scaleY(.88)} 78% {transform:translateY(-.3px)}}
+@keyframes summit-minute-roll {
+  from {transform:translateY(100%)}
+  to {transform:translateY(0)}
+}
+@keyframes summit-index {
+  40% {transform:translateY(-1.2px) scaleY(.85)}
+  72% {transform:translateY(.4px) scaleY(1.06)}
+}
+@keyframes summit-divide {
+  0% {stroke-dashoffset:0}
+  35% {stroke-dashoffset:1;transform:translateX(-3px)}
+  36% {stroke-dashoffset:-1;transform:translateX(3px)}
+  100% {stroke-dashoffset:0}
+}
+@keyframes summit-scribe {
+  35% {transform:rotate(-8deg) translateY(-1px)}
+  70% {transform:rotate(3deg)}
+}
+@keyframes summit-raise {
+  40% {transform:translateY(-2px)}
+}
+@keyframes summit-focus-line {from {transform:scaleX(0)}}
+@keyframes summit-align {from {inset:-6px;opacity:0}}
+@media (prefers-reduced-motion:no-preference) {
+  .summit-desktop:not(.no-host-motion),.clock-preview[data-motion=true] {
+    & .second-carriage[data-step=true] {transition:transform 260ms var(--summit-ease)}
+    & .summit-drum>span[data-from] {animation:summit-minute-roll var(--desk-motion-finish) var(--summit-ease)}
+    & .second-step {animation:summit-second-step 290ms var(--summit-ease)}
+    & .second-value .summit-drum>span[data-from] {animation-duration:240ms}
+    & .second-legend {transition:opacity 180ms var(--summit-ease)}
+    & .summit-clock-frame:is(:hover,:focus-visible) .second-legend[data-step=true] text {transition:transform 290ms var(--summit-ease),opacity 240ms var(--summit-ease)}
+    & .summit-clock-frame:hover .second-index {animation:summit-second-click 320ms var(--summit-ease)}
+    & .summit-clock {transition:translate var(--desk-motion-settle) var(--summit-return)}
+    & .summit-clock-frame:hover .summit-clock {translate:0 -1px}
+    & .summit-keys .summit-sheets g {transition:transform var(--desk-motion-settle) var(--summit-return)}
+    & .summit-keys button:is(:hover,:focus-visible,[aria-expanded=true]) .summit-sheets .sheet-back {transform:translate(1px,-1.5px)}
+    & .summit-keys button:is(:hover,:focus-visible,[aria-expanded=true]) .summit-sheets .sheet-front {transform:translate(-.9px,1.5px)}
+    & .summit-keys button:is(:hover,:focus-visible) .summit-split .split-seam {stroke-dasharray:1;animation:summit-divide 420ms var(--summit-ease)}
+    & .summit-guides::before {animation:summit-align var(--desk-motion-settle) var(--summit-return)}
+    & .desktop-grid .widget-caption span {transition:background-color var(--desk-motion-change),text-shadow var(--desk-motion-change)}
+    & .desktop-grid .desktop-application .application-shortcut-launch {transition:box-shadow var(--desk-motion-change)}
+    & .desktop-application .application-shortcut-launch:hover:not(:has([data-workbench-object])) {box-shadow:0 6px 13px -2px #07183163}
+    & :is(.status-left .ksf-system-trigger,.summit-actions button,.summit-apply,.summit-swap,.desktop-actions>button,.os-dock .taskbar-tools .dock-item) {
+      &:not(.summit-swap) {position:relative}
+      transition:transform var(--desk-motion-settle) var(--summit-return),box-shadow var(--desk-motion-change),filter var(--desk-motion-change),color var(--desk-motion-change);
+    }
+    & button[data-summit-pressed]:active {
+      transform:perspective(220px) rotateX(var(--cap-x)) rotateY(var(--cap-y));
+      transition-duration:var(--desk-motion-press);
+    }
+    & button[data-summit-pressed]:active::after {
+      content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+      background:radial-gradient(ellipse 76% 64% at var(--cap-light),#ffffff34,transparent);
+      box-shadow:inset 0 1px 2px #04153128;
+    }
+    & .desktop-card-frame .tm-card-title:is(:hover,:focus-visible)::before {transform-origin:30% 80%;animation:summit-scribe 460ms ease-out}
+    & .desktop-card-frame .work-stats-title:is(:hover,:focus-visible)::before {transform-origin:center bottom;animation:summit-index 420ms ease-out}
+    & .desktop-card-frame .work-stats-actions>button:enabled svg {transition:rotate var(--desk-motion-finish) var(--summit-return)}
+    & .desktop-card-frame .work-stats-actions>button:enabled:is(:hover,:focus-visible) svg {rotate:65deg}
+    & .desktop-card-frame .tm-card-add:is(:hover,:focus-visible) path {stroke-dasharray:14;animation:summit-plus var(--desk-motion-finish) ease-out}
+    & .desktop-card-frame .tm-card-add path:last-child {animation-delay:65ms}
+    & .desktop-card-frame .tm-card-tool:is(:hover,:focus-visible) circle {animation:summit-raise var(--desk-motion-finish) ease-out}
+    & .desktop-card-frame .tm-card-tool circle:nth-child(2) {animation-delay:55ms}
+    & .desktop-card-frame .tm-card-tool circle:nth-child(3) {animation-delay:110ms}
+  }
+  .application-launcher[data-motion=true] .launcher-search:focus-within::after {
+    content:"";position:absolute;inset:auto 4px -1px;height:2px;border-radius:1px;pointer-events:none;
+    background:var(--summit-accent);animation:summit-focus-line var(--desk-motion-settle) var(--summit-ease);
+  }
+}
+@keyframes summit-plus {40% {stroke-dashoffset:11}}
+.application-launcher.host-surface .launcher-search {position:relative;color:var(--summit-muted)}
+.application-launcher.host-surface .launcher-search:focus-within>svg {color:var(--summit-accent)}
+.application-launcher.host-surface .launcher-search-hint kbd {box-shadow:var(--summit-key-shadow)}
+
+/* These menus are portalled into the host overlay, outside .os-desktop. */
+body .host-surface:is(.dock-context-menu,.os-application-dropdown)[role=menu] {
+  background:var(--summit-panel);border:1px solid var(--summit-edge);border-radius:10px;
+  color:var(--summit-ink);box-shadow:var(--summit-shadow);backdrop-filter:none;transform-origin:left top
+}
+body .host-surface.dock-context-menu[role=menu] {transform-origin:50% bottom}
+body .host-surface.dock-context-menu[role=menu] h3 {
+  margin:1px 3px 5px;gap:5px;padding:6px 6px 9px;color:var(--summit-ink);font-size:13px;font-weight:600;border-bottom:var(--summit-line)
+}
+body .host-surface.dock-main-menu[role=menu] > h3 {flex-direction:column;align-items:flex-start;gap:2px;overflow-wrap:anywhere}
+body .host-surface.dock-main-menu h3 span {font-size:11px;font-weight:450;color:var(--summit-muted)}
+body .host-surface:is(.dock-context-menu,.os-application-dropdown)[role=menu]>button {
+  color:var(--summit-ink);background:transparent;border-radius:5px;line-height:1.4;
+}
+body .host-surface:is(.dock-main-menu,.launcher-context-menu,.os-application-dropdown)[role=menu]>button {
+  min-height:var(--desk-size-md);font-size:13px
+}
+body .host-surface:is(.dock-context-menu,.os-application-dropdown)[role=menu]>button:not(:disabled):is(:hover,:focus-visible,[aria-expanded=true],[aria-checked=true]) {
+  color:var(--summit-accent);background:var(--summit-tint)
+}
+body .host-surface:is(.dock-context-menu,.os-application-dropdown)[role=menu]>button:not(:disabled):focus-visible {
+  outline:2px solid var(--summit-accent);outline-offset:-2px
+}
+body .host-surface.os-application-dropdown[role=menu] button.is-danger:not(:disabled) {color:var(--summit-danger)}
+body .host-surface.dock-context-menu[role=menu] button>svg {color:var(--summit-accent)}
+@media (prefers-reduced-motion:no-preference) {
+  body .host-surface:is(.dock-context-menu,.os-application-dropdown)[role=menu][data-motion=true] {
+    animation:summit-menu-in var(--desk-motion-change) var(--summit-ease)
+  }
+}
+/* Geometry is read immediately by submenu positioning. Keep the anchor fixed. */
+@keyframes summit-menu-in {from {opacity:.2;clip-path:inset(0 0 10% round 9px)} to {opacity:1;clip-path:inset(0 round 9px)}}

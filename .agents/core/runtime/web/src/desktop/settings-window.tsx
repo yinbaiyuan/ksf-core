@@ -1,11 +1,11 @@
 import {useHostTheme} from '../components/host-theme';
-import {DomainEditor,DesktopMigration,AppearanceMigration,ConfigurationExport,AbilityConfiguration} from './configuration-settings';
+import {DesktopMigration,AppearanceMigration} from './configuration-settings';
 import {useInstanceName} from '../instance-preferences';
+import {StorageSettings} from './storage-settings';
 import {RuntimeSettingsContent} from './runtime-settings';
 import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react';
-import {SettingsCategoryIcon,SettingsBackIcon} from './settings-icons';
+import {SettingsCategoryIcon,SettingsChevron} from './settings-icons';
 import {TextField} from '@ksf/sdk/text-field';
-import {EmptyState} from '@ksf/sdk/empty-state';
 import {Dialog} from '@ksf/sdk/dialog';
 import {Button} from '@ksf/sdk/button';
 import {InlineAlert} from '@ksf/sdk/inline-alert';
@@ -21,41 +21,88 @@ import {AppearanceEditor} from './appearance-editor';
 import {afterOverlayCommit} from '@ksf/sdk/controllers';
 import {reloadParticipants} from '../ui-runtime/reload-participants';
 import {createSettingsReloadParticipant} from './settings-reload';
-import {AboutContent} from './about-dialog';
+import {PreferenceSwitch,TextPreference} from './settings-preferences';
 import {AISettingsContent} from './ai-settings';
 import {CommunicationSettingsContent} from './communication-settings';
-import {QuickstartContent} from './quickstart';
+
 import {SettingsContext,SettingsGroup,SettingsLink,useSettingsDetail,useSettingsNavigation,type SettingsDetail,type SettingsDraft} from './settings-controls';
 import './settings-window.css';
 
-const categories=[
- {id:'instance',name:'通用',group:'使用与个性化',description:'实例名称与程序参数'},
- {id:'personal',name:'个人与协作',group:'使用与个性化',description:'技术身份与长期协作设定'},
- {id:'appearance',name:'外观',group:'使用与个性化',description:'主题、背景与工作台外观'},
- {id:'desktop',name:'桌面',group:'使用与个性化',description:'Dock、桌面分组与卡片'},
- {id:'ai',name:'AI 服务',group:'连接与扩展',description:'执行端连接、配置与任务记录'},
- {id:'communication',name:'内网通信',group:'连接与扩展',description:'网络、节点配对与接收授权'},
- {id:'applications',name:'能力配置',group:'连接与扩展',description:'能力参数与来源关联'},
- {id:'runtime',name:'运行与后台',group:'系统与维护',description:'登录启动、后台状态与服务管理'},
- {id:'diagnostics',name:'数据与隐私',group:'系统与维护',description:'归档、路由记录、配置导出与诊断'},
- {id:'about',name:'关于 KSF',group:'系统与维护',description:'当前版本与兼容信息'},
- {id:'quickstart',name:'快速上手',group:'帮助',description:'工作空间与常用入口'},
-] as const;
-export type SettingsTab=typeof categories[number]['id'];
+import {Search} from 'lucide-react';
+import {Breadcrumb} from '@ksf/sdk/breadcrumb';
+import {WindowCloseControl} from '../../../../applications/sdk/src/desktop/window-controls';
+import {useUI} from '../internal-ui/provider';
+import {categories,supportPages,matchingCategories,type SettingsTab} from './settings-categories';
+export type {SettingsTab} from './settings-categories';
+
+const groups=[...new Set(categories.map(item=>item.group))];
+
+function SettingsNavigation({tab,choose,help}:{tab:SettingsTab;help?:()=>void;choose:(next:SettingsTab)=>void}){
+ const [query,setQuery]=useState('');
+ const matches=matchingCategories(query);
+ const searching=!!query.trim();
+ const results=useRef<HTMLDivElement>(null);
+ return <div className="settings-navigation">
+   <TextField type="search" aria-label="查找设置" placeholder="查找设置" prefix={<Search size={16}/>} clearable
+     value={query} onValueChange={value=>{setQuery(value);if(results.current)results.current.scrollTop=0;}}
+     onKeyDown={e=>{
+       if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229)return;
+       if(e.key==='Enter'&&searching&&matches.length===1){e.preventDefault();choose(matches[0].id);}
+       if(e.key==='ArrowDown'){e.preventDefault();results.current?.querySelector('button')?.focus();}
+     }}/>
+   <ScrollArea ref={results} label="设置分类" className="settings-navigation-scroll">
+     {groups.map(group=>{
+       const items=matches.filter(item=>item.group===group);
+       return items.length?<section key={group} className="settings-navigation-section">
+         <Text as="p" size="small" tone="muted">{group}</Text>
+         <NavigationList label={group} style={{background:'transparent'}}
+           items={items.map(item=>({id:item.id,label:item.name,icon:<SettingsCategoryIcon category={item.id} size={21}/>}))}
+           selectedId={tab} onSelect={value=>{const match=items.find(item=>item.id===value);if(match)choose(match.id);}}/>
+       </section>:null;
+     })}
+     {!matches.length&&<div className="settings-no-results" role="status">
+       <strong>没有匹配的设置</strong><p>试试「壁纸」「Dock」或「模型」</p>
+       <Button onClick={()=>setQuery('')}>显示全部设置</Button>
+     </div>}
+   </ScrollArea>
+   {!searching&&help&&<div className="settings-navigation-footer">
+     <Button variant="text" onClick={help}><SettingsCategoryIcon category="quickstart" size={21}/>KSF 手册</Button>
+   </div>}
+ </div>;
+}
+
 function GeneralSettings(){
- const [advanced,setAdvanced]=useState(false),navigate=useSettingsNavigation();
- useSettingsDetail(advanced?'program-updates':null,'更新检查参数',()=>setAdvanced(false));
- return advanced?<DomainEditor domain="program" only={['updates']} hideTitle/>:<><DomainEditor domain="instance"/><SettingsGroup title="程序参数"><SettingsLink title="更新检查参数" description="显式检查更新时使用的间隔与超时" onClick={()=>navigate(()=>setAdvanced(true))}/></SettingsGroup></>;
+ const [selected,setSelected]=useState<'user'|'bot'|'storage'|null>(null),navigate=useSettingsNavigation();
+ useSettingsDetail(selected,selected==='storage'?'存储管理':selected==='user'?'用户协作设定':'Agent 协作设定',()=>setSelected(null));
+ if(selected==='storage')return <StorageSettings/>;
+ if(selected)return <TextPreference domain={selected==='user'?'collaboration.user':'collaboration.bot'}/>;
+ return <>
+  <SettingsGroup title="工作台">
+   <TextPreference domain="instance"/>
+   <PreferenceSwitch domain="service" label="登录后自动启动 KSF"/>
+   <SettingsLink title="存储管理" description="查看整个 KSF 的占用，管理文件、构建和备份" onClick={()=>navigate(()=>setSelected('storage'))}/>
+  </SettingsGroup>
+  <SettingsGroup title="协作偏好">
+   <SettingsLink title="用户协作设定" description="称呼、个人背景和协作偏好" onClick={()=>navigate(()=>setSelected('user'))}/>
+   <SettingsLink title="Agent 协作设定" description="助手的角色和工作方式" onClick={()=>navigate(()=>setSelected('bot'))}/>
+  </SettingsGroup>
+ </>;
 }
-function PersonalSettings(){
- const [selected,setSelected]=useState<'user'|'bot'|null>(null),navigate=useSettingsNavigation();
- useSettingsDetail(selected,selected==='user'?'用户协作设定':'Agent 协作设定',()=>setSelected(null));
- if(selected)return <DomainEditor domain={'collaboration.'+selected} hideTitle/>;
- return <><DomainEditor domain="identity"/><SettingsGroup title="协作设定" description="保留你与 Agent 的长期协作原文。"><SettingsLink title="用户协作设定" description="身份、称呼与协作偏好" value="USER.md" onClick={()=>navigate(()=>setSelected('user'))}/><SettingsLink title="Agent 协作设定" description="Agent 的定位与工作方式" value="BOT.md" onClick={()=>navigate(()=>setSelected('bot'))}/></SettingsGroup></>;
+
+function PrivacySettings(){
+ return <>
+  <SettingsGroup title="对话正文" description="关闭后保留历史记录。重新开启时，不会补录关闭期间的对话。">
+   <PreferenceSwitch domain="capture" label="归档对话正文"/>
+  </SettingsGroup>
+  <SettingsGroup title="Agent 路由记录" description="保留任务的分配记录，方便回顾分工。">
+   <PreferenceSwitch domain="program" label="记录 Agent 路由安排"/>
+  </SettingsGroup>
+ </>;
 }
-export function SettingsWindow({open,onOpenChange,tab,select,desktop,diagnostics,saved,anchor,navigationGuard,onDocumentation,onMonitor,onProjects}:{open:boolean;onOpenChange:(open:boolean)=>void;tab:SettingsTab;select:(tab:SettingsTab)=>void;desktop:ReactNode;diagnostics:ReactNode;saved:string;anchor:RefObject<HTMLButtonElement|null>;navigationGuard:RefObject<(action:()=>void)=>void>;onDocumentation?:()=>void;onMonitor?:()=>void;onProjects?:()=>void}){
- const theme=useHostTheme(),windowContext=useWindowContext(),root=useRef<HTMLDivElement>(document.body as unknown as HTMLDivElement),panel=useRef<HTMLDivElement>(null),initialFocus=useRef<HTMLElement>(null),[query,setQuery]=useState('');
- const sdkWindow=useMemo(()=>({...windowContext,id:'workbench',root,overlayHost:globalOverlayRoot(),overlays}),[windowContext]);
+export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagnostics,anchor,navigationGuard,onDocumentation}:{open:boolean;onOpenChange:(open:boolean)=>void;tab:SettingsTab;select:(tab:SettingsTab)=>void;dock:ReactNode;desktop:ReactNode;diagnostics:ReactNode;anchor:RefObject<HTMLButtonElement|null>;navigationGuard:RefObject<(action:()=>void)=>void>;onDocumentation?:()=>void}){
+ const {resolved}=useUI();
+ const theme=useHostTheme(),windowContext=useWindowContext(),root=useRef<HTMLDivElement>(document.body as unknown as HTMLDivElement),panel=useRef<HTMLDivElement>(null),initialFocus=useRef<HTMLElement>(null);
+ const sdkWindow=useMemo(()=>({...windowContext,id:'workbench',styleNonce:windowContext.styleNonce??document.querySelector<HTMLMetaElement>('meta[name="ksf-style-nonce"]')?.content,root,overlayHost:globalOverlayRoot(),overlays}),[windowContext]);
  const [narrow,setNarrow]=useState(false),[panelNode,setPanelNode]=useState<HTMLDivElement|null>(null);
  const panelRef=useCallback((node:HTMLDivElement|null)=>{panel.current=node;initialFocus.current=node?.querySelector<HTMLElement>('[aria-current="page"]')??node;setPanelNode(node);},[]);
  useLayoutEffect(()=>{if(!open||!panelNode)return;const node=panelNode,measure=()=>{const next=node.clientWidth<720;if(next&&node.querySelector('aside')?.contains(node.ownerDocument.activeElement))setShowCategories(true);setNarrow(next);},observer=new ResizeObserver(measure);measure();observer.observe(node);return()=>observer.disconnect();},[open,panelNode]);
@@ -73,11 +120,11 @@ export function SettingsWindow({open,onOpenChange,tab,select,desktop,diagnostics
  const navigate=useCallback((action:()=>void)=>{savePosition();if([...drafts.current.values()].some(value=>value.dirty||value.busy||value.unresolved))setPending(()=>action);else action();},[savePosition]);
  useEffect(()=>{if(pending&&!saving&&!discarding&&!savingDrafts&&![...drafts.current.values()].some(value=>value.dirty||value.busy||value.unresolved)){finishNavigation(pending);}},[pending,saving,discarding,savingDrafts]);
  useLayoutEffect(()=>{navigationGuard.current=navigate;return()=>{navigationGuard.current=action=>action();};},[navigate,navigationGuard]);
- useLayoutEffect(()=>{if(!open||!narrow||pending)return;const node=panel.current,active=node?.ownerDocument.activeElement??null;if(showCategories){if(node?.querySelector('main')?.contains(active))node.querySelector<HTMLElement>('[aria-current="page"]')?.focus({preventScroll:true});}else if(node?.querySelector('aside')?.contains(active))node.querySelector<HTMLElement>('[aria-label="返回设置分类"]')?.focus({preventScroll:true});},[open,narrow,showCategories,location,pending]);
+ useLayoutEffect(()=>{if(!open||!narrow||pending)return;const node=panel.current,active=node?.ownerDocument.activeElement??null;if(showCategories){if(node?.querySelector('main')?.contains(active))node.querySelector<HTMLElement>('[aria-current="page"]')?.focus({preventScroll:true});}else if(node?.querySelector('aside')?.contains(active))node.querySelector<HTMLButtonElement>('.settings-detail-path button')?.focus({preventScroll:true});},[open,narrow,showCategories,location,pending]);
  const draft=useCallback((key:string,value:SettingsDraft|null)=>{draftEpoch.current++;if(value)drafts.current.set(key,value);else drafts.current.delete(key);setSaving([...drafts.current.values()].some(item=>item.busy));refreshDrafts(value=>value+1);},[]);
  const context=useMemo(()=>({navigate,detail:setDetail,draft}),[navigate,draft]);
- useLayoutEffect(()=>{if(open&&scroll.current&&scroll.current.clientHeight>0){scroll.current.scrollTop=positions.current.get(location)??0;if(previousLocation.current.startsWith(tab+':')&&previousLocation.current!==location){if(!detail){const key=focusTargets.current.get(location);[...scroll.current.querySelectorAll<HTMLElement>('[data-settings-link]')].find(element=>element.dataset.settingsLink===key)?.focus({preventScroll:true});}else if(!scroll.current.contains(document.activeElement))document.getElementById(id+'-settings-page')?.querySelector<HTMLButtonElement>('[aria-label="返回上一页"]')?.focus({preventScroll:true});}}previousLocation.current=location;},[open,location,showCategories,tab]);
- useEffect(()=>{if(!open){setDetail(null);setPending(null);setShowCategories(false);setQuery('');drafts.current.clear();}},[open]);
+ useLayoutEffect(()=>{if(open&&scroll.current&&scroll.current.clientHeight>0){scroll.current.scrollTop=positions.current.get(location)??0;if(previousLocation.current.startsWith(tab+':')&&previousLocation.current!==location){if(!detail){const key=focusTargets.current.get(location);[...scroll.current.querySelectorAll<HTMLElement>('[data-settings-link]')].find(element=>element.dataset.settingsLink===key)?.focus({preventScroll:true});}else if(!scroll.current.contains(document.activeElement))document.getElementById(id+'-settings-page')?.querySelector<HTMLButtonElement>('.settings-detail-path li:nth-last-child(2) button')?.focus({preventScroll:true});}}previousLocation.current=location;},[open,location,showCategories,tab]);
+ useEffect(()=>{if(!open){setDetail(null);setPending(null);setShowCategories(false);drafts.current.clear();}},[open]);
  function choose(next:SettingsTab){if(next===tab&&!detail&&!showCategories)return;navigate(()=>{if(next===tab&&detail)setCategoryEpoch(value=>value+1);setShowCategories(false);select(next);});}
  async function discardChanges(){
   if(discarding||saving||savingDrafts)return;const action=pending;setDiscarding(true);setDiscardError('');
@@ -86,6 +133,16 @@ export function SettingsWindow({open,onOpenChange,tab,select,desktop,diagnostics
   finally{setDiscarding(false);}
  }
  const close=()=>navigate(()=>onOpenChange(false));
+ // The dialog stack captures Escape before it can reach the editor.
+ function closeSettings(reason:string){
+  if(reason==='escape'){
+   const editor=panel.current?.querySelector('.collaboration-document');
+   const tool=editor?.querySelector<HTMLButtonElement>('[data-md-view-tool="search"][aria-pressed=true]')
+    ??editor?.querySelector<HTMLButtonElement>('[data-md-view-tool="focus"][aria-pressed=true]');
+   if(tool&&!tool.disabled){tool.click();tool.focus({preventScroll:true});return false;}
+  }
+  close();return false;
+ }
  const unresolved=[...drafts.current.values()].some(entry=>entry.unresolved);
  const canSave=[...drafts.current.values()].filter(entry=>entry.dirty).every(entry=>!!entry.save);
  async function saveChanges(){
@@ -93,18 +150,43 @@ export function SettingsWindow({open,onOpenChange,tab,select,desktop,diagnostics
   try{for(const entry of [...drafts.current.values()])if(entry.dirty&&(!entry.save||!await entry.save())){setDiscardError('部分修改尚未保存，请核对当前页面及原提交结果。');return;}await afterOverlayCommit();if([...drafts.current.values()].some(entry=>entry.dirty||entry.busy||entry.unresolved)){setDiscardError('仍有新修改或未决操作，当前页面已保留。');return;}finishNavigation(action);}
   catch(error){setDiscardError(error instanceof Error?error.message:String(error));}finally{setSavingDrafts(false);}
  }
- const category=categories.find(item=>item.id===tab)!;
- const matches=categories.filter(item=>(item.name+' '+item.description).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
- const navigation=<div className="settings-navigation"><div className="settings-instance"><SettingsCategoryIcon category="personal" size={36}/><div><Text strong ellipsis>{instanceName}</Text><Text as="p" size="small" tone="muted">当前 KSF 实例</Text></div></div><TextField type="search" aria-label="查找设置" placeholder="查找设置" clearable value={query} onValueChange={setQuery}/><ScrollArea label="设置分类" className="settings-navigation-scroll">{(query.trim()?['使用与个性化','连接与扩展','系统与维护','帮助']:['使用与个性化','连接与扩展','系统与维护']).map(group=>{const items=matches.filter(item=>item.group===group);return items.length?<section key={group} className="settings-navigation-section"><Text as="p" size="small" tone="muted">{group}</Text><NavigationList label={group} items={items.map(item=>({id:item.id,label:item.name,icon:<SettingsCategoryIcon category={item.id}/>}))} selectedId={tab} onSelect={value=>{if(categories.some(item=>item.id===value))choose(value as SettingsTab);}}/></section>:null;})}{!matches.length&&<EmptyState compact illustration={false} heading="没有匹配的设置" description="试试“外观”“Dock”或“任务”等关键词。"/>}</ScrollArea><div className="settings-navigation-footer">{!query.trim()&&<Button variant="text" aria-current={tab==='quickstart'?'page':undefined} onClick={()=>choose('quickstart')}><SettingsCategoryIcon category="quickstart" size={20}/>快速上手</Button>}</div></div>;
-
+ const category=categories.find(item=>item.id===tab)??supportPages.find(item=>item.id===tab)!;
+ const pageTitle=detail?.title??category.name;
+ const trail=detail
+  ? [...(detail.parent?[{label:category.name,onClick:()=>choose(tab)}]:[]),
+     {label:detail.parent??category.name,onClick:()=>navigate(detail.back)}]
+  : [{label:'设置',onClick:()=>navigate(()=>setShowCategories(true))}];
+ const writing=tab==='instance'&&(detail?.key==='user'||detail?.key==='bot');
+ const navigation=<SettingsNavigation tab={tab} choose={choose} help={onDocumentation?()=>navigate(onDocumentation):undefined}/>;
+ const title=<span className="settings-identity">
+   <span>系统设置<small title={instanceName}>{instanceName}</small></span>
+ </span>;
  return <WindowContext.Provider value={sdkWindow}><View theme={theme==='host-theme-dark'?'dark':'light'} style={{display:'contents'}}><SettingsContext.Provider value={context}>
-  <Dialog ref={panelRef} open={open} title="系统设置" onClose={()=>{close();return false;}} footer={false} centered width={1040} closeOnOutside={false} initialFocus={initialFocus} className="settings-window" data-settings-theme={theme==='host-theme-dark'?'dark':'light'} data-layout={narrow?'narrow':'wide'} data-navigation={showCategories?'list':'detail'}>
-   <View id={id+'-settings-page'} className="settings-frame"><AppLayout className="settings-layout" sidebarWidth={248} sidebarLabel="设置分类" sidebar={navigation}>
-    <div className="settings-content"><header className="settings-page-heading">
-     {(detail||narrow)&&<Button variant="text" className="settings-page-back" aria-label={detail?'返回上一页':'返回设置分类'} onClick={()=>navigate(detail?detail.back:()=>setShowCategories(true))}><SettingsBackIcon width={20} height={20}/>{narrow&&!detail?'设置分类':null}</Button>}
-     <div>{detail&&<Text as="p" size="small" tone="muted" className="settings-breadcrumb">{category.name}</Text>}<Heading level={2}>{detail?.title??category.name}</Heading>{!detail&&<Text as="p" tone="muted">{category.description}</Text>}</div>
-    </header><ScrollArea ref={scroll} label={detail?.title??category.name} className="settings-page-scroll" onScroll={savePosition}>
-     {open&&<div key={tab+':'+categoryEpoch} className="settings-page-content">{tab==='quickstart'?<QuickstartContent select={choose} onDocumentation={onDocumentation?()=>navigate(onDocumentation):undefined}/>:tab==='personal'?<PersonalSettings/>:tab==='instance'?<GeneralSettings/>:tab==='applications'?<AbilityConfiguration/>:tab==='desktop'?<><DesktopMigration/>{desktop}<Text as="p" size="small" tone="muted" role="status">{saved}</Text></>:tab==='appearance'?<><AppearanceMigration/><AppearanceEditor/></>:tab==='ai'?<AISettingsContent onProjects={onProjects?()=>navigate(onProjects):undefined}/>:tab==='communication'?<CommunicationSettingsContent/>:tab==='runtime'?<RuntimeSettingsContent onMonitor={onMonitor?()=>navigate(onMonitor):undefined}/>:tab==='diagnostics'?<><DomainEditor domain="capture"/><DomainEditor domain="program" only={['routing']}/><ConfigurationExport/><SettingsGroup title="采集与服务诊断"><div className="settings-diagnostics">{diagnostics}</div></SettingsGroup></>:<AboutContent/>}</div>}
+  <Dialog ref={panelRef} open={open} title={title} showClose={false} onClose={closeSettings} footer={false} centered width={writing?1220:1040} closeOnOutside={false} initialFocus={initialFocus} className="settings-window" data-ksf-theme={theme==='host-theme-dark'?'dark':'light'} data-category={tab} data-settings-theme={theme==='host-theme-dark'?'dark':'light'} data-layout={narrow?'narrow':'wide'} data-navigation={showCategories?'list':'detail'}>
+   <View id={id+'-settings-page'} className="settings-frame" data-theme={theme==='host-theme-dark'?'dark':'light'}>
+    <div className="ksf-window-heading settings-window-key">
+     <WindowCloseControl animate={resolved.animate} label="关闭系统设置" onCloseIntent={close}/>
+    </div>
+    <AppLayout className="settings-layout" sidebarWidth={236} sidebarLabel="设置分类" sidebar={navigation}>
+    <div className="settings-content"><header className="settings-page-heading" data-detail={!!detail}>
+     {detail||narrow?<Breadcrumb className="settings-detail-path" label="设置路径"
+       separator={<SettingsChevron width={16} height={16} aria-hidden="true"/>}
+       items={[...trail,{label:<span role="heading" aria-level={2} title={pageTitle}>{pageTitle}</span>}]}
+     />:<>
+      <SettingsCategoryIcon category={tab} size={36}/>
+      <div><Heading level={2}>{category.name}</Heading><Text as="p" tone="muted">{category.description}</Text></div>
+     </>}
+    </header><ScrollArea ref={scroll} label={detail?.title??category.name} className="settings-page-scroll" data-writing={writing} tabIndex={writing?-1:0} onScroll={savePosition}>
+     {open&&<div key={tab+':'+categoryEpoch} className="settings-page-content">
+      {tab==='instance'&&<GeneralSettings/>}
+      {tab==='desktop'&&<>{!detail&&<><DesktopMigration/>{dock}</>}{desktop}</>}
+      {tab==='appearance'&&<><AppearanceMigration/><AppearanceEditor/></>}
+      {tab==='ai'&&<AISettingsContent/>}
+      {tab==='communication'&&<CommunicationSettingsContent/>}
+      {tab==='privacy'&&<PrivacySettings/>}
+      {tab==='runtime'&&<RuntimeSettingsContent/>}
+      {tab==='diagnostics'&&<div className="settings-diagnostics">{diagnostics}</div>}
+     </div>}
     </ScrollArea></div>
    </AppLayout></View>
   </Dialog>

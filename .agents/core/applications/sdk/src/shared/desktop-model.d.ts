@@ -10,7 +10,9 @@ export declare const SQUARE_GRID: {
     readonly version: 'square-v1';
     readonly cell: 96;
     readonly gap: 32;
-    readonly maxCols: 12;
+    readonly defaultCols: 12;
+    readonly maxCols: 128;
+    readonly maxSpan: 12;
 };
 export interface Bounds {
     x: number;

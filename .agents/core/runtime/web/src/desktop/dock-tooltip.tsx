@@ -1,40 +1,89 @@
-import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
+import {createContext,useContext,useEffect,useId,useLayoutEffect,useRef,useState,type PointerEvent,type FocusEvent,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
 import {useHostTheme} from '../components/host-theme';
+import {DesktopScreen} from './dock-system-icons';
 
-type Position={left:number;top:number};
-/** All application hints share one surface and the taskbar's top edge. */
-export function useDockTooltip(trigger:RefObject<HTMLButtonElement|null>,name:string,disabled=false){
- const theme=useHostTheme(),id=useId()+'-tooltip',node=useRef<HTMLSpanElement>(null);
- const [position,setPosition]=useState<Position|null>(null),visible=!!position&&!disabled;
- const hide=()=>setPosition(null);
- const show=()=>{
-  if(disabled)return;const anchor=trigger.current;if(!anchor)return;
-  const box=anchor.getBoundingClientRect(),top=anchor.closest('.os-dock')?.getBoundingClientRect().top??box.top;
-  setPosition({left:box.left+box.width/2,top:top-8});
+type Hint={id:string;anchor:HTMLButtonElement;name:string};
+type Hints={active?:string;show:(hint:Hint,instant:boolean)=>void;hide:(id:string,linger?:boolean)=>void};
+const Context=createContext<Hints|null>(null);
+
+// One portal for the whole tray. Bridge the gaps between buttons without
+// committing to a tooltip when the pointer merely crosses the tray.
+export function DockHints({motion,children}:{motion:boolean;children:ReactNode}){
+ const [hint,setHint]=useState<Hint|null>(null);
+ const node=useRef<HTMLSpanElement>(null), timer=useRef<number|undefined>(undefined);
+ const target=useRef<string|null>(null);
+ const theme=useHostTheme();
+ const clear=()=>{window.clearTimeout(timer.current);target.current=null;setHint(null);};
+ const show=(next:Hint,instant:boolean)=>{
+  window.clearTimeout(timer.current);
+  target.current=next.id;
+  if(instant||hint)setHint(next);
+  else timer.current=window.setTimeout(()=>setHint(next),160);
  };
- useEffect(()=>{if(disabled)setPosition(null);},[disabled]);
+ const hide=(id:string,linger=false)=>{
+  if(target.current!==id)return;
+  window.clearTimeout(timer.current);
+  if(linger&&hint)timer.current=window.setTimeout(clear,85);
+  else clear();
+ };
  useEffect(()=>{
-  if(!visible)return;const close=()=>setPosition(null);
-  window.addEventListener('resize',close);window.addEventListener('scroll',close,true);window.addEventListener('blur',close);
-  return()=>{window.removeEventListener('resize',close);window.removeEventListener('scroll',close,true);window.removeEventListener('blur',close);};
- },[visible]);
- useLayoutEffect(()=>{
-  if(!visible||!node.current)return;
-  const update=()=>{
-   const anchor=trigger.current;if(!anchor||!node.current)return;
-   const box=node.current.getBoundingClientRect(),bounds=anchor.getBoundingClientRect(),baseline=anchor.closest('.os-dock')?.getBoundingClientRect().top??bounds.top;
-   const left=Math.max(8+box.width/2,Math.min(bounds.left+bounds.width/2,innerWidth-8-box.width/2)),top=Math.max(8+box.height,Math.min(baseline-8,innerHeight-8));
-   setPosition(value=>!value||value.left===left&&value.top===top?value:{left,top});
+  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')clear();};
+  window.addEventListener('keydown',escape);
+  window.addEventListener('scroll',clear,true);
+  window.addEventListener('resize',clear);
+  window.addEventListener('blur',clear);
+  return ()=>{
+   window.clearTimeout(timer.current);
+   window.removeEventListener('keydown',escape);
+   window.removeEventListener('scroll',clear,true);
+   window.removeEventListener('resize',clear);
+   window.removeEventListener('blur',clear);
   };
-  update();const observer=new ResizeObserver(update);observer.observe(node.current);return()=>observer.disconnect();
- },[visible,name,trigger]);
- return {id,visible,show,hide,node:visible&&position?createPortal(<span ref={node} id={id} className={`dock-tooltip is-floating host-surface ${theme}`} role="tooltip" style={{left:position.left,bottom:innerHeight-position.top}}>{name}</span>,document.body):null};
+ },[]);
+ useLayoutEffect(()=>{
+  const tip=node.current;
+  if(!tip||!hint)return;
+  const place=()=>{
+   const b=hint.anchor.getBoundingClientRect(), half=tip.offsetWidth/2;
+   const top=hint.anchor.closest('.os-dock')?.getBoundingClientRect().top??b.top;
+   tip.style.left=Math.max(8+half,Math.min(b.left+b.width/2,innerWidth-8-half))+'px';
+   tip.style.bottom=Math.min(innerHeight-8-tip.offsetHeight,innerHeight-top+8)+'px';
+  };
+  place();
+  const observer=new ResizeObserver(place);observer.observe(tip);observer.observe(hint.anchor);
+  return ()=>observer.disconnect();
+ },[hint]);
+ return <Context.Provider value={{active:hint?.id,show,hide}}>
+  {children}
+  {hint&&createPortal(<span ref={node} id={hint.id} className={'dock-tooltip is-floating host-surface '+theme} data-motion={motion} role="tooltip">{hint.name}</span>,document.body)}
+ </Context.Provider>;
+}
+
+export function useDockTooltip(trigger:RefObject<HTMLButtonElement|null>,name:string,disabled=false){
+ const ctx=useContext(Context)!;
+ const id=useId()+'-tooltip';
+ const hide=()=>ctx.hide(id);
+ const show=(instant:boolean)=>{if(!disabled&&trigger.current)ctx.show({id,anchor:trigger.current,name},instant);};
+ useLayoutEffect(()=>{if(disabled)hide();return hide;},[disabled,id,name]);
+ return {id,visible:ctx.active===id&&!disabled,hide,events:{
+  onPointerEnter:(e:PointerEvent)=>{if(!e.buttons&&e.pointerType!=='touch')show(false);},
+  onPointerLeave:()=>ctx.hide(id,true),onPointerDown:hide,onBlur:hide,
+  onFocus:(e:FocusEvent)=>{if(e.currentTarget.matches(':focus-visible'))show(true);}
+ }};
 }
 
 export function DockLauncherButton({anchor,open,toggle,children}:{anchor:RefObject<HTMLButtonElement|null>;open:boolean;toggle:()=>void;children:ReactNode}){
  const tip=useDockTooltip(anchor,'所有应用',open);
- return <><button ref={anchor} type="button" className="dock-item" aria-label="所有应用" aria-describedby={tip.visible?tip.id:undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?'ksf-application-launcher':undefined}
-  onPointerEnter={tip.show} onPointerLeave={tip.hide} onPointerDown={tip.hide} onFocus={tip.show} onBlur={tip.hide}
-  onClick={()=>{tip.hide();toggle();}} onKeyDown={event=>{if(event.key==='Escape'&&tip.visible){event.preventDefault();event.stopPropagation();tip.hide();}}}>{children}</button>{tip.node}</>;
+ return <button ref={anchor} type="button" className="dock-item" aria-label="所有应用" aria-describedby={tip.visible?tip.id:undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?'ksf-application-launcher':undefined}
+  {...tip.events} onClick={()=>{tip.hide();toggle();}}>{children}</button>;
+}
+
+export function DockDesktopButton({desktop,canRestore,toggle}:{desktop:boolean;canRestore:boolean;toggle:()=>void}){
+ const anchor=useRef<HTMLButtonElement>(null);
+ const tip=useDockTooltip(anchor,canRestore?'恢复窗口':'显示桌面');
+ return <button ref={anchor} className={'dock-item'+(desktop?' selected':'')} aria-label="显示桌面" aria-pressed={desktop}
+   aria-describedby={tip.visible?tip.id:undefined} {...tip.events} onClick={()=>{tip.hide();toggle();}}>
+   <span className="desktop-icon"><DesktopScreen/></span>
+ </button>;
 }

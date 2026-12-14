@@ -8,7 +8,7 @@ import './color-picker.css';
 function triggerColorText(color:RGBA,format:ColorFormat,alpha:boolean){const text=formatColor(color,format,alpha);return format==='rgb'?text.replace(/,\s*/g,','):text;}
 export interface ColorPickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>,'type'|'value'|'defaultValue'|'size'|'onChange'> {
  label?:string;value?:string;defaultValue?:string;onValueChange?:(value:string)=>void;
- presentation?:'popover'|'inline'|'native';alpha?:boolean;gradient?:boolean;presets?:readonly string[];
+ presentation?:'popover'|'inline'|'native'|'swatches';alpha?:boolean;gradient?:boolean;presets?:readonly string[];
  format?:ColorFormat;defaultFormat?:ColorFormat;onFormatChange?:(format:ColorFormat)=>void;
  showValue?:boolean;clearable?:boolean;size?:'small'|'medium'|'large';panelFooter?:ReactNode;
  status?:'default'|'warning'|'error';placement?:FloatingPlacement;open?:boolean;defaultOpen?:boolean;onOpenChange?:(open:boolean)=>void;
@@ -20,6 +20,14 @@ export const ColorPicker=forwardRef<HTMLInputElement,ColorPickerProps>(function 
  useEffect(()=>{input.current?.setCustomValidity(props.required&&!current?'请选择颜色。':'');},[props.required,current]);
  useLayoutEffect(()=>{if(!available||presentation!=='popover'){setPresent(false);return;}if(show){setPresent(true);return;}if(!present)return;const view=input.current?.ownerDocument.defaultView,media=view?.matchMedia('(prefers-reduced-motion: reduce)');if(!view||media?.matches){setPresent(false);return;}const finish=()=>{if(media?.matches)setPresent(false);},timer=view.setTimeout(()=>setPresent(false),200);media?.addEventListener('change',finish);return()=>{view.clearTimeout(timer);media?.removeEventListener('change',finish);};},[show,present,available,presentation]);
  const previousValue=useRef(current||defaultValue);if(current)previousValue.current=current;const stops=colorStops(current),color=stops.first,base=rgbaToHex(color),custom=current!==base,paint=current?(stops.gradient?`linear-gradient(${stops.angle}deg,${rgbaToHex(stops.first,true)},${rgbaToHex(stops.second,true)})`:rgbaToHex(color,true)):'transparent',text=!current?'未设置':stops.gradient?`${triggerColorText(stops.first,'rgb',stops.first.a<1)} 0%, ${triggerColorText(stops.second,'rgb',stops.second.a<1)} 100%`:displayFormat==='hex'?base.toUpperCase()+(alpha&&color.a<1?`,${Math.round(color.a*100)}%`:''):triggerColorText(color,displayFormat,alpha&&color.a<1);
+ if(presentation==='swatches'&&presets.length){
+  return <div className="ksf-color-picker-field">{label&&<span className="ksf-field-label">{label}</span>}
+    <span role="group" aria-label={label??props['aria-label']??'选择颜色'} className={cx('ksf-paints',className)} style={style}>
+    <input {...props} disabled={props.disabled} id={id} ref={assign} type="hidden" value={current}/>
+    {presets.map((v,i)=><button type="button" aria-pressed={v.toLowerCase()===current.toLowerCase()} aria-label={v} title={v} key={v+i} style={{'--ksf-paint':v} as import('react').CSSProperties} disabled={!available} onClick={()=>setCurrent(v)}
+      onKeyDown={e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();const index=(i+(e.key==='ArrowRight'?1:-1)+presets.length)%presets.length;e.currentTarget.parentElement?.querySelectorAll('button')[index]?.focus();setCurrent(presets[index]);}}/>)}
+    </span></div>;
+ }
  const panel=<ColorPanel value={current} fallbackValue={previousValue.current} onValueChange={setCurrent} alpha={alpha} gradient={gradient} presets={presets} disabled={!available} format={displayFormat} onFormatChange={setDisplayFormat} clearable={clearable} footer={panelFooter}/>;
  return <div className="ksf-color-picker-field">{label&&<label htmlFor={id} className="ksf-field-label">{label}</label>}<span ref={anchor} className={cx('ksf-color-trigger',className)} style={style} data-size={size} data-disabled={props.disabled||undefined} data-readonly={props.readOnly||undefined} data-open={show||undefined} data-status={status}>
   <span className="ksf-color-swatch" data-cleared={!current||undefined}><span style={{background:paint}}/></span>{showValue&&<span className="ksf-color-trigger-text">{text}</span>}

@@ -4,7 +4,7 @@
   "id": "com.ksf.cooperation-center",
   "name": "KSF合作",
   "description": "声明可承接事项，以 KSF 实例为单位发起、处理和交付合作任务，管理历史与消息。",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "author": "KSF",
   "icon": "handshake",
   "window": {
@@ -145,5 +145,14 @@
     }
   ],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 680,
+    "body": {"pivot":[71,73],"frames":[{},{"y":-6,"rotate":-3},{"y":3.6,"rotate":2},{"y":-1.8,"rotate":-0.9},{}]},
+    "paths": [
+      {"d":"M 12 34 Q 23 37 33 41 Q 23 58 18 90","stroke":"#d3efff","width":3.2,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.64},{"draw":0.7,"opacity":0.64},{"draw":1,"opacity":0}],"trail":0.3},
+      {"d":"M 109 40 L 127 33 Q 136 46 137 68","stroke":"#affff2","width":3,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.63},{"draw":0.7,"opacity":0.63},{"draw":1,"opacity":0}],"trail":0.23}
+    ]
+  }
 }

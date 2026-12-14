@@ -1067,7 +1067,7 @@ export default function AI_Input_Search({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
-    minHeight: 56,
+    minHeight: 38,
     maxHeight: 200,
   });
 
@@ -1191,7 +1191,7 @@ export default function AI_Input_Search({
       <div className={cn("@container/search mx-auto w-full max-w-lg py-4", className)}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents lint/a11y/noNoninteractiveElementInteractions: pointer-only shortcut; the textarea and buttons inside are keyboard reachable */}
         <div
-          className="relative w-full cursor-text rounded-[22px] bg-black/[0.04] p-1 text-left dark:bg-white/[0.04]"
+          className="relative w-full cursor-text ksf-composer-frame rounded-[22px] bg-black/[0.04] p-1 text-left dark:bg-white/[0.04]"
           onClick={(e) => handleContainerClick(e.target)}
         >
           <ToolHeader
@@ -1202,7 +1202,7 @@ export default function AI_Input_Search({
           {/* Card on a soft frame, as in AI Prompt; the trace opens in the frame. */}
           <div
             className={cn(
-              "flex flex-col rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
+              "ksf-composer-body flex flex-col rounded-[18px] bg-white ring-1 ring-black/[0.08] dark:bg-zinc-900 dark:ring-white/10",
               "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
               "transition-shadow duration-150 has-[textarea:focus-visible]:ring-black/20 dark:has-[textarea:focus-visible]:ring-white/25"
             )}
@@ -1248,7 +1248,7 @@ export default function AI_Input_Search({
               // shadow-none and md:text-[15px] beat the shadow-xs and
               // md:text-sm of the current shadcn Textarea. Touch screens get 16px so
               // iOS does not zoom into the field on focus.
-              className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-black leading-relaxed caret-sky-500 shadow-none placeholder:text-black/35 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-sky-400 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
+              className="min-h-[38px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-black leading-relaxed caret-sky-500 shadow-none placeholder:text-black/35 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-sky-400 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
               onChange={(e) => {
                 control?.inputProps?.onChange?.(e);if(e.defaultPrevented)return;
                 setValue(e.target.value);
@@ -1282,7 +1282,7 @@ export default function AI_Input_Search({
               value={value}
             />
 
-            <div className="flex items-center gap-1 px-2.5 pt-1 pb-2.5">
+            <div className="ksf-composer-tools flex items-center gap-1 px-2.5 pt-1 pb-2.5">
               <button
                 aria-label="Attach files"
                 className={cn(

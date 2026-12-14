@@ -1,3 +1,4 @@
+import {DotMark} from '../../primitives/instrument';
 import {AnimatePresence} from '../motion-provider';
 import '../styles/slide-to-confirm.css';
 // Adapted for KSF from the free MIT Kokonut UI source.
@@ -16,16 +17,16 @@ import {useScopedEffect as useEffect, useScopedLayoutEffect as useLayoutEffect, 
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import {animate, motion, useMotionValue, useTransform} from 'motion/react';
 import {type MouseEvent, type PointerEvent, useRef, useState} from "react";
 import { cn } from "../../lib/utils";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
-const HEIGHT = 56;
-const INSET = 4;
-const THUMB = HEIGHT - INSET * 2;
+const HEIGHT = 32;
+const INSET = 3;
+const THUMB = 46;
 /** Share of the track the thumb must cross before letting go commits. */
 const COMMIT_AT = 0.9;
 /** A flick this fast (px/s) commits from FLICK_FROM of the way along. */
@@ -86,7 +87,7 @@ export default function SlideToConfirm({
   const reduceMotion = useReducedMotion();
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef({ pointer: 0, from: 0, moved: false });
+  const dragRef = useRef({ id: null as number | null, pointer: 0, from: 0, moved: false });
   const runRef = useRef(0);
   const confirmedRef=useRef(confirmed);confirmedRef.current=confirmed;
   const wasConfirmed=useRef(confirmed);
@@ -135,6 +136,7 @@ export default function SlideToConfirm({
   useEffect(
     () => () => {
       runRef.current += 1;
+      dragRef.current.id = null;
       x.stop();cover.stop();x.set(0);cover.set(0);setPhase(confirmedRef.current?"done":"idle");setArmed(false);
     },
     []
@@ -208,17 +210,17 @@ export default function SlideToConfirm({
   useEffect(()=>{if(wasConfirmed.current&&!confirmed){rewind();}wasConfirmed.current=confirmed;},[confirmed]);
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || phase !== "idle" || event.button !== 0) {
+    if (disabled || phase !== "idle" || event.button !== 0 || !event.isPrimary || dragRef.current.id !== null) {
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     x.stop();
-    dragRef.current = { pointer: event.clientX, from: x.get(), moved: false };
+    dragRef.current = { id: event.pointerId, pointer: event.clientX, from: x.get(), moved: false };
     setPhase("dragging");
   };
 
   const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (phase !== "dragging") {
+    if (dragRef.current.id !== event.pointerId) {
       return;
     }
     const drag = dragRef.current;
@@ -234,10 +236,38 @@ export default function SlideToConfirm({
     }
   };
 
-  const onPointerUp = () => {
-    if (phase !== "dragging") {
-      return;
-    }
+  // Only an explicit release of the original pointer may confirm. Capture
+  // loss after a successful release is normal and must not roll it back.
+  const cancelDrag = () => {
+    if (dragRef.current.id === null) return;
+    dragRef.current.id = null;
+    dragRef.current.moved = true;
+    settleBack();
+  };
+  const onPointerCancel = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerId === dragRef.current.id) cancelDrag();
+  };
+  useEffect(() => {
+    if (phase !== "dragging") return;
+    if (disabled) { cancelDrag(); return; }
+    const view = trackRef.current?.ownerDocument.defaultView;
+    if (!view) return;
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      cancelDrag();
+    };
+    view.addEventListener("keydown", escape, true);
+    view.addEventListener("blur", cancelDrag);
+    return () => {
+      view.removeEventListener("keydown", escape, true);
+      view.removeEventListener("blur", cancelDrag);
+    };
+  }, [phase, disabled]);
+  const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
+    if (dragRef.current.id !== event.pointerId) return;
+    if (disabled) { cancelDrag(); return; }
+    dragRef.current.id = null;
     if (!dragRef.current.moved) {
       setPhase("idle");
       return;
@@ -290,11 +320,11 @@ export default function SlideToConfirm({
     >
       <motion.div
         className={cn(
-          "relative overflow-hidden rounded-full border",
+          "relative overflow-hidden border",
           "border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900",
           disabled && "opacity-50"
         )}
-        ref={trackRef}
+        data-confirm-track="" ref={trackRef}
         style={{ height: HEIGHT }}
       >
         {/* The label as it reads on the empty track. Nudged off the thumb by
@@ -346,9 +376,9 @@ export default function SlideToConfirm({
 
         <motion.button
           aria-disabled={disabled || phase !== "idle"}
-          aria-label={`${label}. Press Enter to confirm.`}
+          aria-label={`${label}，按 Enter 确认`}
           className={cn(
-            "absolute flex touch-none items-center justify-center rounded-full outline-none",
+            "absolute flex touch-none items-center justify-center outline-none",
             "bg-white text-zinc-900 shadow-[0_1px_2px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.06)]",
             "dark:bg-zinc-800 dark:text-zinc-100 dark:shadow-[0_1px_2px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.08)]",
             "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-100 dark:focus-visible:ring-offset-zinc-900",
@@ -356,7 +386,9 @@ export default function SlideToConfirm({
             phase === "dragging" && "cursor-grabbing"
           )}
           onClick={onClick}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onLostPointerCapture={onPointerCancel}
+          onBlur={cancelDrag}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -366,19 +398,12 @@ export default function SlideToConfirm({
             left: INSET - 1,
             top: INSET - 1,
             width: THUMB,
-            height: THUMB,
+            height: HEIGHT - INSET*2,
           }}
           type="button"
         >
-          <span className="relative size-5">
-            <ArrowRight
-              aria-hidden
-              className={cn(
-                "absolute inset-0 size-5 transition-[opacity,translate,filter] duration-200 ease-out motion-reduce:transition-none",
-                armed && !busy && !done && "translate-x-0.5",
-                (busy || done) && "translate-x-1.5 opacity-0 blur-[2px]"
-              )}
-            />
+          <span className="relative size-5">{!busy&&!done&&<DotMark symbol="next"/>}
+
             <Check
               aria-hidden
               className={cn(

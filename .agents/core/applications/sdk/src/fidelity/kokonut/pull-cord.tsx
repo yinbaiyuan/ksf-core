@@ -414,7 +414,13 @@ export default function PullCord({
           : "border-zinc-800 bg-zinc-950 text-zinc-100",
         className
       )}
-      style={{ width: WIDTH, height: HEIGHT }}
+      style={{
+        width: WIDTH, height: HEIGHT,
+        // The switch owns its light source independently of the window theme.
+        background: checked ? 'linear-gradient(153deg,var(--ksf-glaze-high),var(--ksf-paper-shade))' : 'linear-gradient(158deg,#242b37,#121825)',
+        boxShadow: 'var(--ksf-shadow-paper)',
+        transitionProperty: 'border-color,box-shadow',
+      }}
     >
       <svg
         aria-hidden="true"
@@ -448,6 +454,7 @@ export default function PullCord({
             "transition-[fill] duration-300 ease-out",
             checked ? "fill-zinc-900" : "fill-zinc-800"
           )}
+          style={{fill:checked?"#23304a":"#46536b"}}
           d={`M${WIDTH / 2 - 14} 62 h28 l38 50 q2 4 -3 4 h-98 q-5 0 -3 -4 Z`}
         />
         {/* The bulb, lit or not. */}
@@ -504,6 +511,7 @@ export default function PullCord({
               "transition-[fill] duration-300 ease-out",
               checked ? "fill-zinc-800" : "fill-zinc-300"
             )}
+            style={{fill:checked?"#32405a":"#cfdaeb"}}
             height={20}
             rx={5}
             width={10}
@@ -514,8 +522,8 @@ export default function PullCord({
       </svg>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6">
-        <p className="font-medium text-sm">{label}</p>
-        <p className="text-sm text-zinc-500">
+        <p className="font-medium text-sm" style={{color: checked ? "#192b45" : "#f7f7f3"}}>{label}</p>
+        <p className="text-sm" style={{color:checked ? "#50617b" : "#bac7d9"}}>
           {checked ? "On" : "Off"} · pull the cord
         </p>
       </div>

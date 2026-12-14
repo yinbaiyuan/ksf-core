@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.ksf.git",
   "name": "KSF仓库",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "查看和管理本地 Git 仓库、变更、历史、分支与同步。",
   "author": "KSF",
   "icon": "git",
@@ -34,5 +34,15 @@
   "minCoreVersion": "0.6.0",
   "dataStores": [],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 670,
+    "body": {"pivot":[65,117],"frames":[{"rotate":0},{"rotate":-3},{"rotate":1},{"rotate":0}]},
+    "paths": [
+      {"d":"M 87 55 C 61 55 75 80 48 80","stroke":"#ffdfa9","width":4.5,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.85},{"draw":0.7,"opacity":0.85},{"draw":1,"opacity":0}],"trail":0.55},
+      {"d":"M 48 80 C 65 80 69 97 86 97","stroke":"#ffdfa9","width":4.5,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.85},{"draw":0.7,"opacity":0.85},{"draw":1,"opacity":0}],"trail":0.55},
+      {"d":"M 85 54 L 86 54 M 85 97 L 86 97","stroke":"#fff1c8","width":11,"frames":[{"opacity":0},{"opacity":0.05},{"opacity":0.86},{"opacity":0.12}]}
+    ]
+  }
 }

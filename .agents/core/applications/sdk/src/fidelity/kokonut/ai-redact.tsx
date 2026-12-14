@@ -447,7 +447,7 @@ export default function AIRedact({
         </div>
 
         <div className="p-2 pt-0">
-          <div className="rounded-2xl bg-zinc-50 ring-1 ring-black/[0.07] dark:bg-zinc-800/60 dark:ring-white/[0.08]">
+          <div data-ksf-depth="well" className="rounded-2xl bg-zinc-50 ring-1 ring-black/[0.07] dark:bg-zinc-800/60 dark:ring-white/[0.08]">
             <div className="relative px-3 pt-2.5">
               {/* Highlights sit under the transparent textarea, letter for letter. */}
               <div

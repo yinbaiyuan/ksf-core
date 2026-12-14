@@ -1,0 +1,99 @@
+/* Application launch identities have square ceramic faces. Tool artwork
+   belongs to its button and never receives a workbench face. */
+:where(.summit-desktop,.application-launcher) .application-icon[data-icon][data-app-icon][data-workbench-object] {
+  --art-tilt:0deg;--art-depth:1;--art-size:.875;
+  --art-contact:0 .45px .55px #16284480;
+  --art-shadow:0 1.45px 1.25px #172a493b;
+  --tile-shadow:0 0 0 .65px #17345824,0 1px 1.5px #0817313b,0 3px 5px -1px #06163734;
+  --tile-rim:inset 0 1px .65px #fff,inset 0 -1.2px .75px #263d5d30,inset 0 0 0 .65px #ffffffdc;
+  display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:var(--summit-app-radius);
+  /* Keep the same white glaze on light and graphite surfaces. */
+  background-color:#fff;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 28% 0%,rgb(255 255 255 / calc(.48 + var(--art-depth) * .25)),transparent 96%),
+    linear-gradient(167deg,#fff 14%,#f6f9fd 64%,#dfe7f2);
+  color:#31588b;
+  box-shadow:var(--tile-rim),var(--tile-shadow);
+}
+.application-icon > .summit-object {
+  display:block;width:100%;height:100%;pointer-events:none;
+  object-fit:contain;
+  /* At the maximum 30° tilt leave room for the page corners. */
+  --tilt-sine:sin(var(--art-tilt));
+  rotate:var(--art-tilt);
+  scale:calc(var(--art-size) * (1 - .38 * var(--tilt-sine) * var(--tilt-sine)));
+  filter:drop-shadow(var(--art-contact)) drop-shadow(var(--art-shadow));
+}
+.application-icon .summit-sprite {
+  background:url('../assets/summit-objects.svg') var(--object-position) / 400% 500% no-repeat;
+}
+.application-icon > .summit-glyph {display:grid;place-items:center}
+.summit-glyph > svg {width:76%;height:76%}
+:is(.summit-desktop,.application-launcher) .desktop-layer-anchor:has([data-workbench-object]) {
+  overflow:visible;border-radius:var(--summit-app-radius);box-shadow:none;background:none;
+}
+:is(.summit-desktop,.application-launcher) .desktop-layer-anchor .application-icon[data-workbench-object] {
+  --art-tilt:var(--desktop-art-tilt,0deg);--art-depth:var(--desktop-art-depth,1);
+  width:100%;height:100%;
+}
+.summit-desktop .desktop-grid .desktop-layer-anchor .application-icon[data-workbench-object] {
+  --tile-shadow:0 .75px 1px #07162a61,0 2px 4px -1px #10213b69,0 5px 10px -3px #0d214659;
+}
+.summit-desktop .os-dock .dock-layer-anchor .application-icon[data-workbench-object] {
+  --art-tilt:var(--dock-art-tilt,0deg);--art-depth:var(--dock-art-depth,1);
+  --tile-shadow:0 0 0 .65px #10294c1f,0 1px 1.5px #0e1e3e3d,0 2px 3.5px -1px #0e214437;
+  transform:none;
+}
+.summit-desktop .background-apps .application-icon.status-app-icon[data-app-icon][data-workbench-object] {
+  --art-size:.96;--art-contact:0 .25px .35px #14223b88;--art-shadow:0 .65px .6px #172c4d44;
+  --tile-rim:inset 0 .6px .45px #ffffffaa,inset 0 -.65px .5px #20345844;
+  --tile-shadow:0 1px 1px #00133255;
+  width:20px;height:20px;border-radius:var(--summit-app-radius);
+}
+.summit-desktop .summit-micro .application-icon[data-icon][data-workbench-object] {
+  --art-size:.94;--tile-shadow:0 .4px .4px #10275366;--tile-rim:inset 0 .3px #ffffff8c
+}
+.summit-desktop .summit-micro .summit-object {filter:none}
+.summit-desktop .desktop-grid .application-shortcut-launch:has([data-workbench-object]):not(:focus-visible) {box-shadow:none}
+@media(prefers-reduced-motion:no-preference) {
+  .summit-desktop:not(.no-host-motion) .application-icon[data-workbench-object],
+  .application-launcher[data-motion=true] .application-icon[data-workbench-object] {
+    transition:translate var(--desk-motion-settle) var(--desk-ease-spring),
+      scale var(--desk-motion-change) var(--desk-ease-out)
+  }
+  .summit-desktop:not(.no-host-motion) .summit-object,
+  .application-launcher[data-motion=true] .summit-object {
+    transition:rotate var(--desk-motion-settle) var(--desk-ease-spring),
+      scale var(--desk-motion-settle) var(--desk-ease-spring)
+  }
+  /* The target, caption, running mark and keyboard outline never move. */
+  .summit-desktop:not(.no-host-motion) [data-icon-hover] {
+    --travel:2.5px;--grow:.035;--drift:1.25px;
+    /* Perspective blurs the fine artwork at Dock sizes. Move the glaze and
+       object independently, keeping the face in its original plane. */
+    transform:translateY(calc(-1 * var(--travel) * var(--hover-lift)))
+      scale(calc(1 + var(--grow) * var(--hover-lift)));
+  }
+  .summit-desktop:not(.no-host-motion) .dock-layer-anchor[data-icon-hover] {
+    --travel:min(4.5px,calc(var(--dock-icon-size) * .115));--grow:.09;--drift:.65px;
+  }
+  .summit-desktop [data-icon-hover] .summit-object {
+    translate:calc(var(--drift) * var(--hover-x)) calc(var(--drift) * var(--hover-y) - .5px * var(--hover-lift));
+  }
+  .summit-desktop [data-icon-hover].desktop-layer-anchor::after {
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:var(--summit-app-radius);
+    opacity:var(--hover-lift);
+    background:radial-gradient(ellipse 70% 48% at calc(50% + 42% * var(--hover-x)) calc(16% + 34% * var(--hover-y)),#ffffff40,transparent);
+    box-shadow:inset 0 1px 1px #ffffffdb,calc(-1.5px * var(--hover-x)) calc(5px - var(--hover-y) * 1px) 9px -4px #0b214c57;
+  }
+  .summit-desktop:not(.no-host-motion) .os-dock .dock-item:active:not(.is-dragging) .application-icon[data-workbench-object] {
+    translate:0 1px;scale:.96;transition-duration:var(--desk-motion-press)
+  }
+  .summit-desktop:not(.no-host-motion) .background-app-menu summary:is(:hover,:focus-visible) .application-icon[data-workbench-object] {
+    translate:0 -1px;scale:1.055
+  }
+}
+@media(forced-colors:active) {
+  .application-icon[data-workbench-object] {forced-color-adjust:none}
+  .application-icon > .summit-object {filter:none}
+}

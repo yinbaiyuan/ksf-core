@@ -1,3 +1,4 @@
+import {watchDesktopStatus} from './desktop-status';
 import {iconLayerCatalog} from './icon-layer-catalog';
 import { lazy, useEffect, useSyncExternalStore, type ComponentType } from 'react';
 import { Activity,MessagesSquare, GitBranch, BookOpen, BookMarked, ChartNoAxesCombined, Disc3, LibraryBig, Package, Puzzle, Terminal } from 'lucide-react';
@@ -27,13 +28,15 @@ export interface WidgetDefinition {id:string;appId:string;appName:string;cardId:
 export const widgets:WidgetDefinition[]=[];
 const icons:Record<string,typeof Package>={activity:Activity,conversations:MessagesSquare,flywheel:Disc3,documents:BookOpen,manual:BookMarked,knowledge:LibraryBig,abilities:Puzzle,git:GitBranch,terminal:Terminal,'work-stats':ChartNoAxesCombined};
 const definitions=new Map<string,AppDefinition>(),cardDefinitions=new Map<string,WidgetDefinition>(),listeners=new Set<()=>void>();
-let revision=0,pending:Promise<void>|undefined,timer:ReturnType<typeof setInterval>|undefined;
+let revision=0,pending:Promise<void>|undefined,catalogRevision:number|undefined;
 export function appDefinition(id:string,digest?:string){id=installedApplications.find(app=>app.legacyIds?.includes(id))?.id??id;return digest?definitions.get(releaseKey(id,digest)):apps.find(app=>app.id===id);}
 export function widgetDefinition(appId:string,cardId:string){appId=installedApplications.find(app=>app.legacyIds?.includes(appId))?.id??appId;return widgets.find(card=>card.appId===appId&&card.cardId===cardId);}
 export async function refreshApplications(fresh=false):Promise<void>{
   if(pending){if(!fresh)return pending;await pending;return refreshApplications();}
   pending=(async()=>{
     const snapshot=await request<ApplicationSnapshot>('/api/apps/installed'),external:AppDefinition[]=[],cards:WidgetDefinition[]=[];
+    // A worker may still be producing an icon for a new installation.
+    catalogRevision=Object.values(snapshot.iconLayers??{}).some(v=>v.status==='processing')?undefined:snapshot.revision;
     iconLayerCatalog.replace(snapshot);
     applicationIcons.replace({apps:[],errors:[],applications:snapshot.installed.map(app=>({appId:app.id,display:{manifest:app.active.manifest,source:app.active.source,listing:app.active.listing??app.local?.listing},candidate:null,latestPublishedVersion:null,unavailableReason:null}))});
     for(const instance of snapshot.instances)if(instance.status==='stopped'&&instance.error)window.dispatchEvent(new CustomEvent('ksf:app-instance-failed',{detail:{id:instance.id,error:instance.error}}));
@@ -53,4 +56,15 @@ export async function refreshApplications(fresh=false):Promise<void>{
     if(changed){apps.splice(0,apps.length,...next);widgets.splice(0,widgets.length,...cards);revision++;listeners.forEach(listener=>listener());}
   })().finally(()=>{pending=undefined;});return pending;
 }
-export function useApplications(){const value=useSyncExternalStore(callback=>{listeners.add(callback);return()=>{listeners.delete(callback);};},()=>revision);useEffect(()=>{void refreshApplications().catch(()=>{});timer??=setInterval(()=>{if(!document.hidden)void refreshApplications().catch(()=>{});},2000);return()=>{if(!listeners.size){clearInterval(timer);timer=undefined;}};},[]);return value;}
+export function useApplications(){
+  const value=useSyncExternalStore(callback=>{listeners.add(callback);return()=>{listeners.delete(callback);};},()=>revision);
+  useEffect(()=>{
+    const refresh=()=>void refreshApplications().catch(()=>{});
+    refresh();
+    return watchDesktopStatus(status=>{
+      if(!status||status.revision!==catalogRevision)refresh();
+      for(const failure of status?.failures??[])window.dispatchEvent(new CustomEvent('ksf:app-instance-failed',{detail:failure}));
+    });
+  },[]);
+  return value;
+}

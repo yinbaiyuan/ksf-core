@@ -1,3 +1,33 @@
 @import './theme.css';
-kbd.ksf-kbd {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:22px;min-height:24px;padding:1px 6px;vertical-align:baseline;white-space:nowrap;font:12px/20px ui-monospace,SFMono-Regular,Consolas,monospace;color:inherit;background:var(--ksf-color-surface-raised);border:1px solid var(--ksf-color-border-strong);border-radius:4px;box-shadow:0 1px 0 var(--ksf-color-border)}
-@media (forced-colors:active) {kbd.ksf-kbd {border-color:CanvasText;box-shadow:none}}
+
+kbd.ksf-kbd {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ksf-size-sm);
+  min-height: var(--ksf-size-sm);
+  padding: 1px 7px;
+  vertical-align: baseline;
+  white-space: nowrap;
+  font: 12px/20px ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: var(--ksf-color-surface);
+  border: 1px solid var(--ksf-contact);
+  border-bottom-width: 2px;
+  border-radius: var(--ksf-radius-inset);
+}
+kbd.ksf-kbd[data-pressed] {
+  background: var(--ksf-color-primary-surface);
+  color: var(--ksf-color-primary);
+  border-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  kbd.ksf-kbd {transition: background-color var(--ksf-motion-change), color var(--ksf-motion-change)}
+  kbd.ksf-kbd[data-pressed] {transition-duration: var(--ksf-motion-press)}
+}
+@media (forced-colors: active) {
+  kbd.ksf-kbd {border-color: CanvasText}
+  kbd.ksf-kbd[data-pressed] {outline: 2px solid Highlight}
+}

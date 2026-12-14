@@ -1,18 +1,46 @@
-import {useRef} from 'react';
-import {View} from '@ksf/sdk/view';
-import {Heading, Text, InlineCode} from '@ksf/sdk/typography';
-
+import '@ksf/sdk/component-examples/catalog-examples.css';
+import { useState } from 'react';
+import { Heading, Text, InlineCode } from '@ksf/sdk/typography';
+import { ToggleGroup } from '@ksf/sdk/toggle-group';
+import { themeMetrics } from '@ksf/sdk/theme';
+function measure(role: 'body' | 'small' | 'h1' | 'h3') {
+  return parseFloat(themeMetrics[`type-${role}`]) + ' / ' + parseFloat(themeMetrics[`leading-${role}`]);
+}
 export function TypographyBasicExample() {
-  const paragraph = useRef<HTMLElement>(null);
-  return <View style={{gap: 20}}>
-    <Heading level={2}>把内容表达清楚</Heading>
-    <Text as="p" ref={paragraph}>正文保持清晰的阅读节奏。使用 <InlineCode>Text</InlineCode> 呈现文字，用 <InlineCode>Heading</InlineCode> 表达标题层级。</Text>
-    <Text as="p" size="small" tone="muted">辅助说明补充上下文，不抢占正文的注意力。</Text>
-    <Text size="caption" tone="muted">注释与来源 · 11px</Text>
-    <View style={{gap: 10, paddingTop: 12}}>
-      <Heading level={3}>三级标题</Heading>
-      <Heading level={4}>四级标题</Heading>
-      <Text as="p">原生 <strong>重点</strong>、<em>强调</em> 和中文标点自然组合；长内容可在窄窗口换行。</Text>
-    </View>
-  </View>;
+  const [mode, set] = useState('中文');
+  const numbers = mode === '数字';
+  return (
+    <div className="ksf-atlas">
+      <div className="ka-bar">
+        <ToggleGroup
+          label="排版样本"
+          size="small"
+          value={mode}
+          options={['中文', '数字'].map((value) => ({ value, label: value }))}
+          onValueChange={set}
+        />
+        <small>字号 / 行高 · px</small>
+      </div>
+      <div className="ka-type">
+        <div>
+          <Heading level={1}>{numbers ? '06:30 — 08:15' : '晨光照进客厅'}</Heading>
+          <code>{measure('h1')}</code>
+        </div>
+        <div>
+          <Heading level={3}>{numbers ? '24.5 °C · 56%' : '唤醒场景'}</Heading>
+          <code>{measure('h3')}</code>
+        </div>
+        <div>
+          <Text>{numbers ? '色温 3,500 K，亮度 60%' : '日出后，窗帘缓缓拉开。'}</Text>
+          <code>{measure('body')}</code>
+        </div>
+        <div>
+          <Text size="small" tone="muted">
+            {numbers ? '12.13  08:00  已执行' : '已同步至 '} {!numbers && <InlineCode>KSF</InlineCode>}
+          </Text>
+          <code>{measure('small')}</code>
+        </div>
+      </div>
+    </div>
+  );
 }

@@ -1,0 +1,8 @@
+.icon-artwork {position:relative;isolation:isolate}
+.icon-artwork :is(.icon-body,.icon-piece,.icon-base,.icon-traces,.icon-image) {
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none
+}
+.icon-artwork .icon-traces path {transform-box:view-box}
+.icon-artwork:not([data-playing]) :is(.icon-piece,.icon-traces) {display:none}
+.icon-artwork:not([data-playing]) .icon-base {clip-path:none!important}
+.icon-artwork .icon-image.summit-glyph {display:grid;place-items:center}

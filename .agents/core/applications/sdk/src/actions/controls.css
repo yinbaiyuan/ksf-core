@@ -13,9 +13,22 @@ button.ksf-icon-button[data-size="large"] {width:40px;min-width:40px;height:40px
 .ksf-button-group[data-attached="true"][data-orientation="vertical"]>button+button {margin-top:-1px}
 .ksf-button-group[data-attached="true"][data-orientation="vertical"]>button:first-child {border-radius:6px 4px 0 0}
 .ksf-button-group[data-attached="true"][data-orientation="vertical"]>button:last-child {border-radius:0 0 6px 6px}
-.ksf-button-group[data-attached="true"]>button:only-child {border-radius:6px}
+.ksf-button-group[data-attached="true"]>button:only-child {border-radius:var(--ksf-radius-control)}
 a.ksf-link {color:var(--ksf-color-primary);text-decoration:underline;text-underline-offset:3px;border-radius:2px;overflow-wrap:anywhere}
 a.ksf-link:hover {text-decoration-thickness:2px}
 a.ksf-link:focus-visible {outline:2px solid var(--ksf-color-focus-ring);outline-offset:3px}
 
 .ksf-button-group[data-attached=true]>button:is(:hover,:active){z-index:1}
+
+/* Bookcloth / porcelain · V2 */
+.ksf-button-group{isolation:isolate}
+.ksf-link[href]{text-underline-offset:.22em;text-decoration-thickness:1px}
+@media(prefers-reduced-motion:no-preference){
+ .ksf-link[href]:hover{text-underline-offset:.12em;transition:text-underline-offset 160ms var(--ksf-ease-out)}
+ .ksf-icon-button:enabled:active>svg{scale:.94;transition:scale var(--ksf-motion-press)}
+}
+
+/* A latched command keeps its pressed edge. Segmented selectors have their own moving thumb. */
+.ksf-button-group[data-attached=true] > button.ksf-button[data-contact][aria-pressed=true][data-ksf-button-variant]:enabled:not([data-ghost],[data-ksf-button-variant=text]) {
+  box-shadow: inset 0 2px 4px var(--ksf-umbra), inset 0 0 0 1px var(--ksf-contact), 0 1px var(--ksf-edge);
+}

@@ -49,19 +49,20 @@ function IconGlassLayer({grid,viewport:clip,size,paused,motion,theme,layoutKey,i
    return value;
   }:undefined,static:!motion||reduced.matches,
    settings:{count:0,tile:size,radius:iconGlassRadius(size,dock?'dock':'desktop'),edge:Math.max(2,Math.round(size*.26*(dock ? .5 : .32))),strength:size*.3*.8,split:0,soft:1+size*.15,
-    glassOpacity:1,shine:.55,shade:theme.endsWith('light')?.14:.22,tint:'#dfdfdf',tintOpacity:.14,plate:dock?'offset':'tilt',hover:paused?'none':dock?'float':'press',labels:'none',tilt:dock?0:4,spread:dock ? .35 : .5,parallax:paused?0:1,intro:false,colors,colorKey:''}};
+    glassOpacity:1,shine:.55,shade:theme.endsWith('light')?.14:.22,tint:'#dfdfdf',tintOpacity:.14,plate:dock?'offset':'tilt',hover:paused?'none':dock?'float':'press',labels:'none',tilt:dock?0:4,spread:dock ? 0 : .5,parallax:paused?0:1,intro:false,colors,colorKey:''}};
   root.dataset.theme=theme;
+  // A flush inlay needs no diagonal spread. Tilt and material intensity
+  // still come from the user's Dock preferences, independently of the desk.
   const material=createGlassEngine(root,paint,()=>frame,on=>root.classList.toggle('is-gpu',on));
   const applyAppearance=()=>{
    const {strength,angle}=look.current;
-   Object.assign(frame.settings,{glassOpacity:Math.min(1,strength),strength:size*.24*strength,soft:1+size*.15*(dock ? .2 : 1)*strength,shine:.55*strength,shade:(theme.endsWith('light')?.14:.22)*strength,tintOpacity:.14*strength,tilt:angle});
+   Object.assign(frame.settings,{glassOpacity:Math.min(1,strength),strength:size*(dock ? .052 : .24)*strength,soft:1+size*(dock ? .007 : .15)*strength,shine:(dock ? .33 : .55)*strength,shade:(theme.endsWith('light')?.14:.22)*strength,tintOpacity:(dock ? .045 : .14)*strength,tilt:angle});
    root.style.setProperty('--desktop-glass-intensity',String(strength));
    root.style.setProperty('--desktop-glass-opacity',String(Math.min(1,strength)));
-   root.style.setProperty('--desktop-glass-blur',`${(dock?2:10)*strength}px`);
+   root.style.setProperty('--desktop-glass-blur',`${(dock ? .28 : 10)*strength}px`);
    root.style.setProperty('--desktop-glass-saturation',String(1+.4*strength));
    root.style.setProperty('--desktop-glass-tilt',`${angle}deg`);
    root.classList.toggle('is-flat',strength===0);
-   root.style.setProperty('--dock-glass-offset',`${size*.35*.26}px`);
    material.engine.sync();
   };
   updateLook.current=applyAppearance;
@@ -74,8 +75,10 @@ function IconGlassLayer({grid,viewport:clip,size,paused,motion,theme,layoutKey,i
   updateInteraction.current=applyInteraction;
   const tick=()=>{raf=0;if(!alive||document.hidden)return;geometry();material.engine.sync();if(performance.now()<followUntil)raf=requestAnimationFrame(tick);};
   const sync=()=>{if(!raf&&alive)raf=requestAnimationFrame(tick);};
-  const follow=()=>{followUntil=performance.now()+420;geometry();material.engine.sync();sync();};
+  const follow=()=>{followUntil=performance.now()+420;sync();};
   const register=(anchor:HTMLElement)=>{
+   // Mixed desktops can include packaged layers and standalone silhouettes.
+   if(anchor.querySelector('[data-workbench-object]'))return;
    const layer=iconLayerCatalog.get(anchor.dataset.layerApp??'');
    if(layer?.status!=='ready'||!layer.foreground||!layer.background)return;
    // Only same-origin managed PNGs can enter this host-private paint layer.

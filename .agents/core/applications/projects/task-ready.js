@@ -31,14 +31,45 @@ export function taskReadyRequest(record,reference){
 }
 
 
+// The SDK requires a synchronous key of at most 256 characters. URI-encoded
+// Chinese names can exceed this before the host even receives the first read.
+// Keep all previously valid keys. Only the adapter sees the short local handle;
+// persisted keys always include the identity of both the window and object.
+function readyCheckpoints(sdk){
+ const aliases=new Map(),identities=new Map();
+ function storageKey(key){
+  const legacy='projects-task-ready-'+encodeURIComponent(sdk.surfaceId)+':'+encodeURIComponent(key);
+  if(legacy.length<=256)return legacy;
+  if(!aliases.has(legacy)){
+   const handle='ready:'+aliases.size;
+   identities.set(handle,legacy);aliases.set(legacy,handle);
+  }
+  return aliases.get(legacy);
+ }
+ async function resolve(handle){
+  if(!identities.has(handle))return handle;
+  const bytes=new TextEncoder().encode(identities.get(handle));
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  return 'projects-task-ready-v2-'+Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ const source=sdk.durableSession;
+ return {storageKey,storage:source&&{
+  async read(handle,version){
+   const key=await resolve(handle),result=await source.read(key,version);
+   if(key===handle||!result.exists)return result;
+   if(result.record?.key!==key)throw Error('恢复记录与当前对象不匹配。');
+   return {...result,record:{...result.record,key:handle}};
+  },
+  async write(handle,input){return source.write(await resolve(handle),input);}
+ }};
+}
+
 /** Project-only context construction; dispatch and recovery belong to the SDK. */
 export function createTaskReadyLauncher(sdk,{randomId,wait}={}){
  const projects=new Map();
  const key=(project,task)=>{const key=project.scope+':'+project.name+':'+task.id;projects.set(key,{...project});return key;};
  const controller=createCodexChatController({
-  storage:sdk.durableSession,
-  // Keep the original checkpoint identity, including unresolved old requests.
-  storageKey:key=>'projects-task-ready-'+encodeURIComponent(sdk.surfaceId)+':'+encodeURIComponent(key),
+  ...readyCheckpoints(sdk),
   operationId:randomId,wait,
   validateRequest(request,key){
    if(typeof request.text!=='string'||typeof request.title!=='string'||typeof request.name!=='string'||!['current','archived'].includes(request.scope)||!key.startsWith(request.scope+':'+request.name+':'))throw Error('创建请求所属项目不一致，原记录已保留。');

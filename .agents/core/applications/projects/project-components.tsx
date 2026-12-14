@@ -6,7 +6,7 @@ import {NumberField} from '@ksf/sdk/number-field';
 import {Select} from '@ksf/sdk/select';
 import {Checkbox,CheckboxGroup} from '@ksf/sdk/checkbox';
 import {Accordion} from '@ksf/sdk/accordion';
-import {Badge} from '@ksf/sdk/badge';
+import {Tag} from '@ksf/sdk/tag';
 import type {ContentTone} from '@ksf/sdk/tag';
 import {Form} from '@ksf/sdk/form';
 import {randomId} from '@ksf/sdk/random-id';
@@ -17,9 +17,9 @@ export const labels:Record<string,string>={project:'项目',archived:'已归档'
 export const objectStatusTones:Record<string,ContentTone>={active:'primary',in_progress:'primary',completed:'success',review:'warning',paused:'warning',blocked:'danger'};
 export const fieldLabels:Record<string,string>={name:'名称',title:'标题',text:'内容',description:'说明',purpose:'目标',scope:'范围',summary:'当前判断',successCriteria:'成功标准',status:'状态',state:'状态',owner:'负责人',next_action:'下一步',nextAction:'下一步',blocker:'阻塞原因',resume_condition:'恢复条件',resume_status:'暂停前环节',status_reason:'状态原因',commitment:'承诺',work_type:'任务用途',priority:'优先级',priority_reason:'优先级理由',priorityReason:'优先级理由',due_date:'期限',dueDate:'期限',criteria:'完成条件',goals:'目标',goal_ids:'关联目标',goalIds:'关联目标',depends_on:'硬依赖',dependsOn:'硬依赖',risks:'风险',decisions:'决定',rationale:'理由与依据',impact:'影响',response:'应对行动',reviewTrigger:'复核触发条件',review_trigger:'复核触发条件',reviewedAt:'复核时间',reviewed_at:'复核时间',reviewer:'复核者',result:'复核结果',outcome:'复盘结论',path:'原件路径',url:'网页地址',version:'记录版本',role:'记录用途',context_refs:'参考资料引用',result_refs:'结果引用',level:'管理强度',mode:'项目方式',phase:'当前环节',currentStageId:'当前阶段',task_stages:'任务推进阶段',code:'阶段字母',exit_criteria:'退出条件',goal:'目标',links:'关联入口',stageId:'所属阶段',items:'工作事项',stages:'阶段成果',acceptance:'验收条件',parent_project:'父项目',child_projects:'子项目',focus_milestones:'关注里程碑',focus_tasks:'关注任务',id:'稳定标识'};
 const choices:Record<string,string[]>={status:['planned','active','paused','review','completed','cancelled'],commitment:['candidate','next','now'],work_type:['delivery','acceptance'],priority:['high','normal','low'],resume_status:['planned','active','review'],result:['pending','passed','failed'],outcome:['pending','passed','failed','cancelled'],level:['A','B','C','D'],mode:['finite','ongoing'],phase:['definition','planning','execution']};
-export function Status({value}:{value:string}){return <Badge>{labels[value]??value??'未标注'}</Badge>;}
+export function Status({value}:{value:string}){return <Tag tone={objectStatusTones[value]??'neutral'}>{labels[value]??value??'未标注'}</Tag>;}
 function FoldContent({children}:{children:ReactNode|(()=>ReactNode)}){return typeof children==='function'?children():children;}
-export function Fold({title,children,initial=false,lazy=false}:{title:string;children:ReactNode|(()=>ReactNode);initial?:boolean;lazy?:boolean}){return <Accordion appearance="plain" unmountClosed={lazy} defaultValue={initial?['content']:[]} items={[{id:'content',title,content:<FoldContent>{children}</FoldContent>}]}/>;}
+export function Fold({title,children,initial=false,lazy=false,onExpandedChange}:{title:string;children:ReactNode|(()=>ReactNode);initial?:boolean;lazy?:boolean;onExpandedChange?:(open:boolean)=>void}){return <Accordion appearance="plain" onValueChange={ids=>onExpandedChange?.(ids.includes('content'))} unmountClosed={lazy} defaultValue={initial?['content']:[]} items={[{id:'content',title,content:<FoldContent>{children}</FoldContent>}]}/>;}
 export function Markdown({text,path='',open}:{text?:string;path?:string;open?:(path:string)=>void}){const sdk=useApplicationSDK();return text?<RichPreview renderPlantUML={code=>sdk.call<{svg:string;sourceHash:string}>('diagram.render',{code})} text={text} path={path} open={open??(target=>sdk.openApp('markdown',new URLSearchParams({path:target,mode:'read'}).toString()))} allowLocal={()=>false}/>:<p className="project-muted">尚未记录</p>;}
 const ReadingMarkdown=memo(Markdown);
 // Read-only bodies only. Keep at most three mounted previews in this window so

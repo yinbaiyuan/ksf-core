@@ -3,16 +3,29 @@ import {useEffect,useLayoutEffect,useRef,useState,type HTMLAttributes,type RefOb
 import {createPortal} from 'react-dom';
 import {useWindowContext} from '../window-context';
 import {useSurfaceScope} from '../surface-context';
-import {themeColorNames,themeColorProperties} from '../theme';
+import {themeColorNames,themeColorProperties,themeMetrics} from '../theme';
 import {focusableElements} from '../overlay-boundary';
 import {useFinitePresence} from './finite-presence';
 import {positionFloating,floatingLayoutBox,type FloatingPlacement} from './position-model';
 import {trackLayerScroll} from './layer-scroll';
 import './layer.css';
 export type {FloatingPlacement} from './position-model';
+// Portals can live outside the View that supplied their palette. Transfer the
+// resolved metrics as well, including any local density and motion overrides.
+const themeProperties=[...themeColorNames.map(name=>themeColorProperties[name]),...Object.keys(themeMetrics).map(name=>'--ksf-'+name)];
 export function followTheme(source:HTMLElement,target:HTMLElement){
   const view=source.ownerDocument.defaultView;if(!view)return()=>{};
-  const copy=()=>{const style=view.getComputedStyle(source);for(const name of themeColorNames){const key=themeColorProperties[name];target.style.setProperty(key,style.getPropertyValue(key));}target.style.colorScheme=style.colorScheme;target.style.direction=style.direction;target.dir=style.direction;};copy();
+  const copy=()=>{
+    const style=view.getComputedStyle(source);
+    for(const key of themeProperties){
+      const value=style.getPropertyValue(key);
+      if(target.style.getPropertyValue(key)!==value)target.style.setProperty(key,value);
+    }
+    target.style.colorScheme=style.colorScheme;
+    target.style.direction=style.direction;
+    target.dir=style.direction;
+  };
+  copy();
   const observer=new MutationObserver(copy);for(let node:HTMLElement|null=source;node;node=node.parentElement)observer.observe(node,{attributes:true,attributeFilter:['data-ksf-theme','style','class','dir']});
   const media=view.matchMedia('(prefers-color-scheme: dark)');media.addEventListener('change',copy);
   return()=>{observer.disconnect();media.removeEventListener('change',copy);};

@@ -1,4 +1,5 @@
 import {useLayoutEffect,type RefObject} from 'react';
+import {bindCardKeys} from './card-keys';
 import {createMagicBentoEngine,type BentoEntry} from '../vendor/magic-bento/engine';
 
 /** Register stable CardGrid frames with the original React Bits frame engine. */
@@ -6,6 +7,7 @@ export function DesktopCardEffects({grid,paused,motion,layoutKey}:{grid:RefObjec
  useLayoutEffect(()=>{
   const root=grid.current,viewport=root?.closest<HTMLElement>('.desktop-grid-scroll');if(!root||!viewport)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),contrast=matchMedia('(forced-colors: active), (prefers-contrast: more)');
+  const unbind=motion&&!paused?bindCardKeys(root,reduced):undefined;
   const entries=():BentoEntry[]=>{
    const view=viewport.getBoundingClientRect();
    return [...root.querySelectorAll<HTMLElement>('[data-bento-card]')].flatMap(frame=>{
@@ -17,7 +19,7 @@ export function DesktopCardEffects({grid,paused,motion,layoutKey}:{grid:RefObjec
   const engine=createMagicBentoEngine(root,entries,()=>motion&&!paused&&!reduced.matches&&!contrast.matches&&!document.hidden);
   reduced.addEventListener('change',engine.sync);contrast.addEventListener('change',engine.sync);document.addEventListener('visibilitychange',engine.sync);
   engine.sync();
-  return()=>{reduced.removeEventListener('change',engine.sync);contrast.removeEventListener('change',engine.sync);document.removeEventListener('visibilitychange',engine.sync);engine.dispose();};
+  return()=>{unbind?.();reduced.removeEventListener('change',engine.sync);contrast.removeEventListener('change',engine.sync);document.removeEventListener('visibilitychange',engine.sync);engine.dispose();};
  },[grid,paused,motion,layoutKey]);
  return null;
 }

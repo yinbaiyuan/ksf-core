@@ -1,203 +1,119 @@
-# KSF Core
+<p align="center">
+  <img src=".agents/core/docs/assets/readme/ksf.svg" alt="KSF" width="188">
+</p>
 
-**让 Agent 变为你的十倍速工作搭档。**
+<h4 align="center">让 Agent 成为你的十倍速工作搭档</h4>
 
-把经验变成能力，把能力变成伟大的成果，让团队进化为 AI 原生团队。
+<p align="center">
+  把经验变成能力，把能力变成成果。
+</p>
 
-![KSF 让 Agent 变为你的十倍速工作搭档：把经验变成能力，把能力变成伟大的成果，让团队进化为 AI 原生团队。概念工作空间连接经验与知识、能力与 Skill、成果与交付。](.agents/core/docs/assets/readme/hero.png)
+<p align="center">
+  <a href="#快速开始"><strong>快速开始</strong></a> · <a href="#试一试">试一试</a> · <a href="https://ksfos.cn/">官网</a> · <a href=".agents/core/docs/README.md">文档</a> · <a href="https://github.com/yinbaiyuan/ksf-core/releases">下载</a>
+</p>
 
-*产品能力概览（示意）。下方提供真实界面与完整上手步骤。*
+![KSF 工作台，当前任务和工作统计位于左侧，常用应用位于右侧，底部是程序坞](.agents/core/docs/assets/readme/workbench.jpg)
 
-[创建自己的 KSF](https://github.com/yinbaiyuan/ksf-core) · [开始使用](#从模板开始使用) · [看团队场景](#用-ksf-完成你的工作) · [使用手册](.agents/core/docs/README.md)
+<p align="center"><sub>「青山既白」主题 · 开发实例实拍，统计为示例，发行版界面可能不同。</sub></p>
 
-KSF 是面向个人与团队的 AI 工作框架，**既是知识库框架，也是工作流框架**。它把背景资料、专业方法、AI 搭档、应用和协作流程组织在同一个工作空间。你继续用 Codex、WorkBuddy 等 Agent 客户端工作；KSF 为任务组织可读取的背景、可采用的方法，以及可运行的工具。
+**KSF 是面向个人与团队的 AI 工作框架**，既是知识库框架，也是工作流框架。你在工作台里改计划、看进度、验收成果。Agent 通过命令行和应用接口读写同一份本地数据。
 
-KSF 是 **Knowledge · Skills · Flywheel（知识、技能、飞轮）** 的缩写，也代表 **Key Success Factors（关键成功要素）**。知识提供依据，技能保留方法，工作中的结果与修订推动下一轮改进。
+- **推进项目**　从任务记录找回目标、决定和下一步，直接在上次的成果上修改。
+- **积累知识**　把判断、依据和适用条件一起保存。遇到新证据，能追溯原文、修正结论。
+- **共享能力**　把验证过的方法和验收标准打包。同事安装后，可以直接用自己的数据工作。
 
-## 用 KSF 完成你的工作
+## 快速开始
 
-从研发、经营到销售，KSF 把背景、方法、工具和交付接在一起。下面是三支团队的实机演示：专用应用用 KSF SDK 实际制作并安装，资料、客户与业务数字均为演示内容。
+在 Codex、WorkBuddy 等能读写本地文件、运行终端命令的 Agent 客户端里，发送下面这段话。
 
-### 具身智能研发团队：让每次实验都能接着往前走
-
-**任务：定位双臂操作策略的失败原因，形成下一轮实验计划。**
-
-- **带着研究依据开始。** 论文笔记、复现条件和历史失败留在知识库，Agent 沿项目找到本轮假设，采用策略评测基本功，明确输入与成功判据。
-- **把评测做成自己的工具。** 策略实验台读取 240 条模拟回放，按场景统计并保留失败编号；桌面卡片直接查看结果、待办和相关材料。
-- **交付能继续验证的结论。** 人复核后生成报告，失败样本、口径与下一轮对照计划一同留在项目中。团队下次从这些积累继续，而不是重新整理背景。
-
-![具身智能研发团队的真实 KSF 场景：策略实验台按场景统计回放与失败分类，KSF文档打开研发知识地图，下方毛玻璃桌面卡片连接指标、待办与方法。](.agents/core/docs/assets/readme/embodied-team.png)
-
-*Core 0.3.5 实机 · 策略实验台为团队自制演示应用。回放数据为模拟记录，不代表真实模型或机器人性能。*
-
-### 电商经营运营团队：把经营复盘落到下周的动作
-
-**任务：复盘多渠道经营，判断哪里值得继续投入、哪里需要先查清原因。**
-
-- **先统一判断依据。** 商品、渠道、投放与退款资料进入项目，指标口径留在知识库。Agent 采用经营复盘方法，按同一期间和成本范围组织分析。
-- **从数字找到具体问题。** 经营驾驶舱读取 7 天、4 个渠道、6 个商品的 168 条记录，计算销售净额与贡献毛利。对照渠道差异，回到商品页面、退款原因和投放记录核实假设。
-- **把复盘交给下周。** 人确认后生成周报，留下行动、负责人和检查项；有效的分析方法可以复用，新的经营数据继续进入同一套工作。
-
-![电商经营运营团队的真实 KSF 场景：经营驾驶舱计算销售净额、贡献毛利与渠道结果，KSF文档保留指标口径和核对材料，毛玻璃卡片提供当前经营、任务与资料入口。](.agents/core/docs/assets/readme/commerce-team.png)
-
-*Core 0.3.5 实机 · 经营驾驶舱为团队自制演示应用，读取本地演示数据；贡献毛利按图中口径计算。*
-
-### 企业软件销售团队：把客户了解变成下一次推进
-
-**任务：为“澄川制造”准备企业知识平台方案与下一次客户会。**
-
-- **先读懂这位客户。** 访谈、会议原件和产品资料留在知识库，客户目标、当前阶段与责任留在项目。Agent 回看客户说过什么，区分已确认需求和内部假设。
-- **让方案与证据对应。** 客户推进台把商机阶段、需求依据、验收要求和待确认问题放在一起。客户经理与解决方案同事围绕同一份上下文推进，避免承诺与客户实际需求脱节。
-- **每次跟进都有下一步。** 生成会前简报，带上现有判断、证据缺口和跟进事项；会后更新客户确认与方案。客户发现、方案验证等方法留给团队反复使用。
-
-![企业软件销售团队的真实 KSF 场景：客户推进台展示七个商机及澄川制造的需求证据，KSF文档连接访谈与联调纪要，下方毛玻璃卡片提供客户状态、跟进任务和工作积累。](.agents/core/docs/assets/readme/sales-team.png)
-
-*Core 0.3.5 实机 · 客户推进台为团队自制演示应用。客户、访谈和商机金额均为虚构；生成简报不会改变商机阶段。*
-
-[查看场景原图与演示说明](.agents/core/docs/showcase.md)。这些专用应用展示按工作定制的方式；知识、能力、项目与成果都保存在 KSF 中，可以继续修订、复用和分享。
-
-## 从模板开始使用
-
-从一项真实任务开始，再开一轮对话继续它，就能检查 KSF 是否接住了你的工作。
-
-需要 GitHub 账户、本机 Git，以及已安装并登录的 Codex、WorkBuddy 等支持本地文件与终端工具的 Agent 客户端。官方模板使用 `core-main`，个人实例初始化后使用 `main`；支持 **macOS ARM64** 与 **Windows x64**，发行包按本机平台从 [Releases](https://github.com/yinbaiyuan/ksf-core/releases) 选择。 Linux x64/glibc（兼容 WSL2）已增加源码开发的核心 CLI、构建、测试与后台 HTTP 支持，限制和依赖见 [Linux 说明](.agents/core/docs/runtime/linux.md)；本轮没有正式 Linux 发行包。
-
-### 1. 从 ksf-core 创建自己的仓库
-
-打开 [ksf-core](https://github.com/yinbaiyuan/ksf-core)，点击 **Use this template → Create a new repository**，仅复制默认分支，选择自己的账户，仓库名可填 `ksf`，可见性选择 **Private**，然后创建。这个仓库保存你自己的知识、项目与能力。
-
-### 2. 克隆到本地
-
-复制新仓库的克隆地址，在希望存放 KSF 的目录执行。将 `YOUR-NAME` 换成自己的 GitHub 用户名；仓库名也按实际替换：
-
-```sh
-git clone https://github.com/YOUR-NAME/ksf.git
-cd ksf
+```text
+帮我打开 KSF 工作台。
+若本机没有 KSF，请按 GitHub 仓库
+yinbaiyuan/ksf-core 的发行说明
+安装并初始化，带我完成首次设置。
 ```
 
-私有仓库需要 GitHub 访问授权，也可以在 GitHub Desktop 登录后克隆。
+[下载发行包](https://github.com/yinbaiyuan/ksf-core/releases/latest)（macOS Apple 芯片 / Windows x64） · [手动安装](.agents/core/docs/distribution.md#文件夹) · [Linux 与 WSL2](.agents/core/docs/runtime/linux.md)
 
-也可直接[下载工作区](https://github.com/yinbaiyuan/ksf-core/releases)：先核对版本索引的 SHA256 与尺寸，再将 `ksf-core-<版本>-<平台>.tar.gz` 解到空目录。完整包自带运行时，普通使用无需另装 Node.js、Python 或 npm；文件夹方式无需 Git。
+<details>
+<summary><strong>用 GitHub 模板创建自己的私有工作空间</strong></summary>
 
-### 3. 用 Codex 或 WorkBuddy 打开根目录
+1. [从 KSF Core 创建仓库](https://github.com/yinbaiyuan/ksf-core/generate)，仅复制默认分支，选择 **Private**。
+2. 克隆自己的仓库，用 Agent 打开根目录。初始化前保持模板文件原样。
+3. 请 Agent 按根目录的 `AGENTS.md` 执行首次初始化，重新读取入口，完成首次设置并打开工作台。
 
-- **Codex**：打开克隆得到的 `ksf` 文件夹，作为本地项目开始新对话，执行位置选择本机（This computer）。
-- **WorkBuddy**：新建任务，在发送前把工作目录选为这个 `ksf` 文件夹，使用默认 Agent 模式。
+首次初始化会联网核对来源，保留模板分支 `core-main`，创建并切换到个人分支 `main`。[查看命令与恢复步骤](.agents/core/docs/distribution.md#私有仓库)
 
-选择 KSF 根目录（包含 `AGENTS.md` 的文件夹），发送任意消息即可开始首次孵化，例如：
+</details>
 
-> 开始孵化
+## 试一试
 
-按客户端提示允许所需的本地文件与命令操作。目录选择方式可参考 [Codex 本地执行说明](https://learn.chatgpt.com/docs/environments/modes)和 [WorkBuddy 工作空间说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)。执行任务所用的模型、工具与权限由客户端及已配置服务提供。
+**第一次对话**　在 KSF 根目录打开 Agent，让它帮你选 API 套餐。所有数据都在下面，无需准备文件。
 
-### 4. 初始化来源，完成首次孵化并打开工作台
-
-Agent 会先执行固定入口的 `instance init --json`，校验准确 Core 来源、补齐缺少的用户文件，并新建、切换到个人 `main`，保留原本地和远端 `core-main`。main 正常推送到自己的 origin/main，首次推送才创建远端 main；远端默认分支保持原样。它保留已有个人内容，不提交、推送或更换远端 URL。成功后重新取 `context entry --json` 才进入孵化。
-
-Agent 会引导确认四项：**你的称呼、实例名称、局域网本机名、登录后启动后台**。实例名称也是协作伙伴的默认名字，可以一次回答：
-
-> 叫我小林，你叫灵台，其余默认。
-
-接受默认时，本机显示名自动生成，登录启动默认开启。你也可以明确关闭，或说“暂停”“跳过”。正常完成后默认打开一次工作台，再继续原先提出的任务。
-
-以后可直接让 Agent“打开工作台”，或在实例根目录执行：
-
-macOS：
-
-```sh
-./.agents/ksf open --json
+```text
+新建「API 选型」项目。
+按量版每千次 5 元。
+包月版 120 元含 4 万次，
+超出部分每千次 3 元。
+每月用 2 万次，哪个省钱？
+把报价、月费和推荐理由存成比价表。
+请给我项目里的文件路径。
 ```
 
-Windows PowerShell：
+**第二次对话**　等比价表保存后，在同一目录新开对话，只告诉它用量变了。
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .agents/ksf.ps1 open --json
+```text
+继续「API 选型」。每月涨到 6 万次，
+还选原套餐吗？把新结果追加到原表。
 ```
 
-工作台左上角 **KSF → 系统设置 → 快速上手** 可查看引导与当前状态。
+打开项目里的**同一份比价表**，你应该能看到两次选择和改选的理由。
 
-### 5. 做完一项任务，再接着做
+| 每月用量 | 按量版 | 包月版 |
+| --- | ---: | ---: |
+| 2 万次 | **100 元** | 120 元 |
+| 6 万次 | 300 元 | **180 元** |
 
-把材料放入实例或提供给 Agent，提出具体请求，例如：
+第二次对话里没有单价，也没有提到超额费。要算出 **180 元**，Agent 得从项目里找回原始报价，用 120 元的月费加上 2 万次的超额费。
 
-> 建立“方案选型”项目。基于这些资料做一份方案对比，保存结论和依据，并留下下次继续的入口。
+## 把经验变成团队能力
 
-完成后，在同一 KSF 目录开始新对话，直接发送：
+**用量涨到多少就该换套餐？** 每月 2.4 万次时，两种套餐都是 120 元。再多用，包月就更便宜。
 
-> 继续“方案选型”项目。先找到已有结论和依据，说明下一步该做什么。
+换一家供应商，临界点就变了。你可以让 Agent 把找临界点的方法留下来。
 
-检查能否找到产物、依据和下一步，确认这些积累确实能被接着使用。应用需要调用 AI 时，再到系统设置配置“AI 任务服务”。详见[首次使用](.agents/core/docs/handbook/getting-started.md)。
+> 把比价方法做成一项 KSF 基本功。比较套餐时，列出不同用量下的总价。如果有临界点，在两侧分别验算。用虚构数据测试，不带入项目里的报价。
 
-## 日常沉淀：能力对象与工作台应用
+验证通过后，把这项基本功发布到团队的[私有能力源](.agents/core/docs/sources.md)。同事从[能力商店](.agents/core/docs/cli/ability-store.md)安装后，比较云存储或短信套餐时也能用。要每天跟踪用量，还可以用 [KSF SDK](.agents/core/docs/app-development/cards.md) 做一张桌面卡片，显示离临界点还有多远。
 
-**能力对象让方法可以复用，工作台应用让工具可以复用。** 两者都是日常工作的核心积累。
+## 工作台与能力
 
-### 能力对象：把有效做法写清楚
+| [项目与任务](.agents/core/docs/handbook/task-execution.md) | [搭档与基本功](.agents/core/docs/handbook/abilities.md) |
+| :---: | :---: |
+| [![项目窗口，展示里程碑、当前任务、文件与下一步](.agents/core/docs/assets/readme/readme-task.png)](.agents/core/docs/assets/readme/readme-task.png) | [![能力窗口，展示项目搭档的职责、版本和四项基本功](.agents/core/docs/assets/readme/project-partner.png)](.agents/core/docs/assets/readme/project-partner.png) |
 
-| 类型 | 留下什么 |
-| --- | --- |
-| 助理 Assistant | 多项责任怎样分工、依赖、交接、返工和验收 |
-| 搭档 Partner | 一类工作由谁承担、怎样协作、交付什么 |
-| 基本功 Competency | 一项专业工作怎样分析、操作和检查 |
-| 数据包 DataPackage | 一组资料的来源、用途与读取条件 |
+左边是项目进度，右边是 Agent 推进项目时采用的[项目搭档](.agents/core/abilities/partners/project-manager/partner.md)。它有四项基本功，分别用于[定方案](.agents/core/abilities/competencies/project-definition/competency.md)、[拆计划](.agents/core/abilities/competencies/project-planning/competency.md)、[推进执行](.agents/core/abilities/competencies/project-control/competency.md)和[核对验收证据](.agents/core/abilities/competencies/project-acceptance/competency.md)。
 
-策略评测、经营复盘、客户发现都可以形成基本功；负责研究、运营或销售的角色可以定义为搭档，跨角色交接可以组织为助理。
+KSF 用[四类能力](.agents/core/docs/objects/overview.md)定义工作。这些定义保存在文件里，由你正在使用的 Agent 读取和执行。一个 Agent 可以承担多项职责。
 
-能力以文件保存，可以阅读、修改、管理版本和跨项目复用。官方提供入口、路由、对象设计等基础能力；个人和团队也可创建自己的专业能力，或关联已有能力源。搭档是供宿主 Agent 采用的工作定义，实际启动几个 Agent 由宿主与本次执行安排决定。
+- **助理**（Assistant）协调多个搭档，安排分工、交接和复核。
+- **搭档**（Partner）持续负责一类工作，按进展选择合适的基本功。
+- **基本功**（Competency）写明操作步骤、判断依据和验收标准。
+- **数据包**（DataPackage）组织一组参考资料，说明来源和使用条件。
 
-### 工作台应用：把常用操作做成工具
+<details>
+<summary><strong>KSF 的名字与设计理念</strong></summary>
 
-应用按需提供窗口、桌面卡片、后台任务，以及供 Agent 调用的 CLI，有独立的业务数据、设置和版本。
+**Key Success Factors（关键成功要素）** 提醒我们在复盘时追问，究竟是哪一步改变了结果？
 
-KSF项目连接项目事实与任务入口，KSF文档浏览和编辑原文，KSF仓库管理工程协作，KSF飞轮回顾工作并保留原始对话。你也可以像上述团队一样，用 SDK 开发策略实验台、经营驾驶舱、客户推进台等专用应用，通过应用商店或应用包供他人使用。
+**Knowledge · Skill · Flywheel（知识、技能、飞轮）** 描述经验如何积累。把判断和依据留下来，把有效的做法教给 Agent，再用下一次交付检验和改进它。
 
-能力对象已经可以使用；“KSF知识”和“KSF能力”图形应用目前为占位窗口。
+我们的目标是让 Agent 成为你的「十倍速工作搭档」，让个人经验变成团队共同的能力，帮助团队逐步成长为 AI 原生团队。[了解「立」字模型](.agents/core/docs/handbook/overview.md#立字模型)
 
-## 协作飞轮怎样运转
+</details>
 
-![这一轮的成果成为下一轮的起点：带上已有积累，沿用方法与工具，推进本轮工作，留下成果与依据，修订后再次使用。人决定目标、采纳与修订。](.agents/core/docs/assets/readme/collaboration-flywheel.png)
+## 文档与贡献
 
-*示意图：已有积累投入工作，结果经过人的复盘与修订，再用于下一轮。*
-
-一轮评测交付后，新的认识补进知识库，方法修订进入基本功，重复操作留在应用里。下一轮实验带着这些积累继续验证。你决定留下什么、采纳什么、怎样修订；Agent 负责理解、判断和推进，程序负责确定性执行与校验。
-
-**做过的工作，成为下一次工作的起点。**
-
-KSF 用“立”字概括支撑这套协作的五个部分：
-
-| 组成 | 回答的问题 |
-| --- | --- |
-| 系统支持 | 怎样运行、配置、保护资产与恢复工作？ |
-| 认知与资产 | 已知什么、依据在哪、正在做什么、留下什么？ |
-| AI 能力 | 哪些职责和方法可以复用与改进？ |
-| 交互与执行 | 怎样把意图推进到可检查的结果？ |
-| 人机共同体 | 人与 AI 如何作为整体参与合作？ |
-
-## 定制与分享
-
-![你打磨好的方法与工具也能成为团队的积累：从官方或社区取得能力对象和工作台应用，使用与定制后，选择留给自己、组织内分享，或提交 PR 经审阅后参与公共共建。](.agents/core/docs/assets/readme/reuse-and-sharing.png)
-
-*示意图：个人积累、组织分享与公共贡献是可选择的范围。*
-
-从官方能力与应用开始，按工作需要定制。你可以把成果留在个人实例，也可以只在组织内部沉淀和分享，让同事采用同一套方法、流程和工具；愿意公开贡献时，再通过 PR 参与公共共建。
-
-| 想分享什么 | 使用什么渠道 | 公共贡献入口 |
-| --- | --- | --- |
-| 能力对象与附属资料 | Git 能力源，可公开或私有，关联后按需读取 | 对应能力源仓库；系统基础能力改进进入 Core |
-| 工作台应用 | 应用源索引与安装包，也可内部发包；源码在所属工程维护 | 按 [ksf-apps 贡献说明](https://github.com/yinbaiyuan/ksf-apps/blob/main/CONTRIBUTING.md)提交安装包、索引和源码版本入口 |
-
-组织内分享的访问范围由仓库与分发渠道管理。一次改好的方法、一个常用的小工具，都可以成为团队下一次工作的起点。
-
-## 进一步阅读与参与
-
-- [能力设计与使用](.agents/core/docs/handbook/abilities.md) · [能力源与团队分享](.agents/core/docs/sources.md)
-- [应用开发手册](.agents/core/docs/app-development/README.md) · [应用打包与分发](.agents/core/docs/app-development/release.md)
-- [完整使用手册](.agents/core/docs/README.md) · [问题反馈](https://github.com/yinbaiyuan/ksf-core/issues) · [系统贡献流程](.agents/core/docs/cli/contribute.md)
-
-`ksf-core` 维护系统、程序、内置应用、基础能力和文档。[ksf-core](https://github.com/yinbaiyuan/ksf-core) 是由 Core 生成的用户模板；从模板建立的个人实例保存自己的知识、项目、能力与档案，系统升级保留这些用户内容。
-
-## 官方主线与个人实例
-
-Core 是唯一源码、模板和发行入口，官方默认分支为 `core-main`，只保存公共系统内容。个人从 Core 模板创建私有仓库，首次执行 `.agents/ksf instance init --json` 验证原始 Core 提交，补齐个人文件并新建、切换到 `main`，保留原 core-main 并设置个人推送目标；随后再次执行 `context entry --json` 进入孵化。Windows 使用固定 PowerShell 入口。
-
-个人历史独立；升级按精确 Core SHA 和 Release 执行，系统贡献提取选定公开差异，向 `core-main` 发 PR。分支名不替代版本号与不可变提交。完整协议见[发行与实例](.agents/core/docs/distribution.md)。
+- **使用 KSF**　[首次使用与排障](.agents/core/docs/handbook/getting-started.md) · [知识与档案](.agents/core/docs/handbook/assets.md) · [工作台与应用](.agents/core/docs/handbook/workbench.md)
+- **扩展 KSF**　[应用开发](.agents/core/docs/app-development/README.md) · [能力分发](.agents/core/docs/ability-distribution.md) · [CLI 参考](.agents/core/docs/cli/index.md)
+- **参与开发**　[系统架构](.agents/core/docs/handbook/architecture.md) · [贡献指南](.agents/core/docs/cli/contribute.md) · [提交问题](https://github.com/yinbaiyuan/ksf-core/issues)

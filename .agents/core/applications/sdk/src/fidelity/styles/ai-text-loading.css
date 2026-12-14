@@ -110,7 +110,6 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -276,7 +275,7 @@
     white-space: pre;
   }
 .ksf-kokonut.ksf-kokonut--ai-text-loading .text-neutral-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-text-loading .text-neutral-950 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 96%,var(--ksf-color-background));
@@ -324,10 +323,6 @@
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-.ksf-kokonut.ksf-kokonut--ai-text-loading .ease-in-out {
-    --tw-ease: var(--ease-in-out);
-    transition-timing-function: var(--ease-in-out);
   }
 .ksf-kokonut.ksf-kokonut--ai-text-loading .outline-none {
     --tw-outline-style: none;
@@ -450,7 +445,7 @@
     background-color: color-mix(in srgb,var(--ksf-color-foreground) 4%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-text-loading[data-ksf-reference-theme="dark"] .dark\:text-neutral-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--ai-text-loading[data-ksf-reference-theme="dark"] .dark\:text-white {
     color: light-dark(var(--ksf-color-on-primary),var(--ksf-color-foreground));
@@ -667,10 +662,6 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-ease {
-  syntax: "*";
-  inherits: false;
-}
 @keyframes enter {
   from {
     opacity: var(--tw-enter-opacity,1);
@@ -739,7 +730,6 @@
       --tw-drop-shadow-color: initial;
       --tw-drop-shadow-alpha: 100%;
       --tw-drop-shadow-size: initial;
-      --tw-ease: initial;
     }
   }
 

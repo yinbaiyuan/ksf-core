@@ -1,4 +1,12 @@
 import type {ApplicationSnapshot,IconLayers,StoreApplication} from '../apps/application-model';
+// The workbench supplies the base. Only accept a ready, host-managed cutout.
+export function workbenchForeground(layer?:IconLayers){
+ const fg=layer?.foreground;
+ if(layer?.status!=='ready'||layer.invalid||!fg)return undefined;
+ const match=/^\/api\/apps\/icon-layer\?key=[a-f0-9]{64}&digest=([a-f0-9]{64})$/.exec(fg.url);
+ return match && match[1]===fg.sha256 ? fg.url : undefined;
+}
+
 let layers:Record<string,IconLayers>={},fingerprint='',revision=0;
 let originals=new Map<string,StoreApplication>();
 const listeners=new Set<()=>void>();

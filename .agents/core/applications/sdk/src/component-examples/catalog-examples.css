@@ -1,4 +1,5 @@
 @import '../theme.css';
+@import './atlas.css';
 .ksf-demo-stack {box-sizing:border-box;display:flex;flex-direction:column;gap:16px;width:100%;min-width:0;color:var(--ksf-color-foreground);font:14px/1.7 system-ui,sans-serif}
 .ksf-demo-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ksf-demo-muted {color:var(--ksf-color-muted-foreground);font-size:12px}
@@ -17,3 +18,54 @@
 .ksf-demo-stack>output {font-size:12px;color:var(--ksf-color-muted-foreground)}
 
 .ksf-demo-table-stripe>td{background:var(--ksf-color-surface)}
+.ksf-demo-options {display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;padding-block-end:4px}
+.ksf-demo-row>.ksf-slider-field:not([data-vertical]) {flex:1 1 160px;min-width:0}
+.ksf-demo-stack>.ksf-slider-field>.ksf-slider-caption {font:500 13px/20px var(--ksf-font-ui)}
+.ksf-demo-stack>.ksf-slider-field>.ksf-slider-caption output {font-variant-numeric:tabular-nums;color:var(--ksf-color-primary)}
+
+/* ThemeToggle switches only this example. The feathered edge travels behind
+   the real control, so a second press can catch it without a snapshot layer. */
+.ksf-view.ksf-demo-daylight {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: min(100%, 540px);
+  padding: 36px 12px;
+  clip-path: inset(0 round 8px);
+  background: radial-gradient(ellipse at 45% 48%, #161922 10%, transparent 70%),
+    linear-gradient(156deg, #101219 32%, #0a0c12);
+}
+.ksf-demo-daylight::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 220%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at 74% 48%, #fff 5%, transparent 50%),
+    linear-gradient(156deg, #fbfcff 32%, #f0f3fa);
+  mask: radial-gradient(ellipse 52% 210% at 0% 24%, transparent 97.6%, #000 100%);
+  transform: translateX(-54%);
+  transition: transform 460ms cubic-bezier(.31,.12,.32,1);
+}
+.ksf-demo-daylight:has(.ksf-day-frame[data-sky='dark'])::before {
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-demo-daylight::before { transition: none; }
+}
+
+.ksf-demo-native-input {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--ksf-size-md);
+  padding: 5px 10px;
+  border: 1px solid var(--ksf-color-border);
+  border-radius: var(--ksf-radius-control);
+  font: inherit;
+  color: var(--ksf-color-foreground);
+  background: var(--ksf-well);
+  box-shadow: var(--ksf-shadow-well);
+}
+.ksf-demo-native-input[aria-invalid=true] {border-color:var(--ksf-color-danger)}
+.ksf-demo-native-input:focus-visible {outline:2px solid var(--ksf-color-focus-ring)}

@@ -1,0 +1,76 @@
+/* One bound spine, a file index and a white writing surface. */
+.project-application {font:var(--ksf-type-body)/var(--ksf-leading-body) var(--ksf-font-ui)}
+.project-application :is(.project-object-navigation,.project-object-rail) {
+ background:var(--ksf-book-thread),var(--ksf-book);color:var(--ksf-book-ink);
+ box-shadow:inset -1px 0 #071c4752,inset -4px 0 7px -6px #061431;
+}
+.project-object-navigation .project-navigation-header,.project-rail-heading {border-bottom:1px dashed #ffffff47;box-shadow:0 1px #0c214744}
+.project-application .project-navigation-header {padding:10px 12px 14px}
+.project-application .project-navigation-header>h3,.project-application .project-navigation-heading {
+ display:flex;align-items:center;height:32px;margin:0 0 8px;
+}
+.project-application .project-navigation-header h3 {color:inherit;font-size:15px;line-height:22px;font-weight:650}
+.project-application .project-structure-toggle.ksf-button {width:32px;height:32px;color:inherit}
+.project-application .project-structure-toggle.ksf-button:hover:enabled {color:white;background:#ffffff20}
+.project-object-navigation .project-navigation-statusbar {color:#e0ebff;border-top:1px dashed #ffffff47;padding-inline:14px}
+.project-application .project-object-tree {color:inherit;--ksf-tree-hover-bg:#ffffff1a}
+.project-object-navigation .project-object-tree .ksf-tree-row {height:auto;min-height:34px;margin-bottom:3px;color:inherit}
+.project-object-navigation .project-object-tree ul,.project-object-navigation .ksf-tree-expander {color:var(--ksf-book-ink)}
+.project-object-navigation .ksf-tree-item[aria-selected=true]>.ksf-tree-row>.ksf-tree-expander {color:white}
+.project-object-navigation .ksf-tree-item[aria-selected=true]>.ksf-tree-row .project-object-status {color:#174497;background:#e1ebff}
+.project-object-navigation .ksf-tree-expander:hover {background:#ffffff20}
+.project-object-navigation .project-object-tree .ksf-tree-label {
+ padding:3px 5px 3px 8px;height:auto;min-height:32px;line-height:22px;border-radius:7px;color:inherit;
+ transition:background-color var(--ksf-motion-change),box-shadow var(--ksf-motion-change);
+}
+.project-object-navigation .ksf-tree-item[aria-selected=true]>.ksf-tree-row {background:transparent;box-shadow:none}
+.project-object-navigation .ksf-tree-item[aria-selected=true]>.ksf-tree-row>.ksf-tree-label {
+ color:#163572;border-radius:7px;background:var(--ksf-book-tab);box-shadow:inset 0 1px #fff,0 1px 2px #081c4b87;
+}
+.project-object-navigation .ksf-tree-item:focus-visible>.ksf-tree-row>.ksf-tree-label {outline:2px solid #ffce79;outline-offset:1px}
+.project-object-navigation .project-object-label {gap:5px}
+.project-object-navigation .project-object-label .project-object-status {font-size:12px;line-height:20px;inline-size:48px;padding:0 3px;border:none}
+.project-object-navigation .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row .project-object-status {
+ background:#031b462e;color:#e3edff;box-shadow:inset 0 0 0 1px #ffffff20;
+}
+.project-object-navigation .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row .project-object-status[data-tone=success] {color:#93fbd8}
+.project-object-navigation .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row .project-object-status[data-tone=warning] {color:#ffe29c}
+.project-object-navigation .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row .project-object-status[data-tone=danger] {color:#ffc0b5}
+.project-application :is(.project-reader-navigation,.project-file-chrome) {
+ min-height:46px;background:var(--ksf-page);box-shadow:0 1px 3px -2px var(--ksf-umbra);z-index:1;
+}
+.project-title-navigation .project-title-breadcrumb {font-size:14px;font-weight:600}
+.project-title-fallback {font-size:15px;font-weight:650}
+.project-application .project-reader-navigation .project-file-reading-title {font-size:14px}
+.project-application .project-primary-reader {container:project-reader / inline-size}
+.project-simple-section,.project-legacy-actions {max-width:880px;margin-inline:auto}
+.project-simple-section .project-section-heading {align-items:center}
+.project-simple-section .project-section-heading>h3 {margin:0;font-size:16px;letter-spacing:.02em}
+.project-simple-section .project-section-heading>h3:before {
+ content:"";display:inline-block;vertical-align:-2px;margin-right:9px;width:4px;height:16px;border-radius:2px;
+ background:var(--ksf-face-blue);box-shadow:0 1px 1px var(--ksf-contact);
+}
+.project-simple-section[data-editing] {padding-bottom:22px}
+.project-editor .project-array-row {background:var(--ksf-page);border:1px solid var(--ksf-color-border);border-radius:9px}
+.project-inspiration.ksf-dialog-panel>.ksf-dialog-header {background:var(--ksf-deck);border-bottom:1px solid var(--ksf-color-border)}
+.project-inspiration.ksf-dialog-panel>div.ksf-dialog-body {background:var(--ksf-paper);padding:14px 16px}
+.project-application .project-legacy-actions {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px}
+.project-application .project-page-reader {padding:clamp(14px,3%,36px)}
+.project-application .project-page-reader>.project-heading {align-items:center;gap:12px;margin-bottom:6px}
+.project-application .project-page-reader>.project-heading h2 {margin:0;overflow-wrap:anywhere}
+.project-lifecycle-dialog .project-lifecycle-destination {padding:12px 14px;background:var(--ksf-well);box-shadow:var(--ksf-shadow-press);border:none;border-radius:8px;overflow-wrap:anywhere}
+@container project-reader (max-width:460px) {
+ .project-simple-section>.project-section-heading {margin-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .project-object-navigation .project-object-tree .ksf-tree-label {transition:none}
+}
+
+/* Project and milestone names are often longer than one line in a split pane. */
+.project-object-navigation .project-object-tree .project-object-label>span:first-child {
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;
+ overflow-wrap:anywhere;font-size:13px;line-height:19px;
+}
+.project-object-navigation .project-object-tree .ksf-tree-expander[data-expanded]>svg {color:#ecf4ff}
+.project-object-navigation .project-object-tree .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row[data-filter-match]>.ksf-tree-label {color:#fff4b7;background:#081e4f55}
+.project-application .project-simple-section[data-editing]>.ksf-form {width:100%;min-width:0}

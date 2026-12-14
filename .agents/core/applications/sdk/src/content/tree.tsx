@@ -1,3 +1,4 @@
+import {useTransfer} from '../primitives/transfer';
 import {forwardRef,useEffect,useRef,useState,type HTMLAttributes,type ReactNode} from 'react';
 import {useElementRef,useFormReset,useValue,cx} from '../primitives/state';
 import {ControlIcon} from '../primitives/control-icons';
@@ -16,6 +17,7 @@ export const TreeView=forwardRef<HTMLUListElement,TreeViewProps>(function TreeVi
  const flat=allTreeNodes(nodes);if(new Set(flat.map(node=>node.id)).size!==flat.length||flat.some(node=>!node.id||!node.label))throw new Error('TreeView节点需要唯一id和名称。');
  const [selected,setSelected,resetSelected]=useValue(selectedId,defaultSelectedId,onSelect),[expanded,setExpanded,resetExpanded]=useValue<readonly string[]>(expandedIds,defaultExpandedIds,next=>onExpandedChange?.([...next])),[checked,setChecked,resetChecked]=useValue<readonly string[]>(checkedIds,defaultCheckedIds,next=>onCheckedChange?.([...next]));
  const [root,assign]=useElementRef(ref),items=useRef(new Map<string,HTMLLIElement>()),[lastFocus,setLastFocus]=useState<string|null>(null),search=useRef({text:'',at:0}),context=useWindowContext(),interactive=context.active&&context.enabled;
+ useTransfer(root,selected,'[aria-selected=true] > .ksf-tree-row .ksf-tree-label','branch');
  useFormReset(root,selectedId===undefined||expandedIds===undefined||checkedIds===undefined,()=>{if(selectedId===undefined)resetSelected();if(expandedIds===undefined)resetExpanded();if(checkedIds===undefined)resetChecked();});
  const renderNodes=filterTree(nodes,filter),expandedSet=new Set(filter.trim()?allTreeNodes(renderNodes).filter(node=>node.children?.length).map(node=>node.id):expanded),checkedSet=new Set(checkable&&cascadeChecks?expandTreeChecks(nodes,checked):checked),visible=visibleTree(renderNodes,expandedSet),enabled=visible.filter(item=>!item.node.disabled);
  useEffect(()=>{setLastFocus(null);},[filter]);

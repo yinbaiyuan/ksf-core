@@ -1,0 +1,39 @@
+.ksf-input-container:has(> input:is([type='search'], [type='text'], :not([type]))) {
+  position: relative;
+}
+.ksf-field[data-status='default']
+  .ksf-input-container:has(> input:is([type='search'], [type='text'], :not([type])))::after,
+.ksf-kokonut .ksf-composer-body::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 58px;
+  max-width: 100%;
+  border-radius: 1px;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    light-dark(#3464ff, #8fbbff) 43%,
+    light-dark(#90d3ff, #e1ffff),
+    light-dark(#356dff, #8fcaff) 61%,
+    transparent
+  );
+  translate: calc(var(--ksf-caret, 50%) - 29px) 0;
+  transition:
+    translate 0.228s cubic-bezier(0.19, 0.82, 0.25, 1),
+    opacity 0.23s;
+}
+.ksf-field[data-status='default'] .ksf-input-container:has(> input:focus)::after,
+.ksf-kokonut .ksf-composer-body:has(textarea:focus)::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-field .ksf-input-container::after,
+  .ksf-kokonut .ksf-composer-body::after {
+    transition: none;
+  }
+}

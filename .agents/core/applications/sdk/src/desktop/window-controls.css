@@ -1,0 +1,163 @@
+/* KSF window chrome. This sheet belongs to the frame, outside application toolbars. */
+.ksf-window-heading > .ksf-window-controls {
+  --key-height: 32px;
+  --key-wall: #33455c3e;
+  --key-groove-top: #bfc9d3;
+  --key-groove-end: #e2e7eb;
+  --key-lip: #ffffffed;
+  --key-hi: #fff;
+  --key-face: #fbfbf9;
+  --key-lo: #ecedf0;
+  --key-edge: #34475e48;
+  --key-glaze: #ffffffdf;
+  --key-bottom: #1d2c4929;
+  --key-glint: #fff;
+  --key-close: #cf422a;
+  --key-min: #047e98;
+  --key-max: #1a55c3;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  width: calc(3 * var(--key-height));
+  height: var(--key-height);
+  padding: 2px;
+  gap: 4px;
+  border-radius: 9px;
+  background: linear-gradient(174deg, var(--key-groove-top), var(--key-groove-end) 78%);
+  box-shadow:
+    inset 0 0 0 0.6px var(--key-wall),
+    inset 0 1.1px 2.5px var(--key-wall),
+    inset 0 -1px 0.8px #ffffff26,
+    0 0.85px 0 var(--key-lip);
+}
+[data-theme='dark'] > .ksf-window-heading > .ksf-window-controls,
+.host-theme-dark .ksf-window-heading > .ksf-window-controls {
+  --key-wall: #030f219c;
+  --key-groove-top: #16212f;
+  --key-groove-end: #253447;
+  --key-lip: #bcd7ef47;
+  --key-hi: #4b5a6e;
+  --key-face: #384759;
+  --key-lo: #303e50;
+  --key-edge: #04101f8c;
+  --key-glaze: #e6f2ff56;
+  --key-bottom: #051225a8;
+  --key-glint: #dff8ff;
+  --key-close: #ff9879;
+  --key-min: #6cdeee;
+  --key-max: #94bcff;
+}
+.ksf-window-controls > .light-close {
+  --key-ink: var(--key-close);
+  --key-tint: #f26841;
+}
+.ksf-window-controls > .light-min {
+  --key-ink: var(--key-min);
+  --key-tint: #23b4c6;
+}
+.ksf-window-controls > .light-max {
+  --key-ink: var(--key-max);
+  --key-tint: #3e7fe3;
+}
+.ksf-window-heading > .ksf-window-controls > button {
+  --key-base: color-mix(in srgb, var(--key-lo) 95%, var(--key-tint));
+  --key-inlay: color-mix(in srgb, var(--key-tint) 72%, var(--key-groove-top));
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--key-height) - 4px);
+  height: calc(var(--key-height) - 4px);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--key-ink);
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+}
+.ksf-window-controls > button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 84% 64% at 45% 0%, var(--key-hi), transparent),
+    linear-gradient(177deg, var(--key-hi), var(--key-face) 50%, var(--key-base) 98%);
+  box-shadow:
+    inset 0 0.9px 0.56px var(--key-glaze),
+    inset 0 0 0 0.6px var(--key-glaze),
+    inset 0 -1.3px 1.2px var(--key-bottom),
+    0 0 0 0.58px var(--key-edge),
+    0 0.97px 0 -0.1px var(--key-inlay),
+    0 1.27px 0.55px var(--key-wall),
+    0 1.4px 1.5px -0.35px var(--key-bottom);
+}
+.ksf-window-controls > button > svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+  filter: drop-shadow(0 0.53px 0.19px var(--key-glaze));
+}
+.ksf-window-heading > .ksf-window-controls > button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+.ksf-window-controls > button:focus-visible {
+  outline: 2px solid var(--host-accent, #306dda);
+  outline-offset: 0;
+}
+.ksf-window-controls > button:enabled:active::before {
+  box-shadow:
+    inset 0 1.2px 2.2px var(--key-wall),
+    inset 0 0 0 0.7px var(--key-edge),
+    0 0.4px 0.5px var(--key-lip);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ksf-window-controls[data-motion='full'] > button::before {
+    transition:
+      transform 0.11s cubic-bezier(0.18, 0.8, 0.26, 1),
+      box-shadow 0.1s;
+  }
+  .ksf-window-controls[data-motion='full'] > button > svg {
+    transition: transform 0.1s cubic-bezier(0.15, 0.8, 0.3, 1);
+  }
+  .ksf-window-controls[data-motion='full'] > button:enabled:active::before {
+    transform: translateY(0.9px);
+    transition-duration: 60ms;
+  }
+  .ksf-window-controls[data-motion='full'] > button:enabled:active > svg {
+    transform: translateY(0.85px) scale(0.955);
+    transition-duration: 60ms;
+  }
+}
+@media (forced-colors: active) {
+  .ksf-window-heading > .ksf-window-controls > button {
+    background: ButtonFace;
+    color: ButtonText;
+    outline: 1px solid ButtonText;
+  }
+  .ksf-window-controls > button::before {
+    content: none;
+  }
+  .ksf-window-controls > button > svg {
+    filter: none;
+  }
+  .ksf-window-heading > .ksf-window-controls > button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .ksf-window-controls > button > svg > g[stroke] {
+    display: none;
+  }
+}

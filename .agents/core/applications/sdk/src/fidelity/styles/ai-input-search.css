@@ -230,8 +230,8 @@
 .ksf-kokonut.ksf-kokonut--ai-input-search .max-h-60 {
     max-height: calc(var(--spacing) * 60);
   }
-.ksf-kokonut.ksf-kokonut--ai-input-search .min-h-\[56px\] {
-    min-height: 56px;
+.ksf-kokonut.ksf-kokonut--ai-input-search .min-h-\[38px\] {
+    min-height: 38px;
   }
 .ksf-kokonut.ksf-kokonut--ai-input-search .min-h-\[80px\] {
     min-height: 80px;

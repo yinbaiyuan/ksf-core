@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.ksf.conversations",
   "name": "KSF飞轮",
-  "version": "0.3.17",
+  "version": "0.3.18",
   "description": "汇聚工作记录、回顾结果与改进建议，推动项目、知识和能力持续积累。",
   "author": "KSF",
   "icon": "flywheel",
@@ -23,7 +23,7 @@
     {
       "id": "work-stats",
       "name": "工作统计",
-      "description": "今日／本周横向统计，列出今日项目、知识和能力，点击核对明细",
+      "description": "切换今日与本周统计，查看对话分布、项目、知识和能力明细",
       "icon": "work-stats",
       "entry": "frontend/work-stats.js",
       "defaultSize": {
@@ -109,5 +109,13 @@
     ]
   },
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 840,
+    "body": {"frames":[{},{"rotate":-3,"scale":1.018},{"rotate":2},{}]},
+    "paths": [
+      {"d":"M 18 66 C 36 -3 92 135 124 91 C 153 48 112 18 73 69 C 37 112 5 108 18 66","stroke":"#fff2b2","width":5,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.95},{"draw":0.7,"opacity":0.95},{"draw":1,"opacity":0}],"trail":0.16}
+    ]
+  }
 }
