@@ -1,3 +1,4 @@
+import './layout/panels.css';
 import {forwardRef,type HTMLAttributes,type ReactNode} from 'react';import {StackPanel as Source} from './fidelity/kokonut/stack-panel';import {FidelityScope} from './fidelity/scope';import {EmptyState} from './empty-state';import './fidelity/styles/stack-panel.css';
 export interface StackRow{id:string;label:string;detail?:string;to?:string;trailing?:ReactNode;onSelect?:()=>void;selected?:boolean;checked?:boolean;tone?:'default'|'danger';disabled?:boolean}
 export interface StackSection{title?:string;rows:readonly StackRow[];footer?:string}

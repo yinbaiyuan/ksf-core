@@ -2,11 +2,20 @@ import {NotificationCenter} from '../internal-ui/desktop';
 import {useEffect,useState} from 'react';
 import {createWorkbenchClient} from '../apps/request-client';
 import './pairing-notifications.css';
-type Request={requestId:string;appId:string;appName?:string;name:string;host:string;code:string;direction:string;status:string};
+import {watchDesktopStatus,type Pairing as Request} from './desktop-status';
 const client=createWorkbenchClient();
 export function PairingNotifications(){
  const [requests,setRequests]=useState<Request[]>([]),[busy,setBusy]=useState(''),[error,setError]=useState('');
- useEffect(()=>{let alive=true,running=false;const load=async()=>{if(running||document.hidden)return;running=true;try{const rows=await client.request<Request[]>('/api/communication/pairings');if(alive)setRequests(rows);}catch{/* An unavailable backend is handled by the workbench health indicator. */}finally{running=false;}};void load();const timer=setInterval(()=>{void load();},2500);document.addEventListener('visibilitychange',load);return()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',load);};},[]);
+ useEffect(()=>{
+  let serial=0;
+  const stop=watchDesktopStatus(status=>{
+   const current=++serial;
+   const apply=(rows:Request[])=>{if(current===serial)setRequests(prev=>JSON.stringify(prev)===JSON.stringify(rows)?prev:rows);};
+   if(status?.pairings)apply(status.pairings);
+   else void client.request<Request[]>('/api/communication/pairings').then(apply,()=>{});
+  });
+  return ()=>{serial++;stop();};
+ },[]);
  const pending=requests.filter(r=>r.direction==='incoming'&&['pending','accepting','confirming'].includes(r.status));
  async function answer(requestId:string,accept:boolean){setBusy(requestId);setError('');try{await client.request('/api/communication/pairing.answer',{requestId,accept});setRequests(rows=>rows.filter(r=>r.requestId!==requestId));}catch(e){setError((e as Error).message);}finally{setBusy('');}}
  if(!pending.length)return null;

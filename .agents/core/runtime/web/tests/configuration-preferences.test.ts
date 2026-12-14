@@ -101,3 +101,31 @@ test('settings preparation is rechecked at the actual document navigation bounda
  const participant=createSettingsReloadParticipant('settings',()=>({...state})),coordinator=new DocumentReloadCoordinator({participants:()=>[participant],snapshot:()=>({topology:'same',value:{}}),freeze:()=>()=>{},checkpoint:async()=>{state.epoch++;return {resumeToken:'test'};},navigate:()=>{navigations++;},cancelNavigation:()=>{}});
  assert.equal(await coordinator.request(),false);assert.equal(navigations,0);assert.match(coordinator.getSnapshot().error??'',/又有新内容/);coordinator.dispose();
 });
+test('leaving automatic settings coalesces rapid edits and persists the latest value during a write',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const b=backend(),seen:string[]=[];
+ let release!:()=>void;
+ const request:ConfigurationRequest=async<R>(url:string,input?:unknown)=>{
+  if(input){
+   seen.push((input as {values:{preferences:{name:string}}}).values.preferences.name);
+   if(seen.length===1)await new Promise<void>(resolve=>{release=resolve;});
+  }
+  return b.request<R>(url,input);
+ };
+ const store=new ConfigurationPreferences('appearance','preferences',{name:'默认'},request);
+ await store.load();store.update({name:'浅色'});store.update({name:'深色'});
+ assert.equal(store.getSnapshot().value.name,'深色');assert.deepEqual(seen,[]);
+ t.mock.timers.tick(300);assert.deepEqual(seen,['深色']);
+ store.update({name:'跟随系统'});store.flushOnLeave();release();
+ await new Promise<void>(resolve=>setImmediate(resolve));
+ assert.deepEqual(seen,['深色','跟随系统']);assert.equal(store.getSnapshot().dirty,false);
+ store.update({name:'浅色'});store.flushOnLeave();
+ assert.deepEqual(seen,['深色','跟随系统','浅色']);
+ await new Promise<void>(resolve=>setImmediate(resolve));
+ await store.load();assert.equal(store.getSnapshot().value.name,'浅色');
+});
+test('leaving automatic settings does not overwrite an external change or retry a conflict',async()=>{
+ const b=backend(),store=b.make();await store.load();store.update({name:'本页'});b.change('其他页面');
+ await store.flush();store.flushOnLeave();assert.equal(store.getSnapshot().status,'conflict');assert.equal(b.posts,1);
+ assert.equal(store.getSnapshot().value.name,'本页');assert.equal(store.getSaveSnapshot().remote?.value.value.name,'其他页面');
+});

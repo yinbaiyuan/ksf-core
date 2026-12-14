@@ -11,6 +11,7 @@ import 'react-grid-layout/css/styles.css';
 import './desktop.css';
 import './apps/app-store.css';
 import './host-theme.css';
+import './desktop/summit.css';
 // The independent Core guard checks initial styles before any application surface can start.
 await (window as Window&{__ksfFrontendBoot?:{prepare:()=>Promise<void>}}).__ksfFrontendBoot?.prepare();
 initializeStyleNonce();

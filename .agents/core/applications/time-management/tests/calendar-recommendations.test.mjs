@@ -1,0 +1,23 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+import {Application} from '../domain/api.mjs';import {at} from '../domain/dates.mjs';import {dayConditions} from '../domain/projections.mjs';import {effective} from '../domain/model.mjs';
+import {standardProfileOptions} from '../ui/time-calendar-model.mjs';
+test('recommended activities never gate tasks or appointments outside their times, including legacy unavailable slots',async t=>{
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'calendar-advisory-'))),app=new Application(root);t.after(()=>{app.repo.store.close();fs.rmSync(root,{recursive:true,force:true});});let n=0;
+ const call=async(method,params={})=>{const r=await app.call(method,{...params,operationId:'advisory-'+(++n)});assert(r.ok,JSON.stringify(r));return r;};await call('data.init');
+ let row=app.repo.get('timetable','personal');row.data.base={profiles:[{id:'default',name:'作息',slots:[{id:'am',start:'09:00',end:'10:00',availability:'available',purpose:'推荐学习'},{id:'pm',start:'18:00',end:'23:00',availability:'unavailable',purpose:'旧休息建议'}]}],weekly:Object.fromEntries([1,2,3,4,5,6,7].map(x=>[x,'default']))};await call('timetable.update',{data:row.data,ifMatch:row.version});
+ const day='2030-01-02',task=(await call('tasks.create',{name:'晚间临时工作'})).data;await call('tasks.schedule',{id:task.id,plannedDate:at(day,'21:00','Asia/Shanghai'),ifMatch:app.repo.get('tasks',task.id).version});
+ row=app.repo.get('timetable','personal');await call('appointments.save',{id:'evening',data:{id:'evening',title:'晚间约定',state:'active',allDay:false,start:at(day,'21:00','Asia/Shanghai'),end:at(day,'22:00','Asia/Shanghai')},ifMatch:row.version});
+ const all=app.repo.all(),d=dayConditions(all,day);assert(d.selected.some(t=>t.id===task.id));assert.equal(effective(all.tasks.find(t=>t.id===task.id),all,all.timetable.timezone,Date.parse(day+'T21:00:00+08:00')).available,true);assert(!d.warnings.some(w=>['RESERVED_TIME','CALENDAR_APPOINTMENT'].includes(w.code)));assert.equal(d.busy[0].id,'evening');
+ await call('tasks.complete',{id:task.id,ifMatch:app.repo.get('tasks',task.id).version});assert.equal(app.repo.get('tasks',task.id).data.status,'completed');
+});
+test('standard schedule choices expose the default week and retain only explicitly referenced legacy entries',()=>{const tt={base:{profiles:[{id:'a',name:'旧名称'},{id:'b',name:'休息'},{id:'legacy',name:'历史作息'}],weekly:{1:'a',2:'a',6:'b'}}};assert.equal(standardProfileOptions(tt).length,7);assert.deepEqual(standardProfileOptions(tt)[0],{value:'weekday:1',label:'周一的作息'});assert.equal(standardProfileOptions(tt,['legacy','legacy']).at(-1).value,'legacy');});
+test('all three reference categories allow unrelated tasks and appointments inside and outside the recommendation',async t=>{
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'calendar-categories-'))),app=new Application(root);t.after(()=>{app.repo.store.close();fs.rmSync(root,{recursive:true,force:true});});let n=0;
+ const call=async(method,params={})=>{const r=await app.call(method,{...params,operationId:'categories-'+(++n)});assert(r.ok,JSON.stringify(r));return r;};await call('data.init');const day='2030-01-02';
+ for(const category of ['work','study','life']){
+  const row=app.repo.get('timetable','personal'),data={...row.data,periods:[{id:'reference',scope:{kind:'weekly',days:[1,2,3,4,5,6,7]},start:'09:00',end:'10:00',purpose:'随意推荐',category,state:'active'}]};await call('timetable.update',{data,ifMatch:row.version});
+  for(const hour of ['09:00','21:00']){const task=(await call('tasks.create',{name:'无分类的临时任务'})).data;await call('tasks.schedule',{id:task.id,plannedDate:at(day,hour,'Asia/Shanghai'),ifMatch:app.repo.get('tasks',task.id).version});const all=app.repo.all(),conditions=dayConditions(all,day);assert(conditions.selected.some(x=>x.id===task.id));assert.equal(effective(all.tasks.find(x=>x.id===task.id),all,'Asia/Shanghai',Date.parse(day+'T'+hour+':00+08:00')).available,true);assert(!conditions.warnings.some(w=>['RESERVED_TIME','CALENDAR_APPOINTMENT'].includes(w.code)));await call('tasks.complete',{id:task.id,ifMatch:app.repo.get('tasks',task.id).version});}
+  await call('appointments.save',{id:category,data:{id:category,title:'任意日程',state:'active',allDay:false,start:at(day,'21:00','Asia/Shanghai'),end:at(day,'22:00','Asia/Shanghai')},ifMatch:app.repo.get('timetable','personal').version});
+ }
+ assert.equal(app.repo.all().timetable.busyBlocks.length,3);assert.equal(app.repo.all().tasks.filter(x=>x.status==='completed').length,6);
+});

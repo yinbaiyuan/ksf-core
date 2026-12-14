@@ -154,7 +154,11 @@ test('distributed Terminal uses a real PTY with UTF-8 output, resizing, Ctrl-C a
   async function until(pattern, timeout = 10000) { const until = Date.now() + timeout; let text = ''; while (Date.now() < until) { const out = await manager.call(instance.id, 'read', { id: session.id, after: cursor }); cursor = out.seq; text += out.chunks.map(c => c.data).join(''); if (pattern.test(terminalText(text))) return text; } assert.fail(`missing ${pattern} in terminal output: ${JSON.stringify(text.slice(-4096))}`); }
   await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.echo('KSF_UTF8_中文') }); await until(/KSF_UTF8_中文\r?\n/);
   await manager.call(instance.id, 'resize', { id: session.id, cols: 101, rows: 33 }); await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.size }); await until(process.platform==='win32'?/33[\s\S]*101|101[\s\S]*33/:/33 101/);
-  await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.wait }); await new Promise(resolve => setTimeout(resolve, 150)); await manager.call(instance.id, 'write', { id: session.id, data: '\x03' }); await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.echo('KSF_INTERRUPT_OK') }); await until(/KSF_INTERRUPT_OK\r?\n/);
+  await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.wait });
+  // Wait for the first loopback reply so Ctrl-C reaches ping even on a busy Windows runner.
+  if (process.platform === 'win32') await until(/TTL=\d+/i);
+  else await new Promise(resolve => setTimeout(resolve, 150));
+  await manager.call(instance.id, 'write', { id: session.id, data: '\x03' }); await manager.call(instance.id, 'write', { id: session.id, data: shellCommands.echo('KSF_INTERRUPT_OK') }); await until(/KSF_INTERRUPT_OK\r?\n/);
   if (process.platform === 'darwin') {
     await manager.call(instance.id, 'write', { id: session.id, data: '/usr/bin/vi -u NONE -i NONE -n\r' }); await until(/Vi IMproved/);
     await manager.call(instance.id, 'write', { id: session.id, data: ':q!\r' }); await until(/\x1b\[\?1049l/);

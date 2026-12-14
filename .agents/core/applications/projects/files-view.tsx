@@ -1,6 +1,6 @@
 import {Link} from '@ksf/sdk/link';
 import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type ReactNode,type RefObject,type SVGProps} from 'react';
-import {PanelLeftClose,PanelLeftOpen,FileText,Folder,FolderOpen,Lightbulb,Trash2,X} from 'lucide-react';
+import {PanelLeftClose,PanelLeftOpen,Folder,FileText,Lightbulb,Trash2,X} from 'lucide-react';
 import {Button} from '@ksf/sdk/button';
 import {IconButton} from '@ksf/sdk/icon-button';
 import {AgentSummonButton,CodexChatStatus} from '@ksf/sdk/codex-chat-button';
@@ -14,14 +14,14 @@ import {Tabs} from '@ksf/sdk/tabs';
 import {ToggleGroup} from '@ksf/sdk/toggle-group';
 import {Dialog} from '@ksf/sdk/dialog';
 import {ContextMenu} from '@ksf/sdk/context-menu';
+import {Tooltip} from '@ksf/sdk/tooltip';
 import {InlineAlert} from '@ksf/sdk/inline-alert';
 import {ScrollArea} from '@ksf/sdk/scroll-area';
 import {Accordion} from '@ksf/sdk/accordion';
 import {Badge} from '@ksf/sdk/badge';
-import {Tag} from '@ksf/sdk/tag';
 import {WorkspaceFilesDialog} from './workspace-files-view';
 import {createFileTransport} from '@ksf/sdk/files';
-import {createContextDrafts,createContextFileWorkspace} from './context-files.js';
+import {createContextDrafts,createContextFileWorkspace,fileReviewNotice} from './context-files.js';
 import {createContextFileActions,fileWithin} from './context-file-actions.js';
 import {ContextFileActionDialog} from './context-file-action-dialog';
 import {fileReadOnlyNotice} from './file-readonly.js';
@@ -45,6 +45,9 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  const [query,setQuery]=useState(''),[expanded,setExpanded]=useState<string[]>([]),[operation,setOperation]=useState<any>(null),[name,setName]=useState(''),[issue,setIssue]=useState(''),[pending,setPending]=useState(false),[fixed,setFixed]=useState<any>(null),[fixedLoading,setFixedLoading]=useState(false),[merge,setMerge]=useState('');
  const [trashOptions,setTrashOptions]=useState<any>(null),trashBlocked=useRef(false),guardTrash=useCallback((blocked:boolean)=>{trashBlocked.current=blocked;},[]);
  const [formatHost,setFormatHost]=useState<HTMLDivElement|null>(null);
+ const [nativeFiles,setNativeFiles]=useState({label:'在文件管理器中显示',supported:false}),[revealing,setRevealing]=useState(false);
+ useEffect(()=>{let alive=true;void sdk.call('file-manager.info').then((value:any)=>{if(alive)setNativeFiles(value);}).catch(()=>{});return()=>{alive=false;};},[sdk]);
+ async function revealFile(path:string){if(revealing)return;setRevealing(true);setIssue('');try{await sdk.call('file.reveal',{...project,path});}catch(error:any){setIssue(error.message);}finally{setRevealing(false);}}
  const [selection,setSelection]=useState(subject.path.slice(0,subject.path.lastIndexOf('/'))),[openScopes,setOpenScopes]=useState<string[]>([subject.path]),[menuPath,setMenuPath]=useState('');
  const request=useRef(0),[onlyReference,setOnlyReference]=useState(false),[referenceRetry,setReferenceRetry]=useState(0),drafts=useMemo(()=>createContextDrafts(sdk),[sdk]);
  const reading=useRef({showPrimary,path:selection,digest:''});
@@ -109,8 +112,8 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  const fileLabel=(node:TreeNode)=>{
   const entry=entries.get(node.id),notice=review.notices.get(node.id),count=review.counts.get(node.id)??0;
   const description=entry?.kind==='directory'?(count?count+' 个未审阅文件':''):notice==='modified'?'已修改，待审阅':notice==='deleted'?'已删除，待确认':notice==='new'?'新增文件，选中即已读':'';
-  const directory=entry?.kind==='directory',EntryIcon=directory?(expanded.includes(node.id)||query.trim()?FolderOpen:Folder):FileText;
-  return <span className="project-context-file-label" data-context-path={node.id} title={(directory?'文件夹':'文件')+'：'+node.label+(description?' · '+description:'')}><span className="project-context-entry-icon" role="img" aria-label={directory?'文件夹':'文件'} data-kind={directory?'directory':'file'}><EntryIcon size={16} aria-hidden="true"/></span><span className="project-context-file-name">{node.label}</span>
+  const directory=entry?.kind==='directory';
+  return <span className="project-context-file-label" data-context-path={node.id} title={(directory?'文件夹':'文件')+'：'+node.label+(description?' · '+description:'')}><span className="project-context-entry-icon" role="img" aria-label={directory?'文件夹':'文件'} data-kind={directory?'directory':'file'} data-open={directory&&(expanded.includes(node.id)||!!query.trim())||undefined}/><span className="project-context-file-name">{node.label}</span>
    {entry?.kind==='directory'?(count>0&&!expanded.includes(node.id)&&!query.trim()&&<Badge count={count} tone="info" label={description}/>):notice&&<span className="project-context-file-change" data-change={notice} role="img" aria-label={description}>{notice==='new'?'U':notice==='modified'?'M':'D'}</span>}
   </span>;
  };
@@ -142,7 +145,7 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  const scopeMenu=(level:any,menuSelection=level.root)=>{
   const folder=state.scopes.some((s:any)=>s.root===menuSelection)||entries.get(menuSelection)?.kind==='directory'?menuSelection:menuSelection?.slice(0,menuSelection.lastIndexOf('/'))??level.root;
   const blocked=fileActions.blocked(),canChange=state.canCreate&&entries.get(menuSelection)?.canMove&&!fileReadOnlyNotice(record,entries.get(menuSelection),{},project.scope)&&!blocked;
-  return [{id:'new-file',label:'新建文件',disabled:!state.canCreate||blocked,onAction:()=>{setName('');setOperation({kind:'file',folder});}},{id:'new-folder',label:'新建文件夹',disabled:!state.canCreate||blocked,onAction:()=>{setName('');setOperation({kind:'directory',folder});}},{id:'rename',label:'重命名',disabled:!canChange,onAction:()=>void fileActions.begin('rename',menuSelection)},{id:'move',label:'移动到…',disabled:!canChange,onAction:()=>void fileActions.begin('move',menuSelection)},{id:'delete',label:'删除…',tone:'danger' as const,disabled:!canChange,onAction:()=>void fileActions.begin('delete',menuSelection)},{id:'copy-path',label:'复制路径',onAction:()=>void navigator.clipboard.writeText(menuSelection).catch(e=>setIssue(e.message))}];
+  return [{id:'new-file',label:'新建文件',disabled:!state.canCreate||blocked,onAction:()=>{setName('');setOperation({kind:'file',folder});}},{id:'new-folder',label:'新建文件夹',disabled:!state.canCreate||blocked,onAction:()=>{setName('');setOperation({kind:'directory',folder});}},{id:'rename',label:'重命名',disabled:!canChange,onAction:()=>void fileActions.begin('rename',menuSelection)},{id:'move',label:'移动到…',disabled:!canChange,onAction:()=>void fileActions.begin('move',menuSelection)},{id:'delete',label:'删除…',tone:'danger' as const,disabled:!canChange,onAction:()=>void fileActions.begin('delete',menuSelection)},{id:'reveal-native',label:nativeFiles.label,disabled:!nativeFiles.supported||revealing||entries.get(menuSelection)?.reason==='deleted',onAction:()=>void revealFile(menuSelection)},{id:'copy-path',label:'复制路径',onAction:()=>void navigator.clipboard.writeText(menuSelection).catch(e=>setIssue(e.message))}];
  };
  function targetMenu(event:any,level:any){const item=(event.target as HTMLElement).closest('[role=treeitem]'),path=item?.querySelector<HTMLElement>('[data-context-path]')?.dataset.contextPath;setMenuPath(path&&entries.has(path)?path:level.root);}
  async function commit(){
@@ -152,6 +155,7 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
    setOperation(null);
   }catch(e:any){setIssue(e.message);}finally{setPending(false);}
  }
+ const notice=file&&!fixed&&!fixedLoading?fileReviewNotice(file):null;
  const fileStatus=file&&!fixed&&!fixedLoading?<HeaderSaveStatus status={file.disk||file.saveError||file.error?'error':file.saving?'saving':file.text!==file.base.text?'editing':'saved'} message={file.saveError||file.error||file.recoveryError||file.message||(!file.base.writable?'只读':undefined)} onRetry={()=>void model.retrySave()}/>:null;
  const fileViewControls=file&&!fixed&&!fixedLoading&&file.base.writable&&!file.disk?<ToggleGroup label="文档视图" size="small" value={file.mode} disabled={!!file.composing||!!file.uploading} onValueChange={value=>model.mode(value)} options={(file.entry.format==='markdown'&&file.text.length<=1024*1024?['live','source','split','preview']:['source','preview']).map(value=>({value,label:({live:'编辑',source:'源码',split:'分栏',preview:'阅读'} as any)[value]}))}/>:null;
  const reviewBlocked=!!file&&(!!file.disk||file.saving||file.reviewing||file.composing||file.uploading||file.deleted);
@@ -159,24 +163,24 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  const editor=file&&!fixed&&!fixedLoading?<>
  {fileReadOnlyNotice(record,file.entry,file.base,project.scope)&&<InlineAlert heading="验收证据 · 只读">保留原验收依据；修订时另存原件并更新证据，再复核结论。</InlineAlert>}
  {file.deleted&&<InlineAlert tone="warning" heading="原件已删除">保留本窗口草稿，先核对原路径。</InlineAlert>}
- {file.reviewWarning&&<InlineAlert tone="warning">{file.reviewWarning}</InlineAlert>}
+ {notice?.warning&&<InlineAlert tone="warning">{notice.warning}</InlineAlert>}
  {file.disk?<div className="project-merge"><InlineAlert tone="warning" heading="原文已更新">自动保存已暂停，核对三份内容后合并。</InlineAlert>{[['共同基线',file.base.text],['我的草稿',file.text],['最新原文',file.disk.text]].map(([label,text])=><Fold key={label} title={label}><TextArea label={label} value={text} readOnly rows={8}/></Fold>)}<TextArea label="合并结果" value={merge} onValueChange={setMerge} rows={10}/><Button onClick={()=>model.merge(merge)}>采用合并结果</Button><Button onClick={()=>model.merge(file.disk.text)}>采用最新原文</Button></div>:state.props&&<DocumentSurface {...state.props} formatHost={formatHost??undefined} readingScroll={filePositions.current.get('|'+file.entry.path)??initialScroll} onReadingScroll={scroll=>{if(reading.current.showPrimary||file.entry.path!==reading.current.path)return;filePositions.current.set('|'+file.entry.path,scroll);latestOnView.current?.({path:file.entry.path,kind:'file',scroll});}} writable={state.props.writable&&!file.deleted&&!record.readOnly&&project.scope!=='archived'} outlineOpen={!!state.props.outlineOpen}/>}
  </>:fixed?<><InlineAlert heading={fixed.reference.digest?'固定版本 · 只读':'当前原件 · 只读'}>{fixed.reference.digest??fixed.reference.path}</InlineAlert>{fixed.file.preview?<><Link download={fixed.reference.path.split('/').at(-1)} href={'data:'+fixed.file.preview.mimeType+';base64,'+fixed.file.preview.base64}>下载引用原件</Link>{fixed.file.preview.kind==='image'&&<img className="project-file-image" alt="引用原件" src={'data:'+fixed.file.preview.mimeType+';base64,'+fixed.file.preview.base64}/>}</>:<Markdown text={fixed.file.body} path={fixed.reference.path}/>}</>:fixedLoading?<p role="status">正在读取引用版本…</p>:onlyReference?<><p className="project-muted">引用版本暂不可读取，保留缺口；不会自动读取最新文件替代。</p>{!reference?.digest&&reference?.path&&<Button onClick={()=>sdk.openApp('markdown',new URLSearchParams({path:reference.path!,mode:'read'}).toString())}>在原件应用打开当前文件</Button>}</>:state.entry?.reason==='deleted'?<InlineAlert tone="warning" heading="文件已删除"><p>原路径 · {state.entry.path}</p>{drafts.state(project).get(state.entry.path)&&<TextArea label="保留的未保存草稿" value={drafts.state(project).get(state.entry.path).text} readOnly/>}</InlineAlert>:state.entry?.format==='image'?<img className="project-file-image" alt={state.entry.name} onLoad={()=>void model.seen(state.entry)} src={'/api/workspace/media?'+new URLSearchParams({path:state.entry.path})}/>:state.entry?.format==='external'?<p>此格式请从原件入口查看：<Link href={'/?'+new URLSearchParams({app:'markdown',path:state.entry.path,mode:'read'})} target="_blank" rel="noopener noreferrer">{state.entry.name}</Link></p>:<div className="project-directory"><h2>{entries.get(selected)?.name??state.scopes.find((s:any)=>s.root===selected)?.label??'项目文件'}</h2><p className="project-muted">{selected}</p>{state.loading?<p role="status">正在读取文件夹…</p>:state.entries.filter((e:any)=>!managed.has(e.path)&&e.path.slice(0,e.path.lastIndexOf('/'))===selected).map((e:any)=><Button key={e.path} className="project-directory-entry" variant="text" icon={e.kind==='directory'?<Folder size={17}/>:<FileText size={17}/>} onClick={()=>void open(e.path)}>{e.name}</Button>)}{!state.loading&&!state.entries.some((e:any)=>!managed.has(e.path)&&e.path.slice(0,e.path.lastIndexOf('/'))===selected)&&<p className="project-muted">此文件夹暂无其他文件。正式记录从右侧页签查看。</p>}</div>;
  const returnPrimary=async(id?:string)=>{if(!await readyToLeave())return;if(id&&primary?.onSelect&&await primary.onSelect(id)===false)return;revealPrimary();if((container.current?.clientWidth??1000)<660)setCollapsed(['files']);requestAnimationFrame(()=>primary?.readerRef.current?.focus({preventScroll:true}));};
  async function selectLevel(level:any){if(!onSelectObject||!await onSelectObject(level.objectPath))return;setOpenScopes(ids=>ids.includes(level.objectPath)?ids.filter(id=>id!==level.objectPath):[...ids,level.objectPath]);}
- const levelTitle=(level:any)=>{const count=review.counts.get(level.root)??0;return <span className="project-context-level-title" title={level.label}><span className="project-context-level-kind"><Tag className="project-context-kind-tag" tone="neutral">{level.kind}{count>0&&<span className="project-context-kind-count" role="status" aria-label={count+' 个未审阅文件'} title={count+' 个未审阅文件'}>{count>99?'99+':count}</span>}</Tag></span><strong>{level.name}</strong></span>;};
- const levelInspiration=(level:any)=>onInspiration&&!record.legacy?<IconButton size="small" variant="text" icon={Lightbulb} label={'打开'+level.kind+'灵感闪现：'+level.name} title={level.kind+'灵感闪现：'+level.name} onClick={()=>void onInspiration(level.owner)}/>:undefined;
+ const levelTitle=(level:any)=>{const count=review.counts.get(level.root)??0;return <span className="project-context-level-title" title={level.label}><span className="project-context-level-kind"><span className="project-context-kind-tag">{level.kind}{count>0&&<span className="project-context-kind-count" role="status" aria-label={count+' 个未审阅文件'} title={count+' 个未审阅文件'}>{count>99?'99+':count}</span>}</span></span><strong>{level.name}</strong></span>;};
+ const levelInspiration=(level:any)=>onInspiration&&!record.legacy?<IconButton className="project-context-idea" size="small" variant="text" icon={Lightbulb} label={'打开'+level.kind+'灵感闪现：'+level.name} title={level.kind+'灵感闪现：'+level.name} onClick={()=>void onInspiration(level.owner)}/>:undefined;
  const levelReadyKey=(level:any)=>taskReady.key(project,level.owner.metadata);
  const levelReadyState=(level:any)=>taskReadyState.entries[levelReadyKey(level)];
- const levelActions=(level:any)=><>{!record.legacy&&<AgentSummonButton controller={taskReady.controller} contextKey={levelReadyKey(level)} size="xxs" aria-label={'召唤Agent了解'+level.kind+'：'+level.name} contextSummary={level.name+'：携带'+({project:'项目主文',milestone:'项目和里程碑两级主文',task:'项目、里程碑和任务三级主文'}[level.owner.metadata.kind as 'project'|'milestone'|'task'])+'，阅读后待命'} disabled={record.valid===false} beforeActivate={async()=>{if(!await readyToLeave())return false;setActiveReadyKey(levelReadyKey(level));return true;}} prepare={()=>taskReady.prepare(project,{id:level.owner.metadata.id,path:level.owner.path,kind:level.owner.metadata.kind})}/>} {levelInspiration(level)}</>;
+ const levelActions=(level:any)=><>{!record.legacy&&<AgentSummonButton controller={taskReady.controller} contextKey={levelReadyKey(level)} size="xs" aria-label={'召唤Agent了解'+level.kind+'：'+level.name} contextSummary={level.name+'：携带'+({project:'项目主文',milestone:'项目和里程碑两级主文',task:'项目、里程碑和任务三级主文'}[level.owner.metadata.kind as 'project'|'milestone'|'task'])+'，阅读后待命'} disabled={record.valid===false} beforeActivate={async()=>{if(!await readyToLeave())return false;setActiveReadyKey(levelReadyKey(level));return true;}} prepare={()=>taskReady.prepare(project,{id:level.owner.metadata.id,path:level.owner.path,kind:level.owner.metadata.kind})}/>} {levelInspiration(level)}</>;
  const levelFiles=(level:any)=><ContextMenu label={level.kind+'文件菜单'} items={scopeMenu(level,contextScopeForPath(state.scopes,menuPath)?.objectPath===level.objectPath?menuPath:level.root)} onContextMenu={event=>targetMenu(event,level)} onKeyDown={event=>{if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')targetMenu(event,level);}}><div className="project-context-level-files"><TreeView label={level.kind+'上下文'} blockRows expandOnLabelClick nodes={nodes(level.root)} filter={query} selectedId={showPrimary?'':selected} expandedIds={expanded} onExpandedChange={setExpanded} renderLabel={fileLabel} onSelect={path=>void open(path)}/>{!state.scopes.find((scope:any)=>scope.objectPath===level.objectPath)?.entries?<p className="project-muted">{state.error?'读取未完成，请重试。':'正在读取上下文…'}</p>:!nodes(level.root).length&&<p className="project-muted">本层暂无其他上下文文件。</p>}</div></ContextMenu>;
  const taskReadyLevel=levels.find((level:any)=>levelReadyKey(level)===activeReadyKey&&levelReadyState(level)?.message)||levels.find((level:any)=>levelReadyState(level)?.busy)||levels.find((level:any)=>['failed','unknown'].includes(levelReadyState(level)?.status))||levels.find((level:any)=>levelReadyState(level)?.message);
  const taskReadyFeedback=taskReadyLevel?levelReadyState(taskReadyLevel):null;
  const taskReadyAttention=!!taskReadyFeedback&&['failed','unknown'].includes(taskReadyFeedback.status);
  const operationStatus=actionState.busy?'正在核对文件操作…':actionState.unknown?'文件操作结果待核对':actionState.dialog?'等待确认':actionState.error||[taskReadyFeedback?.message,actionState.notice].filter(Boolean).join(' · ')||state.error||(!state.supported?'正在读取上下文…':state.scopes.some((scope:any)=>!scope.entries)?'正在读取其余上下文…':'就绪');
  const statusActions=!actionState.dialog&&!!(actionState.error||actionState.notice||actionState.unknown);
- const navigation=<div className="project-context-navigation"><header className="project-navigation-header"><h3>上下文与相关文件</h3>
-  <SearchField aria-label="查找上下文文件" value={query} onValueChange={value=>{setQuery(value);if(value.trim())setOpenScopes(levels.map((level:any)=>level.objectPath));}}/></header>
+ const navigation=<div className="project-context-navigation"><header className="project-navigation-header"><h3><span className="project-index-folder" aria-hidden="true"/>上下文与相关文件</h3>
+  <SearchField clearable searchPosition="start" placeholder="查找相关文件" aria-label="查找上下文文件" value={query} onValueChange={value=>{setQuery(value);if(value.trim())setOpenScopes(levels.map((level:any)=>level.objectPath));}}/></header>
   {state.error&&<InlineAlert tone="warning" heading="文件上下文读取未完成" actions={<Button size="small" disabled={state.working} onClick={()=>void model.refresh(true)}>重新读取</Button>}>{state.error}</InlineAlert>}<ScrollArea label="当前对象及上级上下文" className="project-file-navigation" style={{height:'100%'}}>
    {onSelectObject?<div className="project-context-levels project-context-object-levels" aria-label="分层上下文文件">{levels.map((level:any,index:number)=>{const expanded=openScopes.includes(level.objectPath),panelId=readerPanelId+'-scope-'+index,current=showPrimary&&primary?.path===level.objectPath;return <section key={level.objectPath}>
    <ContextMenu className="project-context-level-heading" label={level.kind+'对象菜单'} items={scopeMenu(level)} tabIndex={-1}><header><IconButton className="project-context-expander" size="small" variant="text" icon={ContextCaret} label={(expanded?'收起':'展开')+level.kind+'上下文：'+level.name} aria-expanded={expanded} aria-controls={panelId} onClick={()=>{setOpenScopes(ids=>ids.includes(level.objectPath)?ids.filter(id=>id!==level.objectPath):[...ids,level.objectPath]);}}/>
@@ -189,7 +193,7 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  const fileTitle=fixed?.reference.path?.split('/').at(-1)??file?.entry.name??state.entry?.name??entries.get(selected)?.name??'相关文件';
  const fileLocation=fixed?.reference.path??file?.entry.path??selection;
  const fileParent=fileLocation?.includes('/')?fileLocation.slice(0,fileLocation.lastIndexOf('/')+1):'';
- const readerNavigation=<div className="project-reader-navigation">
+ const readerNavigation=<div className="project-reader-navigation" data-object-header={showPrimary&&!!primary?.title||undefined} data-file-header={!showPrimary||undefined}>
   {navigationControls}
   <Button size="small" variant="text" aria-label={collapsed.includes('files')?'展开文件导航':'收起文件导航'} aria-expanded={!collapsed.includes('files')} icon={collapsed.includes('files')?<PanelLeftOpen size={16}/>:<PanelLeftClose size={16}/>} onClick={()=>setCollapsed(ids=>ids.includes('files')?[]:['files'])}/>
   {showPrimary&&primary?.items?<Tabs label="当前对象内容" barStyle={{marginBottom:0}} value={primary.selectedId} items={primary.items.map(item=>({...item,panelId:readerPanelId,tabId:readerPanelId+'-tab-'+item.id}))} onValueChange={id=>void returnPrimary(id)}/>:showPrimary&&primary?primary.title?<>
@@ -200,6 +204,9 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
   </>:<span className="project-reader-kind">{primary.label}</span>:<>
    <div className="project-file-identity"><h3 className="project-file-reading-title" title={fileLocation}>{fileParent&&<span className="project-file-parent-path">{fileParent}</span>}<span className="project-file-name">{fileTitle}</span></h3>
     <div className="project-reader-status">{fileStatus}</div>
+    {notice?.detail&&<Tooltip arrow={false} content={<span className="project-comparison-reason">{notice.detail}</span>} placement="bottom">
+     <span tabIndex={0} className="project-comparison-note">无旧版可对比</span>
+    </Tooltip>}
    </div>
    {fileViewControls&&<div className="project-file-view-controls">{fileViewControls}</div>}
   </>}
@@ -232,4 +239,4 @@ export function FilesView({layout,sdk,project,record,subject,changesReader,navig
  </div>;
 }
 
-function ContextCaret(props:SVGProps<SVGSVGElement>){return <svg viewBox="0 0 16 16" {...props}><path d="M5 3.5 11 8 5 12.5Z" fill="currentColor"/></svg>;}
+function ContextCaret(props:SVGProps<SVGSVGElement>){return <svg viewBox="0 0 16 16" {...props}><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;}

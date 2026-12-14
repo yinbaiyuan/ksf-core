@@ -241,10 +241,11 @@ export default function HoldButton({
     }
     updatePhase("holding");
     animationRef.current?.stop();
-    // Picks up from wherever a previous drain left the fill.
-    const remaining = (1 - progress.get()) * holdDuration;
+    // The previous release may still be draining. Each confirmation requires
+    // one uninterrupted hold, even when the user presses again immediately.
+    progress.set(0);
     animationRef.current = animate(progress, 1, {
-      duration: remaining / 1000,
+      duration: holdDuration / 1000,
       ease: "linear",
       onComplete: () => {
         if (phaseRef.current === "holding") {
@@ -282,6 +283,12 @@ export default function HoldButton({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
+    if (e.key === "Escape" && phaseRef.current === "holding") {
+      e.preventDefault();
+      e.stopPropagation();
+      endHold();
+      return;
+    }
     if (HOLD_KEYS.has(e.key)) {
       // Stops Enter from firing click and Space from scrolling.
       e.preventDefault();
@@ -310,6 +317,7 @@ export default function HoldButton({
   return (
     <MotionConfig reducedMotion="user">
       <button
+        data-ksf-depth="key"
         {...props}
         aria-disabled={phase === "complete" || undefined}
         className={cn(holdButtonVariants({ variant }), className)}

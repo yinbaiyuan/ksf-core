@@ -13,6 +13,7 @@ interface DesktopDocument {
 }
 interface RecoveryRecord {resumeToken:string;value:DocumentWindowSet}
 export interface DocumentRecoveryState {
+  readonly instanceId?:string;
   readonly phase:'checking'|'ready'|'failed';
   readonly supported:boolean;
   readonly record:RecoveryRecord|null;
@@ -70,7 +71,7 @@ export const documentRecovery={
       try{
         const auth=await getSession();storageKey='ksf.ui.resume.v1:'+auth.instanceId;
         const token=sessionStorage.getItem(storageKey),supported=!!auth.capabilities?.includes('ui-document-sessions-v1');
-        publish({supported,resumeToken:token&&validToken(token)?token:null});
+        publish({instanceId:auth.instanceId,supported,resumeToken:token&&validToken(token)?token:null});
         if(token){
           if(!validToken(token))throw Error('浏览器中的恢复入口已损坏，原记录未改动。');
           if(!supported)throw Error('此宿主暂不支持窗口恢复；原记录仍保留，请使用兼容宿主核对。');

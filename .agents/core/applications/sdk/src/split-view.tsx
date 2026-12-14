@@ -19,7 +19,21 @@ export const SplitView=forwardRef<HTMLDivElement,SplitViewProps>(function SplitV
   const pixels=allocateSplit(extent,sizes??internalSizes,panels,hidden),horizontal=orientation==='horizontal',unavailable=disabled||!context.active||!context.enabled;
   const drag=useRef<{index:number;pointerId:number;element:HTMLDivElement;coordinate:number;start:number[];sign:number;mode:'live'|'deferred';topology:string}|null>(null);
   const setRoot=useCallback((node:HTMLDivElement|null)=>{root.current=node;if(typeof ref==='function')ref(node);else if(ref)ref.current=node;},[ref]);
-  useLayoutEffect(()=>{const element=root.current;if(!element)return;const measure=()=>setExtent(Math.max(0,horizontal?element.clientWidth:element.clientHeight));measure();const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect();},[horizontal,panels.length]);
+  useLayoutEffect(() => {
+    const element = root.current, view = element?.ownerDocument.defaultView;
+    if (!element || !view) return;
+    // Percentages apply to the flex content box. clientWidth includes padding.
+    const css = view.getComputedStyle(element);
+    const available = horizontal
+      ? element.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+      : element.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    setExtent(Math.max(0, available));
+    const observer = new view.ResizeObserver(([entry]) => {
+      if (entry) setExtent(horizontal ? entry.contentRect.width : entry.contentRect.height);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [horizontal, panels.length]);
   const update=(next:readonly number[])=>{const sum=next.reduce((a,b)=>a+b,0);const old=sizes??internalSizes,oldTotal=old.reduce((a,b)=>a+b,0)||1,hiddenShare=old.reduce((a,v,i)=>a+(hidden[i]?v:0),0)/oldTotal*100;const ratios=next.map((v,i)=>hidden[i]?(old[i]??0)/oldTotal*100:sum>0?v/sum*(100-hiddenShare):0);if(sizes===undefined)setInternalSizes(ratios);onSizesChange?.(ratios);};
   const toggle=(panelIndex:number,handleIndex:number)=>{const panel=panels[panelIndex];if(unavailable||!panel.collapsible)return;const closing=!hidden[panelIndex];if(closing&&hidden.filter(v=>!v).length<2)return;const element=paneElements.current.get(panel.id);if(closing&&element?.contains(element.ownerDocument.activeElement))handles.current.get(handleIndex)?.focus();const next=closing?[...collapsedIds,panel.id]:collapsedIds.filter(v=>v!==panel.id);if(collapsed===undefined)setInternalCollapsed(next);onCollapsedChange?.([...next]);};
   useLayoutEffect(()=>{if(!context.active||!context.enabled)return;for(let i=0;i<panels.length;i++){const element=paneElements.current.get(panels[i].id),active=element?.ownerDocument.activeElement;if(hidden[i]&&lastFocus.current&&element?.contains(lastFocus.current)&&(active===element.ownerDocument.body||element.contains(active??null)))handles.current.get(Math.min(i,panels.length-2))?.focus();}},[collapsedIds,context.active,context.enabled]);

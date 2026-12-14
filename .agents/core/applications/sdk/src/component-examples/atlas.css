@@ -1,0 +1,568 @@
+/* Specimen sheets used by both the published examples and the live catalog. */
+.ksf-atlas {
+  --ink: var(--ksf-color-foreground);
+  --muted: var(--ksf-color-muted-foreground);
+  --blue: var(--ksf-color-primary);
+  --paper: var(--ksf-color-background);
+  --rule: var(--ksf-color-border);
+  --wash: var(--ksf-color-primary-surface);
+  --guide: color-mix(in srgb, var(--blue) 9%, transparent);
+  container: ksf-atlas / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  font: 13px/20px var(--ksf-font-ui);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* Avoid a [class] ancestor wildcard: a window drag changes the frame's
+   classes and would invalidate every descendant in every open application. */
+.ksf-atlas :where([class^='ka-']),
+.ksf-atlas :where(
+  .ka-bar, .ka-bars, .ka-cover, .ka-cradle, .ka-devices, .ka-entry, .ka-frame, .ka-glyph,
+  .ka-grid, .ka-inscription, .ka-key-list, .ka-list, .ka-palette, .ka-picks, .ka-pin, .ka-print,
+  .ka-progress, .ka-proofs, .ka-readout, .ka-row, .ka-ruler, .ka-sheet, .ka-space, .ka-split,
+  .ka-stage, .ka-stat, .ka-study, .ka-tones, .ka-tracks, .ka-type
+) > * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ksf-atlas small {
+  font: 12px/18px var(--ksf-font-ui);
+  color: var(--muted);
+}
+.ksf-atlas code:not(.ksf-inline-code) {
+  font:
+    500 12px/18px ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  color: var(--muted);
+}
+.ksf-atlas :where(.ka-bar, .ka-row, .ka-pin) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ka-bar,
+.ka-pin {
+  justify-content: space-between;
+}
+.ksf-atlas :is(.ka-tones, .ka-key-list, .ka-picks, .ka-list) button {
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ksf-radius-inset);
+  min-height: 30px;
+  min-width: 0;
+}
+.ksf-atlas :is(.ka-tones, .ka-key-list, .ka-picks, .ka-list) button:focus-visible {
+  outline: 2px solid var(--ksf-color-focus-ring);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+.ka-tones {
+  display: flex;
+  gap: clamp(12px, 2cqi, 28px);
+  flex-wrap: wrap;
+}
+.ka-tones > div {
+  flex: auto;
+  display: grid;
+  gap: 6px;
+}
+.ka-tones > div > div {
+  display: flex;
+  gap: 5px;
+}
+.ksf-atlas .ka-tones button {
+  position: relative;
+  flex: auto;
+  isolation: isolate;
+  min-width: 24px;
+  height: 48px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px var(--ksf-contact);
+}
+.ka-tones button::after,
+.ka-proofs > div > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #55729d40,
+    inset 0 2px 1px #ffffff30;
+}
+.ka-tones i {
+  display: block;
+  position: absolute;
+  inset: 65% 0 0;
+  border-top: 1px solid #859ac126;
+}
+.ka-tones button[aria-pressed='true'] {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ka-readout {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  grid-template-columns: minmax(235px, 0.92fr) minmax(0, 1.42fr);
+  margin-top: 8px;
+}
+.ka-readout > div:first-child {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+.ka-readout strong {
+  font-size: 17px;
+  line-height: 23px;
+  color: var(--ink);
+}
+.ka-readout .ka-row {
+  margin-top: 3px;
+}
+.ka-readout code {
+  user-select: text;
+  cursor: text;
+}
+.ka-proofs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.ka-proofs > div {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--ksf-contact),
+    var(--ksf-shadow-key);
+  padding: 7px;
+}
+.ka-proofs > div > div {
+  position: relative;
+  min-height: 62px;
+  border-radius: 3px;
+}
+.ka-proofs span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 4px 3px 0;
+  font-size: 12px;
+}
+.ksf-atlas .ka-proofs code {
+  color: inherit;
+}
+@container ksf-atlas (max-width:598px) {
+  .ka-readout {
+    grid-template-columns: 1fr;
+  }
+  .ksf-atlas .ka-tones button {
+    height: 32px;
+  }
+  .ka-tones {
+    gap: 8px 12px;
+  }
+  .ka-tones > div > div {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}
+.ka-type > div,
+.ka-key-list button,
+.ka-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-block-end: 1px solid var(--rule);
+  min-height: 36px;
+}
+.ka-type > div {
+  justify-content: space-between;
+}
+.ka-type code {
+  flex: none;
+}
+.ka-type > div:last-child,
+.ka-entry:last-child {
+  border-block-end: 0;
+}
+.ka-type .ksf-heading[data-ksf-heading-level] {
+  margin: 0;
+}
+.ksf-atlas .ka-key-list button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px;
+  min-height: 46px;
+}
+.ka-key-list button > span {
+  display: flex;
+  gap: 5px;
+}
+.ksf-atlas .ka-key-list button:hover,
+.ksf-atlas .ka-list button:hover,
+.ksf-atlas .ka-picks button:hover {
+  background: var(--wash);
+  color: var(--blue);
+}
+.ka-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 144px;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: var(--ksf-shadow-well);
+  background:
+    radial-gradient(circle, var(--rule) 0.75px, transparent 1px) center / 12px 12px,
+    linear-gradient(145deg, light-dark(#f0f5fc, #12192b), light-dark(#f8faff, #1b2537));
+}
+.ka-glyph {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+}
+.ka-glyph .ka-stage {
+  background-image:
+    linear-gradient(90deg, var(--guide) 1px, transparent 1px),
+    linear-gradient(var(--guide) 1px, transparent 1px);
+  background-size: 12px 12px;
+  background-position: calc(50% + 6px) calc(50% + 6px);
+}
+.ka-glyph .ka-stage::before,
+.ka-glyph .ka-stage::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--guide);
+}
+.ka-glyph .ka-stage::after {
+  inset: 0 auto 0 50%;
+  width: 1px;
+  height: auto;
+}
+.ka-picks {
+  display: grid;
+  gap: 5px;
+}
+.ksf-atlas .ka-picks button,
+.ksf-atlas .ka-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 10px;
+}
+.ksf-atlas .ka-picks button[aria-pressed='true'] {
+  background: var(--ksf-face);
+  box-shadow: var(--ksf-shadow-key);
+  font-weight: 600;
+  color: var(--blue);
+}
+.ksf-atlas .ka-list button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: inset 3px 0 currentColor;
+}
+.ka-cradle {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  overflow: hidden;
+  min-height: 144px;
+  color: var(--blue);
+}
+.ka-tracks.ksf-view,
+.ka-grid {
+  width: 100%;
+  height: 120px;
+  background: none;
+}
+.ka-tracks > div,
+.ka-grid > .ksf-grid-item {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px;
+  font-weight: 550;
+  background: var(--guide);
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+.ka-tracks > div:nth-child(2),
+.ka-grid > .ksf-grid-item:first-child {
+  background: var(--wash);
+  color: var(--blue);
+}
+.ka-grid {
+  grid-auto-rows: 1fr;
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+.ka-frame {
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 2px 4px var(--ksf-contact);
+}
+.ka-frame:not(.ksf-scroll-area) {
+  overflow: hidden;
+}
+.ka-list {
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  height: 100%;
+  background: var(--ksf-color-surface);
+}
+.ka-list small,
+.ka-list > span {
+  padding: 4px 8px;
+}
+.ka-split .ksf-split-pane {
+  container-type: inline-size;
+}
+.ka-sheet {
+  padding: 16px;
+  line-height: 1.6;
+}
+.ka-split .ka-sheet {
+  display: grid;
+  gap: 10px;
+  padding: clamp(12px, 6cqi, 32px);
+}
+.ka-split .ka-sheet strong {
+  font: 640 clamp(15px, 6cqi, 25px) / 1.25 var(--ksf-font-ui);
+}
+.ksf-atlas .ka-sheet code {
+  color: var(--blue);
+  font-weight: 600;
+}
+@container (max-width:110px) {
+  .ka-split .ka-list {
+    padding: 8px 4px;
+  }
+  .ksf-atlas .ka-split .ka-list :is(small, button, span) {
+    padding-inline: 4px;
+  }
+}
+.ka-entry {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.ka-entry > small {
+  margin-inline-start: auto;
+}
+.ka-progress {
+  height: 2px;
+  transform-origin: left;
+  background: var(--blue);
+}
+.ka-cover {
+  background: var(--ksf-face-ink);
+  color: white;
+  font-weight: 600;
+  padding: 16px;
+}
+.ka-pin {
+  padding: 8px 12px;
+  background: var(--ksf-color-surface);
+  border-bottom: 1px solid var(--rule);
+}
+.ka-pin[data-pinned] {
+  background: var(--paper);
+  color: var(--blue);
+}
+.ka-space {
+  align-content: center;
+  gap: 22px;
+}
+.ka-ruler {
+  width: min(55%, 160px);
+  height: 12px;
+  background:
+    repeating-linear-gradient(to right, var(--blue) 0 1px, transparent 1px 10%),
+    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 2%) top/100% 5px no-repeat;
+  border-right: 1px solid var(--blue);
+  border-top: 1px solid var(--rule);
+}
+.ka-study {
+  margin: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.ka-study footer {
+  padding: 6px 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.ka-study [data-print='0'] {
+  background:
+    radial-gradient(circle at 64% 53%, #fffadd 0 20px, transparent 21px),
+    linear-gradient(155deg, #1746a1, #7ab6ff 56%, #e4f1ff 56%);
+}
+.ka-study [data-print='1'] {
+  background:
+    repeating-linear-gradient(120deg, #ffffff2e 0 1px, transparent 1px 8px),
+    linear-gradient(112deg, #1a2854, #4e72af 48%, #f8d8a6 48%, #fff1dd);
+}
+.ka-study [data-print='2'] {
+  background: repeating-radial-gradient(
+    circle at 50% 130%,
+    #11296b 0,
+    #4d88ef 19px,
+    #deeaff 20px,
+    #deeaff 24px
+  );
+}
+.ka-study [data-print='3'] {
+  background:
+    linear-gradient(164deg, transparent 60%, #192e61 60%),
+    linear-gradient(194deg, transparent 48%, #557cc8 48%), linear-gradient(165deg, #f9fbff, #9ec9ff);
+}
+.ka-study [data-print='4'] {
+  background:
+    radial-gradient(ellipse 80% 130% at 30% 150%, #152c6c, transparent),
+    linear-gradient(124deg, #799ce8, #deebff 65%, #ffd2a1);
+}
+.ka-study [data-print='5'] {
+  background:
+    repeating-linear-gradient(68deg, transparent 0 13px, #fff7 14px 18px),
+    linear-gradient(90deg, #234688, #bfd5ff);
+}
+.ksf-atlas .ka-stat {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+  height: 100%;
+}
+.ksf-atlas .ka-stat strong {
+  font: 650 24px/28px var(--ksf-font-ui);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ka-bars {
+  height: 40px;
+  display: flex;
+  flex: auto;
+  align-items: flex-end;
+  gap: 4px;
+}
+.ka-bars i {
+  flex: 1;
+  background: var(--ksf-face-blue);
+  border-radius: 2px;
+}
+.ka-print {
+  position: relative;
+  pointer-events: none;
+  display: grid;
+  gap: 8px;
+  margin-left: 6%;
+  padding: 16px;
+  border-inline-start: 2px solid var(--ksf-color-primary);
+  background: var(--paper);
+  color: var(--ink);
+}
+.ka-print strong {
+  font: 650 clamp(20px, 4cqi, 36px) / 1.2 var(--ksf-font-ui);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ka-tones button,
+  .ka-picks button,
+  .ka-list button,
+  .ka-ruler {
+    transition:
+      transform var(--ksf-motion-settle) var(--ksf-ease-spring),
+      background-color var(--ksf-motion-change);
+  }
+  .ka-tones button:hover {
+    transform: translateY(-3px);
+  }
+  .ka-tones button:active,
+  .ka-picks button:active {
+    transform: translateY(1px) scale(0.975);
+    transition-duration: var(--ksf-motion-press);
+  }
+  .ka-tones button:hover i {
+    inset-block-start: 45%;
+  }
+  .ka-tones i {
+    transition: inset-block-start var(--ksf-motion-settle) var(--ksf-ease-out);
+  }
+  .ka-proofs > div > div {
+    transition: background-color var(--ksf-motion-change);
+  }
+  .ka-split .ka-sheet {
+    animation: ksf-atlas-reveal var(--ksf-motion-settle) var(--ksf-ease-out);
+  }
+  .ka-frame .ksf-scroll-area,
+  .ka-frame.ksf-scroll-area {
+    scroll-behavior: smooth;
+  }
+}
+@keyframes ksf-atlas-reveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+}
+.ksf-atlas .ka-inscription {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 12px;
+  text-align: center;
+  font: 640 clamp(18px, 4cqi, 40px) / 1.35 var(--ksf-font-ui);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+.ksf-atlas .ka-tones button:focus-visible {
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--ksf-color-background),
+    0 0 0 1px var(--ink);
+}
+.ksf-atlas .ka-devices {
+  min-height: 120px;
+}
+@media (forced-colors: active) {
+  .ksf-atlas .ka-tones button {
+    forced-color-adjust: none;
+    outline-color: Highlight;
+  }
+  .ksf-atlas .ka-picks button[aria-pressed='true'],
+  .ksf-atlas .ka-list button[aria-pressed='true'] {
+    outline: 1px solid Highlight;
+  }
+}

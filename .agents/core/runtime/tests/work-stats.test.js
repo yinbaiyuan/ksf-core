@@ -249,10 +249,37 @@ test('HTTP work statistics are guarded read-only routes with validated time zone
   const f = fixture(t); f.put('a', 'live', new Date().toISOString(), [route(project('甲'))]);
   server = await startWebServer({ root: f.root, port: 0, capture: false });
   const path = server.url + 'api/work-stats?timeZone=Asia%2FShanghai'; const response = await fetch(path), data = (await response.json()).data;
+  const status=await (await fetch(server.url+'api/runtime/desktop')).json();
+  assert.equal(status.ok,true);
+  assert.equal(typeof status.data.revision,'number');
+  assert.equal(typeof status.data.versions.desktop,'string');
+  assert.ok(!('installed' in status.data));
+  assert.ok(Array.isArray(status.data.applications)&&Array.isArray(status.data.pairings));
+  assert.equal((await fetch(path+'&view=other')).status,400);
   assert.equal(response.status, 200); assert.equal(data.today.counts.turns, 1); assert.equal(data.activity[0].turnId, 'live');
   assert.equal((await fetch(path, { method: 'HEAD' })).status, 200);
   for (const query of ['timeZone=bad', 'timeZone=', 'timeZone=UTC&timeZone=UTC', 'refresh=2', 'refresh=1&refresh=1']) assert.equal((await fetch(server.url + 'api/work-stats?' + query)).status, 400);
   assert.equal((await fetch(path, { method: 'POST', body: '{}' })).status, 405);
   assert.equal((await fetch(path, { headers: { Origin: 'http://evil.example' } })).status, 403);
   assert.equal((await fetch(path + '&refresh=1')).status, 200);
+});
+
+test('summary omits detail, groups by local clock and deduplicates within each time bucket',async t=>{
+  const f=fixture(t),tz='America/New_York';
+  // Both 01:30s on the fall-back day belong to the same three-hour slot.
+  f.put('a','first','2026-11-01T05:30:00.000Z',[route(project('甲'))]);
+  f.put('a','second','2026-11-01T06:30:00.000Z',[route(project('甲'))]);
+  f.put('b','third','2026-11-01T08:30:00.000Z',[route(project('乙'))]);
+  const service=createWorkStats(f.root,{now:()=>Date.parse('2026-11-01T12:00:00Z')});
+  const result=await service.read({timeZone:tz,summary:true}),full=await service.read({timeZone:tz});
+  assert.equal('activity' in result,false);
+  assert.equal(full.activity.length,3);
+  assert.deepEqual(result.week,full.week);
+  assert.equal(result.buckets.today.length,8);
+  assert.equal(result.buckets.week.length,7);
+  assert.equal(result.buckets.today[0].tasks,1);
+  assert.equal(result.buckets.today[0].turns,2);
+  assert.equal(result.buckets.today[0].projects,1);
+  assert.equal(result.buckets.today[1].turns,1);
+  assert.deepEqual(result.buckets.week[6],full.today.counts);
 });

@@ -1,9 +1,24 @@
 @import '../theme.css';
-.ksf-floating-panel {box-sizing:border-box;z-index:20;pointer-events:auto;min-width:120px;max-width:360px;overflow:auto;border:1px solid var(--ksf-color-border);border-radius:8px;padding:12px;background:var(--ksf-color-surface-raised);color:var(--ksf-color-foreground);box-shadow:0 6px 24px color-mix(in srgb,var(--ksf-color-foreground) 14%,transparent);font:14px/1.7 system-ui,sans-serif;outline:0}
-.ksf-floating-panel[role="tooltip"] {pointer-events:none;min-width:0;max-width:280px;font-size:12px;padding:6px 10px;border-radius:6px}
+.ksf-floating-panel {box-sizing:border-box;z-index:20;pointer-events:auto;min-width:120px;max-width:360px;overflow:auto;border:1px solid var(--ksf-color-border);border-radius:var(--ksf-radius-panel);padding:12px;background:var(--ksf-color-surface-raised);color:var(--ksf-color-foreground);box-shadow:var(--ksf-shadow-float);font:14px/1.7 var(--ksf-font-ui);outline:0}
+.ksf-floating-panel[role="tooltip"] {pointer-events:none;min-width:0;max-width:280px;font-size:12px;padding:6px 10px;border-radius:var(--ksf-radius-control)}
 .ksf-floating-panel:focus-visible {outline:2px solid var(--ksf-color-focus-ring);outline-offset:2px}
 .ksf-listbox {padding:4px;max-height:280px;list-style:none}
-.ksf-option {box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:0;border-radius:4px;min-height:32px;padding:5px 10px;background:transparent;color:var(--ksf-color-foreground);font:14px/1.6 system-ui;cursor:pointer}
+.ksf-option {box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:0;border-radius:var(--ksf-radius-inset);min-height:32px;padding:5px 10px;background:transparent;color:var(--ksf-color-foreground);font:14px/1.6 var(--ksf-font-ui);cursor:pointer}
 .ksf-option:hover,.ksf-option[data-active] {background:var(--ksf-color-surface)}
 .ksf-option[aria-selected="true"] {background:var(--ksf-color-selection);color:var(--ksf-color-selection-foreground);font-weight:500}
 .ksf-option:disabled {color:var(--ksf-color-muted-foreground);opacity:.6;cursor:not-allowed}
+
+.ksf-floating-panel:not(.ksf-tooltip-panel) {border-radius:var(--ksf-radius-panel);box-shadow:var(--ksf-shadow-float)}
+.ksf-floating-panel .ksf-option {border-radius:var(--ksf-radius-inset)}
+.ksf-floating-panel .ksf-option[aria-selected=true] {
+  color:var(--ksf-color-primary);font-weight:570;
+  box-shadow:inset 2px 0 var(--ksf-color-primary),inset 0 1px var(--ksf-edge)
+}
+@media(prefers-reduced-motion:no-preference) {
+ .ksf-floating-panel :is(.ksf-option,[role^=menuitem]) {transition:background-color 100ms,color 120ms,translate var(--ksf-motion-change) var(--ksf-ease-out)}
+ .ksf-floating-panel :is(.ksf-option,[role^=menuitem]):not([aria-disabled=true]):active {translate:1px .5px}
+}
+
+/* Bookcloth / porcelain · V2 */
+.ksf-floating-panel.ksf-listbox{background:var(--ksf-page);box-shadow:var(--ksf-shadow-float)}
+.ksf-listbox .ksf-option[aria-selected=true]{box-shadow:inset 2.5px 0 var(--ksf-color-primary);font-weight:550}

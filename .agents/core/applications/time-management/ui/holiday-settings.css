@@ -1,0 +1,35 @@
+.tm-app .holiday-subscription-page{max-width:680px;gap:12px;container-type:inline-size}
+.tm-app .holiday-subscription-heading{display:flex;align-items:center;gap:9px;margin:0 0 2px}
+.tm-app .holiday-subscription-heading>svg{color:var(--tm-accent);flex:none}
+.tm-app .holiday-subscription-heading h2{margin:0;font-size:15px}
+.tm-app .holiday-activation-state{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;min-height:22px}
+.tm-app .holiday-activation-state strong{font-size:13px}
+.tm-app .holiday-activation-state>span{color:var(--tm-muted);font-size:11px}
+.tm-app .holiday-activation-state>svg{color:var(--tm-accent)}
+.tm-app .holiday-mappings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:2px}
+.tm-app .holiday-mapping-row{min-width:0}
+.tm-app .holiday-profile-preview{font-size:12px;color:var(--tm-muted);margin:7px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.tm-app .holiday-standard-draft{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px;margin:0;line-height:1.6}
+.tm-app .holiday-subscription-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.tm-app .holiday-subscription-actions>span{font-size:11px;color:var(--tm-muted)}
+.tm-app .holiday-update-message{font-size:12px;line-height:1.6;margin:0}
+.tm-app .holiday-downloaded{border-top:1px solid var(--tm-line);padding-top:16px;margin-top:4px}
+.tm-app .holiday-downloaded-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tm-app .holiday-downloaded-heading h3{font-size:13px;margin:0}
+.tm-app .holiday-downloaded-heading>div{max-width:120px}
+.tm-app .holiday-year-state{font-size:11px;color:var(--tm-muted);line-height:1.6;margin:8px 0 10px}
+.tm-app .holiday-year-state>span{margin-left:12px}
+.tm-app .holiday-dates-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.5}
+.tm-app .holiday-dates-table th{text-align:left;font-weight:500;color:var(--tm-muted);padding:5px 0 7px;border-bottom:1px solid var(--tm-line)}
+.tm-app .holiday-dates-table td{padding:6px 0;border-bottom:1px solid var(--tm-line)}
+.tm-app .holiday-dates-table th:last-child,.tm-app .holiday-dates-table td:last-child{text-align:right}
+.tm-app .holiday-dates-table button{border:0;background:none;color:var(--tm-accent);font:inherit;padding:0;text-align:left;cursor:pointer;text-underline-offset:3px}
+.tm-app .holiday-dates-table button:hover{text-decoration:underline}
+.tm-app .holiday-dates-table button:focus-visible{outline:2px solid var(--tm-accent);outline-offset:3px;border-radius:2px}
+.tm-app .holiday-source-details{font-size:11px;color:var(--tm-muted);line-height:1.8;margin-top:14px}
+.tm-app .holiday-source-details summary{cursor:pointer}
+.tm-app .holiday-source-details p{margin:8px 0}
+.tm-app .holiday-source-details>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tm-app .holiday-source-details a{color:var(--tm-accent);overflow-wrap:anywhere}
+.tm-app .holiday-subscription-page .holiday-empty{font-size:12px;color:var(--tm-muted);line-height:1.6;padding:6px 0;margin:0}
+@container (max-width:450px){.tm-app .holiday-mappings{grid-template-columns:minmax(0,1fr);gap:12px}.tm-app .holiday-year-state>span{display:block;margin:3px 0 0}.tm-app .holiday-subscription-actions>span{flex-basis:100%}.tm-app .holiday-dates-table{font-size:11px}}

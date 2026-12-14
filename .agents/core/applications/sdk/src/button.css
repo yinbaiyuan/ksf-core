@@ -29,12 +29,121 @@ button.ksf-button[data-loading] {cursor:progress;opacity:.65}
 @media (prefers-reduced-motion:reduce) {button.ksf-button {transition:none}.ksf-button-spinner {animation:none}}
 @media (forced-colors:active) {button.ksf-button {border-color:ButtonText}button.ksf-button:disabled {color:GrayText;border-color:GrayText}button.ksf-button:focus-visible {outline-color:Highlight}}
 button.ksf-button {position:relative;overflow:visible}
-.ksf-button-wave {position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;color:var(--ksf-color-primary);box-shadow:0 0 0 0 currentColor;opacity:0;animation:ksf-button-wave-expand .4s cubic-bezier(.08,.82,.17,1) forwards,ksf-button-wave-fade 2s cubic-bezier(.08,.82,.17,1) forwards}
+.ksf-button-wave {position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at var(--press-x,45%) var(--press-y,20%),#ffffff68,transparent 72%);
+  animation:ksf-button-wave-fade var(--ksf-motion-finish) var(--ksf-ease-out)}
 button.ksf-button[data-tone="danger"]>.ksf-button-wave {color:var(--ksf-color-danger)}
-@keyframes ksf-button-wave-expand {from {box-shadow:0 0 0 0 currentColor}to {box-shadow:0 0 0 6px currentColor}}
-@keyframes ksf-button-wave-fade {from {opacity:.2}to {opacity:0}}
+
+
 @media (prefers-reduced-motion:reduce) {.ksf-button-wave {display:none;animation:none}}
 
 button.ksf-button[data-ghost]{background:transparent;color:var(--ksf-button-accent);border-color:currentColor;box-shadow:none}button.ksf-button[data-ghost]:hover:enabled{color:var(--ksf-button-accent);border-color:currentColor;background:color-mix(in srgb,var(--ksf-button-accent) 9%,transparent)}button.ksf-button[data-ghost]:active:enabled{background:color-mix(in srgb,var(--ksf-button-accent) 16%,transparent)}button.ksf-button[data-ghost]:disabled:not([data-loading]){background:transparent;color:var(--ksf-color-muted-foreground);border-color:var(--ksf-color-border-strong)}
 
 button.ksf-button[data-animated=false]>.ksf-button-wave{animation:none;opacity:0}button.ksf-button[data-animated=false] .ksf-button-spinner{animation:none}
+
+@keyframes ksf-button-wave-fade {
+  from {opacity:.8;transform:scale(.82,.9)}
+  42% {opacity:.36;transform:scale(1)}
+  to {opacity:0;transform:scale(1)}
+}
+button.ksf-button {
+  font-family:var(--ksf-font-ui);font-weight:500;gap:var(--ksf-space-2);
+  transition:transform var(--ksf-motion-settle) var(--ksf-ease-spring),
+    color var(--ksf-motion-change),border-color var(--ksf-motion-change),
+    box-shadow var(--ksf-motion-change),background-color var(--ksf-motion-change);
+}
+button.ksf-button[data-shape=default] {border-radius:var(--ksf-radius-control)}
+button.ksf-button[data-ksf-button-variant=outlined]:not([data-ghost]):enabled {
+  background-image:var(--ksf-face);box-shadow:var(--ksf-shadow-key)
+}
+button.ksf-button[data-ksf-button-variant=solid]:not([data-ghost]):enabled {
+  background-image:linear-gradient(165deg,#ffffff22,transparent 55%,#0c215211);
+  box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -1px 2px #0b214126,0 2px 3px #1127511e
+}
+button.ksf-button:not([data-ghost]):not([data-ksf-button-variant=text]):active:enabled {
+  box-shadow:var(--ksf-shadow-well);transform:perspective(420px) translateY(1px) rotateX(var(--ksf-tilt-x,0deg)) rotateY(var(--ksf-tilt-y,0deg)) scale(.99);
+  transition-duration:var(--ksf-motion-press)
+}
+
+button.ksf-button[data-ksf-button-variant=solid][data-tone=primary]:not([data-ghost]):enabled {
+  background-image:var(--ksf-face-blue);color:white;border-color:#1745ab;box-shadow:var(--ksf-shadow-blue)
+}
+button.ksf-button[data-ksf-button-variant=solid][data-tone=neutral]:not([data-ghost]):enabled {
+  background-image:var(--ksf-face-ink);color:white;border-color:light-dark(#142344,#5e7291);
+  box-shadow:inset 0 1px #cfe1ff45,inset 0 -1px #080f27aa,0 1px 2px #11275540,0 3px 5px -3px #11275555
+}
+button.ksf-button[data-contact]::before {
+  content:'';pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;
+  background:radial-gradient(ellipse 68% 120% at var(--ksf-light-x,50%) -16%,#fff6,transparent 85%);
+  transition:opacity var(--ksf-motion-settle) var(--ksf-ease-out)
+}
+button.ksf-button[data-contact]:hover::before {opacity:.68}
+button.ksf-button[data-contact]:active::before {opacity:.24}
+button.ksf-button[data-contact][data-ksf-button-variant=solid]:enabled:active {
+  box-shadow:inset 0 2px 4px #04102e66,inset 0 -1px #fff2,0 1px var(--ksf-edge)
+}
+@media(prefers-reduced-motion:no-preference) {
+  button.ksf-button[data-contact] .ksf-button-icon {transition:translate var(--ksf-motion-settle) var(--ksf-ease-spring)}
+  button.ksf-button[data-contact]:active .ksf-button-icon {translate:0 .65px;transition-duration:70ms}
+}
+@media(prefers-reduced-motion:reduce) {
+  button.ksf-button,button.ksf-button:not([data-ghost]):not([data-ksf-button-variant=text]):active:enabled {transition:none;transform:none}
+}
+
+/* Asymmetric load and moving edge light. Keep keyboard presses on the centre. */
+button.ksf-button[data-contact]:not([data-ghost]):enabled:is([data-ksf-button-variant=solid],[data-ksf-button-variant=outlined]){
+ --ksf-side:calc(1 - var(--ksf-load,0));
+ --ksf-edge-x:calc(.25px + var(--ksf-bias,0px)*2.8);
+ box-shadow:inset .6px 1px 1px #ffffff59,inset 0 -1px 1.6px #0a234121,0 calc(.25px + .87px * var(--ksf-side)) .5px var(--ksf-umbra),var(--ksf-edge-x) calc(.7px + 1.35px * var(--ksf-side)) 2px var(--ksf-contact),var(--ksf-edge-x) calc(.8px + var(--ksf-side)*4px) 7px -4px var(--ksf-umbra);
+}
+button.ksf-button[data-contact][data-ksf-button-variant=solid]:not([data-ghost]):enabled:after{
+ content:"";position:absolute;height:3px;inset:auto 1px 0;opacity:var(--ksf-shine,.72);
+ background:radial-gradient(ellipse 23% 117% at var(--ksf-light-x,26%) 103%,#e9fcff,#5cceff88 41%,transparent 94%);pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+ button.ksf-button[data-contact][data-pressing]:enabled:not([data-ghost]):not([data-ksf-button-variant=text]){
+  transition-property:color,background-color,border-color;transform:perspective(640px) translate3d(var(--ksf-bias),var(--ksf-rise),0) rotateZ(var(--ksf-roll)) rotateX(var(--ksf-tilt-x)) rotateY(var(--ksf-tilt-y)) scale(calc(1 - var(--ksf-load)*.005),calc(1 - var(--ksf-load)*.021))
+ }
+ button.ksf-button[data-matrix]:active .ksf-dot-mark{scale:.93;translate:0 1px}
+}
+button.ksf-button[data-matrix] .ksf-button-icon>svg.ksf-dot-mark{width:22px;height:22px}
+button.ksf-button[data-indicator]:not([disabled]){background-image:var(--ksf-face);font-weight:520;min-width:74px}
+button.ksf-button[data-indicator] .ksf-key-index{position:absolute;pointer-events:none;inset:2px;opacity:.78;transition:inset .24s var(--ksf-ease-spring),opacity .18s;--line:linear-gradient(168deg,#73adff,#2453e6)}
+button.ksf-button[data-indicator=dialog] .ksf-key-index{background:var(--line) left center/2px 46% no-repeat,var(--line) right center/2px 46% no-repeat}
+button.ksf-button[data-indicator=drawer] .ksf-key-index{background:var(--line) right center/2px 48% no-repeat}
+button.ksf-button[data-indicator=popover] .ksf-key-index{background:var(--line) center top/16% 2px no-repeat}
+button.ksf-button[data-indicator=toast] .ksf-key-index{background:var(--line) center bottom/16% 2px no-repeat}
+button.ksf-button[data-indicator]:enabled:is(:hover,:focus-visible) .ksf-key-index{opacity:1;inset:1px}
+button.ksf-button[data-indicator]:enabled:active .ksf-key-index{inset:4px}
+
+/* A request must not move the hit target, including icons placed after the label. */
+button.ksf-button[data-loading] {position:relative;opacity:.86}
+button.ksf-button[data-loading] .ksf-button-reserve {opacity:0}
+button.ksf-button[data-loading] .ksf-button-icon {position:relative;visibility:hidden}
+button.ksf-button[data-loading] .ksf-button-spinner {
+  position:absolute;inset:0;margin:auto;pointer-events:none;visibility:visible;
+}
+button.ksf-button[data-size=small][data-shape=default] {font-size:12px;line-height:18px;border-radius:var(--ksf-radius-key-sm)}
+button.ksf-button[data-size=large][data-shape=default] {font-size:15px;border-radius:var(--ksf-radius-key-lg)}
+button.ksf-button:not([data-ghost])[data-ksf-button-variant=solid][data-tone=primary]:is(:enabled,[data-loading]) {
+  background-image:var(--ksf-face-blue);color:#fff;border-color:transparent;box-shadow:var(--ksf-shadow-blue)
+}
+button.ksf-button:not([data-ghost])[data-ksf-button-variant=solid][data-tone=primary]:enabled:active {box-shadow:var(--ksf-shadow-well)}
+@media(forced-colors:active) {button.ksf-button[data-loading]>.ksf-button-spinner {color:ButtonText}}
+
+/* Bookcloth / porcelain · V2 */
+/* Highlight and contact follow the pressure point even on primary actions. */
+button.ksf-button[data-contact]:not([data-ghost])[data-ksf-button-variant=outlined][data-tone=default]:enabled:not(:active){
+ background-image:var(--ksf-face);border-color:var(--ksf-contact)
+}
+button.ksf-button[data-contact][data-ksf-button-variant=solid][data-tone=primary]:not([data-ghost]):enabled{
+ --ksf-blue-edge:calc(1 - var(--ksf-load,0));
+ box-shadow:inset .5px 1px 1px #ffffff6b,inset 0 -1.2px 1.6px #031c6e47,inset 0 0 0 .65px #1133812e,
+ var(--ksf-bias,0px) calc(.3px + 1px * var(--ksf-blue-edge)) .65px #0b277359,
+ calc(2 * var(--ksf-bias,0px)) calc(1px + 2.2px * var(--ksf-blue-edge)) 3px -2px var(--ksf-umbra)
+}
+button.ksf-button[data-contact][data-ksf-button-variant=solid][data-tone=primary]:not([data-ghost]):enabled:active{box-shadow:var(--ksf-shadow-press)}
+@media(prefers-reduced-motion:no-preference){
+ button.ksf-button[data-contact]:hover:enabled:not(:active) .ksf-button-icon>svg:not(.ksf-dot-mark){animation:ksf-stamp-align var(--ksf-motion-finish) var(--ksf-ease-out)}
+}
+@keyframes ksf-stamp-align{0%{translate:0 0}37%{translate:0 -1.2px;rotate:-4deg}71%{translate:0 .4px;rotate:1deg}}

@@ -1,3 +1,4 @@
+import {moveCatalogFocus} from './catalog-navigation';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft} from 'lucide-react';
 import {Dialog} from '@ksf/sdk/dialog';
@@ -19,17 +20,13 @@ export function ProjectSwitcher({open,onClose,projects,pins,flags=[],visits,sele
  const count=projects.filter(p=>p.scope==='current').length;
  return <Dialog className="project-switcher-dialog" open={open} title={<span className="project-switcher-heading">切换项目<span>{count} 个项目</span></span>} width={620} centered onClose={()=>{if(busy)return false;onClose();}} footer={<>
   <Button className="project-switcher-catalog" variant="text" icon={<ArrowLeft size={16}/>} disabled={busy} onClick={async()=>{if(await onCatalog())onClose();}}>返回全部项目</Button>
-  <span className="project-switcher-keys" aria-hidden="true">↑ ↓ 选择 · Enter 打开</span>
+  <span className="project-switcher-keys" aria-hidden="true">方向键选择 · Enter 打开</span>
  </>}>
   <div className="project-switcher">
-   <div className="project-switcher-search"><SearchField aria-label="查找项目" placeholder="搜索项目…" size="small" value={query} onValueChange={setQuery} autoFocus onKeyDown={event=>{if(event.key==='ArrowDown'&&!event.nativeEvent.isComposing){event.preventDefault();list.current?.querySelector<HTMLButtonElement>('[data-project-switch-target]:not(:disabled)')?.focus();}}}/></div>
+   <div className="project-switcher-search"><SearchField aria-label="查找项目" placeholder="搜索项目…" clearable searchPosition="start" value={query} onValueChange={setQuery} autoFocus onKeyDown={event=>{if(event.key==='ArrowDown'&&!event.nativeEvent.isComposing){event.preventDefault();list.current?.querySelector<HTMLButtonElement>('[data-project-switch-target]:not(:disabled)')?.focus();}}}/></div>
    {error&&<div className="project-switcher-error"><InlineAlert tone="error">{error}</InlineAlert></div>}
    <ScrollArea ref={scroll} className="project-switcher-scroll" label="可切换项目">
-    <div ref={list} onKeyDown={event=>{
-     if(event.nativeEvent.isComposing||!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-     const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-project-switch-target]:not(:disabled)')],index=buttons.indexOf(event.target as HTMLButtonElement);if(index<0)return;
-     event.preventDefault();buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,index+(event.key==='ArrowDown'?1:-1)))]?.focus();
-    }}>{groups.map(group=><section className="project-switcher-group" key={group.id}>
+    <div ref={list} onKeyDown={moveCatalogFocus}>{groups.map(group=><section className="project-switcher-group" key={group.id}>
      <h3>{group.label}<span>{group.items.length}</span></h3>
      <ul aria-label={group.label}>{group.items.map(project=>{const key=workspaceProjectKey(project);return <ProjectSwitchRow key={key} project={project} flagged={isProjectFlagged(project,flags)} current={key===selected} fresh={isNewProject(project,discovery)} busy={busy} visitedAt={visits[key]} refreshKey={refreshKey} enabled={open&&summaryEnabled} onSelect={async()=>{if(await onSelect(key))onClose();}}/>;})}</ul>
     </section>)}</div>

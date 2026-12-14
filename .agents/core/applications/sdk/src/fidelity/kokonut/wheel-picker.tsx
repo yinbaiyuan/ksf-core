@@ -158,6 +158,7 @@ export default function WheelPicker({
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and legend layout the picker doesn't want.
     <div
+      data-ksf-depth="well"
       aria-label={label}
       className={cn(
         "relative flex select-none justify-center rounded-2xl border border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950",

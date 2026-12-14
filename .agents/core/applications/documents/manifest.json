@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.ksf.markdown",
   "name": "KSF文档",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "浏览、编辑和预览 KSF 文件，保留自动保存、恢复草稿和版本冲突处理。",
   "author": "KSF",
   "icon": "documents",
@@ -31,5 +31,15 @@
   "minCoreVersion": "0.5.7",
   "dataStores": [],
   "sdkApiVersion": "1.2.0",
-  "builtWithSdkVersion": "1.2.0"
+  "builtWithSdkVersion": "1.2.0",
+  "iconMotion": {
+    "version": 1,
+    "duration": 670,
+    "body": {"pivot":[66,99],"frames":[{},{"rotate":-3,"y":-3},{"rotate":1},{}]},
+    "paths": [
+      {"d":"M 38 111 Q 44 101 62 99","stroke":"#1849ae","width":3,"frames":[{"draw":0,"opacity":0},{"draw":1},{"opacity":0.22}]},
+      {"d":"M 73 87 L 118 35","stroke":"#e4ffff","width":3.7,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.85},{"draw":0.7,"opacity":0.85},{"draw":1,"opacity":0}],"trail":0.35},
+      {"d":"M 66 101 Q 72 106 66 107 Q 60 106 66 101 Z","fill":"#1d4fac","pivot":[66,104],"frames":[{"opacity":0,"scale":0.2},{"opacity":0,"scale":0.2},{"opacity":1,"scale":1.2},{"opacity":0.32,"scale":0.9}]}
+    ]
+  }
 }

@@ -111,9 +111,9 @@ const PRESS_SLOP = 8;
 const LIFT_Z = 18;
 const MAX_TILT = 7;
 const SIZE_LABEL: Record<WidgetSize, string> = {
-  s: "small",
-  m: "medium",
-  l: "large",
+  s: "小",
+  m: "中",
+  l: "大",
 };
 
 /** Maps a column span to the widget layout it shows. */
@@ -924,7 +924,7 @@ function WidgetCell({
       style={{ "--span": span, "--span-n": narrowSpan(span) } as CSSProperties}
     >
       {/* Surface: scaled by the engine while a resize settles. */}
-      <div className="pointer-events-none absolute inset-0 origin-top-left rounded-2xl border border-zinc-200 bg-white transition-colors duration-200 group-data-lifted/cell:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:group-data-lifted/cell:border-zinc-700">
+      <div data-ksf-widget-face="" className="pointer-events-none absolute inset-0 origin-top-left rounded-2xl border border-zinc-200 bg-white transition-colors duration-200 group-data-lifted/cell:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:group-data-lifted/cell:border-zinc-700">
         {/* Lift shadow, faded in by the engine. */}
         <div className="absolute inset-0 rounded-2xl opacity-0 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.22),0_8px_16px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_24px_48px_-12px_rgb(0_0_0/0.7),0_8px_16px_-8px_rgb(0_0_0/0.5)]" />
       </div>
@@ -938,8 +938,9 @@ function WidgetCell({
             {item.title}
           </span>
           <button
+            data-ksf-widget-grip=""
             aria-describedby={instructionsId}
-            aria-label={`Move ${item.title} (${SIZE_LABEL[size]})`}
+            aria-label={`移动${item.title}（${SIZE_LABEL[size]}）`}
             aria-pressed={lifted}
             className={cn(
               "-mr-2 ml-auto flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-zinc-400 outline-none",
@@ -976,7 +977,7 @@ function WidgetCell({
       </div>
 
       <button
-        aria-label={`Resize ${item.title}, ${shownSpan} of ${columns} columns`}
+        data-ksf-widget-resize="" aria-label={`调整${item.title}宽度，当前 ${shownSpan} 列，共 ${columns} 列`}
         className={cn(
           "absolute right-0 bottom-0 flex size-7 cursor-ew-resize touch-none items-end justify-end rounded-br-2xl p-1.5 text-zinc-400 outline-none dark:text-zinc-500",
           "opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70",
@@ -1078,7 +1079,7 @@ export default function WidgetGrid({
   const positionText = useCallback((id: string) => {
     const list = layoutRef.current;
     const index = list.findIndex((c) => c.id === id);
-    return `position ${index + 1} of ${list.length}`;
+    return `第 ${index + 1} 位，共 ${list.length} 个`;
   }, []);
 
   const commit = useCallback((next: WidgetLayoutItem[], movedId: string) => {
@@ -1226,7 +1227,7 @@ export default function WidgetGrid({
       drag.skipId = list[to].id;
       commit(moveItem(list, from, to), drag.id);
       announce(
-        `${titleOf(drag.id)} moved to position ${to + 1} of ${list.length}.`
+        `${titleOf(drag.id)}已移至第 ${to + 1} 位，共 ${list.length} 个。`
       );
     },
     [announce, commit, titleOf]
@@ -1297,10 +1298,10 @@ export default function WidgetGrid({
       if (cancel) {
         const index = drag.snapshot.findIndex((c) => c.id === drag.id);
         announce(
-          `Move cancelled. ${title} returned to position ${index + 1} of ${drag.snapshot.length}.`
+          `取消移动。${title}回到第 ${index + 1} 位，共 ${drag.snapshot.length} 个。`
         );
       } else {
-        announce(`${title} dropped at ${positionText(drag.id)}.`);
+        announce(`${title}已放回${positionText(drag.id)}。`);
       }
     },
     [announce, commit, engine, positionText, removeDragListeners, titleOf]
@@ -1331,7 +1332,7 @@ export default function WidgetGrid({
       b.liftTarget = 1;
       engine.kick();
       setLiftedId(id);
-      announce(`${titleOf(id)} lifted, ${positionText(id)}.`);
+      announce(`${titleOf(id)}已拿起，${positionText(id)}。`);
 
       ownerWindow().addEventListener("pointermove", onDragMove);
       ownerWindow().addEventListener("pointerup", onDragUp);
@@ -1436,7 +1437,7 @@ export default function WidgetGrid({
     const isNarrow = narrowRef.current;
     const shown = isNarrow ? narrowSpan(span) : span;
     const cols = isNarrow ? NARROW_COLUMNS : COLUMNS;
-    return `${shown} of ${cols} columns, ${SIZE_LABEL[sizeForSpan(span, isNarrow)]}`;
+    return `占 ${cols} 列中的 ${shown} 列，${SIZE_LABEL[sizeForSpan(span, isNarrow)]}`;
   }, []);
 
   const applySpan = useCallback(
@@ -1450,7 +1451,7 @@ export default function WidgetGrid({
         list.map((c) => (c.id === id ? { ...c, span } : c)),
         id
       );
-      announce(latest.current.layout===undefined?`${titleOf(id)} resized to ${spanText(span)}.`:`Resize requested for ${titleOf(id)}: ${spanText(span)}.`);
+      announce(latest.current.layout===undefined?`${titleOf(id)}缩放为${spanText(span)}。`:`请求缩放${titleOf(id)}，${spanText(span)}。`);
     },
     [announce, commit, spanText, titleOf]
   );
@@ -1610,7 +1611,7 @@ export default function WidgetGrid({
       engine.kick();
       setLiftedId(id);
       announce(
-        `${titleOf(id)} lifted, ${positionText(id)}. Arrow keys move it, Space drops it, Escape cancels.`
+        `${titleOf(id)}已拿起，${positionText(id)}。方向键移动，空格键放下，Esc 取消。`
       );
     },
     [announce, engine, positionText, titleOf]
@@ -1625,12 +1626,12 @@ export default function WidgetGrid({
       const list = layoutRef.current;
       const from = list.findIndex((c) => c.id === id);
       if (to === from) {
-        announce(`${titleOf(id)} is at ${positionText(id)}.`);
+        announce(`${titleOf(id)}位于${positionText(id)}。`);
         return true;
       }
       reorderingRef.current = true;
       commit(moveItem(list, from, to), id);
-      announce(latest.current.layout===undefined?`${titleOf(id)} moved to position ${to + 1} of ${list.length}.`:`Move requested for ${titleOf(id)}: position ${to + 1} of ${list.length}.`);
+      announce(latest.current.layout===undefined?`${titleOf(id)}已移至第 ${to + 1} 位，共 ${list.length} 个。`:`请求将${titleOf(id)}移至第 ${to + 1} 位，共 ${list.length} 个。`);
       return true;
     },
     [announce, commit, neighborIndex, positionText, titleOf]
@@ -1726,7 +1727,7 @@ export default function WidgetGrid({
   return (
     <div
       className={cn(
-        "@container/wg w-full max-w-4xl [--wg-accent:var(--color-blue-600)] dark:[--wg-accent:var(--color-blue-400)]",
+        "@container/wg w-full [--wg-accent:var(--color-blue-600)] dark:[--wg-accent:var(--color-blue-400)]",
         className
       )}
       ref={wrapRef}
@@ -1812,8 +1813,7 @@ export default function WidgetGrid({
         })}
       </div>
       <p className="sr-only" id={instructionsId}>
-        Press Space to pick up. Use the arrow keys to move, Space to drop and
-        Escape to cancel. With a pointer, press and hold a widget, then drag it.
+        按空格键拿起部件，用方向键移动，再按空格键放下。按 Esc 取消，也可以按住部件拖动。
       </p>
       <p aria-live="assertive" className="sr-only">
         {message}

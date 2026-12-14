@@ -596,7 +596,7 @@ function TicketFront() {
         <span className="font-medium text-[11px] text-zinc-500 uppercase tracking-[0.14em] dark:text-zinc-400">
           Admit one
         </span>
-        <span className="rounded-md bg-orange-500 px-1.5 py-0.5 font-medium text-[11px] text-white tracking-wide">
+        <span style={{color:"var(--ksf-color-on-primary)"}} className="rounded-md bg-orange-500 px-1.5 py-0.5 font-medium text-[11px] text-white tracking-wide">
           GA
         </span>
       </div>

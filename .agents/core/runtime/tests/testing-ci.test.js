@@ -131,7 +131,7 @@ test('dependency fingerprints follow linked trees and cycles and detect changes 
 
 test('runtime-only group validation refuses inherited developer toolchains before executing coverage',t=>{
  const root=proofFixture(t),group={toolchains:false,prepared:'runtime'};assert.doesNotThrow(()=>validateGroupPreparation(root,group));
- for(const path of ['applications/sdk/node_modules','applications/projects/node_modules','runtime/web/node_modules']){
+ for(const path of ['applications/sdk/node_modules','applications/projects/node_modules','applications/time-management/node_modules','runtime/web/node_modules']){
   const directory=join(root,'.agents/core',path);mkdirSync(directory,{recursive:true});assert.throws(()=>validateGroupPreparation(root,group),{code:'TEST_CI_PREPARATION_INVALID'});assert.doesNotThrow(()=>validateGroupPreparation(root,{toolchains:true,prepared:'full'}));rmSync(directory,{recursive:true});
  }
 });

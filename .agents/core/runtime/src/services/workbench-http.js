@@ -1,3 +1,5 @@
+import {gzip} from 'node:zlib';
+import {promisify} from 'node:util';
 import {abilityStorePage,abilityStoreDetail,abilityStoreVersions,previewAbilityStore,mutateAbilityStore} from './ability-store.js';
 import {createCoreHost} from './core-host.js';
 import {project as projectService} from './projects.js';
@@ -26,13 +28,14 @@ async function readJSON(request) {
   try { const input = JSON.parse(Buffer.concat(chunks).toString('utf8')); assert(input && typeof input === 'object' && !Array.isArray(input), 'WEB_BODY_INVALID', '请求需要 JSON 对象。'); return input; }
   catch (error) { if (error.code) throw error; throw problem('WEB_BODY_INVALID', '请求不是有效 JSON。'); }
 }
+const compressAsset=promisify(gzip);
 export function createWorkbenchHTTP(root, options = {}) {
   const host=options.host??createCoreHost(root,options);
   const {files,fileService,activity,applications,ai,codexConversations,communication:communicationReady,control,configuration,git}=host;
   const sessions=createApplicationSessions(root,{instanceId:files.instanceId});
   const token = randomBytes(32).toString('hex'), nonce = randomBytes(24).toString('base64');
   const secureEqual = value => typeof value === 'string' && value.length === token.length && timingSafeEqual(Buffer.from(value), Buffer.from(token));
-  const matches = pathname => pathname.startsWith('/api/ability-store/') || (pathname==='/api/config'||pathname.startsWith('/api/config/')) || pathname.startsWith('/api/runtime/') || pathname.startsWith('/api/local/') || pathname.startsWith('/api/communication/') || pathname === '/api/work-stats' || pathname.startsWith('/api/apps/') || pathname.startsWith('/app-assets/') || pathname.startsWith('/app-store/') || pathname === '/api/workbench/session' || pathname.startsWith('/api/files/') || pathname.startsWith('/api/workspace/') || pathname === '/api/git/repositories' || pathname.startsWith('/api/git/repositories/') || pathname === '/api/git/operations' || pathname.startsWith('/api/git/operations/');
+  const matches = pathname => pathname.startsWith('/api/ability-store/') || (pathname==='/api/config'||pathname.startsWith('/api/config/')) || pathname.startsWith('/api/runtime/') || pathname.startsWith('/api/local/') || pathname.startsWith('/api/communication/') || pathname === '/api/clock/forecast' || pathname === '/api/work-stats' || pathname.startsWith('/api/apps/') || pathname.startsWith('/app-assets/') || pathname.startsWith('/app-store/') || pathname === '/api/workbench/session' || pathname.startsWith('/api/files/') || pathname.startsWith('/api/workspace/') || pathname === '/api/git/repositories' || pathname.startsWith('/api/git/repositories/') || pathname === '/api/git/operations' || pathname.startsWith('/api/git/operations/');
   async function handle(request, url, send, response) {
     if (!matches(url.pathname) && !url.pathname.startsWith('/api/ai/') && !url.pathname.startsWith('/api/ui-runtime/')) return false;
     const json = (status, data) => send(status, JSON.stringify({ ok: true, data }) + '\n');
@@ -83,16 +86,44 @@ export function createWorkbenchHTTP(root, options = {}) {
         else{assert(write,'WEB_METHOD_NOT_ALLOWED','管理操作需要POST。',405);const input=await readJSON(request);json(200,operation==='preview'?await previewAbilityStore(root,input):await mutateAbilityStore(root,operation,input));}
         return true;
       }
+      if(url.pathname==='/api/runtime/storage'){
+        assert(write,'WEB_METHOD_NOT_ALLOWED','存储操作需要会话保护的 POST。',405);
+        assert(!host.draining(),'SERVICE_STOPPING','后台正在退出，请稍后重试。',409);
+        const {manageStorage}=await import('./storage-maintenance.js');
+        json(200,await manageStorage(root,await readJSON(request)));
+        return true;
+      }
       if(url.pathname==='/api/runtime/monitor'){assert(write,'WEB_METHOD_NOT_ALLOWED','监控接口需要会话保护的 POST。',405);json(200,await host.monitor.perform(await readJSON(request)));return true;}
+      if(url.pathname==='/api/runtime/desktop'){
+        assert(!write,'WEB_METHOD_NOT_ALLOWED','桌面状态只支持读取。',405);
+        const domains=['desktop','appearance','instance'];
+        // An unreadable configuration must not suppress other status updates.
+        const [status,pairings,versions]=await Promise.all([
+          applications.desktopStatus(),
+          control.invoke('pairings').then(list=>list.filter(r=>r.direction==='incoming'&&['pending','accepting','confirming'].includes(r.status))).catch(()=>null),
+          Promise.all(domains.map(async id=>[id,await configuration.read(id).then(v=>v.etag).catch(()=>null)]))
+        ]);
+        json(200,{...status,pairings,versions:Object.fromEntries(versions)});return true;
+      }
       if(url.pathname.startsWith('/api/runtime/')){const input=write?await readJSON(request):{};if(url.pathname==='/api/runtime/apps')json(200,await applications.runtimeManage(input));else if(url.pathname==='/api/runtime/service'){const operation=input.operation??'status';assert(options.service&&['status','logs','doctor','stop','restart','autostart'].includes(operation),'SERVICE_OPERATION_INVALID','未知服务操作。');assert(write||operation==='status','WEB_METHOD_NOT_ALLOWED','管理操作需要 POST。',405);json(200,await options.service[operation](input));}else throw problem('WEB_NOT_FOUND','接口不存在。',404);return true;}
       if(url.pathname.startsWith('/api/communication/'))return await control.handle(request,url,send,response);
+      const query = key => { const values = url.searchParams.getAll(key); assert(values.length <= 1, 'INVALID_ARGUMENTS', `参数 ${key} 重复。`); return values[0] ?? undefined; };
+      if(url.pathname==='/api/clock/forecast'){
+        assert(!write,'WEB_METHOD_NOT_ALLOWED','仅支持读取。',405);
+        const span=query('span')||'day';
+        assert(['hour','day','week','month'].includes(span),'INVALID_ARGUMENTS','时间跨度无效。',400);
+        const result=await applications.invoke('com.yinbaiyuan.time-management','desktop.timeline',{span});
+        assert(result?.ok&&result.data,'TIME_UNAVAILABLE','暂时无法读取时间管理。',503);
+        json(200,result.data);
+        return true;
+      }
       if(url.pathname==='/api/work-stats'){
-        const zones=url.searchParams.getAll('timeZone'),refresh=url.searchParams.getAll('refresh');
+        const zones=url.searchParams.getAll('timeZone'),refresh=url.searchParams.getAll('refresh'),view=url.searchParams.getAll('view');
+        assert(!view.length||view.length===1&&view[0]==='summary','INVALID_ARGUMENTS','统计视图无效。');
         assert(zones.length<=1&&refresh.length<=1&&(!refresh.length||refresh[0]==='1'),'INVALID_ARGUMENTS','统计参数无效。');
-        const data=await applications.invoke('com.ksf.conversations','stats.read',{...(zones.length?{timeZone:zones[0]}:{}),refresh:refresh[0]==='1'});
+        const data=await applications.invoke('com.ksf.conversations','stats.read',{...(view.length?{summary:true}:{}),...(zones.length?{timeZone:zones[0]}:{}),refresh:refresh[0]==='1'});
         send(200,JSON.stringify({ok:!data.errors.length,data,errors:data.errors})+'\n');return true;
       }
-      const query = key => { const values = url.searchParams.getAll(key); assert(values.length <= 1, 'INVALID_ARGUMENTS', `参数 ${key} 重复。`); return values[0] ?? undefined; };
       const path = query('path') ?? '', route = url.pathname;
       if (route === '/api/workbench/session' && !write) { json(200, { instanceId: files.instanceId, token, nonce, capabilities: ['workspace', 'git', 'applications-v1', 'ai-tasks-v1', 'codex-conversations-v1','host-terminal-v1','app-storage-v1','app-storage-runtime-v1','app-sessions-v1',...(options.frontend?.enabled?['ui-document-sessions-v1']:[]),'projects-v1','projects-management-v1','assets-v1','config-v1','runtime-monitor-v1'], sessionId: nonce }); return true; }
       if(route.startsWith('/api/files/')) {
@@ -136,7 +167,14 @@ export function createWorkbenchHTTP(root, options = {}) {
       if (route.startsWith('/app-assets/')) {
         assert(!write, 'WEB_METHOD_NOT_ALLOWED', '应用资源只支持读取。', 405);
         const match = route.match(/^\/app-assets\/([a-z][a-z0-9.-]{1,79})\/([a-f0-9]{64})\/(.+)$/); assert(match, 'APP_ASSET_NOT_FOUND', '应用资源不存在。', 404);
-        const asset = await applications.asset(match[1], match[2], match[3]); send(200, asset.bytes, asset.type); return true;
+        // Imported code and CSS have content-addressed URLs. Launch and all
+        // live data remain uncached. A different release always has a new URL.
+        const asset=await applications.asset(match[1],match[2],match[3]);
+        const stylesOrScript=/\.(?:m?js|css)$/.test(match[3]);
+        const compressed=stylesOrScript&&asset.bytes.length>=4096&&/(?:^|,)\s*gzip\s*(?:,|$)/i.test(request.headers['accept-encoding']??'');
+        const headers=stylesOrScript?{'Cache-Control':'private, max-age=31536000, immutable',Vary:'Accept-Encoding'}:{};
+        if(compressed)headers['Content-Encoding']='gzip';
+        send(200,compressed?await compressAsset(asset.bytes,{level:4}):asset.bytes,asset.type,headers);return true;
       }
       if (route.startsWith('/app-store/')) { assert(!write, 'WEB_METHOD_NOT_ALLOWED', '应用源资源只支持读取。', 405); const name = route.slice('/app-store/'.length); send(200, await applications.storeAsset(name), name.endsWith('.json') ? 'application/json' : 'application/octet-stream'); return true; }
       if (route.startsWith('/api/apps/')) {
@@ -152,7 +190,10 @@ export function createWorkbenchHTTP(root, options = {}) {
           if (route === '/api/apps/versions') { json(200,await applications.storeVersions(Object.fromEntries(url.searchParams)));return true; }
           if (route === '/api/apps/catalog') { json(200, await applications.catalog(Object.fromEntries(url.searchParams))); return true; }
           if(route==='/api/apps/file-read'){let params;try{params=JSON.parse(query('params')??'{}');}catch{throw problem('INVALID_ARGUMENTS','导出参数无效。');}assert(Buffer.byteLength(JSON.stringify(params))<=8192,'INVALID_ARGUMENTS','导出参数过大。');const file=await applications.download(query('instanceId'),params);send(200,file.bytes,'application/octet-stream',{'X-Content-Type-Options':'nosniff','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name),'Cache-Control':'no-store'});return true;}
-          if (route === '/api/apps/media') { const asset=await applications.media({sourceId:query('sourceId'),appId:query('appId'),version:query('version'),digest:query('digest')});send(200,asset.bytes,asset.type,{'X-Content-Type-Options':'nosniff','Cache-Control':'private, max-age=300'});return true; }
+          if (route === '/api/apps/media') {
+            const asset=await applications.media({sourceId:query('sourceId'),appId:query('appId'),version:query('version'),digest:query('digest'),thumbnail:query('thumb')==='144'});
+            send(200,asset.bytes,asset.type,{'X-Content-Type-Options':'nosniff','Cache-Control':asset.thumbnail?'private, max-age=31536000, immutable':'private, max-age=300'});return true;
+          }
           throw problem('WEB_METHOD_NOT_ALLOWED', '应用操作需要 POST。', 405);
         }
         if(route==='/api/apps/import/preview'){

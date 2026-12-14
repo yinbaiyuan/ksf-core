@@ -1,0 +1,133 @@
+/* Shared project tools and the time management search lens. */
+.project-tool-row {
+  --desk-search:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImIiIHgxPSIuMjgiIHkxPSIwIiB4Mj0iLjY0IiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjFkOGZmIi8+PHN0b3Agb2Zmc2V0PSIwLjI1IiBzdG9wLWNvbG9yPSIjNjI5YWZiIi8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMyMTU3YzkiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0b3AtY29sb3I9IiMwZTM0OTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNTFmNmQiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idyIgeDE9Ii4yOCIgeTE9IjAiIHgyPSIuNjQiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0b3AtY29sb3I9IiNmZmZkZjciLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2Y2ZjFlOCIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3RvcC1jb2xvcj0iI2VjZTllNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2IyYmRkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzIiB4MT0iLjI4IiB5MT0iMCIgeDI9Ii42NCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmVmZCIvPjxzdG9wIG9mZnNldD0iMC4yNSIgc3RvcC1jb2xvcj0iI2U2ZWNmYSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZDJkZWYwIi8+PHN0b3Agb2Zmc2V0PSIwLjc1IiBzdG9wLWNvbG9yPSIjOTNhN2MzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTY3MmEyIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIuMjgiIHkxPSIwIiB4Mj0iLjY0IiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMGE5Ii8+PHN0b3Agb2Zmc2V0PSIwLjI1IiBzdG9wLWNvbG9yPSIjZmZhZDU1Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiNmZjZlMTkiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0b3AtY29sb3I9IiNlMDQzMDAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhYzJhMDUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaSIgeDE9Ii4yOCIgeTE9IjAiIHgyPSIuNjQiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2ODg5YjciLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0b3AtY29sb3I9IiM0NDZhYTMiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzJmNDk3ZCIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3RvcC1jb2xvcj0iIzFhMzQ2OSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMjQ0YiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0yNCAyNGw4IDgiIHN0cm9rZT0iIzE3Mzg2ZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTI1LjQgMjdxLTEuMi0xLjggMS43LTIuNmw5LjQgOC4zcTEuOCAyLTEgNC4yLTEuMyAxLjEtMyAuMloiIGZpbGw9InVybCgjYSkiIHN0cm9rZT0iI2I1MzIwNSIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxwYXRoIGQ9Ik0yOC43IDI2LjkgMzYgMzMuNyIgc3Ryb2tlPSIjZmZiNTg4IiBzdHJva2Utd2lkdGg9IjEuNDUiLz48Y2lyY2xlIGN4PSIxNi4zIiBjeT0iMTYuMyIgcj0iMTIuOSIgc3Ryb2tlPSIjMTYzMjdlIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9IiNjNWUwZmYiIGZpbGwtb3BhY2l0eT0iLjIyIi8+PGNpcmNsZSBjeD0iMTYuMyIgY3k9IjE1LjYiIHI9IjEyLjYiIHN0cm9rZT0idXJsKCNiKSIgc3Ryb2tlLXdpZHRoPSIzLjUiLz48cGF0aCBkPSJNNyAxMWExMCAxMCAwIDAgMSAxMS02IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iLjg4Ii8+PHBhdGggZD0iTTEwIDE0cTEtNCA1LTVNMjAgMjRsMy0yIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvc3ZnPg==");
+}
+.project-tool-row {
+ container:project-tools / inline-size;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;gap:8px;width:100%;min-width:0;
+ height:var(--ksf-object-lane,64px);font:500 13px/20px var(--ksf-font-ui);color:var(--ksf-color-foreground);
+}
+.project-tool-row[data-mode=catalog] {display:flex}
+.project-tool-row :is(.project-catalog-toolbar-title,.project-main-tools,.project-catalog-filters,.project-nav-slot,.project-location) {
+ display:flex;align-items:center;gap:8px;min-width:0;
+}
+.project-tool-row .project-catalog-toolbar-title {gap:12px;white-space:nowrap;align-items:baseline;flex:none}
+.project-tool-row h1 {margin:0;font-size:15px;line-height:22px;font-weight:650}
+.project-catalog-total {color:var(--ksf-color-muted-foreground);font-size:12px;font-weight:450;font-variant-numeric:tabular-nums}
+.project-tool-row .project-main-tools {flex:none;justify-content:center;gap:8px}
+.project-tool-row[data-mode=catalog] .project-main-tools {margin-inline:0 auto}
+.project-tool-row .project-catalog-toolbar-title {flex:0 1 calc(50cqw - 134px);min-width:max-content}
+.project-tool-row .project-location {justify-content:flex-start;padding-inline-start:6px}
+.project-tool-row .project-nav-slot:empty {display:none}
+.project-tool-row .project-location {grid-column:2}
+.project-tool-row[data-mode=detail] .project-main-tools {grid-column:3;justify-self:end}
+.project-tool-row .project-title-navigation-slot {flex:1}
+.project-tool-row .project-title-breadcrumb>ol {justify-content:flex-start}
+.project-tool-row .project-title-breadcrumb li {gap:4px}
+/* Override fixed-size window commands only for the shrinking breadcrumb links. */
+.ksf-toolbar-refined .window-navigation .project-tool-row .project-title-breadcrumb li>button {
+ display:block;flex:0 1 auto;min-width:0;width:auto;margin-inline:0;padding-inline:2px;text-align:left;
+}
+.project-tool-row .project-title-breadcrumb li>button>span {max-width:100%}
+.project-tool-row .project-title-breadcrumb li:last-child {padding-left:2px}
+.project-tool-row .project-title-breadcrumb li:only-child {flex:0 1 auto}
+.project-tool-row .project-title-breadcrumb {font:550 14px/20px var(--ksf-font-ui)}
+.project-tool-row .project-title-fallback {text-align:left}
+.project-tool-row .project-title-history {gap:6px;padding:0;margin:0;border:0}
+.project-tool-row .project-nav-slot {padding-left:3px;gap:12px}
+.project-tool-row .project-catalog-filters {gap:10px;padding-right:4px}
+.project-tool-row .ksf-segmented {flex:none;white-space:nowrap;font-size:13px}
+.project-tool-row .project-find {display:flex;width:196px;min-width:0;height:32px;align-items:center}
+.project-find .ksf-field {min-width:0;width:100%}
+.project-tool-row .project-find .ksf-input-prefix {padding-inline-start:0}
+.project-tool-row .project-find .ksf-input-suffix {padding-inline-end:1px}
+.project-tool-row .project-find .ksf-field[data-variant] .ksf-input-container[data-size] {border-radius:16px;height:32px;min-height:32px;box-sizing:border-box;padding-inline:5px;gap:4px}
+.project-find input.ksf-input {min-width:0;font-size:13px;padding-inline:0}
+.project-find input::-webkit-search-cancel-button {display:none}
+.project-find .ksf-kbd {margin-right:3px;white-space:nowrap}
+.project-find .project-lens {display:block;width:17px;height:17px;background:var(--desk-search) center/contain no-repeat}
+.ksf-toolbar-refined .window-navigation .project-tool-row .project-find button {width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border-radius:50%}
+.ksf-toolbar-refined .window-navigation .project-tool-row button.ksf-button[data-shape=circle] {
+ border-radius:50%;min-height:32px;min-width:32px;width:32px;height:32px;padding:0;
+}
+.ksf-toolbar-refined .window-navigation .project-tool-row button.ksf-button[data-shape=circle] svg {width:17px;height:17px;stroke-width:1.9}
+.ksf-toolbar-refined .window-navigation .project-tool-row button[data-ksf-object-tool] {
+ display:inline-flex;align-items:center;justify-content:center;flex-direction:column;
+ width:66px;min-width:0;height:var(--ksf-object-lane,64px);padding:0;gap:var(--ksf-object-gap,4px);
+ font:550 12px/16px var(--ksf-font-ui);color:inherit;background:transparent;box-shadow:none;border:none;
+}
+.project-main-tools [data-window-action=lifecycle] {margin-left:12px}
+.project-main-tools [data-window-action=lifecycle]::after {
+ content:"";position:absolute;top:50%;left:-11px;height:28px;transform:translateY(-50%);
+ width:1px;background:var(--ksf-color-border);box-shadow:1px 0 var(--ksf-edge);
+}
+.project-main-tools [data-ksf-artwork] {animation:none;overflow:visible;filter:drop-shadow(0 1px 1px var(--ksf-contact))}
+.project-tool-row .project-art {
+ display:block;position:relative;background:url("./toolbar/objects.webp") 0 0 / 200% 200% no-repeat;
+ transition:transform 132ms ease-out,filter 180ms ease-out;
+}
+.project-art[data-art=refresh] {background-position:0 100%}
+.project-art[data-art=lifecycle] {background-position:100% 100%}
+.project-art[data-art=flag] {background-position:100% 0}
+.project-main-tools [aria-pressed=false] .project-art[data-art=flag] {filter:hue-rotate(200deg) saturate(.52) brightness(1.18)}
+.ksf-toolbar-refined .window-navigation .project-main-tools [data-window-action=flag][aria-pressed=true] [data-ksf-caption] {color:var(--ksf-color-flag)}
+.project-tool-row .project-main-tools button:enabled:is(:hover,:focus-visible) [data-ksf-artwork] {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+ .project-tool-row .project-main-tools button:enabled:is(:hover,:focus-visible) .project-art {animation:project-leaf 690ms cubic-bezier(.2,.78,.2,1)}
+ .project-tool-row .project-main-tools button:enabled:is(:hover,:focus-visible) .project-art[data-art=refresh] {animation-name:project-turn}
+ .project-tool-row .project-main-tools button:enabled:is(:hover,:focus-visible) .project-art[data-art=flag] {animation-name:project-wave;transform-origin:8% 64%}
+ .project-tool-row .project-main-tools button:enabled:is(:hover,:focus-visible) .project-art[data-art=lifecycle] {animation-name:project-pack}
+ .project-main-tools [aria-busy=true] .project-art[data-art=refresh] {animation:project-turn 840ms linear infinite}
+ .project-tool-row .project-main-tools button:enabled:active .project-art {animation:none;transform:scale(.93)}
+}
+@keyframes project-turn {0%{transform:rotate(0)}65%{transform:rotate(363deg)}100%{transform:rotate(360deg)}}
+@keyframes project-wave {25%{transform:skewX(-9deg)}52%{transform:skewX(5deg)}80%{transform:skewX(-2deg)}}
+@keyframes project-leaf {34%{transform:perspective(80px) rotateY(-23deg) rotate(-6deg)}74%{transform:perspective(80px) rotateY(6deg)}}
+@keyframes project-pack {24%{transform:translateY(-2px) scale(.95,1.05)}52%{transform:translateY(1px) scale(1.04,.93)}80%{transform:scale(.99,1.02)}}
+@container project-tools (max-width:860px) {
+ .project-tool-row .project-find {width:144px}
+ .project-find .ksf-kbd {display:none}
+ .project-tool-row .project-catalog-filters,.project-tool-row .project-main-tools {gap:6px}
+ .project-tool-row .project-catalog-total {display:none}
+}
+@container project-tools (max-width:650px) {
+ .project-tool-row .project-catalog-toolbar-title {display:none}
+ .project-tool-row .project-main-tools {gap:2px;--ksf-object-art:32px}
+ .ksf-toolbar-refined .window-navigation .project-tool-row button[data-ksf-object-tool] {width:56px}
+ .project-tool-row .project-nav-slot {gap:6px}
+ .project-tool-row .project-find {width:132px}
+ .project-tool-row .ksf-segmented>label {padding-inline:8px}
+}
+@container project-tools (max-width:472px) {
+ .ksf-toolbar-refined .window-navigation .project-tool-row[data-mode=detail] button[data-ksf-object-tool] {width:43px;--ksf-object-art:30px}
+ .project-tool-row[data-mode=detail] .project-main-tools {gap:1px}
+ .project-tool-row .project-location {padding-inline-start:0}
+ .project-main-tools [data-window-action=lifecycle] {margin-left:3px}
+ .project-main-tools [data-window-action=lifecycle]::after {display:none}
+ .ksf-toolbar-refined .window-navigation .project-tool-row[data-mode=catalog] button[data-ksf-object-tool] {width:48px}
+ .project-tool-row .project-find {width:112px}
+ .project-tool-row .project-find .ksf-field[data-variant] .ksf-input-container[data-size] {padding-inline:3px;gap:2px}
+ .project-tool-row .project-catalog-filters {gap:4px}
+ .project-tool-row .ksf-segmented>label {padding-inline:5px}
+ .project-tool-row .project-nav-slot {gap:4px}
+ .project-tool-row .project-title-history {gap:3px}
+}
+/* Leave the lens and the actual input in the tab order at all sizes. */
+@container project-tools (max-width:716px) {
+ .project-tool-row .project-find[data-empty=true]:not(:has(input:focus)) {width:32px;flex:none}
+ .project-tool-row .project-find[data-empty=true]:not(:has(input:focus)) .ksf-field .ksf-input-container[data-size] {
+  position:relative;padding-inline:3px;gap:0;cursor:pointer;background:var(--ksf-face);box-shadow:var(--ksf-shadow-paper);
+ }
+ .project-find[data-empty=true]:not(:has(input:focus)) input {opacity:0}
+ .project-tool-row .project-find[data-empty=true]:not(:has(input:focus)) .ksf-input-prefix {
+  position:absolute;inset:0;display:grid;place-items:center;
+ }
+ .ksf-toolbar-refined .window-navigation .project-tool-row .project-find[data-empty=true]:not(:has(input:focus)) button.ksf-search-action {
+  width:30px;height:30px;min-height:30px;
+ }
+ .project-tool-row .project-catalog-toolbar-title {flex-basis:calc(50cqw - 130px)}
+}
+@media (prefers-reduced-motion:reduce) {
+ .project-tool-row .project-art {transition:none}
+}

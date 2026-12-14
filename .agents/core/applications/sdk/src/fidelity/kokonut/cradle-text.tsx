@@ -44,6 +44,9 @@ const SETTLE_DRAG = 1.6;
 const SETTLE_BELOW = 0.02;
 // Furthest a letter can be pulled out, in radians.
 const MAX_ANGLE = 1.15;
+const LIMIT_COS = Math.cos(MAX_ANGLE);
+// Leave real travel between tight glyphs so a knock is visible at each step.
+const TRACK_EM = 0.1;
 // A cursor sweeping through a letter knocks it, per px/s of its speed.
 const SWEEP_PUSH = 0.22;
 const MAX_SWEEP = 900;
@@ -91,6 +94,8 @@ export default function CradleText({
   const stageRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<HTMLSpanElement>(null);
   const railRef = useRef<HTMLSpanElement>(null);
+  const letters = Array.from(text);
+  const widthEm = letters.length * (1 + TRACK_EM) + 3;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: text renders the letter spans the effect reads
   useEffect(() => {
@@ -131,18 +136,31 @@ export default function CradleText({
       spin: number;
     } | null = null;
     let sweep: { x: number; t: number; over: Bob | null } | null = null;
+    let greeted = !intro || reduceMotion;
+    let greetTimer = 0;
+
+    const interruptIntro = () => {
+      greeted = true;
+      window.clearTimeout(greetTimer);
+      if (pull) {
+        pull.bob.held = false;
+        pull = null;
+      }
+    };
 
     const measure = () => {
+      for (const el of spans) el.style.transform = "";
       const stageBox = stage.getBoundingClientRect();
       const probe = lettersEl.lastElementChild as HTMLElement;
       const baseline = probe.getBoundingClientRect().bottom - stageBox.top;
       const style = getComputedStyle(lettersEl);
       const em = Number.parseFloat(style.fontSize);
-      ink.font = style.font;
+      // The font shorthand can be empty with inherited tabular-nums. Canvas
+      // silently ignores it, leaving a 10px hitbox even on large glyphs.
+      ink.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
       railY = rail.getBoundingClientRect().top - stageBox.top + 0.5;
       radius = Math.max(baseline - em * 0.35 - railY, 1);
-      bobs = spans.map((el) => {
-        el.style.transform = "";
+      bobs = spans.map((el, index) => {
         const box = el.getBoundingClientRect();
         const m = ink.measureText(el.dataset.letter ?? "");
         const boxLeft = box.left - stageBox.left;
@@ -150,13 +168,9 @@ export default function CradleText({
         const right = boxLeft + m.actualBoundingBoxRight;
         const top = baseline - m.actualBoundingBoxAscent;
         const center = (left + right) / 2;
-        // The thread runs from the rail to the top of the ink.
-        const thread = el.firstElementChild as HTMLElement;
-        thread.style.left = `${center - boxLeft - 0.5}px`;
-        thread.style.top = `${railY - (box.top - stageBox.top)}px`;
-        thread.style.height = `${Math.max(top - railY, 0)}px`;
-        return {
-          el,
+        // Keep momentum and any pointer/intro references on resize or font load.
+        const bob = bobs[index] ?? { el, phi: 0, omega: 0, held: false };
+        return Object.assign(bob, {
           left,
           right,
           center,
@@ -165,16 +179,17 @@ export default function CradleText({
           boxLeft,
           boxTop: box.top - stageBox.top,
           gap: 0,
-          phi: 0,
-          omega: 0,
-          held: false,
-        };
+        });
       });
+      for (const bob of bobs) {
+        const thread = bob.el.firstElementChild as HTMLElement;
+        thread.style.left = `${bob.center - bob.boxLeft - 0.5}px`;
+        thread.style.top = `${railY - bob.boxTop}px`;
+        thread.style.height = `${Math.max(bob.top - railY, 0)}px`;
+      }
       for (let i = 0; i + 1 < bobs.length; i++) {
         bobs[i].gap = Math.max(bobs[i + 1].left - bobs[i].right, 0);
       }
-      pull = null;
-      hand = null;
     };
 
     const draw = () => {
@@ -196,6 +211,13 @@ export default function CradleText({
         0
       );
 
+    // Limit the energy added by a fling or a collision with a held letter.
+    // A fast pointer can otherwise send the next letter right over the rail.
+    const setSpeed = (bob: Bob, omega: number) => {
+      const limit = w0 * Math.sqrt(2 * Math.max(0, Math.cos(bob.phi) - LIMIT_COS));
+      bob.omega = clamp(omega, -limit, limit);
+    };
+
     /** Bounce two touching letters apart if they're closing. */
     const bounceApart = (a: Bob, b: Bob, wa: number, wb: number) => {
       const ca = Math.max(Math.cos(a.phi), 0.2);
@@ -208,8 +230,8 @@ export default function CradleText({
       }
       const impulse = ((1 + restitution) * closing) / (wa + wb);
       // A held letter (weight 0) keeps the hand's speed.
-      a.omega = (va - wa * impulse) / (radius * ca);
-      b.omega = (vb + wb * impulse) / (radius * cb);
+      if (wa) setSpeed(a, (va - impulse) / (radius * ca));
+      if (wb) setSpeed(b, (vb + impulse) / (radius * cb));
     };
 
     /** Separate two letters that overlap and bounce them if they're closing. */
@@ -309,12 +331,16 @@ export default function CradleText({
     /** The letter under the pointer, where it hangs right now. */
     const bobAt = (x: number, y: number, slack: number) =>
       bobs.find((bob) => {
-        const shift = radius * Math.sin(bob.phi);
+        // Undo the rotation about the rail before testing the ink bounds.
+        const dx = x - bob.center, dy = y - railY;
+        const c = Math.cos(bob.phi), s = Math.sin(bob.phi);
+        const u = bob.center + dx * c - dy * s;
+        const v = railY + dx * s + dy * c;
         return (
-          x > bob.left + shift - slack &&
-          x < bob.right + shift + slack &&
-          y > bob.top - slack &&
-          y < bob.bottom + slack
+          u > bob.left - slack &&
+          u < bob.right + slack &&
+          v > bob.top - slack &&
+          v < bob.bottom + slack
         );
       });
 
@@ -329,7 +355,8 @@ export default function CradleText({
         return;
       }
       stage.setPointerCapture(event.pointerId);
-      pull = null;
+      interruptIntro();
+      sweep = null;
       bob.held = true;
       bob.omega = 0;
       hand = {
@@ -368,17 +395,17 @@ export default function CradleText({
         start();
         return;
       }
-      if (event.pointerType !== "mouse") {
+      if (hand || event.pointerType !== "mouse") {
         sweep = null;
         return;
       }
       const over = bobAt(p.x, p.y, 0) ?? null;
-      if (sweep && over && over !== sweep.over && !over.held) {
+      if (sweep && over && over !== sweep.over && !over.held && p.x !== sweep.x) {
         // Brushing through a letter knocks it the way the cursor moved.
         const dt = Math.max(event.timeStamp - sweep.t, 8) / 1000;
         const vx = clamp((p.x - sweep.x) / dt, -MAX_SWEEP, MAX_SWEEP);
-        over.omega += (SWEEP_PUSH * vx) / radius;
-        pull = null;
+        setSpeed(over, over.omega + (SWEEP_PUSH * vx) / radius);
+        interruptIntro();
         start();
       }
       sweep = { x: p.x, t: event.timeStamp, over };
@@ -391,15 +418,17 @@ export default function CradleText({
       const { bob } = hand;
       bob.held = false;
       delete stage.dataset.grabbing;
-      if (hand.moved) {
+      if (event.type !== "pointerup") {
+        bob.omega = 0;
+      } else if (hand.moved) {
         // Let go from still if the hand stopped before releasing.
         const idle = event.timeStamp - hand.prevTime > 60;
-        bob.omega = idle ? 0 : clamp(hand.spin, -w0 * 1.5, w0 * 1.5);
+        setSpeed(bob, idle ? 0 : hand.spin);
       } else {
         // A tap knocks the letter away from the side it was tapped on.
         const p = local(event);
         const side = p.x < bob.center + radius * Math.sin(bob.phi) ? 1 : -1;
-        bob.omega += side * w0 * TAP_ANGLE;
+        setSpeed(bob, bob.omega + side * w0 * TAP_ANGLE);
       }
       hand = null;
       start();
@@ -428,8 +457,6 @@ export default function CradleText({
       draw();
     });
 
-    let greeted = !intro || reduceMotion;
-    let greetTimer = 0;
     const intersection = new IntersectionObserver(
       ([entry]) => {
         visible =
@@ -465,6 +492,7 @@ export default function CradleText({
       stage.addEventListener("pointermove", onMove);
       stage.addEventListener("pointerup", onUp);
       stage.addEventListener("pointercancel", onUp);
+      stage.addEventListener("lostpointercapture", onUp);
       stage.addEventListener("pointerleave", onLeave);
     }
 
@@ -479,14 +507,20 @@ export default function CradleText({
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerup", onUp);
       stage.removeEventListener("pointercancel", onUp);
+      stage.removeEventListener("lostpointercapture", onUp);
       stage.removeEventListener("pointerleave", onLeave);
+      delete stage.dataset.grabbing;
     };
-  }, [text, intro, bounce]);
+  }, [text, intro, bounce, interactive]);
 
   return (
     <div className={cn("@container flex w-full justify-center", className)}>
       <div
         className="relative cursor-grab touch-pan-y select-none px-[0.9em] pt-[1.5em] pb-[0.45em] font-semibold text-[clamp(2rem,11cqi,6rem)] text-zinc-900 leading-none tracking-tight data-[grabbing]:cursor-grabbing motion-reduce:cursor-default dark:text-zinc-100"
+        style={{
+          fontSize: `clamp(12px, min(11cqi, ${96 / widthEm}cqi), 48px)`,
+          color: "var(--ksf-color-foreground)",
+        }}
         ref={stageRef}
       >
         <span className="sr-only">{text}</span>
@@ -501,13 +535,14 @@ export default function CradleText({
           className="relative block whitespace-pre"
           ref={lettersRef}
         >
-          {Array.from(text).map((char, index) =>
+          {letters.map((char, index) =>
             char === " " ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their position is their identity.
               <span className="inline-block w-[0.32em]" key={index} />
             ) : (
               <span
-                className="relative inline-block origin-top-left will-change-transform"
+                className="relative inline-block origin-top-left"
+                style={{ marginInline: `${TRACK_EM / 2}em` }}
                 data-letter={char}
                 // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their position is their identity.
                 key={index}

@@ -26,10 +26,28 @@ export function countWork(rows) {
   for (const row of rows) { tasks.add(row.taskId); for (const target of row.primaryTargets) sets[target.kind]?.add(target.key); }
   return { tasks: tasks.size, turns: rows.length, projects: projects.size, knowledge: knowledge.size, abilities: abilities.size };
 }
+// A card needs distinct counts per local calendar bucket. Summing hourly
+// distinct counts would double-count a conversation spanning two periods.
+export function workSummary(snapshot) {
+  const {activity,...summary}=snapshot;
+  const days=Array.from({length:7},()=>[]), hours=Array.from({length:8},()=>[]);
+  const clock=new Intl.DateTimeFormat('en-US',{timeZone:snapshot.timeZone,weekday:'short',hour:'2-digit',hourCycle:'h23'});
+  const weekday=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  for(const row of activity){
+    const parts=clock.formatToParts(new Date(row.startedAt));
+    const day=weekday.indexOf(parts.find(p=>p.type==='weekday').value);
+    days[day].push(row);
+    if(row.startedAt>=snapshot.today.startAt&&row.startedAt<snapshot.today.endAt){
+      hours[Math.floor(Number(parts.find(p=>p.type==='hour').value)/3)].push(row);
+    }
+  }
+  return {...summary,buckets:{today:hours.map(countWork),week:days.map(countWork)}};
+}
+
 export function createWorkStats(root,{now=Date.now,source}={}){
-  const snapshots=new Map();let index,pending;
+  const summaries=new WeakMap(), snapshots=new Map();let index,pending;
   async function build(){return {...await source(),at:now()};}
-  async function read({ timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone, refresh = false } = {}) {
+  async function read({ timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone, refresh = false, summary = false } = {}) {
     const periods = workPeriods(now(), timeZone); timeZone = periods.timeZone;
     if (pending) await pending;
     else if (refresh || !index || now() < index.at || now() - index.at >= 15000 || workPeriods(index.at, timeZone).today.startAt !== periods.today.startAt) {
@@ -43,7 +61,10 @@ export function createWorkStats(root,{now=Date.now,source}={}){
       snapshots.set(key, { generatedAt: new Date(index.at).toISOString(), timeZone, today: { ...bounds.today, counts: countWork(today) }, week: { ...bounds.week, counts: countWork(activity) }, activity, capture: index.capture, errors: index.errors });
       if (snapshots.size > 8) snapshots.delete(snapshots.keys().next().value);
     }
-    return snapshots.get(key);
+    const snapshot=snapshots.get(key);
+    if(!summary)return snapshot;
+    if(!summaries.has(snapshot))summaries.set(snapshot,workSummary(snapshot));
+    return summaries.get(snapshot);
   }
   return { read };
 }

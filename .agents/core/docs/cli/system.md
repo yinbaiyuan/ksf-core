@@ -8,6 +8,8 @@
 | `system check [--source <地址或索引文件>]` | 检查适用的新 Release |
 | `system update [--source <地址或索引文件> \| --from <Core包>] [--instance <现有实例目录>] [--dry-run]` | 校验、合并、升级；from 指定更新包 |
 | `system sync [--quiet]` | 仅显式调用时按间隔检查和升级，记录尝试结果 |
+| `system storage [--dry-run` 或 `--apply]` | 预览本地应用重复展开量和恢复区，apply 才整理 |
+| `system restore-build <应用ID>:<摘要>` | 将原包放回已关联工程并固定，不修改当前安装 |
 | `system rollback [--dry-run]` | 恢复上次事务保存的系统 |
 | `system cleanup [--apply \| --dry-run]` | 默认只预览受管材料退役；apply 才清理 |
 

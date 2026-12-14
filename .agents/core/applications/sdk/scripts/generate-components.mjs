@@ -1,3 +1,5 @@
+import {guideSection} from '../src/component-guide.js';
+import {designGuide} from './design-guide.mjs';
 import {fileURLToPath} from 'node:url';
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -13,8 +15,23 @@ for (const contract of contracts) {
   }
   const source = (await Promise.all(contract.sourceFiles.filter(file => file.endsWith('.tsx')).map(file => bytes(root, file)))).join('\n');
   for (const [name, value] of Object.entries(contract.defaults ?? {})) {
-    if (!new RegExp('\\b' + name + '\\s*=\\s*[\'\"]' + value + '[\'\"]').test(source)) throw fail('COMPONENT_DEFAULT_MISMATCH', contract.id + ' 默认值缺少源码依据：' + name);
+    const literal = value === 'true' || value === 'false' ? value + '\\b' : "['\"]" + value + "['\"]";
+    if (!new RegExp('\\b' + name + '\\s*=\\s*' + literal).test(source)) throw fail('COMPONENT_DEFAULT_MISMATCH', contract.id + ' 默认值缺少源码依据：' + name);
   }
+}
+const standard = await readFile(join(root, 'DESIGN.md'), 'utf8');
+const guides = [
+  ['guide.md', designGuide(standard, groups, contracts)],
+  ['guide-index.md', guideSection(standard, groups, contracts)],
+];
+for (const [name, content] of guides) {
+  const target = join(root, 'components', name);
+  const previous = await readFile(target, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (previous === content) continue;
+  if (process.argv.includes('--check')) throw fail('DESIGN_GUIDE_STALE', name + ' 与规范不同步，请运行 components:generate。');
+  await writeFile(target, content);
 }
 const files = await registryFiles(root, contracts), integrity = {schemaVersion: 1, fingerprint: digest(JSON.stringify(files)), files};
 const output = JSON.stringify(integrity, null, 2) + '\n', file = join(root, 'components/integrity.json');

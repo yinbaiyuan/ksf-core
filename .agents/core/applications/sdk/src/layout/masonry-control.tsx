@@ -38,15 +38,17 @@ export const Masonry=forwardRef<HTMLDivElement,MasonryProps>(function Masonry({c
       const count=columns??(columnWidth?Math.max(1,Math.floor((width+gap)/(columnWidth+gap))):3);
       const itemWidth=Math.max(0,(width-gap*(count-1))/count),bottoms=Array<number>(count).fill(0),positions:Position[]=[];
       const cards=Array.from(node.children) as HTMLElement[];
+      const byKey=new Map(cards.map(card=>[card.dataset.masonryKey,card]));
       for(const card of cards)card.style.width=`${itemWidth}px`;
       for(const item of entries){
         if(item.leaving)continue;
-        const card=cards.find(card=>card.dataset.masonryKey===item.key);if(!card)continue;
+        const card=byKey.get(item.key);if(!card)continue;
         const column=bottoms.indexOf(Math.min(...bottoms)),top=bottoms[column];
         const position={key:item.key,left:column*(itemWidth+gap),top,width:itemWidth};
         positions.push(position);lastPositions.current.set(item.key,position);
         bottoms[column]=top+card.getBoundingClientRect().height+gap;
       }
+      for(const key of lastPositions.current.keys())if(!byKey.has(key))lastPositions.current.delete(key);
       const height=Math.max(0,...bottoms)- (positions.length?gap:0);
       const next={width,height,positions};
       setGeometry(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);

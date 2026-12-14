@@ -36,7 +36,7 @@ export function validateDesktop(value) {
         applications.add(card.appId);
       }
       requireValue(typeof card.i === 'string' && card.i.length > 0 && card.i.length <= 200 && !cards.has(card.i), '卡片标识无效或重复。'); cards.add(card.i);
-      requireValue(['x','y','w','h'].every(key => Number.isSafeInteger(card[key])) && card.x >= 0 && card.y >= 0 && card.y <= 10000 && card.w >= 1 && card.w <= 12 && card.h >= 1 && card.h <= 12 && card.x + card.w <= 12, '卡片位置或尺寸无效。');
+      requireValue(['x','y','w','h'].every(key => Number.isSafeInteger(card[key])) && card.x >= 0 && card.y >= 0 && card.y <= 10000 && card.w >= 1 && card.w <= SQUARE_GRID.maxSpan && card.h >= 1 && card.h <= 12 && card.x + card.w <= SQUARE_GRID.maxCols, '卡片位置或尺寸无效。');
       for (const key of ['minW','minH']) requireValue(card[key] === undefined || Number.isSafeInteger(card[key]) && card[key] >= 1 && card[key] <= 12, '卡片最小尺寸无效。');
       for (const key of ['appId','cardId','name']) requireValue(card[key] === undefined || typeof card[key] === 'string' && card[key].length <= 200, '卡片名称或应用标识无效。');
       requireValue(card.config === undefined || new TextEncoder().encode(JSON.stringify(card.config)).length <= 64 * 1024, '卡片配置超过 64 KiB。');

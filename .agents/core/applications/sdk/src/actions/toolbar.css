@@ -1,5 +1,5 @@
 @import '../theme.css';
-.ksf-content-toolbar {box-sizing:border-box;display:flex;align-items:center;gap:6px;position:relative;min-width:0;max-width:100%;width:100%;padding:6px;border:1px solid var(--ksf-color-border);border-radius:4px;background:var(--ksf-color-surface)}
+.ksf-content-toolbar {box-sizing:border-box;display:flex;align-items:center;gap:6px;position:relative;min-width:0;max-width:100%;width:100%;padding:6px;border:1px solid var(--ksf-color-border);border-radius:var(--ksf-radius-inset);background:var(--ksf-color-surface)}
 .ksf-content-toolbar-action {display:inline-flex;align-items:center;gap:6px;min-width:0;flex:none}
 .ksf-content-toolbar-separator {box-sizing:border-box;width:1px;height:20px;margin:0 4px;background:var(--ksf-color-border-strong);flex:none}
 .ksf-content-toolbar button.ksf-button {padding:5px 10px;white-space:nowrap;flex:none}
@@ -7,3 +7,11 @@
 .ksf-content-toolbar-measure {box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid transparent;font:inherit;font-size:14px;line-height:20px;white-space:nowrap;flex:none}
 .ksf-content-toolbar .ksf-menu-owner {min-width:0;flex-shrink:1}
 .ksf-content-toolbar button.ksf-content-toolbar-more {max-width:100%;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+
+/* Bookcloth / porcelain · V2 */
+.ksf-content-toolbar>.ksf-content-toolbar-separator{background:var(--ksf-color-border);box-shadow:1px 0 var(--ksf-edge)}
+.ksf-content-toolbar .ksf-content-toolbar-action svg{flex:none;transform-origin:50% 75%}
+@media(prefers-reduced-motion:no-preference){
+ .ksf-content-toolbar button:enabled:hover .ksf-content-toolbar-action svg{animation:ksf-tool-nod .32s var(--ksf-ease-out)}
+}
+@keyframes ksf-tool-nod{34%{rotate:-6deg;translate:0 -1px}73%{rotate:2deg}}

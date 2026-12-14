@@ -1,3 +1,4 @@
+import {afterUpgrade} from './history.js';
 import {GitHubAPI} from './github.js';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -387,7 +388,7 @@ export async function systemUpdate({ root, source, from, dryRun = false, fetcher
     await assertCoreDataCompatibility(root,join(staging,'.agents/core'),{applicationState:applicationPlan.state,environment});
     if (systemFingerprint(root) !== before) fail('SYSTEM_CHANGED', 'System files changed during update validation.');
     if (dryRun) return { ...result, wouldChange: true };
-    return { ...result, ...commitCandidate(root, staging, { before, from: current.version, to: incoming.version, fault,applicationPlan }) };
+    return afterUpgrade(root, { ...result, ...commitCandidate(root, staging, { before, from: current.version, to: incoming.version, fault,applicationPlan }) });
   } finally { await rm(staging, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 }); }
 }
 export async function systemRollback({ root, dryRun = false, fault }) {

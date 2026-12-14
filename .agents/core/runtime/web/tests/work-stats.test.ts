@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workRows, workTargets, workTasks, workSearch, workDateRange, workPageSize, nextWorkMidnight } from '../src/work-stats-model.ts';
+import { workMetricCount, workBucketLabel, workBucketRows, workTurnBuckets, workRows, workTargets, workTasks, workSearch, workDateRange, workPageSize, nextWorkMidnight } from '../src/work-stats-model.ts';
 import { defaultLayout, parseDesktop, withGroupLayout, defaultDesktop, currentGroup } from '../src/desktop-model.ts';
 import type { WorkActivity, WorkStats } from '../src/types.ts';
 const row = (taskId: string, turnId: string, startedAt: string, keys = ['one']): WorkActivity => ({ taskId, turnId, startedAt, taskTitle: `聊天${taskId}`, title: `轮次${turnId}`, navigationTarget: 'current:默认', primaryTargets: keys.map(key => ({ key, kind: 'project', label: '同名项目', lifecycle: 'existing' })) });
@@ -28,4 +28,49 @@ test('formal stats survives retirement of test cards and deliberate removal stay
   const saved = withGroupLayout(defaultDesktop(), [...retired, stats]);
   assert.deepEqual(currentGroup(parseDesktop(saved, original)).layout, [stats]);
   const removed = withGroupLayout(saved, []); assert.deepEqual(currentGroup(parseDesktop(removed, original)).layout, []);
+});
+
+test('weekly bars use local weekdays and sum to the same turn list as the detail sheet', () => {
+  const stats = data();
+  stats.activity.push(row('late', 'a', '2026-10-25T16:00:00Z'), row('out', 'b', stats.week.endAt));
+  const buckets = workTurnBuckets(stats, 'week');
+  assert.deepEqual(buckets.map(b=>b.rows.length), [2,0,3,0,0,0,0]);
+  assert.equal(buckets[0].label,'周一');
+  assert.equal(buckets.flatMap(b=>b.rows).length,workRows(stats,'week').length);
+});
+
+test('today chart uses eight three-hour groups and counts both repeated wall-clock hours', () => {
+  const stats=data();
+  stats.today={...stats.today,startAt:'2026-11-01T04:00:00Z',endAt:'2026-11-02T05:00:00Z',startDate:'2026-11-01',endDate:'2026-11-01'};
+  stats.timeZone='America/New_York';
+  stats.activity=['2026-11-01T05:30:00Z','2026-11-01T06:30:00Z','2026-11-01T08:00:00Z','2026-11-02T04:59:59Z','2026-11-02T05:00:00Z'].map((at,i)=>row('t',String(i),at));
+  const buckets=workTurnBuckets(stats,'today');
+  assert.deepEqual(buckets.map(b=>b.rows.length),[2,1,0,0,0,0,0,1]);
+  assert.equal(buckets[7].range,'21:00–24:00');
+  stats.activity=[];
+  assert(workTurnBuckets(stats,'today').every(b=>b.rows.length===0));
+});
+
+test('metric buckets deduplicate within the date and drill down to its own targets',()=>{
+  const stats=data(), [mon,,wed]=workTurnBuckets(stats,'week');
+  assert.equal(workBucketLabel(stats,'week',wed,2),'10/28 周三');
+  assert.equal(workMetricCount(wed.rows,'turns'),3);
+  assert.equal(workMetricCount(wed.rows,'tasks'),2);
+  assert.equal(workMetricCount(wed.rows,'projects'),2);
+  assert.equal(workMetricCount(wed.rows,'knowledge'),0);
+  assert.equal(workMetricCount(wed.rows,'abilities'),0);
+  assert.equal(workBucketRows(mon,'two').length,0);
+  assert.deepEqual(workBucketRows(wed,'two').map(row=>row.turnId),['first']);
+  assert.equal(workBucketRows(wed,'one').length,3);
+  assert.equal(workMetricCount(mon.rows,'tasks'),1);
+});
+
+test('current slot uses civil weekday and three-hour bucket in the snapshot zone',async()=>{
+ const {currentWorkBucket}=await import('../src/work-stats-model.ts');
+ const snap={timeZone:'Asia/Shanghai',generatedAt:'2026-12-13T16:00:00Z'};
+ assert.equal(currentWorkBucket(snap,'week'),0);
+ assert.equal(currentWorkBucket(snap,'today'),0);
+ assert.equal(currentWorkBucket({...snap,timeZone:'America/Los_Angeles'},'week'),6);
+ assert.equal(currentWorkBucket({...snap,generatedAt:'2026-12-14T15:59:59Z'},'today'),7);
+ assert.equal(currentWorkBucket({...snap,generatedAt:'2026-12-13T19:00:00Z'},'today'),1);
 });

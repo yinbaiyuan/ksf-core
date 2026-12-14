@@ -45,6 +45,21 @@ test('USER/BOT preserve BOM, CRLF and arbitrary Markdown; stale writes and symli
  await assert.rejects(f.service.read('collaboration.bot'),{code:'USER_DATA_PATH_INVALID'});assert.equal(readFileSync(join(f.root,'target.md'),'utf8'),'不得改动的目标');
  await assert.rejects(f.service.perform('collaboration.user','reset',{ifMatch:(await f.service.read('collaboration.user')).etag}),{code:'CONFIG_OPERATION_UNSUPPORTED'});
 });
+test('wide desktop saves coordinates past column twelve without relaxing item limits',async t=>{
+ const f=fixture(t),preferences=defaultDesktop();
+ const layout=preferences.groups[0].layout;
+ layout[0].x=13;
+ layout.push({i:'shortcut',kind:'app',appId:'example.wide',x:16,y:3,w:1,h:1});
+ await f.write('desktop',{preferences});
+ const another=createConfigurationService(f.root);
+ assert.deepEqual((await another.read('desktop')).effective.preferences,preferences);
+ for(const change of [{x:128},{w:13},{x:-1},{x:14.2}]){
+   const invalid=structuredClone(preferences);
+   Object.assign(invalid.groups[0].layout[0],change);
+   await assert.rejects(f.write('desktop',{preferences:invalid}),{code:'PREFERENCES_INVALID'});
+ }
+ assert.deepEqual((await another.read('desktop')).effective.preferences,preferences);
+});
 test('desktop and appearance are shared instance values with strict validation and preserved card configuration',async t=>{
  const f=fixture(t),preferences=defaultDesktop();preferences.groups[0].layout[0].config={project:'example',nested:{preserve:true}};
  await f.write('desktop',{preferences});await f.write('appearance',{settings:defaultMaterialSettings()});

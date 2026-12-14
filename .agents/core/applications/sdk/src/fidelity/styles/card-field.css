@@ -441,10 +441,10 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 17%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -546,7 +546,7 @@
     user-select: none;
   }
 .ksf-kokonut.ksf-kokonut--card-field .placeholder\:text-zinc-400::placeholder {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 @media (hover: hover) {
     .ksf-kokonut.ksf-kokonut--card-field .hover\:bg-red-500\/90:hover {
@@ -718,13 +718,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 96%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:text-zinc-700 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 25%,var(--ksf-color-background));
@@ -748,7 +748,7 @@
     --tw-ring-offset-color: var(--color-zinc-950);
   }
 .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:placeholder\:text-zinc-500::placeholder {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 @media (hover: hover) {
     .ksf-kokonut.ksf-kokonut--card-field[data-ksf-reference-theme="dark"] .dark\:hover\:bg-red-900\/90:hover {

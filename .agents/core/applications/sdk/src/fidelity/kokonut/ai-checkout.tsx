@@ -393,6 +393,7 @@ function Stepper({
   return (
     <div className="flex items-center rounded-full p-0.5 ring-1 ring-black/[0.08] dark:ring-white/10">
       <button
+        data-ksf-depth="key"
         aria-label="One fewer"
         className={button}
         disabled={disabled || value <= 1}
@@ -406,6 +407,7 @@ function Stepper({
         value={String(value)}
       />
       <button
+        data-ksf-depth="key"
         aria-label="One more"
         className={button}
         disabled={disabled || value >= max}

@@ -344,7 +344,7 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 2%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--plucked-text .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--plucked-text .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -514,7 +514,7 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 96%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--plucked-text[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--plucked-text[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));

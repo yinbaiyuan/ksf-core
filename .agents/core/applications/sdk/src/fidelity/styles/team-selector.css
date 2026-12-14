@@ -378,13 +378,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 17%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -581,7 +581,7 @@
       background-color: light-dark(var(--ksf-color-surface-raised),var(--ksf-color-foreground));
     }
     .ksf-kokonut.ksf-kokonut--team-selector .aria-disabled\:hover\:text-zinc-500[aria-disabled="true"]:hover {
-      color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+      color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
     }
   }
 .ksf-kokonut.ksf-kokonut--team-selector .data-\[side\=bottom\]\:slide-in-from-top-2[data-side="bottom"] {
@@ -658,13 +658,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 83%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--team-selector[data-ksf-reference-theme="dark"] .dark\:text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));
@@ -771,7 +771,7 @@
       background-color: color-mix(in srgb,var(--ksf-color-foreground) 10%,var(--ksf-color-background));
     }
     .ksf-kokonut.ksf-kokonut--team-selector[data-ksf-reference-theme="dark"] .dark\:aria-disabled\:hover\:text-zinc-400[aria-disabled="true"]:hover {
-      color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+      color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
     }
   }
 .ksf-kokonut.ksf-kokonut--team-selector .\[\&_svg\]\:pointer-events-none svg {

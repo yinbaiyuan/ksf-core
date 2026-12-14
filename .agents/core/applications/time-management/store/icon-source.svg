@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>KSF 时间管理</title>
+<desc>黑色底、紫色轻渐变勾；原创矢量图形，参考 OmniFocus 的简洁完成标记。</desc>
+<defs><linearGradient id="purple" x1="260" y1="740" x2="780" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#8139E2"/><stop offset="1" stop-color="#AE64F6"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="#09090C"/>
+<path transform="translate(-143.36 -143.36) scale(1.28)" d="M203 538 Q191 526 203 514 L267 450 Q279 438 291 450 L420 579 L739 260 Q751 248 763 260 L827 324 Q839 336 827 348 L444 731 Q420 755 396 731 Z" fill="url(#purple)"/>
+</svg>

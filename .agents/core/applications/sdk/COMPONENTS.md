@@ -1,5 +1,16 @@
 # Agent 组件查询
 
+KSF 应用开发基本功自动附带[读取入口](components/guide-index.md)。它与 CLI 目录由同一函数生成，随 `npm run components:generate` 更新，用 `npm run components:check` 校验。基础上下文无需加载全文。独立应用在安装依赖后可运行 `node node_modules/@ksf/sdk/scripts/ksf-app.mjs components guide --json`。
+
+从 `ksf-app components guide --json` 的 `guide.source` 取得目录。已知编号时可直接选读，只查任务所需内容。没有全局命令时，在 SDK 目录把 `ksf-app` 换成 `node scripts/ksf-app.mjs`。
+
+- 规范如 `guide rule:12 --json`，只读凹凸与层次这一章。
+- 分类如 `guide group:actions --json`，只取本类要求、编号、名称与待实现标记。
+- 单项如 `guide ACT-01 --json`，只取按钮的设计、职责、限制与示例编号。未知编号返回错误。
+- 完整离线导出显式使用 `guide full --json`，合并 [V2.0 规范](DESIGN.md)和[组件逐项指南](components/guide.md)。依赖旧版默认全文的脚本需增加 `full` 参数。
+
+条目编号在 14 个分类中保持稳定。可用项读取 `contract.design`，待实现项读取 `component.design`。其中 `material` 表示静态结构，`interaction` 说明状态和动作，`interruption` 说明取消与边界。与 `purpose`、`responsibilities`、`releasedApi` 和 `examples` 一起读取。目标不支持的能力不能从设计要求推断为可用。在组件库「AI 指南」中可选择单个示例复制源码。接入目标应用仍需按下面的 read 和 example 核对。
+
 `ksf-app components` 是 SDK 自带的离线只读工具，协议为 `ksf-components-v1`。无需启动 KSF 或安装组件库应用。组件库页面与工具共用数据；应用仍可选择其他组件库。准备使用KSF组件时查询，不把目录当作必须采用的清单。
 
 ```sh

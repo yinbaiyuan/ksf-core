@@ -197,9 +197,10 @@ export default function GradientButton({
         {isPlainText(content) ? (
           <span
             className={cn(
-              "bg-linear-to-b bg-clip-text font-light text-lg text-transparent tracking-tighter",
+              "bg-linear-to-b bg-clip-text font-medium text-lg text-transparent tracking-tight",
               colors.text
             )}
+            style={{backgroundImage:"linear-gradient(to bottom,color-mix(in srgb,var(--ksf-color-foreground) 85%,var(--ksf-color-primary)),var(--ksf-color-foreground))"}}
           >
             {content}
           </span>

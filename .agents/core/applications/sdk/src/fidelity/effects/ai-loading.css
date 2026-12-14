@@ -1,0 +1,4 @@
+/* Fixed-source rules are bundled and scoped with this optional module. */
+@keyframes kokonut-ai-wave{50%{opacity:.3}}
+.ksf-kokonut.ksf-kokonut--ai-loading .kokonut-ai-wave{animation:kokonut-ai-wave 1.6s ease-in-out infinite both}
+@media(prefers-reduced-motion:reduce){.ksf-kokonut.ksf-kokonut--ai-loading .kokonut-ai-wave{animation:none}}

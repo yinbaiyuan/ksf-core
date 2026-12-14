@@ -39,7 +39,7 @@ test('planned records have no binding, formal API or executable examples; propos
   const f = await fixture(t);
   await save(join(f.target, 'components/proposals.json'), [{id:'EXT-01',name:'VirtualList',documentStatus:'proposal',proposedApi:[{name:'value',type:'string',defaultValue:'待定',description:'测试候选接口'}],responsibilities:{component:[],application:[],host:[]}}]);
   await seal(f.target);
-  for(const file of ['src/component-catalog.js','server/source-path.mjs',...['query','registry','target','typecheck'].map(name=>'server/components/'+name+'.mjs')]){await mkdir(dirname(join(f.target,file)),{recursive:true});await copyFile(join(sdk,file),join(f.target,file));}
+  for(const file of ['src/component-catalog.js','src/component-guide.js','server/source-path.mjs',...['query','registry','target','typecheck'].map(name=>'server/components/'+name+'.mjs')]){await mkdir(dirname(join(f.target,file)),{recursive:true});await copyFile(join(sdk,file),join(f.target,file));}
   const fixtureQuery = (await import(pathToFileURL(join(f.target, 'server/components/query.mjs')).href)).queryComponents;
   const proposal = await fixtureQuery({operation: 'read', selector: 'VirtualList', includeProposal: true});
   assert.equal(proposal.proposal.documentStatus, 'proposal'); assert.equal(proposal.canGenerateSdkUsage, false);

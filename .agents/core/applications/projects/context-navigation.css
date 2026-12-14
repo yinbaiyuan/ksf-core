@@ -1,0 +1,130 @@
+/* Printed index on the cloth spine. The open branch is one inset surface. */
+.project-object-rail {
+ display:flex;flex-direction:column;flex:0 0 68px;min-width:0;min-height:0;
+}
+.project-object-rail>.ksf-scroll-area {
+ flex:1;min-height:0;padding:9px 5px 16px!important;scrollbar-gutter:auto;scrollbar-width:none;
+}
+.project-object-rail>.ksf-scroll-area::-webkit-scrollbar {display:none}
+.project-object-rail ul {list-style:none;margin:0;padding:0;min-width:0}
+.project-object-rail .project-rail-milestones {
+ margin-top:7px;padding-top:7px;border-top:1px dashed #ffffff50;box-shadow:0 -1px #0c214744;
+}
+.project-rail-milestones>li+li {margin-top:4px}
+.project-rail-milestones>li:has(>.project-rail-tasks:not(:empty)) {
+ background:#061e564d;border-radius:9px;box-shadow:inset 0 1px 3px #041b5090,0 1px #ffffff36;padding-block:2px;
+}
+.project-object-rail .project-rail-tasks:not(:empty) {margin:2px 0;padding-top:4px;border-top:1px solid #ffffff2e}
+.project-object-rail .project-rail-object.ksf-button {
+ box-sizing:border-box;display:flex;justify-content:center;min-width:0;width:100%;height:32px;min-height:32px;
+ padding:0 5px;border:none;border-radius:7px;background:none;color:#fff;box-shadow:none;
+ transition:background-color var(--ksf-motion-change),box-shadow var(--ksf-motion-change);
+}
+.project-object-rail .project-rail-object[data-kind=task] {color:#deebff}
+.project-rail-code {
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 16px;gap:2px;width:100%;
+ font:600 13px/18px var(--ksf-font-ui);font-variant-numeric:tabular-nums;text-shadow:0 1px 1px #041b5055;
+}
+.project-rail-object[data-kind=task] .project-rail-code {font-size:12px;font-weight:550}
+.project-rail-marker {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-rail-marker[data-long] {font-size:11px;letter-spacing:-.04em}
+.project-rail-object[data-status=cancelled] .project-rail-marker {text-decoration:line-through}
+.project-object-rail button.project-rail-object:enabled:hover {background:#ffffff1c;color:white}
+.project-object-rail button.project-rail-object:enabled:active {background:#061e5666}
+.project-object-rail button.project-rail-object:enabled[aria-current=page] {
+ background:var(--ksf-book-tab);color:#163572;box-shadow:inset 0 1px white,0 1px 3px #07194380;
+}
+.project-rail-object[aria-current=page] .project-rail-code {text-shadow:none;font-weight:700}
+.project-object-rail .project-rail-object:focus-visible {outline:2px solid #ffd580;outline-offset:1px}
+
+/* A paper index, with one selection spanning indentation, icon and name. */
+.project-application .project-context-navigation {
+ background:var(--ksf-page);color:var(--ksf-color-foreground);container:project-index / inline-size;
+}
+.project-context-navigation .project-navigation-header {
+ background:var(--ksf-deck);padding:10px 13px 13px;border-bottom:1px solid var(--ksf-color-border);
+ box-shadow:inset 0 1px var(--ksf-edge),0 2px 4px -3px var(--ksf-umbra);z-index:1;
+}
+.project-context-navigation .project-navigation-header>h3 {gap:8px}
+.project-index-folder {display:block;width:24px;height:24px;background:url("./toolbar/objects.webp") 0 0/200% 200%;filter:drop-shadow(0 1px 1px var(--ksf-contact))}
+.project-context-navigation .ksf-field[data-variant] .ksf-input-container[data-size] {height:32px;min-height:32px;border-radius:16px}
+.project-context-navigation .project-file-navigation.ksf-scroll-area {background:transparent;padding:6px 9px 14px!important}
+.project-context-object-levels>section+section {border-top:1px solid var(--ksf-color-border);padding-top:6px;margin-top:6px}
+.project-context-object-levels .project-context-level-heading>header {gap:2px;align-items:center}
+.project-context-object-levels .project-context-object-select.ksf-button {
+ padding:3px 4px;min-height:32px;box-shadow:none;border:0;border-radius:7px;
+}
+.project-context-object-levels .project-context-object-select.ksf-button[aria-current=page] {
+ background:var(--ksf-color-primary-surface);color:var(--ksf-color-primary);
+}
+.project-context-levels .project-context-level-title {gap:8px;line-height:20px}
+.project-context-levels .project-context-level-title strong {
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ font-size:14px;font-weight:620;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+}
+.project-context-navigation button.ksf-codex-chat-button[data-codex-size=xs] {--ksf-codex-face:19px;--ksf-codex-glyph:13px}
+.project-context-navigation .ksf-codex-chat-face {background:var(--ksf-face-blue);box-shadow:var(--ksf-shadow-blue)}
+.project-context-navigation .ksf-codex-chat-face:before {
+ background:linear-gradient(165deg,#5a9dff,#174ab6);box-shadow:0 0 0 2px #5386ee30;
+}
+.project-context-navigation .project-context-idea .ksf-icon {font-size:16px;color:light-dark(#94601d,#ffca72)}
+.project-context-navigation .project-context-idea svg {fill:light-dark(#ffe2a4,#76430c)}
+.project-context-navigation .project-context-idea:is(:hover,:focus-visible) svg {fill:#ffbe46}
+.project-context-navigation .project-context-expander .ksf-icon {transition:transform var(--ksf-motion-change)}
+.project-context-navigation .project-context-expander.ksf-button[aria-expanded=true] .ksf-icon {transform:rotate(90deg)}
+.project-context-levels .project-context-kind-tag {
+ display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;
+ padding-right:8px;border-right:1px solid var(--ksf-color-border);color:var(--ksf-color-primary);
+}
+.project-context-kind-count {font-size:11px;font-variant-numeric:tabular-nums}
+.project-context-navigation .project-context-expander.ksf-button {width:20px;min-width:20px;height:28px;transition:transform var(--ksf-motion-change)}
+.project-context-level-files>.project-muted {padding-left:26px;color:var(--ksf-color-muted-foreground)}
+.project-context-navigation .project-context-level-files .ksf-tree-row {
+ min-height:32px;margin-bottom:2px;border-radius:7px;padding:0 7px 0 4px;transition:background-color var(--ksf-motion-change);
+}
+.project-context-level-files .ksf-tree-row .ksf-tree-expander {width:19px;margin-inline-end:2px}
+.project-context-level-files .ksf-tree-row .ksf-tree-expander:hover {background:transparent}
+.project-context-level-files .ksf-tree-row .ksf-tree-indent-unit {width:18px}
+.project-context-level-files .ksf-tree-row .ksf-tree-label {height:32px}
+.project-context-level-files .ksf-tree-row:hover {background:color-mix(in srgb,var(--ksf-color-primary) 7%,transparent)}
+.project-context-navigation .project-context-level-files .ksf-tree .ksf-tree-item>.ksf-tree-row>.ksf-tree-label {
+ background:none;box-shadow:none;outline:none;color:inherit;
+}
+.project-context-navigation .project-context-level-files .ksf-tree .ksf-tree-item[aria-selected=true]>.ksf-tree-row {
+ color:white;background:var(--ksf-face-blue);box-shadow:inset 0 1px 1px #ffffff55,inset 0 -1px #0c369d66,0 1px 2px var(--ksf-contact);border-radius:7px;
+}
+.project-context-level-files .ksf-tree-item[aria-selected=true]>.ksf-tree-row .project-context-file-change {color:white}
+.project-context-level-files .ksf-tree-item:focus-visible>.ksf-tree-row {outline:2px solid var(--ksf-color-focus-ring);outline-offset:1px}
+.project-context-level-files .ksf-tree-item:not([aria-selected=true])>.ksf-tree-row[data-filter-match] .project-context-file-name {color:var(--ksf-color-primary)}
+.project-context-file-label .project-context-entry-icon {display:block;width:17px;height:17px;flex:none;position:relative}
+.project-context-entry-icon[data-kind=directory] {
+ background:url("./toolbar/objects.webp") 0 0/200% 200%;filter:drop-shadow(0 1px 1px var(--ksf-contact));
+ transition:transform var(--ksf-motion-change);transform-origin:center bottom;
+}
+.project-context-entry-icon[data-open=true] {transform:perspective(28px) rotateX(-16deg)}
+.project-context-entry-icon[data-kind=file]:before {
+ content:"";position:absolute;inset:1px 2px;border-radius:2px;
+ background:linear-gradient(225deg,#c0d1ee 3px,transparent 3.5px),linear-gradient(165deg,#fff 35%,#e1eafb);
+ box-shadow:inset 0 0 0 .8px #607caa99,0 1px 1px #1d386b20;
+}
+.project-context-entry-icon[data-kind=file]:after {
+ content:"";position:absolute;left:5px;top:6px;width:6px;height:1px;border-radius:1px;
+ background:#4a7ece;box-shadow:0 2.5px #7f97bc,0 5px #7f97bc;
+}
+.project-context-statusbar {background:var(--ksf-deck);box-shadow:inset 0 1px var(--ksf-edge)}
+.project-context-statusbar .ksf-button {flex:none}
+@container project-index (max-width:315px) {
+ .project-context-levels .project-context-level-title strong {font-size:13px}
+ .project-context-levels .project-context-level-title {gap:6px}
+ .project-context-levels .project-context-kind-tag {padding-right:6px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .project-context-level-files .ksf-tree-row:hover .project-context-entry-icon[data-kind=file] {animation:project-page-peek 320ms ease-out}
+}
+@keyframes project-page-peek {45%{transform:translateY(-1px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce) {
+ .project-context-navigation .project-context-level-files .ksf-tree-row,
+ .project-context-entry-icon[data-kind=directory],
+ .project-context-navigation .project-context-expander .ksf-icon,
+ .project-object-rail .project-rail-object.ksf-button {transition:none}
+}

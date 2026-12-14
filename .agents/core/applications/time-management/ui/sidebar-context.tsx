@@ -1,0 +1,27 @@
+import React,{useRef} from 'react';import{ContextMenu,type MenuItem}from'@ksf/sdk/context-menu';
+import{useApp}from'./state';import{Data,today}from'./shared';import{objectMenuPlan,siblingMove,tagBranchIds}from'./sidebar-menu-model.mjs';
+export function SidebarMenu({label,items,onTarget,children,className='',disabled=false}:{label:string,items:readonly MenuItem[],onTarget?:(element:HTMLElement|null)=>void,children:React.ReactNode,className?:string,disabled?:boolean}){
+ const root=useRef<HTMLDivElement>(null),focusOwner=useRef<HTMLElement|null>(null);
+ function prepare(target:EventTarget|null){
+  const element=target instanceof Element?target:null;
+  const node=element?.closest<HTMLElement>('[role="treeitem"]')||element?.closest<HTMLElement>('[data-sidebar-id]')||null;
+  focusOwner.current=element?.closest<HTMLElement>('[role="treeitem"],button,[tabindex="0"]')||null;
+  onTarget?.(node);
+ }
+ return <ContextMenu ref={root} disabled={disabled} label={label} items={items} className={'sidebar-context '+className} tabIndex={-1} onContextMenu={e=>prepare(e.target)} onKeyDown={e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')prepare(e.target);}} onFocus={e=>{if(e.target===e.currentTarget&&focusOwner.current?.isConnected)focusOwner.current.focus();}}>{children}</ContextMenu>;
+}
+export function useObjectMenu({kind,row,rows,onSelect,onCreate}:{kind:'projects'|'tags',row?:Data,rows:Data[],onSelect:(id:string)=>void,onCreate:(parentId:string|null)=>void}):MenuItem[]{const a=useApp();const reveal=(field='')=>{if(!row)return;onSelect(row.id);a.updateUi({inspectorOpen:true,objectReveal:{kind,id:row.id,field,at:Date.now()}});};async function change(patch:Data){if(!row)return;const base=Object.fromEntries(Object.keys(patch).map(k=>[k,row[k]]));await a.patch(kind,row.id,patch,base);a.setToastAction(null);a.setNotice('已更新 · '+row.name);}
+ async function action(id:string){if(id==='new'){onCreate(null);return;}if(id==='showAll'){a.updateUi({[kind+'Status']:a.ui[kind+'Status']==='all'?'active':'all'});return;}if(id==='expandAll'||id==='collapseAll'){a.updateUi({tagExpanded:id==='expandAll'?a.w.tags.filter((t:Data)=>a.w.tags.some((x:Data)=>x.parentId===t.id)).map((t:Data)=>t.id):[]});return;}if(!row)return;
+ if(id==='delete'){a.updateUi({objectDelete:{kind,id:row.id,name:row.name}});return;}
+ if(id==='inspect'){reveal();return;}if(id==='rename'||id==='order'||id==='parent'){reveal(id==='rename'?'name':id==='parent'?'parentId':'order');return;}
+ if(id==='copyName'||id==='copyId'){await navigator.clipboard.writeText(id==='copyName'?row.name:row.id);a.setNotice('已拷贝'+(id==='copyName'?'名称':'对象 ID'));return;}
+ if(id.startsWith('status:'))return change({status:id.slice(7)});if(id.startsWith('type:')){const type=id.slice(5);return change({type,...(type==='singleActions'?{completedByChildren:false}:{})});}if(id==='flag')return change({flagged:!row.flagged});
+ if(id==='up'||id==='down'){const fresh=await a.read(kind+'.list'),current=fresh.data.items.find((x:Data)=>x.id===row.id),visible=new Set(rows.map(x=>x.id)),patch=current&&siblingMove(fresh.data.items.filter((x:Data)=>visible.has(x.id)),current,id==='up'?-1:1);if(!patch)throw Error('相邻顺序已有变化，请重新打开菜单或在检查器调整。');await a.patch(kind,row.id,patch,{order:current.order});return;}
+ if(id==='newChild'){const expanded=a.ui.tagExpanded||a.w.tags.filter((t:Data)=>!t.parentId).map((t:Data)=>t.id);a.updateUi({tagExpanded:[...new Set([...expanded,row.id])]});onCreate(row.id);return;}if(id==='exclusive')return change({childrenAreMutuallyExclusive:!row.childrenAreMutuallyExclusive});
+ if(id==='expand'||id==='collapse'){const branch=tagBranchIds(a.w.tags,row.id),expanded=a.ui.tagExpanded||a.w.tags.filter((t:Data)=>!t.parentId).map((t:Data)=>t.id);a.updateUi({tagExpanded:id==='expand'?[...new Set([...expanded,...branch])]:expanded.filter((x:string)=>!branch.includes(x))});return;}
+ if(id==='newTask'){a.updateUi({captureRequest:{container:{kind:'project',id:row.id,name:row.name},at:Date.now()}});return;}
+ if(id==='review'){a.setPage('future');a.updateUi({futureScope:'review',reviewProjectId:row.id,futureReviewFinished:false,selectedTask:null,inspectorKind:null});return;}if(id==='reviewToday')return change({nextReviewDate:{kind:'date',value:today(a.w.timezone)}});
+ }
+ const bind=(plans:any[]):MenuItem[]=>plans.map(p=>p.type==='separator'?p:p.items?{...p,items:bind(p.items)}:{...p,disabled:p.disabled||((p.action?.startsWith('status:')||p.action?.startsWith('type:')||['flag','up','down','exclusive','reviewToday','delete'].includes(p.action))&&(!!a.unknown||a.saving)),onAction:()=>action(p.action)});return bind(objectMenuPlan(kind,row,rows,{status:a.ui[kind+'Status']}));}
+
+export function PerspectiveMenu({page,label,onOpen,onShowDirectory,children}:{page:string,label:string,onOpen:()=>void,onShowDirectory:()=>void,children:React.ReactNode}){const a=useApp(),items:MenuItem[]=[{id:'open',label:'打开'+label,onAction:onOpen},...(page==='today'?[]:[{id:'dir',label:'打开并显示目录',disabled:page==='settings',onAction:()=>{onOpen();onShowDirectory();}}]),{id:'inspector',label:'打开并显示检查器',disabled:page==='settings',onAction:()=>{onOpen();a.updateUi({inspectorOpen:true});}},...(page.startsWith('view:')?[{id:'edit',label:'编辑个人视图…',onAction:()=>{a.updateUi({viewManagerOpen:true,viewManagerId:page.slice(5)});}}]:[])];return <SidebarMenu disabled={!a.ready||!a.w} className="perspective-context" label={label+'透视菜单'} items={items}>{children}</SidebarMenu>;}

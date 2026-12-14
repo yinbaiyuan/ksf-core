@@ -388,6 +388,7 @@ function SlotRow({
                 ? "bg-red-500 text-white"
                 : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300"
             )}
+            style={{color:checked?"var(--ksf-color-on-primary)":undefined}}
           >
             {slot.month}
           </span>

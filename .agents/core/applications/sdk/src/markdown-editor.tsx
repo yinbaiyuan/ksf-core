@@ -55,13 +55,29 @@ export const MarkdownEditor=forwardRef<MarkdownEditorHandle,MarkdownEditorProps>
  const [ownMode,setOwnMode]=useState<MarkdownEditorMode>(props.defaultMode??'live'),mode=props.mode??ownMode;
  const [outlineOpen,setOutlineOpen]=useState(false),[focus,setFocus]=useState(false),[width,setWidth]=useState(1000),[revision,setRevision]=useState(0),[error,setError]=useState(''),[uploads,setUploads]=useState<Upload[]>([]),[paste,setPaste]=useState<{markdown:string;anchor:string;generation:number}|null>(null),[mobilePane,setMobilePane]=useState<'edit'|'preview'>('edit');
  const [incoming,setIncoming]=useState<string|null>(null),[pendingAction,setPendingAction]=useState<string|null>(null);
- const actionLock=useRef<{id:string;generation:number}|null>(null),formatFocused=useRef(false),[activeViewTool,setActiveViewTool]=useState('search');
+ // Resource generation changes when a save toggles readOnly or replaces text.
+ // Only the action token (cleared on document changes) owns the pending UI.
+ const actionLock=useRef<symbol|null>(null),formatFocused=useRef(false),[activeViewTool,setActiveViewTool]=useState('search');
  const queue=useRef(Promise.resolve()),focusHeight=useRef(0),converting=useRef(new Set<string>()),[convertingCount,setConvertingCount]=useState(0);
  const frame=useRef<HTMLDivElement>(null),root=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null),searchHost=useRef<HTMLDivElement>(null),preview=useRef<HTMLDivElement>(null),fileInput=useRef<HTMLInputElement>(null),engine=useRef<MarkdownEngine|null>(null),latest=useRef(props),generation=useRef(0),mounted=useRef(true),jobs=useRef(new Map<string,Upload>()),previewScroll=useRef(0),toolbarActive=useRef<string|null>(null),[activeTool,setActiveTool]=useState('undo');latest.current=props;
  const headings=useMemo(()=>outlineOpen?outline(value):[],[value,outlineOpen]);
  const hasEdit=mode!=='preview'&&(mode!=='split'||width>=900||mobilePane==='edit'),hasPreview=mode==='preview'||mode==='split'&&(width>=900||mobilePane==='preview');
  const composing=!!engine.current?.composing;
- const documentActions=useMemo(()=>props.actions?.map(action=>({...action,disabled:action.disabled||pendingAction!==null,onAction:async()=>{if(actionLock.current)return;const lock={id:action.id,generation:generation.current};actionLock.current=lock;setPendingAction(action.id);try{return await action.onAction();}finally{if(actionLock.current===lock){actionLock.current=null;if(mounted.current&&lock.generation===generation.current)setPendingAction(null);}}}})),[props.actions,pendingAction]);
+ const documentActions=useMemo(()=>props.actions?.map(action=>({
+  ...action,disabled:action.disabled||pendingAction!==null,
+  onAction:async()=>{
+   if(actionLock.current)return;
+   const lock=Symbol(action.id);
+   actionLock.current=lock;setPendingAction(action.id);
+   try{return await action.onAction();}
+   finally{
+    if(actionLock.current===lock){
+     actionLock.current=null;
+     if(mounted.current)setPendingAction(null);
+    }
+   }
+  },
+ })),[props.actions,pendingAction]);
  const disabled=readOnly||mode==='preview'||!!engine.current?.composing;
  const format=engine.current?formatState(engine.current.view):{heading:0,selected:new Set<string>(),undo:false,redo:false};
  function changeMode(next:MarkdownEditorMode){if(engine.current?.composing)return;if(preview.current)previewScroll.current=preview.current.scrollTop;if(props.mode===undefined)setOwnMode(next);props.onModeChange?.(next);}

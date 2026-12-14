@@ -92,3 +92,19 @@ test('generic builtin glyph keeps the original blue-grey foreground instead of w
 test('historical local PNG paths remain readable as originals when separation is unreliable',async t=>{
  const {manager,root}=await fixture(t);await manager.localApplication({action:'install',appId:'com.example.icons',bytes:pack('1.0.0',png(image())),trusted:true});const bytes=png(image({complex:true})),hash=checksum(bytes),path=join(root,'.agents/user-data/applications/state.json'),state=JSON.parse(await readFile(path));state.installed['com.example.icons'].active.listing={};state.installed['com.example.icons'].local.listing={icon:{url:'media/'+hash+'.png',sha256:hash,size:bytes.length}};state.revision++;await writeFile(path,JSON.stringify(state));await mkdir(join(root,'.agents/user-data/applications/local/media'),{recursive:true});await writeFile(join(root,'.agents/user-data/applications/local/media',hash+'.png'),bytes);const result=await manager.media({sourceId:'local-app',appId:'com.example.icons',version:'1.0.0',digest:hash});assert.equal(result.type,'image/png');assert.deepEqual(result.bytes,bytes);
 });
+
+test('desktop thumbnails preserve the whole icon, share requests and reject corrupt sources',async t=>{
+ let reads=0;
+ const source=png(image({gradient:true})),digest=checksum(source);
+ const cache=createIconLayers(tmpdir(),{readImage:async()=>{reads++;return source;}});t.after(()=>cache.close());
+ const release={listing:{icon:{size:source.length,sha256:digest}}};
+ const [a,b]=await Promise.all([cache.thumbnail(release),cache.thumbnail(release)]);
+ assert.equal(a,b);
+ const decoded=PNG.sync.read(a);
+ assert.deepEqual([decoded.width,decoded.height],[144,144]);
+ assert.equal(decoded.data[3],255);
+ assert.equal(await cache.thumbnail(release),a);
+ assert.equal(reads,1);
+ assert.equal(await cache.thumbnail({listing:{icon:{size:source.length,sha256:checksum(Buffer.from('bad'))}}}),null);
+ assert.equal(await cache.thumbnail({}),null);
+});

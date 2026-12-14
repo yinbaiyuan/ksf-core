@@ -1,19 +1,53 @@
-import {useRef} from 'react';
-import {View} from '@ksf/sdk/view';
-import {Kbd} from '@ksf/sdk/kbd';
-
+import '@ksf/sdk/component-examples/catalog-examples.css';
+import { useState } from 'react';
+import { Kbd } from '@ksf/sdk/kbd';
+import { ToggleGroup } from '@ksf/sdk/toggle-group';
 export function KbdBasicExample() {
-  const key = useRef<HTMLElement>(null);
-  return <View style={{gap: 22}}>
-    <View direction="row" style={{gap: 12, alignItems: 'center', flexWrap: 'wrap'}}>
-      <Kbd ref={key}>Enter</Kbd><Kbd>Esc</Kbd><Kbd aria-label="向上箭头">↑</Kbd><Kbd aria-label="向下箭头">↓</Kbd>
-    </View>
-    <View direction="row" style={{gap: 12, alignItems: 'center', flexWrap: 'wrap'}}>
-      <Kbd aria-label="Command K">⌘ K</Kbd><span>macOS 组合键提示</span>
-    </View>
-    <View direction="row" style={{gap: 12, alignItems: 'center', flexWrap: 'wrap'}}>
-      <Kbd aria-label="Control Shift P">Ctrl Shift P</Kbd><span>其他平台的按键文字由应用提供</span>
-    </View>
-    <span>这里仅展示按键，不监听或注册快捷键。</span>
-  </View>;
+  const [platform, set] = useState('macOS'),
+    [down, press] = useState('');
+  return (
+    <div className="ksf-atlas">
+      <div className="ka-bar">
+        <ToggleGroup
+          label="快捷键平台"
+          size="small"
+          value={platform}
+          onValueChange={set}
+          options={['macOS', 'Windows'].map((value) => ({ label: value, value }))}
+        />
+        <small>按住一行，高亮对应快捷键</small>
+      </div>
+      <div className="ka-key-list">
+        {[
+          ['查找文件', 'P'],
+          ['打开命令面板', 'Shift', 'P'],
+          ['退出预览', 'Esc'],
+        ].map(([action, ...keys]) => (
+          <button
+            key={action}
+            type="button"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              press(action);
+            }}
+            onLostPointerCapture={() => press('')}
+            onKeyDown={(e) => {
+              if (['Enter', ' '].includes(e.key)) press(action);
+            }}
+            onKeyUp={() => press('')}
+            onBlur={() => press('')}
+          >
+            {action}
+            <span>
+              {[...(keys[0] === 'Esc' ? [] : [platform === 'macOS' ? '⌘' : 'Ctrl']), ...keys].map((key) => (
+                <Kbd key={key} pressed={action === down} aria-label={key === '⌘' ? 'Command' : key}>
+                  {key}
+                </Kbd>
+              ))}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

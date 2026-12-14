@@ -47,7 +47,7 @@ export function installWindowToolbarHints(root: HTMLElement) {
   };
   const show = (element: HTMLElement) => {
     hide();
-    if (!element.isConnected || element.closest('[inert],[hidden]') || !element.getClientRects().length) return;
+    if (!element.isConnected || element.matches('[aria-expanded="true"][aria-haspopup]') || element.closest('[inert],[hidden]') || !element.getClientRects().length) return;
     readTitle(element);
     const message = text(element); if (!message) return;
     current = element; hint = doc.createElement('div');
@@ -65,15 +65,15 @@ export function installWindowToolbarHints(root: HTMLElement) {
     hide(); pending = view.setTimeout(() => show(element), warm ? 0 : 300);
   };
   const out = (event: PointerEvent) => {
-    if (target(event.relatedTarget) === current || event.relatedTarget instanceof view.Node && hint?.contains(event.relatedTarget)) return;
+    if (current && target(event.relatedTarget) === current || event.relatedTarget instanceof view.Node && hint?.contains(event.relatedTarget)) return;
     view.clearTimeout(pending); leaving = view.setTimeout(hide, 100);
   };
   const focus = (event: FocusEvent) => { const element = target(event.target); if (keyboard && element) show(element); };
   const blur = (event: FocusEvent) => { if (target(event.relatedTarget) !== current) hide(); };
   const key = (event: KeyboardEvent) => { keyboard = true; if (event.key === 'Escape') hide(); };
   const down = () => { keyboard = false; hide(); };
-  const observer = new view.MutationObserver(() => { scan(); if (hint && current) { hint.textContent = text(current); position(); } });
-  observer.observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['title','aria-pressed','aria-checked','aria-busy','disabled','checked','data-selected']});
+  const observer = new view.MutationObserver(() => { scan(); if (current && (!current.isConnected || current.matches('[aria-expanded="true"][aria-haspopup]'))) hide(); if (hint && current) { hint.textContent = text(current); position(); } });
+  observer.observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-expanded','title','aria-pressed','aria-checked','aria-busy','disabled','checked','data-selected']});
   scan(); root.addEventListener('pointerover', over); root.addEventListener('pointerout', out);
   root.addEventListener('focusin', focus); root.addEventListener('focusout', blur); root.addEventListener('pointerdown', down);
   doc.addEventListener('keydown', key, true); doc.addEventListener('scroll', hide, true); view.addEventListener('resize', hide);

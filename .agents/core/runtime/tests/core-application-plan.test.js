@@ -24,3 +24,24 @@ test('Core preserves a pending local build and rejects foreign ownership of a bu
  const f=fixture(t),old=release('1.0.0'),next=release('1.1.0'),local=release('1.2.0');local.release={...local.release,localBuild:{number:1},source:{id:'local-app',name:'本地应用',url:'local-app:'}};writeFileSync(join(f.target,'data-compatibility.json'),JSON.stringify({localApplications:1,sdkCompatibility:{version:'1.1.0',minCompatibleVersion:'1.0.0'}}));stageApplicationPackages(f.root,{packages:[local]});seed(f,old,{pending:local.release});baseline(f,next);const p=await planCoreApplications(f.root,f.target);assert.equal(p.state.installed['com.ksf.projects'].pending.digest,local.release.digest);assert.equal(p.state.installed['com.ksf.projects'].active.digest,old.release.digest);assert.equal(p.state.installed['com.ksf.projects'].enabled,false);
  const state=seed(f,old);state.installed['com.ksf.projects'].active.source={id:'foreign',name:'Other',url:'https://other.invalid/index.json'};writeFileSync(join(f.root,applicationStatePath),JSON.stringify(state));await assert.rejects(planCoreApplications(f.root,f.target),{code:'APP_CORE_ID_CONFLICT'});
 });
+
+test('local to Core transfer requires an exact installation and package pair',async t=>{
+  const f=fixture(t),old=release('1.0.0'),next=release('1.1.0'),appId='com.ksf.projects';
+  old.release={...old.release,localBuild:{number:133},source:{id:'local-app',name:'本地应用',url:'local-app:'}};
+  writeFileSync(join(f.target,'data-compatibility.json'),JSON.stringify({localApplications:1,sdkCompatibility:{version:'1.1.0',minCompatibleVersion:'1.0.0'}}));
+  const {installationId}=seed(f,old,{local:{number:133}}).installed[appId];
+  baseline(f,next);
+  const adoptLocal={appId,installationId,fromDigest:old.release.digest,toDigest:next.release.digest};
+  const preview=options=>planCoreApplications(f.root,f.target,options);
+  assert.equal((await preview()).state.installed[appId].active.digest,adoptLocal.fromDigest);
+  await assert.rejects(preview({adoptLocal:{...adoptLocal,installationId:'another'}}),{code:'APP_STATE_CHANGED'});
+  await assert.rejects(preview({adoptLocal:{...adoptLocal,toDigest:'mismatch'}}),{code:'APP_RELEASE_CHANGED'});
+  const record=(await preview({adoptLocal})).state.installed[appId];
+  assert.equal(record.active.source.id,'core');
+  assert.equal(record.previous.digest,adoptLocal.fromDigest);
+  assert.equal(record.installationId,installationId);
+  assert.equal(record.enabled,false);
+  assert.equal(record.local,undefined);
+  seed(f,old,{pending:old.release});
+  await assert.rejects(preview({adoptLocal}),{code:'APP_STATE_CHANGED'});
+});

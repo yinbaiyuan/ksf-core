@@ -1136,6 +1136,7 @@ export default function AvatarPicker({
             Display name
           </label>
           <input
+            data-ksf-depth="well"
             autoComplete="name"
             className="h-10 w-full rounded-lg border border-zinc-200 bg-transparent px-3 text-sm outline-none transition-colors duration-150 ease-out placeholder:text-zinc-400 focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:border-zinc-800 dark:focus-visible:border-zinc-600 dark:focus-visible:ring-zinc-100/10"
             id={`${uid}-display-name`}

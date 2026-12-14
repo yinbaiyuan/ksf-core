@@ -287,6 +287,7 @@ export default function SaveButton({
       ref={rootRef}
     >
       <button
+        data-ksf-depth="key"
         aria-pressed={saved}
         className={cn(
           "inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-3.5 font-medium text-sm outline-none",

@@ -2231,8 +2231,8 @@
         "win32"
       ],
       "amendment": {
-        "hash": "859a77bea864a93da5094cb68a13a7aecca203cda2d86479cfa2b9ce31983d2f",
-        "reason": "M4 removes bundled scene-source mirrors: native PTY assertions use a synthetic optional package, runtime-only copies include their real modules, Core readers remain disabled across restarts and reject standalone uninstall; optional app removal remains independently asserted. Ability resource checks inspect complete v2 source groups. All original platform obligations retained.",
+        "hash": "40365352333a3087fbcf7d172399e0df1f91d00c9d49601add436a9f1f237030",
+        "reason": "M4 removes bundled scene-source mirrors: native PTY assertions use a synthetic optional package, runtime-only copies include their real modules, Core readers remain disabled across restarts and reject standalone uninstall; optional app removal remains independently asserted. Ability resource checks inspect complete v2 source groups. All original platform obligations retained. Wait for a real Windows loopback reply before testing Ctrl-C. Preserve the interrupt marker, resize, UTF-8, and session isolation checks.",
         "originalAssertions": [
           "f4026ed1c3ae623f46710bafe67f8eba4df036188e1a54bba54ae0fa9472a63b",
           "3d9a7cc9e10b1d2497112d9dc95944515778fbc88581ca60fb660084c5dff53f",
@@ -2940,7 +2940,21 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "hash": "70616f9243171d63d375dc0784c429a8d58249cffa96c721071cda579a925158",
+        "reason": "Verify entry-specific CSS: keep the toolbar check on every window, require the desktop statistics card styling and reject window toolbar CSS on that card.",
+        "originalAssertions": [
+          "bebe39532397b0d4dd621d7a0a817d2efa1766fbdb0a71a82580493344e7a982",
+          "a0cef37225e25f3a06cfbfa853523c2c704a0b1e174efbcbade862c809905f5c",
+          "cdd0c801bf896863551f4150cbb0235af0d83200925fb9ef6030796818f59b31",
+          "7ba58f4d97a4dfede03f02c3830a456de019fd0b4c5231a17591a5e6c11dace7",
+          "bf7bbe6b0902e72a64de2c7117f5a33ed8208e56ca6d1c8f9a2809a42894b451",
+          "058af1b5600d27305f80c7c3b4ff11d90e88fc74517fea8535c551e9bda91806",
+          "1e93f493c479232ebd52105203369581024b8eea34f83c7c7da187f707d44a39",
+          "b905cdcdb16cb33e7539541dbe1a76f538ad73dfac734877e7dd4e2d6234cd58"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/bundled-applications.test.js",
@@ -11737,7 +11751,21 @@
       "path": ".agents/core/runtime/tests/work-stats.test.js",
       "hash": "ffb47c629196b560798c3fddcd58c340443cee2fb00f139bad02fcdf2ade2d9c",
       "title": "'HTTP work statistics are guarded read-only routes with validated time zones and live archive data'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "hash": "8927a7a5dafcaa8bb513bf7b38a6eca3308fc04ae8f7ccc0163dfc46220cced7",
+        "reason": "Preserve all HTTP guard checks and also assert desktop projection and unknown work-stat view rejection.",
+        "originalAssertions": [
+          "4c2aa60e0ed9d39283edd736d86193fc68293ac241fb6000418565b04c177a4f",
+          "a15cd1fb599da24104654734a202f3833bbf88463777b9838cb910d23c44d4df",
+          "0aae2b1d6b13770e2f344d4d0ab5f6099f36b71cbebf8aa8b429e84e285038b9",
+          "e30516bfcb4e4e9a8cb5558a8e91f54c3e701fa5be2b96cf3d2cbd923c4d9add",
+          "87bcedc2a78d44485133a85f41bd569b5a0e207cb1794ae2eb546b5c72d6afa5",
+          "08f1b06f6e598fe278d4204f82b3f119db390d0327ed9e3d56d0a6ba8dbe97e8",
+          "d68950fa890499e65fcf9315f2149ba07a74b84027fa08a9b2da3803190bf687",
+          "aec7e4f27250be86a579382dad5664389b88011862849a1cea3d5e8b7d5f0dfe"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/workbench-root-tree.test.js",
@@ -11953,7 +11981,26 @@
       "path": ".agents/core/runtime/web/tests/application-shortcuts.test.ts",
       "hash": "e99e0a40b1b850507ad718834ff1ed41597caeb1ef97e17f79d1874c323450ab",
       "title": "'renamed home retains identity and removed home is recreated; headless installs get no launcher'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "hash": "05f482df05c7da3b43c425f4e469535f764db61212a4309deed7fc771a3be3e8",
+        "reason": "Deleting Home now keeps it deleted. Check that the new launcher targets the surviving group and retain all checks for rename and headless installs.",
+        "originalAssertions": [
+          "c98f874195db10aa28daae7dffa30dfda19ff571769b55f0b0f63ffc6f35a7f0",
+          "2c83b3e5b598db1a46d1f697e3707da6fa3c9c1ab48440256a318073eda5ff6b",
+          "21a7e962c52c77da8c81744ca9fd3c686d7713e65ddbdd37e7734ee38d7cfbdc",
+          "af371fbb3e75e643ea1657625a922925fb8525da35a4ae8b4129102db3c673f8"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "af371fbb3e75e643ea1657625a922925fb8525da35a4ae8b4129102db3c673f8",
+            "after": [
+              "61ab5ef36482d949487395580787042f95274c1d1b1524337be0efa8e6b611e5",
+              "e6dc404898bd69146af2928e40a3bc3ca98410bb7a64055a0cdf56e09bc361c8"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/web/tests/application-shortcuts.test.ts",
@@ -12303,8 +12350,8 @@
       "title": "'square cells divide the entire available width with equal gutters and no unused remainder'",
       "nativePlatforms": [],
       "contractUpdate": {
-        "hash": "1d058888096ae099a899f966fab181c9324ff210f14cd541dda83b666a9c3558",
-        "reason": "Desktop cells remain 96px with 32px gutters to preserve icon legibility instead of stretching across the viewport; bounded width, exact geometry and a narrow viewport fallback are asserted.",
+        "hash": "bb7f97769df71ed1aa5a4ac1d09f50c1ed328353a10e345dd27397fc6f06f37b",
+        "reason": "Desktop cells remain 96px with 32px gutters to preserve icon legibility instead of stretching across the viewport; bounded width, exact geometry and a narrow viewport fallback are asserted. Wide viewports now admit more than 12 columns at fixed cell and gap sizes; retain the narrow viewport and equal gutter checks.",
         "originalAssertions": [
           "9826ae009368a39dea3e2e043d0f5b9bdc44f5270391cf2e568f98fa336619c4",
           "8be85fdb1bf8c3059737cfe38c2c2a158c616b7322f074bf3d9700a41b40b34e",
@@ -13877,16 +13924,54 @@
               ],
               "reason": "The current foundational Core ships 40 objects (1 cooperation, 11 partners, 28 competencies). Update exact inventories and candidate totals while retaining all four protected entries, closed references, parser compatibility, retired-ID exclusion and no orphan checks."
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "171a4a7b9bcd71245ee5b36c8a18830ef0f7f76384da9f956390b104b2f44ef7",
+              "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+              "originalAssertions": [
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
+                "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
+                "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
+                "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
+                "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
+                "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
+                  "after": [
+                    "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6"
+                  ]
+                },
+                {
+                  "before": "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
+                  "after": [
+                    "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2"
+                  ]
+                },
+                {
+                  "before": "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
+                  "after": [
+                    "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18"
+                  ]
+                }
+              ]
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "171a4a7b9bcd71245ee5b36c8a18830ef0f7f76384da9f956390b104b2f44ef7",
-          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "hash": "443e1f833dfd1eb47427f6ad19270d8d74a45deb038ead1c4c6f56027cabd814",
+          "reason": "Include the new book extraction competency in the exact count of shipped objects. Retain all protected entry, reference and orphan checks.",
           "originalAssertions": [
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
-            "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
-            "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
-            "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
+            "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6",
+            "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
+            "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18",
             "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
             "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
             "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
@@ -13895,21 +13980,9 @@
           ],
           "assertionUpdates": [
             {
-              "before": "6fa52257d29d8dbdcdf2f25aaa2c9979d707999c33053f064d5f91ec06844c96",
+              "before": "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
               "after": [
-                "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6"
-              ]
-            },
-            {
-              "before": "3e9405dab06fd57f486e803b78b6def0f66a12c115438258feb38518f95974b4",
-              "after": [
-                "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2"
-              ]
-            },
-            {
-              "before": "da8dbbe196affd9fc75e77228bc7c98c445f655f8253382e5381e924fd7400c4",
-              "after": [
-                "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18"
+                "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3"
               ]
             }
           ]

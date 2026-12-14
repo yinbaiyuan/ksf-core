@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readOpenedContextFile} from '../context-files.js';
+import {readOpenedContextFile,fileReviewNotice} from '../context-files.js';
 
 function fixture(){
  let text='新增正文',version='version-1',original='',unread='new-token',failure;
@@ -50,4 +50,15 @@ test('failed receipts retain the unread notice and interrupted selections do not
  assert.equal(f.unread,'new-token');assert.equal(value.reviewOriginal,value.text);assert.match(value.reviewWarning,/重试/);
  const interrupted=fixture();await readOpenedContextFile(entry,interrupted.call,()=>false);
  assert.equal(interrupted.unread,'new-token');assert.deepEqual(interrupted.calls.map(c=>c.action),['read']);
+});
+
+test('review capacity limits stay out of ordinary reading without masking actionable warnings',()=>{
+ const file={mode:'preview',entry:{},reviewWarning:'本次审阅的内容较多，此文件仅提示变化，直接显示当前正文。'};
+ assert.deepEqual(fileReviewNotice(file),{});
+ for(const mode of ['split','source'])assert.match(fileReviewNotice({...file,mode}).detail,/旧版/);
+ assert.match(fileReviewNotice({...file,entry:{reason:'updated'}}).detail,/旧版/);
+ assert.deepEqual(fileReviewNotice({...file,mode:'source',original:''}),{});
+ for(const warning of ['文件刚有更新，请重新选中查看。','无法读取原件']){
+  assert.equal(fileReviewNotice({...file,reviewWarning:warning}).warning,warning);
+ }
 });

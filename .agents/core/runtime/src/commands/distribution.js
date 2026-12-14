@@ -19,6 +19,8 @@ const specs = {
     update: { options: ['source', 'from', 'instance', 'dry-run'], usage: 'update [--source <URL or index file> | --from <Core archive>] [--instance <existing workspace>] [--dry-run]' },
     sync: { options: ['quiet'], usage: 'sync [--quiet]' },
     rollback: { options: ['dry-run'], usage: 'rollback [--dry-run]' },
+    storage: { options: ['apply','dry-run'], usage: 'storage [--apply | --dry-run]' },
+    'restore-build': {target:true,options:[],usage:'restore-build <appId>:<sha256>'},
     cleanup: { options: ['apply', 'dry-run'], usage: 'cleanup [--apply | --dry-run]' },
   },
   contribute: {
@@ -81,7 +83,15 @@ export async function runDistributionCommand(command, args, root) {
     const parsed = parseDistributionArgs(command, args); quiet = parsed.quiet === true;
     if (parsed.help) return { stdout: distributionHelp(command, parsed.operation), stderr: '', exitCode: 0 };
     let data;
-    if (command === 'system' && parsed.operation === 'cleanup') {
+    if (command==='system' && parsed.operation==='storage') {
+      const {localStorage,storageSummary}=await import('../applications/local-retention.js');
+      data={...await localStorage(root,{apply:parsed.apply===true}),summary:await storageSummary(root)};
+    } else if(command==='system' && parsed.operation==='restore-build') {
+      const {restoreBuild}=await import('../applications/local-retention.js');
+      const parts=parsed.target.split(':');
+      if(parts.length!==2)invalid('Expected appId:sha256.');
+      data=await restoreBuild(root,...parts);
+    } else if (command === 'system' && parsed.operation === 'cleanup') {
       const { cleanupRuntimeArtifacts } = await import('../distribution/retention.js');
       data = cleanupRuntimeArtifacts({ root, apply: parsed.apply === true });
       if (data.errors.length) throw new DistributionError('CLEANUP_INCOMPLETE', 'Some artifacts were retained after cleanup errors.', data);

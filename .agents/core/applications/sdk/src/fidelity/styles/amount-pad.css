@@ -412,10 +412,10 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 17%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad .text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 36%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad .text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 56%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad .text-zinc-700 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 75%,var(--ksf-color-background));
@@ -647,13 +647,13 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 83%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad[data-ksf-reference-theme="dark"] .dark\:text-zinc-500 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 44%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad[data-ksf-reference-theme="dark"] .dark\:text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 32%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--amount-pad[data-ksf-reference-theme="dark"] .dark\:text-zinc-700 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 25%,var(--ksf-color-background));

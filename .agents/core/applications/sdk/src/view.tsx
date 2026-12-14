@@ -1,6 +1,8 @@
 import {createContext, forwardRef, useContext, type HTMLAttributes, type CSSProperties} from 'react';
 import {useMaterial} from './components/material-provider';
 import type {ColorTheme} from './theme';
+import {LayoutMotion} from './layout/layout-motion';
+import {useElementRef} from './primitives/state';
 import './view.css';
 
 export type ViewTheme = ColorTheme;
@@ -21,13 +23,16 @@ const ViewThemeContext = createContext<ViewTheme | 'system' | null>(null);
 export const View = forwardRef<HTMLDivElement, ViewProps>(function View(
   {theme, direction = 'column', gap, align, justify, wrap = false, className = '', style, ...props}, ref,
 ) {
+  const [root,assign]=useElementRef(ref);
   const inherited = useContext(ViewThemeContext);
   const {settings} = useMaterial();
   const resolved = theme ?? inherited ?? settings.themeMode ?? 'system';
   return <ViewThemeContext.Provider value={resolved}>
-    <div {...props} ref={ref} className={`ksf-view ${className}`.trim()}
+    <LayoutMotion root={root} layout={direction}>
+    <div {...props} ref={assign} className={`ksf-view ${className}`.trim()}
       style={{gap, alignItems: align, justifyContent: justify, flexWrap: wrap ? 'wrap' : undefined, ...style}}
       data-ksf-theme={theme !== undefined || inherited === null ? resolved : undefined}
       data-ksf-view-theme={resolved} data-ksf-view-direction={direction}/>
+    </LayoutMotion>
   </ViewThemeContext.Provider>;
 });

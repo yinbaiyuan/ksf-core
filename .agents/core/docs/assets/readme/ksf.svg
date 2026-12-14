@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 80" width="242" height="80" role="img" aria-labelledby="name">
+  <title id="name">KSF</title>
+  <style>
+    .type { fill: #132c46 }
+    @media (prefers-color-scheme: dark) { .type { fill: #f0f6fc } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#57b9f4"/>
+      <stop offset=".65" stop-color="#2462cb"/>
+      <stop offset="1" stop-color="#183d85"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 4) scale(3)">
+    <rect width="24" height="24" rx="5" fill="url(#sky)"/>
+    <path d="M2 20 7.5 8l3.5 5L17 4l5 16H2Z" transform="translate(1.8 1.8) scale(.85)" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="type">
+    <path d="M92 12h13v24l21-24h16l-22 24.5L143 68h-16l-16-22-6 6.5V68H92Z"/>
+    <path d="M190 29h-13c-.5-5-4.6-7.6-10.3-7.6-5.9 0-9.3 2.6-9.3 6 0 3.9 4.3 5.2 11.6 6.8 12.5 2.7 21.8 6.1 21.8 17.2 0 10.8-9.2 17.8-23.5 17.8-14.1 0-23.9-6.8-24.5-19.2h13.3c.5 5.6 5.1 8.5 11.7 8.5 5.8 0 9.9-2.5 9.9-6.4 0-4-4.2-5.4-12.4-7.2-11.6-2.5-21-6.2-21-17 0-10 9.1-17.1 22.7-17.1 13.2 0 22.3 7 23 18.2Z"/>
+    <path d="M199 12h42v11h-29v12h25v11h-25v22h-13Z"/>
+  </g>
+</svg>

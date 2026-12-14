@@ -1,3 +1,5 @@
+import {withRefraction} from './refraction/control';
+import {attachSlideToConfirm as mountSlideToConfirm} from './refraction/drivers.js';
 import {forwardRef,type MouseEvent,type ReactNode,type ButtonHTMLAttributes} from 'react';
 import type {ButtonProps} from './button';
 import Gradient from './fidelity/kokonut/gradient-button';
@@ -22,4 +24,9 @@ export const MotionButton=forwardRef<HTMLButtonElement,MotionButtonProps>(functi
 export interface HoldButtonProps extends Omit<ButtonProps,'onClick'> {duration?:number;onConfirm:()=>void;holdingLabel?:ReactNode;completeLabel?:ReactNode}
 export const HoldButton=forwardRef<HTMLButtonElement,HoldButtonProps>(function HoldButton({duration=1200,onConfirm,children,holdingLabel='继续按住',completeLabel='已确认',disabled,loading,variant,tone,size,shape,fullWidth,icon,iconPosition,wave,ghost,...props},ref){return <FidelityScope module="hold-button" inline><span ref={node=>{const el=node?.querySelector<HTMLButtonElement>('button')??null;if(typeof ref==='function')ref(el);else if(ref)ref.current=el;}}><Hold {...props} disabled={disabled||loading} holdDuration={Math.max(150,duration)} onHoldComplete={onConfirm} holdingLabel={holdingLabel} completeLabel={completeLabel} variant="blue">{children}</Hold></span></FidelityScope>});
 export interface SlideToConfirmProps {label:string;confirmed?:boolean;disabled?:boolean;onConfirm:()=>unknown|Promise<unknown>}
-export const SlideToConfirm=forwardRef<HTMLDivElement,SlideToConfirmProps>(function SlideToConfirm({label,confirmed=false,disabled=false,onConfirm},ref){return <div ref={ref} style={{maxWidth:'100%'}}><FidelityScope module="slide-to-confirm"><Confirm confirmed={confirmed} label={confirmed?'已确认':label} doneLabel="已确认" confirmingLabel="处理中" onConfirm={onConfirm} disabled={disabled||confirmed} resetAfter={null}/></FidelityScope></div>});
+const StandardSlideToConfirm=forwardRef<HTMLDivElement,SlideToConfirmProps>(function SlideToConfirm({label,confirmed=false,disabled=false,onConfirm},ref){return <div ref={ref} style={{maxWidth:'100%'}}><FidelityScope module="slide-to-confirm"><Confirm confirmed={confirmed} label={confirmed?'已确认':label} doneLabel="已确认" confirmingLabel="处理中" onConfirm={onConfirm} disabled={disabled||confirmed} resetAfter={null}/></FidelityScope></div>});
+
+export const SlideToConfirm = withRefraction<typeof StandardSlideToConfirm, boolean>(StandardSlideToConfirm, {
+  width:236, height:39.0, mount:mountSlideToConfirm,
+  markup:`<section id="adjust"><div class="sample" data-type="SlideToConfirm"><h2 class="rf-heading">滑动确认</h2><div data-zoom="" class="row"><button id="confirm" class="well"><span>向右滑动确认</span><em aria-hidden="true"></em><i class="key"><b></b></i></button></div></div></section><span class="sr" role="status"></span>`,
+});

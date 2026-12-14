@@ -1,0 +1,2040 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "sync.inboxPerspective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "preview": {},
+            "previewToken": {},
+            "confirmed": {},
+            "inspect": {},
+            "restoreOperationId": {},
+            "taskId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "history.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "history.undo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "history.redo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "history.skip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetId": {},
+            "direction": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.process": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "branch": {},
+            "form": {},
+            "expectedVersions": {},
+            "inboxOnly": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "dailyReview.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "dailyReview.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "dailyReview.save": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "form": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "dailyReview.complete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "form": {},
+            "token": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.identitySession": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.identityArchive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.migrateSQLite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preview": {},
+            "previewToken": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.exportMarkdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "workspace.changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sinceRevision": {},
+            "date": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.unifyArrangements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preview": {},
+            "previewToken": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.appointments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.setAppointment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "appointmentId": {},
+            "data": {},
+            "taskIfMatch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.cancelAppointment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "appointmentId": {},
+            "taskIfMatch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.convertToPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "appointmentId": {},
+            "taskIfMatch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.simplifyTaskTimes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preview": {},
+            "previewToken": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.inspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.init": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.recover": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.reindex": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "data.backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "filter": {},
+            "offset": {},
+            "limit": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.create": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "note": {},
+            "container": {},
+            "tagIds": {},
+            "flagged": {},
+            "estimatedMinutes": {},
+            "businessLinks": {},
+            "plannedDate": {},
+            "afterTaskId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.move": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "container": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.organize": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "destination": {},
+            "pool": {},
+            "container": {},
+            "tagIds": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.arrange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "container": {},
+            "plannedDate": {},
+            "estimatedMinutes": {},
+            "schedule": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "plannedDate": {},
+            "estimatedMinutes": {},
+            "schedule": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.reschedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "date": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.unschedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.complete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "at": {},
+            "actualWorkDate": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.reopen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.drop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "at": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "text": {},
+            "occurredAt": {},
+            "actualMinutes": {},
+            "links": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.deletePreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.delete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "previewToken": {},
+            "confirmed": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tasks.restore": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "deletionOperationId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.deletePreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.delete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "previewToken": {},
+            "confirmed": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.restore": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "deletionOperationId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.create": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "note": {},
+            "type": {},
+            "tagIds": {},
+            "deferDate": {},
+            "plannedDate": {},
+            "dueDate": {},
+            "reviewInterval": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "projects.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.deletePreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.delete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "previewToken": {},
+            "confirmed": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.restore": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "deletionOperationId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.create": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "parentId": {},
+            "status": {},
+            "childrenAreMutuallyExclusive": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "tags.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "appointments.save": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "data": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "appointments.cancel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "holidays.status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "holidays.configure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "holidays.refresh": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "year": {},
+            "force": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "timetable.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "timetable.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "data": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "settings.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "settings.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "records.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "text": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "records.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "records.create": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "note": {},
+            "date": {},
+            "startDate": {},
+            "endDate": {},
+            "refs": {},
+            "category": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "records.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "desktop.overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "workspace.overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "mode": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "calendar.week": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "startDate": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "reviews.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "reviews.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "reviews.mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "confirmed": {},
+            "reviewedTaskIds": {},
+            "date": {},
+            "snapshotToken": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.configure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "compact": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.import": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "projectBindings": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.resolve": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conflictId": {},
+            "choice": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "sync.reconcile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pendingId": {},
+            "remoteId": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.create": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "note": {},
+            "items": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "patch": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "itemId": {},
+            "name": {},
+            "note": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "referenceLists.convertProject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "projectId": {},
+            "preview": {},
+            "previewToken": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "operations.get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "links.projects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    },
+    "links.objects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedPackageDigest": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {},
+            "scope": {},
+            "ifMatch": {},
+            "source": {}
+          }
+        }
+      }
+    }
+  }
+}

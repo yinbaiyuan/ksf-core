@@ -36,3 +36,58 @@ export function workDateRange(data: WorkStats, period: WorkPeriod) {
 export function nextWorkMidnight(at = new Date()) {
   const next = new Date(at); next.setHours(24, 0, 0, 0); return Math.max(1, next.getTime() - at.getTime());
 }
+
+// Bucket the same rows used by the detail view, using the snapshot's civil
+// time. Local hours can be skipped or repeated on a daylight-saving day.
+export interface WorkBucket { label: string; range: string; rows: WorkActivity[] }
+export type WorkSummary = Omit<WorkStats,'activity'> & {
+  buckets:Record<WorkPeriod,Array<Record<WorkMetric,number>>>;
+};
+export function workTurnBuckets(data: WorkStats|WorkSummary, period: WorkPeriod): WorkBucket[] {
+  const week = period === 'week';
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const format = new Intl.DateTimeFormat('en-US', { timeZone: data.timeZone,
+    ...(week ? { weekday: 'short' as const } : { hour: '2-digit' as const, hourCycle: 'h23' as const }) });
+  const hour = (index: number) => String(index * 3).padStart(2, '0');
+  const buckets: WorkBucket[] = Array.from({ length: week ? 7 : 8 }, (_, index) => {
+    const label = week ? '周' + '一二三四五六日'[index] : hour(index) + '时';
+    return { label, range: week ? label : hour(index) + ':00–' + hour(index + 1) + ':00', rows: [] };
+  });
+  if('buckets' in data)return buckets;
+  for (const row of workRows(data, period)) {
+    const key = format.format(new Date(row.startedAt));
+    const index = week ? weekdays.indexOf(key) : Math.floor(Number(key) / 3);
+    buckets[index]?.rows.push(row);
+  }
+  return buckets;
+}
+
+export function workMetricCount(rows: WorkActivity[], metric: WorkMetric) {
+  if (metric === 'turns') return rows.length;
+  if (metric === 'tasks') return workTasks(rows).length;
+  return workTargets(rows, metric).length;
+}
+
+export function workBucketLabel(data:WorkStats|WorkSummary,period:WorkPeriod,bucket:WorkBucket,index:number) {
+  if(period==='today')return bucket.range;
+  // These are civil dates, independent of the browser's UTC offset.
+  const date=new Date(data.week.startDate+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+index);
+  return (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+bucket.label;
+}
+
+export function workBucketRows(bucket:WorkBucket,target?:string) {
+  return target ? bucket.rows.filter(row=>row.primaryTargets.some(t=>t.key===target)) : bucket.rows;
+}
+
+// Keep the time axis tied to the same civil clock as the counts, including
+// old snapshots shown while a refresh is unavailable.
+export function currentWorkBucket(data: Pick<WorkStats,'generatedAt'|'timeZone'>, period: WorkPeriod) {
+  const date = new Date(data.generatedAt);
+  if (period === 'week') {
+    const day = new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:data.timeZone}).format(date);
+    return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(day);
+  }
+  const hour = new Intl.DateTimeFormat('en-US',{hour:'2-digit',hourCycle:'h23',timeZone:data.timeZone}).format(date);
+  return Math.floor(Number(hour)/3);
+}

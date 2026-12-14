@@ -1,3 +1,4 @@
+import './layout/panels.css';
 import {forwardRef,type HTMLAttributes,type ReactNode} from 'react';import Source from './fidelity/kokonut/bento-grid';import {FidelityScope} from './fidelity/scope';import {EmptyState} from './empty-state';
 export interface BentoWidget{id:string;title:string;content?:ReactNode;render?:(size:'small'|'medium'|'large')=>ReactNode;columns?:number;rows?:number;icon?:ReactNode}
 export interface BentoGridProps extends HTMLAttributes<HTMLDivElement>{label:string;widgets?:readonly BentoWidget[];onWidgetsChange?:(widgets:readonly BentoWidget[])=>void;disabled?:boolean;rowHeight?:number}

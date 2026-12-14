@@ -76,7 +76,9 @@
 /* Prebundled react-draggable selection hack; external CSS marker in build.mjs. */
 .react-draggable-transparent-selection *::-moz-selection { all: inherit; }
 .react-draggable-transparent-selection *::selection { all: inherit; }
-.react-draggable-dragging,.react-draggable-dragging * { user-select: none; }
+/* Dragging a title bar must not restyle the entire application. The bar
+   already prevents selection. Only the actively dragged tile needs a subtree rule. */
+.desktop-tile[data-grid-dragging], .desktop-tile[data-grid-dragging] * { user-select: none; }
 .os-window-area { position: absolute; inset: var(--desktop-statusbar-height) 0 calc(var(--desktop-dock-height) + var(--desktop-dock-bottom)); pointer-events: none; }
 .os-window-area > .react-draggable { pointer-events: auto; }
 .os-window { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; isolation: isolate; border-radius: var(--window-radius); border: .5px solid #ffffffa1; box-shadow: 0 6px 20px #11294426; }
@@ -87,12 +89,10 @@
    the shared toolbar slot; empty wrappers and plain context text do not count. */
 .os-titlebar:has(.window-toolbar-host :is(button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="combobox"], [role="slider"], [role="spinbutton"], [contenteditable="true"])) { height: 56px; min-height: 56px; }
 .window-toolbar-host { flex: 1; min-width: 0; align-self: stretch; display: flex; }
+/* Single-finger motion on the title bar drags the window, including when
+   the normal drag handler is disabled for snapped and maximized windows. */
+.os-titlebar { touch-action: pinch-zoom; }
 .os-titlebar:active { cursor: grabbing; }
-.window-lights { display: flex; gap: 8px; width: auto; flex: none; }
-.window-lights button { height: 12px; width: 12px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: .5px solid #15293829; box-shadow: inset 0 1px #ffffff55; color: #51240d; }
-.light-close { background: #fc625b; }.light-min { background: #fcbd31; }.light-max { background: #34c749; }
-.window-lights button svg { opacity: 0; }.window-lights:hover svg,.window-lights button:focus-visible svg { opacity: 1; }
-.os-window:not(.is-active) .window-lights button { background: #c3cbd1; }
 .os-app-root { container-type: inline-size; container-name: app; flex: 1; min-height: 0; position: relative; contain: layout style; border-radius: 0 0 var(--window-radius) var(--window-radius); }
 .os-app-content { width:100%; height:100%; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; border-radius:inherit; }
 .os-app-overlays { position:absolute; inset:0; z-index:100; pointer-events:none; overflow:hidden; isolation:isolate; contain:layout style; border-radius:inherit; }
@@ -157,8 +157,7 @@
 .dock-app-menu button:disabled { opacity:.45; cursor:default; }
 @media (forced-colors: active) { .application-launcher,.application-launcher::after { background: Canvas; color: CanvasText; border-color: CanvasText; } }
 
-.widget-library { display: grid; gap: 12px; margin: 24px 0; }.widget-library article { display: flex; align-items: center; gap: 12px; background: #fff9; border: 1px solid #ffffff; border-radius: 14px; padding: 16px; }.widget-library article > span { display: grid; place-items: center; color: #4672a8; background: #e2edfa; border-radius: 12px; width: 46px; height: 46px; flex-shrink: 0; }.widget-library h3 { font-size: 14px; margin: 0 0 5px; }.widget-library p { font-size: 11px; margin: 0; color: #526b87; line-height: 1.6; }.widget-library button { display: flex; gap: 4px; align-items: center; margin-left: auto; padding: 6px 8px; border: 1px solid #cbdcf0; background: #fff; border-radius: 8px; color: #185da8; font-size: 11px; white-space: nowrap; }
-.sheet:has(.widget-library),.sheet:has(.window-coordinate-form) { background: #f3f7fc; }
+.sheet:has(.window-coordinate-form) { background: #f3f7fc; }
 .about-logo { display: flex; justify-content: center; padding: 5px 0 16px; }
 .about-logo .ksf-logo { width: 72px; }
 .about-logo .ksf-mark { width: 66px; height: 66px; }
@@ -195,7 +194,7 @@
 @media (max-width: 1100px) { .desktop-motto { margin-left: -56px; }.desktop-heading h1 { font-size: 22px; }.desktop-actions > span:not(.desktop-save) { max-width: 150px; font-size: 10px; }}
 @media (prefers-reduced-motion: reduce) { .os-desktop *, .os-desktop *::before,.os-desktop *::after { animation: none !important; transition: none !important; }.dock-item:hover .app-icon { transform: none; } }
 @media (prefers-reduced-transparency: reduce),(prefers-contrast: more) { .os-desktop { background: #cfdaea; }.os-statusbar,.os-dock,.desktop-widget,.os-window { background: #eff4fa; }.desktop-heading h1 { text-shadow: none; } }
-@media (forced-colors: active) { .os-statusbar,.os-dock,.desktop-widget,.os-window { background: Canvas; border: 1px solid CanvasText; }.app-icon,.window-lights button { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; } }
+@media (forced-colors: active) { .os-statusbar,.os-dock,.desktop-widget,.os-window { background: Canvas; border: 1px solid CanvasText; }.app-icon { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; } }
 .os-glass-button > span:not(.glass-surface) { display: flex; align-items: center; gap: 7px; }
 .os-window > .os-titlebar { z-index: 10; }
 html, body, #root { width: 100%; height: 100%; overflow: hidden; }
@@ -358,4 +357,13 @@ html, body, #root { width: 100%; height: 100%; overflow: hidden; }
 @media(max-width:639px){.os-statusbar{padding-right:8px}.status-right{gap:8px}.status-left,.status-right{column-gap:8px}.desktop-app-icon{width:60px;height:60px}}
 @media(forced-colors:active){.application-shortcut-launch:focus-visible{outline-color:Highlight}.desktop-app-icon,.status-app-icon{border:1px solid ButtonText}.background-apps .os-menu>div{background:Canvas;color:CanvasText}}
 
-.window-close-feedback{flex:none;padding:8px 12px;font-size:12px;line-height:1.5;background:var(--host-bg);border-bottom:1px solid var(--host-border);color:var(--host-muted);overflow-wrap:anywhere}.window-close-feedback.is-error{color:var(--destructive,#b42318)}.window-lights button:disabled{cursor:wait;opacity:.5}
+.window-close-feedback {
+  flex: none;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--host-panel, Canvas);
+  border-bottom: 1px solid var(--host-border);
+  color: var(--host-danger, CanvasText);
+  overflow-wrap: anywhere;
+}

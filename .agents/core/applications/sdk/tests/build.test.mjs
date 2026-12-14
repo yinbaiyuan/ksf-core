@@ -75,3 +75,18 @@ test('publication acquisition preserves other permission errors without retry or
  await assert.rejects(withStoreLock(store,()=>{actions++;}),value=>value===error);
  assert.equal(attempts,1);assert.equal(actions,0);await assert.rejects(readFile(join(store,'.publication.lock')),{code:'ENOENT'});
 });
+
+test('new UI projects include the local guide entry, while background services stay independent', async t => {
+  const root = await temp(t);
+  for (const template of ['window','cards','ai-task','workflow-provider','collaboration','service']) {
+    const target = join(root, template);
+    await exec(process.execPath, [cli, 'create', target, '--template', template, '--json']);
+    const instructions = join(target, 'AGENTS.md');
+    if (template === 'service') {
+      await assert.rejects(readFile(instructions), {code:'ENOENT'});
+      continue;
+    }
+    assert.match(await readFile(instructions,'utf8'), /node node_modules\/@ksf\/sdk\/scripts\/ksf-app\.mjs components guide --json/);
+    assert.match(await readFile(join(target,'README.md'),'utf8'), /AGENTS\.md/);
+  }
+});

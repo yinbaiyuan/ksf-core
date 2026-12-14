@@ -1,0 +1,3 @@
+/* Fixed-source rules are bundled and scoped with this optional module. */
+@keyframes ksf-tool-spin{to{transform:rotate(360deg)}}
+.ksf-kokonut.ksf-kokonut--ai-tool-calls .ksf-tool-spinner{animation:ksf-tool-spin .6s linear infinite}

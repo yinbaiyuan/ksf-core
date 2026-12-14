@@ -465,7 +465,7 @@ export default function AICodeRun({
 /** The line number's colour: marked lines take the run's colour. */
 const lineTone = (marked: boolean, status: CodeRunStatus) => {
   if (!marked) {
-    return "text-zinc-300 dark:text-zinc-600";
+    return "text-zinc-500 dark:text-zinc-400";
   }
   return status === "error"
     ? "text-rose-600 dark:text-rose-400"

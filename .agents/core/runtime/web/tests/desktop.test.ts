@@ -245,7 +245,7 @@ test('broken v2 storage recovers legacy data and edit comparison ignores grid me
 
 
 test('square cells stay at 96px across viewport widths with equal gutters', () => {
-  for (const [available, cols] of [[224,2],[733,5],[1136,9],[1776,12],[2416,12],[3696,12]]) {
+  for (const [available, cols] of [[224,2],[733,5],[1136,9],[1776,14],[2416,19],[3696,29]]) {
     const metrics=squareGridMetrics(available);
     assert.equal(metrics.cols,cols); assert.equal(metrics.gap,32);
     assert.equal(metrics.cell,96); assert.ok(metrics.width<=available);

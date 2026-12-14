@@ -1,0 +1,43 @@
+dialog.roam-window{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#16407a;color:white;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:auto;overscroll-behavior:contain}
+.roam-window::backdrop{background:#163e72}
+.roam-window *{box-sizing:border-box}
+.roam-scene{background:linear-gradient(#0a22554d,transparent 47%,#04163373 100%),url(../assets/wallpapers/ridge.jpg) center 20%/cover;position:relative;isolation:isolate;height:100%;min-height:590px;display:flex;justify-content:space-between;align-items:center;flex-direction:column;user-select:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #041e46a8}
+.roam-scene button{color:inherit;background:transparent;border:0;display:inline-flex;gap:6px;justify-content:center;align-items:center;cursor:pointer;font-size:14px;font-weight:550;line-height:1.3;min-height:34px;border-radius:25px;white-space:nowrap;padding:6px 14px;text-shadow:inherit}
+.roam-scene button:disabled{opacity:.5;cursor:default}
+.roam-scene button:enabled:hover{background-color:#ffffff30}
+.roam-scene button:enabled:active{transform:translateY(1px)}
+.roam-scene button:focus-visible,.roam-dial:focus-visible{outline:2px solid #ffbb76;outline-offset:2px}
+.roam-scene header{position:absolute;inset:20px 26px auto;display:flex;align-items:center;gap:10px}
+.roam-scene header b{display:flex;align-items:center;gap:9px;letter-spacing:.12em;margin-right:auto;font-size:16px}
+.roam-scene header button,.roam-nav .roam-home,.roam-scene nav{background:#0a28567a;box-shadow:inset 0 0 0 1px #fffa,0 2px 6px #09264327}
+.roam-scene header button{width:34px;padding:0}
+.roam-sky{text-align:center;width:min(680px,96vw);margin-top:clamp(26px,5vh,65px)}
+.roam-date{font-weight:500;letter-spacing:.11em}
+.roam-digits{font-size:clamp(60px,min(11.7vh,19vw),112px);height:1.12em;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:260;letter-spacing:-.035em;text-shadow:0 3px 9px #06274970;white-space:nowrap}
+.roam-digits[data-day=true]{font-size:clamp(42px,min(8.7vh,14vw),83px);height:1.51em;font-weight:365}
+.roam-dial{touch-action:none;cursor:ew-resize;filter:drop-shadow(0 1px 2px #17376280);border-radius:12px}
+.roam-dial svg{display:block;width:100%;overflow:visible}
+.roam-nav{display:flex;align-items:center;gap:18px;justify-content:center}
+.roam-nav .roam-home{min-width:107px}
+.roam-home:before{content:'';width:8px;height:8px;border-radius:50%;background:#ff8626;box-shadow:0 0 0 1px #ffe1b5}
+.roam-motto{padding:9px 12px 0;letter-spacing:.1em;font-size:13px;overflow-wrap:anywhere;text-shadow:0 1px 5px #061536,0 0 5px #061536}
+.roam-bottom{width:min(610px,92vw);display:flex;align-items:center;flex-direction:column;gap:15px;padding:15px 0 max(18px,3.6vh)}
+.roam-bottom article{display:flex;align-items:center;gap:18px;width:100%;padding:19px 22px 21px 25px;border-radius:18px;border:1px solid white;box-shadow:inset 0 -2px 2px #a3b0c582,0 3px 5px #09255255,0 10px 33px #01153145;background:linear-gradient(168deg,#fff,#f8fbff 65%,#e5edf9);color:#10274f;text-shadow:none;position:relative}
+.roam-bottom article:before{content:'';position:absolute;left:-1px;width:6px;top:calc(50% - 24px);height:48px;background:repeating-linear-gradient(46deg,#fff2 0 1px,transparent 1px 4px),linear-gradient(90deg,#ea5515,#ff962f,#fc6921);border-radius:1px 5px 5px 1px}
+.roam-copy{min-width:0;flex:1}
+.roam-copy small{color:#2a558c;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550}
+.roam-copy h2{font-size:19px;font-weight:640;line-height:1.42;margin:5px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.roam-copy p{font-size:13px;color:#445e82;margin:0;line-height:1.6}
+.roam-scene .roam-go{background:linear-gradient(#3f84fa,#1756c6 62%,#19479f);color:white;border:1px solid #134fb7;text-shadow:0 1px 2px #00257755;box-shadow:inset 0 1px 1px #adceff,0 2px 3px #08377b40,inset 0 -1px 2px #002e92;border-radius:9px;min-height:38px}
+.roam-go:hover{filter:brightness(1.08)}
+.roam-scene nav{display:flex;align-items:center;gap:2px;border-radius:28px;padding:4px;background:#0b2a55c9;box-shadow:inset 0 0 0 1px #fff6;backdrop-filter:blur(8px)}
+.roam-scene nav button{min-width:66px;font-size:13px}
+.roam-scene nav [aria-pressed=true]{background:linear-gradient(white,#e4efff);color:#12386b;text-shadow:none;box-shadow:0 1px 3px #041e4680}
+.roam-scene footer,.roam-scene .roam-open,.roam-note{font-size:12px;text-shadow:0 1px 3px #081831,0 0 5px #081831;text-align:center}
+.roam-scene footer{position:absolute;bottom:18px;left:22px}.roam-scene .roam-open{position:absolute;bottom:11px;right:14px}
+@media(max-width:940px){.roam-scene footer,.roam-scene .roam-open{display:none}.roam-sky{margin-top:62px}.roam-scene header{inset:13px 16px auto}}
+@media(max-width:570px){.roam-bottom article{flex-direction:column;align-items:stretch;gap:12px;padding:14px 18px}.roam-scene nav button{padding:4px 10px;min-width:57px}.roam-nav{gap:2px}.roam-scene{min-height:650px}.roam-copy h2{font-size:17px}.roam-bottom{gap:11px}.roam-sky{margin-top:74px}.roam-dial{padding:6px 0}.roam-scene .roam-open{display:flex;top:13px;right:102px;bottom:auto}}
+.roam-trial{display:flex;gap:8px;margin-top:7px}
+.roam-scene .roam-trial button{font-size:13px;min-height:28px;background:#e1ecff;color:#123e87;text-shadow:none;padding:4px 12px}
+.roam-scene .roam-trial button:hover{background:#cddefb}
+@media(max-width:520px){.roam-dial text{font-size:17px}.roam-scene header{inset-inline:10px;gap:6px}.roam-scene .roam-open{right:93px;padding-inline:3px}}

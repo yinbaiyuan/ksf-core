@@ -34,6 +34,9 @@ export class ConfigurationPreferences<T>{
  endManual=()=>{if(!this.controller.getSnapshot().dirty&&!this.controller.getSnapshot().pending){this.manual=false;this.held=false;this.publish({});}};
  edit=(change:T|((current:T)=>T))=>{if(!this.manual)throw Error('请先进入手动设置编辑。');this.updateValue(change);};
  resetDraft=()=>{if(!this.manual)throw Error('请先进入手动设置编辑。');this.controller.update({value:this.getDefaults(),reset:true});};
+ resetToDefaults=()=>{this.controller.update({value:this.getDefaults(),reset:true});this.schedule();};
+ // Settings can unmount mid-write. Queue the latest edit without retrying a failed or uncertain request.
+ flushOnLeave=()=>{if(!this.manual&&(this.state.status==='pending'||this.state.status==='saving'))void this.flush();};
  reconcileSave=()=>this.controller.reconcile();
  resolveConflict=(value:T)=>this.controller.merge({value,reset:false});
  keepDraftOnLatest=()=>this.controller.merge(this.controller.getSnapshot().value);
@@ -47,7 +50,11 @@ export class ConfigurationPreferences<T>{
  }
  private schedule(){clearTimeout(this.timer);if(!this.manual&&this.state.ready&&this.state.status==='pending')this.timer=setTimeout(()=>void this.flush(),300);}
  hold=(value:boolean)=>{this.held=value;};
- load=async()=>{await this.controller.refresh({preserveDraft:this.held||this.manual});};
+ load=async()=>{
+  const reconciling=this.state.status==='unknown';
+  await this.controller.refresh({preserveDraft:this.held||this.manual});
+  if(reconciling)this.schedule();
+ };
  private updateValue(change:T|((current:T)=>T)){this.controller.update(current=>({value:typeof change==='function'?(change as (current:T)=>T)(current.value):change,reset:false}));}
  update=(change:T|((current:T)=>T))=>{this.updateValue(change);this.schedule();};
  flush=async()=>{clearTimeout(this.timer);await this.controller.save();this.schedule();};
@@ -64,7 +71,7 @@ export class ConfigurationPreferences<T>{
   if(result.dirty&&result.draftVersion===generation&&!result.pending&&['conflict','failed'].includes(result.status))await this.controller.discard();
  };
  reload=async()=>{
-  clearTimeout(this.timer);if(this.controller.getSnapshot().pending){await this.controller.reconcile();return;}
+  clearTimeout(this.timer);if(this.controller.getSnapshot().pending){await this.controller.reconcile();this.schedule();return;}
   if(this.controller.getSnapshot().pending||this.state.status==='saving')return;
   if(await this.controller.discard()){this.held=false;this.publish({discardVersion:this.state.discardVersion+1});}
  };

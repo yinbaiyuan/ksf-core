@@ -35,7 +35,14 @@ export function validateData(groups, contracts, proposals) {
     if (contract.schemaVersion !== 1 || !['sdk-contract', 'sdk-pattern'].includes(contract.documentStatus) || !ids.has(contract.id) || !Array.isArray(contract.bindings) || !Array.isArray(contract.examples) || !Array.isArray(contract.sourceFiles)) throw fail('COMPONENT_DATA_INVALID', '正式契约格式不正确。');
     if (contract.documentStatus === 'sdk-pattern' && (contract.binding !== null || contract.releasedApi !== null || !contract.bindings.length)) throw fail('COMPONENT_DATA_INVALID', '组合契约只声明依赖，不声明独立组件导出或业务API。');
     for (const binding of contract.bindings) if (!binding.module?.startsWith('@ksf/sdk/') || !Array.isArray(binding.exports) || !Array.isArray(binding.runtimeExports)) throw fail('COMPONENT_DATA_INVALID', '公共绑定格式不正确。');
+    const showcase = contract.showcase;
+    if (showcase !== undefined && (!showcase || !['compact','full'].includes(showcase.width) ||
+        (showcase.settings !== undefined && !Array.isArray(showcase.settings)) ||
+        [showcase.recommended, ...(showcase.settings ?? [])].some(id => !contract.examples.some(e => e.id === id)))) {
+      throw fail('COMPONENT_DATA_INVALID', '推荐与配置必须引用当前条目的真实示例。');
+    }
     for (const example of contract.examples) {
+      if (example.group !== undefined && !['基础用法','样式与状态','进阶交互','组合场景'].includes(example.group)) throw fail('COMPONENT_DATA_INVALID', '示例能力分组不正确。');
       if (typeof example.id !== 'string' || examples.has(example.id) || typeof example.file !== 'string') throw fail('COMPONENT_DATA_INVALID', '示例编号或来源不正确。');
       examples.add(example.id);
     }
@@ -68,6 +75,12 @@ export async function registryFiles(root, contracts) {
   const files = new Set(['package.json', 'build.mjs', 'components/catalog.json', 'components/contracts.json', 'components/proposals.json', 'components/references.json', 'THIRD_PARTY_NOTICES.txt', 'src/component-catalog.js', 'src/component-catalog.d.ts']);
   const queue = contracts.flatMap(contract => [...contract.sourceFiles, ...contract.examples.map(example => example.file)]);
   const pkg = await json(root, 'package.json');
+  if (pkg.exports?.['./component-guide']) queue.push('src/component-guide.js');
+  if (pkg.exports?.['./design-guide']) {
+    files.add('DESIGN.md');
+    files.add('components/guide.md');
+    queue.push('src/window-toolbar.tsx', 'src/window-toolbar.css');
+  }
   for (const contract of contracts) for (const binding of contract.bindings) {
     for (const runtime of [false, true]) {
       const entry = publicEntry(pkg, binding.module, {runtime});

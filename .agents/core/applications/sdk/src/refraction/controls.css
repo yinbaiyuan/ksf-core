@@ -1,0 +1,4962 @@
+/* 折光八版 · scoped to the SDK control. All distances are local CSS pixels. */
+
+.ksf-refraction * {
+  box-sizing: border-box;
+}
+.ksf-refraction {
+  --day: 100%;
+  --project: #245ef5;
+  --contrast: 100%;
+  --wash: 0%;
+  --rim: color-mix(in srgb, #293c650e var(--day), #b6cfff15);
+  --fit: 1;
+  --tempo: 1;
+  --paper: color-mix(in srgb, #fbfcff var(--day), #101219);
+  --fog: color-mix(in srgb, #f0f3fa var(--day), #0a0c12);
+  --air: color-mix(in srgb, #fff var(--day), #161922);
+  --ink: color-mix(in srgb, #12192a var(--contrast), #f4f6ff);
+  --txt: color-mix(in srgb, #303b50 var(--contrast), #d4dbef);
+  --muted: color-mix(in srgb, #536079 var(--contrast), #acb7cf);
+  --soft: color-mix(in srgb, #8492a8 var(--contrast), #717f9c);
+  --rule: color-mix(in srgb, #22305822 var(--contrast), #b8ccff27);
+  --sea: color-mix(in srgb, #1c4fbd var(--contrast), #b1d7ff);
+  --top: color-mix(in srgb, #fff var(--day), #343a49);
+  --bottom: color-mix(in srgb, #edf0f7 var(--day), #1c202c);
+  --well: color-mix(in srgb, #e4eaf3 var(--day), #0b0e17);
+  --frost: color-mix(in srgb, #f8faff var(--day), #181d29);
+  --edge: color-mix(in srgb, #ffffffdb var(--day), #d3e0ff29);
+  --shine: color-mix(in srgb, #fff var(--day), #a1b1ce47);
+  --occlusion: color-mix(in srgb, #2239601e var(--day), #0005);
+  --umbra: color-mix(in srgb, #14244233 var(--day), #03060aaf);
+  --light: color-mix(in srgb, #ffffffef var(--day), #d4ddff26);
+  --active: color-mix(in srgb, #1545b4 var(--day), #1f4db9);
+  --deep: color-mix(in srgb, #092874 var(--day), #16245a);
+  --glint: color-mix(in srgb, #648fff var(--day), #6b92ed);
+  --accent: color-mix(in srgb, #1857ff var(--day), #77bfff);
+  --focus: color-mix(in srgb, #2569ed var(--contrast), #8dccff);
+  --wellShadow:
+    inset 0.45px 1px 1.4px -0.6px var(--umbra), inset 0.5px 3px 6px -2px var(--occlusion),
+    inset 0 0 0 1px var(--rule), 0 1px 0.5px var(--shine);
+  --lensShadow:
+    inset 0 1px 1px var(--shine), inset 0 0 0 1.2px var(--edge), inset 0 -2px 3px #0a214309,
+    0 0 0 0.8px var(--occlusion), 0 2px 3px #10285808, 0 5px 12px -5px var(--occlusion),
+    0 10px 20px -14px var(--umbra);
+  --blueShadow:
+    inset 0 1px 1.6px #ffffff7e, inset 0 0 0 0.9px #102b8324, inset 0 -1.6px 2.8px #001f782e,
+    0 1.7px 2.4px #12296430, 0 4px 9px -4px #24499744;
+  --blueFace:
+    radial-gradient(ellipse 94% 93% at var(--rx, 26%) var(--ry, -17%), #deefff66, transparent 78%),
+    linear-gradient(163deg, #438eff -6%, #2666e9 29%, #134ed0 59%, #133fad 89%, #245dcf);
+  --pupil: color-mix(in srgb, #111c38 var(--day), #23345d);
+  --speed: calc(0.24s * var(--tempo));
+  --curve: cubic-bezier(0.22, 0.79, 0.25, 1);
+  --bounce: cubic-bezier(0.18, 1.58, 0.44, 1);
+  font-family:
+    'Helvetica Neue',
+    -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft Yahei',
+    sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.ksf-refraction button,
+.ksf-refraction input {
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  border: none;
+  outline: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ksf-refraction button,
+.ksf-refraction label {
+  cursor: pointer;
+}
+.ksf-refraction button:disabled {
+  cursor: default;
+}
+.ksf-refraction button:focus-visible,
+.ksf-refraction input:focus-visible + .rail,
+.ksf-refraction .choices input:focus-visible + i {
+  outline: 2.4px solid var(--focus);
+  outline-offset: 4px;
+}
+.ksf-refraction button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ksf-refraction input {
+  min-width: 0;
+  caret-color: var(--focus);
+  user-select: text;
+}
+.ksf-refraction input::placeholder {
+  color: var(--muted);
+}
+.ksf-refraction ::selection {
+  background: #629aff5a;
+}
+.ksf-refraction [hidden] {
+  display: none !important;
+}
+.ksf-refraction .sr {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ksf-refraction .row,
+.ksf-refraction .toggles,
+.ksf-refraction .switch,
+.ksf-refraction .quantity,
+.ksf-refraction .choices label,
+.ksf-refraction .add,
+.ksf-refraction :is(#chips, [data-rf-id='chips']),
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']),
+.ksf-refraction :is(#pages, [data-rf-id='pages']),
+.ksf-refraction .pagesInner,
+.ksf-refraction .field,
+.ksf-refraction .level {
+  display: flex;
+  align-items: center;
+}
+.ksf-refraction .row {
+  height: 56px;
+  position: relative;
+  font-size: 16px;
+}
+
+.ksf-refraction .glass {
+  background:
+    radial-gradient(ellipse 60% 135% at var(--rx, 35%) var(--ry, 0%), var(--light), transparent),
+    linear-gradient(165deg, var(--top), var(--frost) 60%, var(--bottom));
+  box-shadow: var(--lensShadow);
+}
+.ksf-refraction .well {
+  background: linear-gradient(168deg, var(--well), var(--frost));
+  box-shadow: var(--wellShadow);
+}
+.ksf-refraction .key {
+  color: white;
+  background: var(--blueFace);
+  box-shadow: var(--blueShadow);
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) {
+  background:
+    radial-gradient(ellipse 70% 110% at var(--rx, 31%) var(--ry, -25%), #94b4fd52, transparent),
+    linear-gradient(169deg, #374e7d -18%, var(--pupil) 57%, #101c3b 86%, #23376a);
+  box-shadow:
+    inset 0 1px 1px #ffffff61,
+    inset 0 0 0 1px #10193850,
+    inset 0 -1px 3px #5b72b9a1,
+    0 1px 1.8px var(--umbra),
+    0 6px 16px -6px var(--umbra);
+}
+.ksf-refraction :is(#save, [data-rf-id='save']):before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid #d8e7ff20;
+}
+.ksf-refraction.pointer
+  :is(
+    button:focus-visible,
+    .choices input:focus-visible + i,
+    .switch input:focus-visible + .rail,
+    .scale:has(:focus-visible) :is(#handle, [data-rf-id='handle'])
+  ) {
+  outline: none !important;
+}
+.ksf-refraction canvas.trace {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  overflow: visible;
+  max-width: none;
+}
+.ksf-refraction canvas.matrix {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-refraction * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.ksf-refraction .rail i,
+.ksf-refraction .rail:before,
+.ksf-refraction .rail i:before {
+  position: absolute;
+  pointer-events: none;
+}
+.ksf-refraction .level {
+  height: 106px;
+  border-radius: 11px;
+  gap: 27px;
+  padding: 0 37px 0 8px;
+}
+.ksf-refraction output {
+  flex: none;
+  width: 113px;
+  height: 68px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 53px;
+  font-weight: 500;
+  letter-spacing: -1.4px;
+  color: var(--ink);
+}
+.ksf-refraction output small {
+  font-size: 20px;
+  margin-top: 18px;
+  letter-spacing: 0;
+  color: var(--txt);
+}
+.ksf-refraction .scale {
+  position: relative;
+  flex: 1;
+  height: 82px;
+  --at: 68%;
+  --s: 1;
+}
+.ksf-refraction :is(#level, [data-rf-id='level']) {
+  position: absolute;
+  opacity: 0;
+  inset: 0 -15px;
+  width: calc(100% + 30px);
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.ksf-refraction :is(#level, [data-rf-id='level']):active {
+  cursor: grabbing;
+}
+.ksf-refraction :is(#level, [data-rf-id='level'])::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 50px;
+}
+.ksf-refraction :is(#level, [data-rf-id='level'])::-moz-range-thumb {
+  appearance: none;
+  width: 30px;
+  height: 50px;
+  border: 0;
+}
+.ksf-refraction .track {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--well);
+  box-shadow:
+    inset 0 1px 3px var(--umbra),
+    0 1px 1px var(--shine);
+}
+.ksf-refraction :is(#bar, [data-rf-id='bar']) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  width: var(--at);
+  background: linear-gradient(#7eb4ff, #245af6 45%, #1446d1 76%, #296dff);
+  box-shadow: 0 1px 3px #26478326;
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) i {
+  position: absolute;
+  top: 28px;
+  width: 1.6px;
+  height: 8px;
+  transform-origin: 50% 100%;
+  border-radius: 3px;
+  background: var(--soft);
+  opacity: 0.57;
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) i:nth-child(5n + 1) {
+  height: 13px;
+  opacity: 0.92;
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) i:nth-child(10n + 1) {
+  height: 18px;
+  width: 2px;
+  background: var(--txt);
+}
+.ksf-refraction .marks {
+  position: absolute;
+  inset: 56px 0 auto;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.ksf-refraction .marks i {
+  font-style: normal;
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) {
+  position: absolute;
+  left: var(--at);
+  top: 41.5px;
+  width: 29px;
+  height: 29px;
+  margin: -14.5px;
+  border-radius: 6px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']):before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 4px;
+  border: 1px solid #ffffff54;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) i {
+  position: relative;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow:
+    0 0 2px #bceeff66,
+    0 1px 1px #214894;
+}
+.ksf-refraction .scale:has(:focus-visible) :is(#handle, [data-rf-id='handle']) {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.ksf-refraction .toggles {
+  height: 106px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+}
+.ksf-refraction .switch {
+  position: relative;
+  justify-content: space-between;
+  font-size: 16px;
+  height: 43px;
+  touch-action: none;
+}
+.ksf-refraction .switch input,
+.ksf-refraction .choices input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.ksf-refraction .level {
+  position: relative;
+}
+.ksf-refraction .level:before {
+  position: absolute;
+  content: '';
+  inset: 3px;
+  border-radius: 8px;
+  pointer-events: none;
+  border: 1px solid var(--shine);
+  mask-image: linear-gradient(130deg, black, transparent 40%, black);
+}
+.ksf-refraction .level .scale:before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 8px;
+  height: 70px;
+  width: 1px;
+  background: linear-gradient(transparent, var(--rule), transparent);
+  transform: translateX(-7px);
+}
+.ksf-refraction :is(#readout, [data-rf-id='readout']) {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) {
+  top: 41px;
+}
+.ksf-refraction :is(#bar, [data-rf-id='bar']):before {
+  content: '';
+  position: absolute;
+  inset: 1px 0 auto 1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #76ccff80, #8ce6ff);
+  border-radius: 3px;
+}
+.ksf-refraction :is(#bar, [data-rf-id='bar']):after {
+  content: '';
+  position: absolute;
+  width: min(66px, 100%);
+  right: 1px;
+  top: 1px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #85cdff);
+  border-radius: 3px;
+  box-shadow: 3px 0 5px #387fff36;
+  opacity: var(--tension, 0.73);
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) {
+  pointer-events: none;
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) i {
+  width: 1.4px;
+  border-radius: 1.1px;
+}
+.ksf-refraction :is(#ticks, [data-rf-id='ticks']) i:nth-child(10n + 1) {
+  width: 1.7px;
+}
+.ksf-refraction .rail {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 30px;
+  border-radius: 6px;
+  --on: 0;
+  touch-action: none;
+}
+.ksf-refraction .rail:before {
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(154deg, #103bb1, #1453df 47%, #4389fe);
+  box-shadow:
+    inset 0 1px 3px #071a6180,
+    inset 0 0 0 0.75px #223ce849,
+    0 3px 9px -4px #4173f358;
+  opacity: var(--on);
+}
+.ksf-refraction .rail i {
+  width: 24px;
+  height: 24px;
+  left: 3px;
+  top: 3px;
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 28% 0, #fff, transparent 62%), linear-gradient(156deg, #f8fbff, #e3eaff);
+  box-shadow:
+    inset 0 0 0 1px #ffffffde,
+    0 0.5px 1px #243f754d,
+    0 3px 5px #0a214436;
+}
+.ksf-refraction .rail i:before {
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at var(--lightX, 30%) 0, #8cd7ff77, transparent 70%);
+  opacity: var(--spark);
+}
+.ksf-refraction .rail canvas.matrix {
+  width: 18px;
+  height: 18px;
+}
+
+.ksf-refraction .choices {
+  justify-content: space-between;
+  padding-right: 12px;
+  touch-action: none;
+}
+.ksf-refraction .choices label {
+  height: 46px;
+  position: relative;
+  gap: 12px;
+  color: var(--txt);
+  touch-action: none;
+  letter-spacing: 0.02em;
+  padding-right: 4px;
+}
+.ksf-refraction .choices label:has(:checked) {
+  color: var(--ink);
+}
+.ksf-refraction .choices i {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 23px;
+  height: 23px;
+  border-radius: 3.5px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, var(--well), var(--air));
+  box-shadow:
+    inset 0 1px 2.4px #18365a12,
+    inset 0 0 0 1.1px var(--soft),
+    0 1px 0 var(--shine);
+}
+.ksf-refraction .choices i:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--blueFace);
+  border-radius: inherit;
+  box-shadow: var(--blueShadow);
+  transform: scale(var(--size, 0));
+  opacity: var(--on, 0);
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) i {
+  border-radius: 50%;
+  transition: box-shadow var(--speed);
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) i:before {
+  inset: 4.5px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0.5px 1px 2px #ffffff96,
+    inset 0 0 0 0.7px #3551fa8a,
+    0 1px 3px #183c8f48;
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) :checked + i {
+  background: radial-gradient(ellipse at 37% 23%, #fff, #dce9ff);
+  box-shadow:
+    inset 0 1px 3px var(--occlusion),
+    inset 0 0 0 1.5px #4179f3,
+    0 0 0 1px var(--edge);
+}
+.ksf-refraction .choices svg {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  z-index: 1;
+}
+.ksf-refraction .seg,
+.ksf-refraction .segBase,
+.ksf-refraction .segFront {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+}
+.ksf-refraction .seg {
+  touch-action: none;
+}
+.ksf-refraction .segBase,
+.ksf-refraction .segFront {
+  position: absolute;
+  inset: 0;
+  padding: 4px;
+}
+.ksf-refraction .seg button,
+.ksf-refraction .segFront span {
+  width: 33.333%;
+  height: 100%;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.ksf-refraction .seg button {
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--txt);
+}
+.ksf-refraction .seg button:hover {
+  background: #7b97d10c;
+}
+.ksf-refraction .segFront {
+  pointer-events: none;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 560;
+  clip-path: inset(4px 34% round 4px);
+}
+.ksf-refraction .pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  will-change: transform;
+}
+.ksf-refraction .seg .pill {
+  height: 36px;
+  top: 4px;
+}
+.ksf-refraction .seg .pill:after,
+.ksf-refraction .save button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at var(--edgeX, 50%) 100%, #87c6ff75, transparent 52%);
+  opacity: var(--spark, 0);
+}
+.ksf-refraction .field {
+  height: 42px;
+  width: 100%;
+  border-radius: 5px;
+  position: relative;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 15.5px;
+}
+.ksf-refraction .field:after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--focus),
+    0 0 0 2px #4c87f316;
+  transition: opacity var(--speed) var(--curve);
+}
+.ksf-refraction .field:has(input:focus):after,
+.ksf-refraction :is(#select, [data-rf-id='select'])[aria-expanded='true']:after {
+  opacity: 1;
+}
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName']) {
+  gap: 8px;
+  padding-right: 5px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--well) 55%, var(--frost)), var(--frost));
+  box-shadow:
+    inset 0 1px 3px var(--occlusion),
+    inset 0 0 0 0.9px color-mix(in srgb, var(--soft) 52%, transparent),
+    0 1px 1px var(--edge);
+}
+.ksf-refraction :is(#name, [data-rf-id='name']) {
+  height: 100%;
+  font-size: 15.5px;
+  flex: auto;
+}
+.ksf-refraction :is(#clear, [data-rf-id='clear']) {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+}
+.ksf-refraction .cross {
+  display: block;
+  position: relative;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--rule);
+  color: var(--txt);
+  transition:
+    transform var(--speed) var(--bounce),
+    background var(--speed);
+}
+.ksf-refraction .cross:before,
+.ksf-refraction .cross:after,
+.ksf-refraction .disc:before,
+.ksf-refraction .disc:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 7px;
+  width: 10px;
+  height: 1.65px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.ksf-refraction .cross:after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.ksf-refraction button:hover .cross {
+  transform: rotate(90deg) scale(1.08);
+  background: var(--active);
+  color: white;
+}
+.ksf-refraction .selectSample {
+  z-index: 3;
+}
+.ksf-refraction :is(#select, [data-rf-id='select']) {
+  padding-right: 23px;
+}
+
+.ksf-refraction .chev {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  border-radius: 1.4px;
+  transform: translateY(-2px) rotate(45deg);
+  color: var(--sea);
+  transition: transform calc(1.5 * var(--speed)) var(--bounce);
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) {
+  position: absolute;
+  width: 100%;
+  top: calc(100% + 9px);
+  left: 0;
+  padding: 5px;
+  border-radius: 9px;
+  transform-origin: 91% 0;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 2px var(--shine),
+    inset 0 0 0 1px var(--edge),
+    0 0 0 0.8px var(--rule),
+    0 18px 35px -7px var(--umbra),
+    0 4px 7px var(--occlusion);
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) button {
+  height: 38px;
+  width: 100%;
+  border-radius: 4px;
+  padding: 0 11px;
+  font-size: 15px;
+  justify-content: space-between;
+  transform-origin: 91% 0;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) button[aria-selected='true']:after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(41deg);
+  margin-right: 5px;
+  margin-top: -3px;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) button.active {
+  background: color-mix(in srgb, var(--focus) 12%, transparent);
+  color: var(--sea);
+}
+.ksf-refraction .stepper {
+  border-radius: 8px;
+  padding: 0 4px;
+}
+.ksf-refraction .disc {
+  height: 34px;
+  width: 39px;
+  border-radius: 4px;
+  color: var(--sea);
+  transition: color var(--speed);
+}
+.ksf-refraction .disc:before,
+.ksf-refraction .disc:after {
+  width: 14px;
+  height: 1.8px;
+}
+.ksf-refraction .disc:before,
+.ksf-refraction .disc:after {
+  transform: translate(-50%, -50%) rotate(var(--twist, 0deg)) scale(var(--axis, 1));
+}
+.ksf-refraction :is(#plus, [data-rf-id='plus']):after {
+  transform: translate(-50%, -50%) rotate(calc(90deg + var(--twist, 0deg))) scale(var(--axis, 1));
+}
+
+.ksf-refraction .quantity {
+  gap: 3px;
+  position: relative;
+  left: -4px;
+  font-size: 14px;
+  color: var(--muted);
+  height: 100%;
+}
+.ksf-refraction .counter {
+  height: 38px;
+  position: relative;
+  width: 46px;
+  overflow: hidden;
+}
+.ksf-refraction .counter > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 550;
+  color: var(--ink);
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#previous, [data-rf-id='previous']) {
+  pointer-events: none;
+  opacity: 0;
+}
+.ksf-refraction :is(#tags, [data-rf-id='tags']),
+.ksf-refraction :is(#chips, [data-rf-id='chips']),
+.ksf-refraction .add {
+  gap: 10px;
+}
+.ksf-refraction :is(#tags, [data-rf-id='tags']) {
+  font-size: 15px;
+}
+.ksf-refraction :is(#chips, [data-rf-id='chips']) {
+  flex: none;
+  position: relative;
+}
+
+.ksf-refraction :is(#options, [data-rf-id='options']) {
+  background: linear-gradient(131deg, var(--top), var(--frost));
+  top: calc(100% + 2px);
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) button[aria-selected='true']:after {
+  margin-right: 3px;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) button.active {
+  background: transparent;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) .highlight {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 5px;
+  height: 38px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--focus) 10%, transparent);
+  box-shadow: inset 0 0 0 0.8px var(--rule);
+}
+.ksf-refraction .chip {
+  position: relative;
+  height: 33px;
+  max-width: 104px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 13px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 14.5px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--top) 95%, var(--glint)),
+    color-mix(in srgb, var(--frost) 84%, var(--glint))
+  );
+  box-shadow: var(--lensShadow);
+  color: var(--txt);
+}
+.ksf-refraction .chip span {
+  max-width: 59px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ksf-refraction .chip button {
+  width: 28px;
+  height: 31px;
+  margin-left: 5px;
+  border-radius: 4px;
+}
+.ksf-refraction .chip .cross {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  background: var(--light);
+}
+.ksf-refraction .chip .cross:before,
+.ksf-refraction .chip .cross:after {
+  height: 1.5px;
+  width: 9px;
+}
+.ksf-refraction .chip:has(button:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.ksf-refraction .chip button:focus-visible {
+  outline: none;
+}
+.ksf-refraction .add {
+  margin-left: 6px;
+  gap: 3px;
+  color: var(--sea);
+  min-width: 0;
+  cursor: text;
+  position: relative;
+  height: 33px;
+  border-radius: 4px;
+  transition: background-color var(--speed);
+}
+.ksf-refraction .add span {
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  transition: transform var(--speed) var(--bounce);
+}
+.ksf-refraction .add input {
+  width: 74px;
+  font-size: 14px;
+  padding: 7px 0;
+  outline: none;
+}
+.ksf-refraction .add:focus-within {
+  background: var(--frost);
+  box-shadow: inset 0 0 0 0.9px var(--rule);
+}
+.ksf-refraction .add:focus-within span {
+  transform: scale(0.7) rotate(90deg);
+}
+.ksf-refraction .add input::placeholder {
+  color: var(--sea);
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']),
+.ksf-refraction :is(#pages, [data-rf-id='pages']) {
+  position: relative;
+  width: 100%;
+  height: 44px;
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) {
+  box-shadow: inset 0 -1px var(--rule);
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) button {
+  width: 33.333%;
+  height: 100%;
+  color: var(--muted);
+  border-radius: 4px;
+  font-size: 15.5px;
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) button[aria-selected='true'] {
+  color: var(--sea);
+  font-weight: 600;
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) i {
+  position: absolute;
+  bottom: -1.5px;
+  height: 4px;
+  background: linear-gradient(90deg, #4769e9, #1f62ef, #5c9afe);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px #204ba332,
+    inset 0 -1px 1px #1e48a865;
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) i:before {
+  position: absolute;
+  content: '';
+  width: 96px;
+  height: 35px;
+  left: var(--drift, 50%);
+  bottom: 0;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 55% 93% at 50% 110%, #4d8cff21, transparent);
+  pointer-events: none;
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) {
+  justify-content: space-between;
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) button {
+  height: 40px;
+  font-size: 16px;
+  flex: 1;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.ksf-refraction .pagesInner {
+  position: relative;
+  width: 262px;
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) .pill {
+  height: 35px;
+  top: 2.5px;
+  border-radius: 5px;
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) button span {
+  display: block;
+  width: 16px;
+  text-align: center;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) button:before,
+.ksf-refraction .pagesInner button:before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  opacity: var(--underlight, 0);
+  width: 86%;
+  height: 20px;
+  bottom: 0;
+  left: 7%;
+  background: radial-gradient(ellipse at 50% 84%, #316bfb1a, transparent 67%);
+}
+.ksf-refraction .pagesInner button:before {
+  bottom: -4px;
+  transform: scaleY(0.72);
+  background: radial-gradient(ellipse closest-side, #68b4ff35, #1750ff12 55%, transparent);
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) button[aria-current='page'] {
+  color: white;
+}
+.ksf-refraction :is(#back, [data-rf-id='back']) i {
+  transform: rotate(135deg);
+}
+.ksf-refraction :is(#forward, [data-rf-id='forward']) i {
+  transform: rotate(-45deg);
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) button:disabled {
+  opacity: 0.27;
+}
+.ksf-refraction :is(#pages, [data-rf-id='pages']) button:not(:disabled):hover .chev {
+  scale: 1.19;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) {
+  border-radius: 5px;
+  height: 43px;
+  font-weight: 550;
+  font-size: 15.5px;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) canvas:not(.trace) {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  z-index: 1;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) span {
+  letter-spacing: 0.03em;
+  overflow: hidden;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) i {
+  position: absolute;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #50a1ff, #c4f2ff);
+  left: 12%;
+  bottom: 1px;
+  box-shadow: 0 0 7px #80c9ff33;
+}
+
+.ksf-refraction .chip,
+.ksf-refraction .add,
+.ksf-refraction :is(#clear, [data-rf-id='clear']) .cross {
+  isolation: isolate;
+}
+.ksf-refraction :is(#select, [data-rf-id='select']) .matrix {
+  right: 22px;
+  left: auto;
+  transform: translate(50%, -50%);
+}
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName']):focus-within {
+  background: var(--air);
+}
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName'])::after {
+  transition: opacity var(--speed) var(--curve);
+  box-shadow:
+    inset 0 0 0 1px var(--focus),
+    0 1px 3px #24488a15;
+}
+
+.ksf-refraction :is(#name, [data-rf-id='name']),
+.ksf-refraction .quantity,
+.ksf-refraction .choices,
+.ksf-refraction .switch,
+.ksf-refraction .seg,
+.ksf-refraction .seg button,
+.ksf-refraction :is(#selection, [data-rf-id='selection']),
+.ksf-refraction :is(#tabs, [data-rf-id='tabs']) button {
+  letter-spacing: 0.015em;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) span,
+.ksf-refraction :is(#save, [data-rf-id='save']) canvas:not(.trace),
+.ksf-refraction .segFront span {
+  z-index: 3;
+}
+.ksf-refraction :is(#plus, [data-rf-id='plus']):hover:after {
+  height: 2px;
+}
+.ksf-refraction button:hover .cross {
+  background: var(--active);
+  color: white;
+}
+.ksf-refraction .rail i,
+.ksf-refraction .seg .pill,
+.ksf-refraction :is(#pages, [data-rf-id='pages']) .pill,
+.ksf-refraction :is(#handle, [data-rf-id='handle']),
+.ksf-refraction :is(#select, [data-rf-id='select']),
+.ksf-refraction .disc,
+.ksf-refraction :is(#save, [data-rf-id='save']),
+.ksf-refraction .chip,
+.ksf-refraction .choices i {
+  --contact: 0;
+  --bias: 0;
+  --lift: calc(1 - var(--contact));
+  --side-height: calc(0.35px + 1.05px * var(--lift));
+  --edge-offset: calc(0.28px - var(--bias) * 0.86px);
+  --shade:
+    var(--edge-offset) calc(0.7px + 1.35px * var(--lift)) calc(0.95px + var(--lift) * 1.35px) -0.65px
+      var(--umbra),
+    var(--edge-offset) calc(0.85px + 4.4px * var(--lift)) calc(1.8px + 6.6px * var(--lift)) -3px var(--umbra);
+}
+.ksf-refraction .rail i {
+  box-shadow:
+    inset 0.4px 1px 0.75px white,
+    inset 0 0 0 1px #ffffffa8,
+    inset 0 -1.8px 2px #325a9916,
+    0 calc(0.28px + var(--lift) * 0.58px) 0.4px #809ad5ab,
+    var(--edge-offset) 1px 1.2px #223e7533,
+    var(--edge-offset) calc(0.7px + var(--lift) * 1.9px) calc(1px + var(--lift) * 2.55px) #061a4942;
+}
+.ksf-refraction .rail,
+.ksf-refraction .seg {
+  cursor: grab;
+}
+.ksf-refraction .switch:active .rail,
+.ksf-refraction .seg:active,
+.ksf-refraction .seg:active button {
+  cursor: grabbing;
+}
+.ksf-refraction .seg button[aria-pressed='true']:not(:active) {
+  cursor: grab;
+}
+.ksf-refraction .seg .pill,
+.ksf-refraction :is(#pages, [data-rf-id='pages']) .pill,
+.ksf-refraction :is(#handle, [data-rf-id='handle']),
+.ksf-refraction .choices i:before {
+  box-shadow:
+    inset 0.3px 1.15px 1.15px #f1faff92,
+    inset 0 0 0 0.7px #082f8124,
+    inset 0 -1.5px 2.8px #05256b2b,
+    0 calc(0.16px + var(--lift) * 0.78px) 0.47px #052b85ae,
+    var(--edge-offset) calc(0.45px + 1.16px * var(--lift)) 1.65px #09255e33,
+    var(--edge-offset) calc(0.72px + 4px * var(--lift)) calc(2px + 5px * var(--lift)) -3px #20448547;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) i:before,
+.ksf-refraction :is(#handle, [data-rf-id='handle']) i:after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: -4px;
+  width: 1.6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #caeaff;
+  box-shadow: 0 1px 1px #0d389380;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) i:after {
+  left: 4.4px;
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) i {
+  transform-origin: 50% 50%;
+}
+.ksf-refraction :is(#select, [data-rf-id='select']),
+.ksf-refraction .disc,
+.ksf-refraction .chip {
+  box-shadow:
+    inset 0.4px 1px 1px var(--shine),
+    inset 0 0 0 1px var(--edge),
+    inset 0 -1.8px 2px #0a21430b,
+    0 0 0 0.7px var(--occlusion),
+    0 var(--side-height) 0.5px color-mix(in srgb, #afbbcd var(--day), #0d101e),
+    var(--shade);
+}
+.ksf-refraction .disc,
+.ksf-refraction .chip {
+  --side-height: calc(0.2px + 0.7px * var(--lift));
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) {
+  box-shadow:
+    inset 0.5px 1.2px 1.2px #eaf4ff70,
+    inset 0 0 0 0.88px #10193847,
+    inset 0 -1.8px 2.8px #020d312f,
+    0 var(--side-height) 0.6px #0c1740,
+    var(--shade);
+}
+.ksf-refraction :is(#save, [data-rf-id='save']):before {
+  border-color: #dae6ff1a;
+  border-radius: 3px;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']):after {
+  inset: 1px;
+  opacity: var(--spark);
+  border-radius: 4px;
+  background: radial-gradient(ellipse 45% 54% at var(--edgeX) 104%, #70a6ff9c, transparent);
+  pointer-events: none;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) canvas:not(.trace),
+.ksf-refraction :is(#save, [data-rf-id='save']) span {
+  pointer-events: none;
+}
+.ksf-refraction :is(#save, [data-rf-id='save']) span {
+  line-height: 1.55;
+}
+.ksf-refraction :is(#select, [data-rf-id='select']) .matrix {
+  pointer-events: none;
+}
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName']) {
+  box-shadow:
+    inset 0.65px 1.6px 2.4px -0.5px var(--occlusion),
+    inset 0 4px 5px -3px var(--rim),
+    inset 0 0 0 0.95px color-mix(in srgb, var(--soft) 51%, transparent),
+    0 1px 0.6px var(--shine);
+}
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName']):before,
+.ksf-refraction .stepper:before {
+  position: absolute;
+  content: '';
+  inset: 1px;
+  pointer-events: none;
+  border-radius: 4px;
+  box-shadow: inset 0.5px 1.6px 4px var(--occlusion);
+  opacity: var(--recess, 0);
+}
+.ksf-refraction .stepper:before {
+  border-radius: 7px;
+}
+.ksf-refraction .choices i:before {
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) i:before {
+  transform: translate(var(--cx, 0px), var(--cy, 0px)) scale(var(--size));
+  transform-origin: 50% 50%;
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) :checked + i {
+  background: radial-gradient(ellipse at 37% 23%, var(--top), color-mix(in srgb, #dce9ff var(--day), #0b1639));
+  box-shadow:
+    inset 0 1.5px 3px var(--occlusion),
+    inset 0 0 0 1.35px var(--focus),
+    0 1px 0 var(--edge);
+}
+.ksf-refraction :is(#radios, [data-rf-id='radios']) i:before {
+  box-shadow:
+    inset 0.4px 1.2px 1px #ffffff96,
+    inset 0 0 0 0.7px #3551fa8a,
+    0 calc(0.42px + var(--lift) * 1px) 1.6px #183c8f4a;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) {
+  pointer-events: auto;
+}
+.ksf-refraction :is(#options, [data-rf-id='options'])[inert],
+.ksf-refraction :is(#options, [data-rf-id='options']) .highlight {
+  pointer-events: none;
+}
+.ksf-refraction :is(#options, [data-rf-id='options']) .highlight {
+  z-index: -1;
+}
+.ksf-refraction :is(#tags, [data-rf-id='tags']):has(:is(#add, [data-rf-id='add']):focus) .add {
+  box-shadow: inset 0 0 0 1.3px var(--focus);
+}
+.ksf-refraction :is(#back, [data-rf-id='back']) i,
+.ksf-refraction :is(#forward, [data-rf-id='forward']) i {
+  transition:
+    scale var(--speed) var(--curve),
+    translate var(--speed) var(--curve);
+}
+.ksf-refraction :is(#back, [data-rf-id='back']):not(:disabled):hover i {
+  translate: -1.5px 0;
+}
+.ksf-refraction :is(#forward, [data-rf-id='forward']):not(:disabled):hover i {
+  translate: 1.5px 0;
+}
+.ksf-refraction :is(#back, [data-rf-id='back']):active:not(:disabled) i,
+.ksf-refraction :is(#forward, [data-rf-id='forward']):active:not(:disabled) i {
+  scale: 0.92;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+}
+
+.ksf-refraction .track .origin {
+  position: absolute;
+  top: -1.5px;
+  height: 9px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  border: 0;
+  box-shadow: 0 0 0 1.25px var(--air);
+  opacity: 0;
+  pointer-events: none;
+}
+.ksf-refraction .rail i canvas {
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) {
+  --sz: 14px;
+  --xs: 13px;
+  --muteline: color-mix(in srgb, var(--muted) 23%, transparent);
+  --bluetint: color-mix(in srgb, var(--focus) 10%, transparent);
+  --card: color-mix(in srgb, var(--air) 82%, var(--frost));
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) {
+  --sz: 15px;
+  --xs: 13px;
+}
+.ksf-refraction :is(#actions, [data-rf-id='actions']) > div > button {
+  width: 100%;
+  font-size: var(--sz);
+  height: 42px;
+  border-radius: 5px;
+  color: var(--txt);
+}
+.ksf-refraction :is(#actions, [data-rf-id='actions']) > div > button:hover {
+  color: var(--sea);
+}
+.ksf-refraction :is(#actions, [data-rf-id='actions']) > div > button:active {
+  box-shadow: var(--wellShadow);
+}
+.ksf-refraction[data-view='all'] {
+  --sz: 14px;
+  --xs: 12px;
+}
+.ksf-refraction[data-view='all'] :where(:is(#ruler, [data-rf-id='ruler']), .toggles, .collection .row) {
+  transform-origin: left top;
+  transform: scale(0.74);
+}
+.ksf-refraction[data-view='all'] :is(#ruler, [data-rf-id='ruler']) {
+  width: 550px;
+}
+.ksf-refraction[data-view='all'] .toggles {
+  width: 231px;
+  transform: scale(0.78);
+  margin-top: -2px;
+}
+.ksf-refraction[data-view='all'] .switch {
+  font-size: 18px;
+}
+.ksf-refraction[data-view='all'] .collection .row {
+  width: 338px;
+  transform: scale(0.698225);
+  font-size: 19px;
+}
+.ksf-refraction[data-view='all']
+  .collection
+  :is(
+    .field,
+    :is(#name, [data-rf-id='name']),
+    .segFront,
+    .seg button,
+    :is(#tabs, [data-rf-id='tabs']) button,
+    :is(#pages, [data-rf-id='pages']) button
+  ) {
+  font-size: 19px;
+}
+.ksf-refraction[data-view='all'] .choices {
+  padding-right: 0;
+}
+.ksf-refraction[data-view='all'] .choices label {
+  gap: 9px;
+  padding-right: 1px;
+}
+.ksf-refraction[data-view='all'] .choices i {
+  scale: 1.08;
+}
+.ksf-refraction[data-view='all']
+  .collection
+  :is(.quantity, .add input, :is(#options, [data-rf-id='options']) button, .chip) {
+  font-size: 17.5px;
+}
+.ksf-refraction[data-view='all'] .collection :is(.counter > *) {
+  font-size: 23px;
+}
+.ksf-refraction[data-view='all'] .collection :is(.field) {
+  height: 42px;
+}
+.ksf-refraction[data-view='all'] :is(#timeList, [data-rf-id='timeList']) {
+  max-height: 178px;
+}
+.ksf-refraction[data-view='all'] :is(#adjust, [data-rf-id='adjust']) > .sample:not([data-type='Dial']) .row {
+  height: 39px;
+  font-size: 14px;
+}
+.ksf-refraction[data-view='all'] :is(#save, [data-rf-id='save']) {
+  height: 32px;
+  font-size: 13px;
+  margin: 3.5px auto 0;
+}
+.ksf-refraction[data-view='all'] :is(#save, [data-rf-id='save']) canvas:not(.trace) {
+  width: 22px;
+  height: 22px;
+}
+.ksf-refraction[data-view='all'] :is(#work, [data-rf-id='work']) {
+  --sz: 13px;
+  --xs: 12px;
+}
+.ksf-refraction[data-view='all'] :is(#work, [data-rf-id='work']):before {
+  position: absolute;
+  top: 1px;
+  bottom: 0;
+  left: -18px;
+  width: 1px;
+  content: '';
+  background: linear-gradient(var(--rule), var(--rule) 90%, transparent);
+}
+.ksf-refraction[data-view='all'] :is(#actions, [data-rf-id='actions']) > div > button {
+  height: 32px;
+  font-size: 13px;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample:focus-within {
+  z-index: 6;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample.open {
+  z-index: 8;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample:has(:is(#select, [data-rf-id='select'])[aria-expanded='true']) {
+  z-index: 10;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(button, input, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(button[disabled], button[aria-disabled='true']) {
+  cursor: default;
+}
+.ksf-refraction textarea {
+  resize: none;
+  font: inherit;
+  color: inherit;
+  outline: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  caret-color: var(--focus);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(.floating, .paper) {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    0 1px 1px var(--edge);
+  background: var(--card);
+}
+.ksf-refraction:is(#stage, [data-view]) .floating {
+  background: var(--air);
+  box-shadow:
+    0 0 0 0.8px var(--rule),
+    0 4px 9px -3px var(--umbra),
+    0 15px 38px -11px var(--umbra);
+}
+.ksf-refraction:is(#stage, [data-view]) .floating button {
+  font-weight: 480;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(.field, button, .paper, .dial, .row, .seg, .switch, textarea, input, [tabindex]) {
+  outline-offset: 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) label:has(input[type='checkbox']:focus-visible) {
+  outline-offset: 3px;
+}
+.ksf-refraction:is(#stage, [data-view]):not(.pointer) :is(.dial:focus-visible, .newField:focus-within) {
+  outline: 2px solid var(--focus);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(.floating, .paper) button:focus-visible {
+  outline-offset: -2px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(.chip, .disc, :is(#select, [data-rf-id='select'])) {
+  --side-height: calc(0.22px + 0.74px * var(--lift));
+}
+
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) {
+  --aH: 42px;
+  --aType: 15px;
+  --aGap: 11px;
+}
+.ksf-refraction[data-view='all'] :is(#adjust, [data-rf-id='adjust']) {
+  --aH: 31px;
+  --aType: 13.5px;
+  --aGap: 7px;
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) .row {
+  font-size: var(--aType);
+}
+.ksf-refraction
+  :is(#adjust, [data-rf-id='adjust'])
+  :where(
+    .well,
+    .glass,
+    :is(#swatch, [data-rf-id='swatch']),
+    :is(#phases, [data-rf-id='phases']),
+    :is(#digits, [data-rf-id='digits']),
+    .row > button
+  ) {
+  position: relative;
+  height: var(--aH);
+  width: 100%;
+  border-radius: 5px;
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) .row :is(button, input) {
+  font-size: inherit;
+}
+.ksf-refraction .dialUnit {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.ksf-refraction .dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  height: 135px;
+  width: 135px;
+  flex: none;
+  border-radius: 50%;
+}
+.ksf-refraction .dial:active {
+  cursor: grabbing;
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) :is(#dial, [data-rf-id='dial']) .knob {
+  position: absolute;
+  inset: 15%;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 88% 95% at 21% 12%, var(--top), var(--frost) 62%, var(--bottom)), var(--air);
+  box-shadow:
+    inset 1px 1.5px 1.6px var(--shine),
+    inset 0 -2px 3px var(--occlusion),
+    0 0 0 1px var(--muteline),
+    0 1.5px 0.6px var(--occlusion),
+    0 calc(5px - 3px * var(--contact, 0)) 7px -3px var(--umbra);
+  pointer-events: none;
+}
+.ksf-refraction .knob span {
+  position: absolute;
+  inset: 0;
+}
+.ksf-refraction .knob span:before {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: calc(50% - 1.5px);
+  height: 24%;
+  width: 3px;
+  background: var(--accent);
+  box-shadow:
+    inset 0 1px 1.5px #11276455,
+    0 1px 1px var(--edge);
+  border-radius: 1.2px;
+}
+.ksf-refraction .graduations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ksf-refraction .dialText {
+  flex: 1;
+  max-width: 136px;
+}
+.ksf-refraction .dialText strong {
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.ksf-refraction .dialText small {
+  font-size: 18px;
+  margin-left: 4px;
+  color: var(--muted);
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']) {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']) i {
+  background: var(--rule);
+  flex: 1;
+  height: 11px;
+  transform-origin: bottom;
+  border-radius: 0.8px;
+}
+.ksf-refraction[data-view='all'] .dialUnit {
+  height: 81px;
+  gap: 23px;
+}
+.ksf-refraction[data-view='all'] .dial {
+  width: 94px;
+  height: 94px;
+  margin-top: 7px;
+}
+.ksf-refraction[data-view='all'] .dialText {
+  max-width: 114px;
+}
+.ksf-refraction[data-view='all'] .dialText strong {
+  font-size: 34px;
+}
+.ksf-refraction[data-view='all'] :is(#bars, [data-rf-id='bars']) {
+  height: 19px;
+  gap: 2px;
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) .search,
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) .picktime {
+  display: flex;
+  align-items: center;
+  gap: var(--aGap);
+  padding: 0 12px;
+}
+.ksf-refraction .search > i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 1.7px solid var(--muted);
+  border-radius: 50%;
+  position: relative;
+  flex: none;
+  margin-right: 3px;
+  transition: transform var(--speed) var(--curve);
+}
+.ksf-refraction .search > i:after {
+  content: '';
+  width: 6px;
+  height: 1.8px;
+  border-radius: 1px;
+  background: var(--muted);
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  transform: rotate(45deg);
+}
+.ksf-refraction .search:focus-within > i {
+  transform: scale(0.9) translateX(-1px);
+  border-color: var(--focus);
+}
+.ksf-refraction .search:focus-within,
+.ksf-refraction .prompt:focus-within {
+  box-shadow:
+    inset 0 0 0 1.2px var(--focus),
+    inset 0 2px 3px var(--occlusion);
+  background: var(--air);
+}
+.ksf-refraction :is(#query, [data-rf-id='query']) {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+}
+.ksf-refraction :is(#query, [data-rf-id='query'])::-webkit-search-cancel-button {
+  appearance: none;
+}
+.ksf-refraction .search kbd {
+  font: 500 12px/16px system-ui;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--card);
+  width: 18px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 1px 1px var(--occlusion);
+}
+.ksf-refraction :is(#results, [data-rf-id='results']),
+.ksf-refraction :is(#timeList, [data-rf-id='timeList']) {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 9;
+  padding: 5px;
+  max-height: 177px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) button,
+.ksf-refraction :is(#timeList, [data-rf-id='timeList']) button,
+.ksf-refraction :is(#share, [data-rf-id='share']) button {
+  padding: 0 11px;
+  height: 32px;
+  justify-content: flex-start;
+  gap: 8px;
+  border-radius: 4px;
+  color: var(--txt);
+  width: 100%;
+  text-align: left;
+}
+.ksf-refraction
+  :is(
+    :is(#results, [data-rf-id='results']),
+    :is(#timeList, [data-rf-id='timeList']),
+    :is(#share, [data-rf-id='share'])
+  )
+  :is(button:hover, button:focus-visible, [aria-selected='true'], [aria-pressed='true']) {
+  background: var(--bluetint);
+  color: var(--sea);
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) p {
+  margin: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) button {
+  flex: 1;
+  height: 100%;
+  border-radius: 4px;
+  isolation: isolate;
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) button:before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(165deg, #ffffff36, transparent 55%, #122d6215), var(--color);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 1px #ffffff47,
+    0 0 0 0.7px #101e4522,
+    0 1px 2px #101e4521;
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.4px var(--color);
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) i {
+  width: 6px;
+  height: 11px;
+  rotate: 42deg;
+  translate: 0 -1px;
+  border: solid white;
+  border-width: 0 1.7px 1.7px 0;
+  box-shadow: 1px 1px 1px #11264d23;
+}
+.ksf-refraction[data-view='all'] :is(#swatch, [data-rf-id='swatch']) {
+  gap: 5px;
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) .picktime {
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 5px;
+}
+.ksf-refraction .picktime > button {
+  flex: 1;
+  border-radius: 3px;
+  height: calc(100% - 7px);
+  transition: background-color var(--speed);
+}
+.ksf-refraction .picktime > button:hover,
+.ksf-refraction .picktime > button[aria-expanded='true'] {
+  background: var(--top);
+  box-shadow: 0 1px 2px var(--occlusion);
+}
+.ksf-refraction .picktime > i {
+  width: 1px;
+  background: var(--rule);
+  height: 50%;
+}
+.ksf-refraction :is(#meridian, [data-rf-id='meridian']) {
+  color: var(--sea);
+}
+.ksf-refraction :is(#timeList, [data-rf-id='timeList']) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+.ksf-refraction :is(#timeList, [data-rf-id='timeList']) button {
+  justify-content: center;
+}
+.ksf-refraction :is(#rating, [data-rf-id='rating']) {
+  height: var(--aH);
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.ksf-refraction :is(#rating, [data-rf-id='rating']) button {
+  flex: 1;
+  height: 100%;
+  perspective: 240px;
+}
+.ksf-refraction :is(#rating, [data-rf-id='rating']) svg {
+  overflow: visible;
+  width: 65%;
+  height: 77%;
+  filter: drop-shadow(0 1px 0.5px var(--occlusion));
+}
+.ksf-refraction :is(#ratingText, [data-rf-id='ratingText']) {
+  width: 64px;
+  font-size: var(--aType);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--txt);
+}
+.ksf-refraction[data-view='all'] :is(#ratingText, [data-rf-id='ratingText']) {
+  width: 52px;
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']) {
+  display: flex;
+  gap: var(--aGap);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']) i {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: linear-gradient(160deg, var(--well), var(--frost));
+  box-shadow: var(--wellShadow);
+  border-radius: 4px;
+  font-style: normal;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--aType) + 3px);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']) i:nth-of-type(3) {
+  margin-right: 6px;
+}
+.ksf-refraction :is(#otp, [data-rf-id='otp']) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  opacity: 0;
+  cursor: text;
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']):focus-within i.on {
+  box-shadow: inset 0 0 0 1.4px var(--focus);
+  background: var(--air);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']):focus-within i.on:empty:after {
+  height: 48%;
+  width: 1.3px;
+  content: '';
+  background: var(--focus);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']).complete i {
+  color: var(--sea);
+  background: var(--bluetint);
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) > i,
+.ksf-refraction :is(#phases, [data-rf-id='phases']):before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 10%;
+  height: 2px;
+  border-radius: 1px;
+  width: 80%;
+  background: var(--rule);
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) > i {
+  background: var(--accent);
+  transform-origin: left;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button {
+  gap: 6px;
+  font-size: var(--aType);
+  color: var(--muted);
+  height: 100%;
+  padding: 0 7px;
+  border-radius: 3px;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button:after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) 0;
+  background: var(--paper);
+  z-index: -1;
+  pointer-events: none;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button:nth-of-type(1) {
+  padding-left: 0;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button:last-child {
+  padding-right: 0;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button span {
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--muteline);
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) [aria-current='step'] {
+  color: var(--sea);
+  font-weight: 600;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) [aria-current='step'] span {
+  background: var(--blueFace);
+  border-color: transparent;
+  box-shadow: var(--blueShadow);
+  color: #fff;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) button.done span {
+  font-family: system-ui;
+  background: var(--bluetint);
+  border-color: transparent;
+  color: var(--sea);
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance']) {
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance']) b {
+  font-weight: 540;
+  width: 43px;
+  text-align: right;
+}
+.ksf-refraction :is(#meter, [data-rf-id='meter']) {
+  position: relative;
+  flex: 1;
+  height: 13px;
+  border-radius: 3px;
+  box-shadow: var(--wellShadow);
+  background: var(--well);
+  overflow: hidden;
+}
+.ksf-refraction :is(#meter, [data-rf-id='meter']) i {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to right, transparent 0 5px, var(--frost) 5px 7px),
+    linear-gradient(105deg, #1146c1, #2871fd 55%, #78baff);
+  transform-origin: left;
+  clip-path: inset(0 32% 0 0);
+}
+.ksf-refraction :is(#meter, [data-rf-id='meter']):after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(100deg, transparent, #fff9, transparent);
+  width: 12%;
+  translate: var(--pos, -100%) 0;
+  opacity: var(--busy, 0);
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) {
+  overflow: visible;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  isolation: isolate;
+  color: var(--txt);
+  font-weight: 480;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  width: 20%;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) i b:before,
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) i b:after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: calc(50% - 9px);
+  height: 7px;
+  width: 7px;
+  border: solid #fff;
+  border-width: 1.7px 1.7px 0 0;
+  rotate: 45deg;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) i b:before {
+  opacity: 0.55;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) i b:after {
+  left: calc(50% - 3px);
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']).done i b:before {
+  opacity: 0;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']).done i b:after {
+  border-width: 0 2px 2px 0;
+  height: 11px;
+  width: 5px;
+  top: calc(50% - 8px);
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']):before {
+  position: absolute;
+  content: '';
+  inset: 2px;
+  z-index: -1;
+  background: var(--bluetint);
+  border-radius: 4px;
+  transform: scaleX(var(--portion, 0));
+  transform-origin: left;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) span {
+  position: relative;
+  pointer-events: none;
+}
+
+.ksf-refraction :is(#work, [data-rf-id='work']) {
+  --pad: 15px;
+  --itemH: 48px;
+  --cal: 32px;
+  --head: 38px;
+  --treeH: 24px;
+  --controlH: 32px;
+}
+.ksf-refraction[data-view='all'] :is(#work, [data-rf-id='work']) {
+  --pad: 10px;
+  --itemH: 28px;
+  --cal: 16px;
+  --head: 24px;
+  --treeH: 21px;
+  --controlH: 25px;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) .sample {
+  font-size: var(--sz);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) .paper {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--air) 64%, transparent);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--sz);
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th {
+  height: var(--head);
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+  font-size: var(--xs);
+  font-weight: 520;
+  color: var(--muted);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th:first-child {
+  width: 51%;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th:nth-child(2) {
+  width: 24%;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) :is(th, td) {
+  padding: 0 var(--pad);
+  text-align: left;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) td {
+  border-top: 1px solid var(--rule);
+  height: var(--itemH);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) tr.selected td {
+  background: var(--bluetint);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) tr:has(td) {
+  cursor: pointer;
+  transition: background-color 0.18s var(--curve);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) tr:has(td):hover {
+  background: var(--bluetint);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) tr.selected td:first-child {
+  box-shadow: inset 2.5px 0 var(--project);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) tr.selected td:first-child button {
+  color: var(--sea);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) td:first-child button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) :is(td, th) button {
+  width: 100%;
+  height: 100%;
+  justify-content: flex-start;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) :is(td, th) button:hover {
+  color: var(--sea);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th button:after {
+  content: '↕';
+  font-size: 11px;
+  opacity: 0.68;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th button[data-dir='1']:after {
+  content: '↑';
+  color: var(--sea);
+  opacity: 1;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th button[data-dir='-1']:after {
+  content: '↓';
+  color: var(--sea);
+  opacity: 1;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) th :is(#stateFilter, [data-rf-id='stateFilter']):after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  translate: 0 -1px;
+  border-right: 1.4px solid;
+  border-bottom: 1.4px solid;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) td:nth-child(2) {
+  font-size: var(--xs);
+  color: var(--muted);
+}
+.ksf-refraction .status {
+  font-size: var(--xs);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--txt);
+}
+.ksf-refraction .status:before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--dot);
+  border-radius: 1.75px;
+  box-shadow: inset 0 1px 0.75px #ffffff54;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) .paper .empty {
+  height: calc(var(--itemH) * 3);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--xs);
+}
+.ksf-refraction :is(#month, [data-rf-id='month']) {
+  padding: 9px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction .monthHeader {
+  height: var(--head);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 5px;
+}
+.ksf-refraction .monthHeader button {
+  height: 100%;
+  border-radius: 3px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.ksf-refraction :is(#goMonth, [data-rf-id='goMonth']) {
+  margin-right: auto;
+  font-weight: 600;
+  font-size: var(--sz);
+}
+.ksf-refraction :is(#prevMonth, [data-rf-id='prevMonth']),
+.ksf-refraction :is(#nextMonth, [data-rf-id='nextMonth']) {
+  width: var(--controlH);
+  font-size: 20px;
+  color: var(--txt);
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  align-items: center;
+  row-gap: 3px;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) > * {
+  width: var(--cal);
+  height: var(--cal);
+  display: grid;
+  place-items: center;
+  font-size: var(--xs);
+  border-radius: 4px;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) span,
+.ksf-refraction :is(#days, [data-rf-id='days']) button.adjacent {
+  color: var(--muted);
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) button.adjacent {
+  opacity: 0.57;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) button.marked:after {
+  content: '';
+  width: 4px;
+  height: 3px;
+  background: var(--dot);
+  position: absolute;
+  bottom: 2px;
+  border-radius: 2px;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) [aria-pressed='true'] {
+  background: var(--blueFace);
+  color: #fff;
+  box-shadow: var(--blueShadow);
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) button[aria-pressed='true']:after {
+  display: none;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) button:not([aria-pressed='true']):hover,
+.ksf-refraction .monthHeader button:hover {
+  background: var(--bluetint);
+  color: var(--sea);
+}
+.ksf-refraction[data-view='all'] :is(#month, [data-rf-id='month']) {
+  padding: 3px 6px;
+}
+.ksf-refraction[data-view='all'] :is(#days, [data-rf-id='days']) {
+  row-gap: 0;
+}
+.ksf-refraction[data-view='all'] :is(#days, [data-rf-id='days']) > * {
+  font-size: 10.5px;
+  border-radius: 2px;
+  width: 21px;
+}
+.ksf-refraction[data-view='all'] :is(#days, [data-rf-id='days']) button.marked:after {
+  width: 3px;
+  height: 2px;
+  bottom: 0;
+}
+.ksf-refraction[data-view='all'] .monthHeader {
+  height: 20px;
+  margin-bottom: 1px;
+}
+.ksf-refraction[data-view='all'] :is(#goMonth, [data-rf-id='goMonth']) {
+  font-size: 11.5px;
+}
+.ksf-refraction[data-view='all'] :is(#work, [data-rf-id='work']) [data-type='Table'] .paper {
+  overflow-y: auto;
+  max-height: calc(var(--head) + 3 * var(--itemH));
+  scrollbar-width: thin;
+  scroll-padding-top: var(--head);
+  overscroll-behavior: contain;
+}
+.ksf-refraction[data-view='all'] :is(#work, [data-rf-id='work']) thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--air);
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) td button {
+  scroll-margin-block: 1px;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) {
+  overflow-y: auto;
+  max-height: calc(var(--treeH) * 7);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--treeH);
+}
+.ksf-refraction[data-view='all'] :is(#tree, [data-rf-id='tree']) {
+  max-height: calc(var(--treeH) * 3);
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button {
+  font-size: var(--sz);
+  height: var(--treeH);
+  width: 100%;
+  gap: 9px;
+  justify-content: flex-start;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-align: left;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button[aria-expanded] {
+  font-weight: 550;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button[aria-expanded]:hover {
+  background: var(--well);
+  color: var(--sea);
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  color: var(--muted);
+  rotate: -45deg;
+  transition: rotate var(--speed) var(--curve);
+  margin: 0 4px;
+  flex: none;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button[aria-expanded='true']:before {
+  rotate: 45deg;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button.leaf {
+  padding-left: 19px;
+  color: var(--txt);
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button.leaf:before {
+  border: 0;
+  border-left: 1px solid var(--muteline);
+  border-bottom: 1px solid var(--muteline);
+  rotate: none;
+  margin-right: 0;
+  translate: 0 -2px;
+  width: 8px;
+  height: 10px;
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button:hover,
+.ksf-refraction .leaf[aria-selected='true'] {
+  background: var(--bluetint);
+}
+.ksf-refraction :is(#tree, [data-rf-id='tree']) button[aria-selected='true'] {
+  color: var(--sea);
+}
+.ksf-refraction :is(#accordion, [data-rf-id='accordion']) {
+  overflow: hidden;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.ksf-refraction :is(#fold, [data-rf-id='fold']) {
+  font-size: var(--sz);
+  justify-content: space-between;
+  width: 100%;
+  height: 34px;
+  color: var(--txt);
+}
+.ksf-refraction :is(#fold, [data-rf-id='fold']) i {
+  margin-right: 6px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--txt);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate var(--speed) var(--curve);
+}
+.ksf-refraction :is(#fold, [data-rf-id='fold'])[aria-expanded='true'] i {
+  rotate: 225deg;
+}
+.ksf-refraction :is(#foldDetail, [data-rf-id='foldDetail']) {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--speed) var(--curve);
+}
+.ksf-refraction :is(#foldDetail, [data-rf-id='foldDetail']) > div {
+  overflow: hidden;
+}
+.ksf-refraction :is(#fold, [data-rf-id='fold'])[aria-expanded='true'] + div {
+  grid-template-rows: 1fr;
+}
+.ksf-refraction :is(#foldDetail, [data-rf-id='foldDetail']) label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 27px;
+  color: var(--txt);
+  font-size: var(--xs);
+}
+.ksf-refraction :is(#foldDetail, [data-rf-id='foldDetail']) input {
+  appearance: auto;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--focus);
+}
+.ksf-refraction[data-view='all'] :is(#fold, [data-rf-id='fold']) {
+  height: 28px;
+}
+.ksf-refraction[data-view='all'] [data-type='Accordion'].open :is(#accordion, [data-rf-id='accordion']) {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  padding: 0 7px 6px;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 6px 20px -4px var(--umbra);
+  border: 0;
+  background: var(--air);
+  border-radius: 5px;
+}
+.ksf-refraction .prompt {
+  height: 141px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px 14px 11px;
+  border-radius: 7px;
+  gap: 6px;
+}
+.ksf-refraction :is(#ask, [data-rf-id='ask']) {
+  width: 100%;
+  flex: 1;
+  line-height: 1.45;
+  min-height: 20px;
+  scrollbar-width: thin;
+}
+.ksf-refraction .promptTools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ksf-refraction .promptTools button {
+  height: var(--controlH);
+  min-width: var(--controlH);
+  border-radius: 4px;
+  color: var(--txt);
+  font-size: var(--xs);
+}
+.ksf-refraction :is(#send, [data-rf-id='send']),
+.ksf-refraction :is(#attach, [data-rf-id='attach']) {
+  font-size: 18px;
+}
+.ksf-refraction :is(#attach, [data-rf-id='attach']) {
+  background: var(--top);
+  box-shadow:
+    0 0 0 0.8px var(--rule),
+    0 1px 2px var(--occlusion);
+}
+.ksf-refraction :is(#attach, [data-rf-id='attach'])[aria-pressed='true'] {
+  background: var(--bluetint);
+  color: var(--sea);
+}
+.ksf-refraction :is(#model, [data-rf-id='model']) {
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.ksf-refraction :is(#model, [data-rf-id='model']):after {
+  content: '⇄';
+  margin-left: 5px;
+  color: var(--muted);
+}
+.ksf-refraction :is(#send, [data-rf-id='send']) {
+  margin-left: auto;
+  color: white;
+  font-weight: 550;
+  flex: none;
+}
+.ksf-refraction :is(#send, [data-rf-id='send']):disabled {
+  opacity: 0.48;
+}
+.ksf-refraction :is(#aiState, [data-rf-id='aiState']) {
+  font-size: var(--xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sea);
+}
+.ksf-refraction[data-view='all'] .prompt {
+  height: 72px;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 5px;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) :is(.prompt, .paper, .sample) {
+  min-width: 0;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) .prompt :is(#send, [data-rf-id='send'])[aria-busy='true'] {
+  font-size: 19px;
+}
+.ksf-refraction :is(#work, [data-rf-id='work']) :is(#stateFilter, [data-rf-id='stateFilter']) {
+  white-space: nowrap;
+}
+.ksf-refraction :is(#days, [data-rf-id='days']) button[aria-pressed='true'] {
+  box-shadow:
+    var(--blueShadow),
+    inset 0 -2px 0 var(--project);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#work, [data-rf-id='work'])
+  :is(#tree, [data-rf-id='tree'])
+  button:focus-visible {
+  outline-offset: -2px;
+}
+
+.ksf-refraction :is(#overlay, [data-rf-id='overlay']) {
+  position: absolute;
+  inset: 0;
+  background: #050e2040;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) {
+  position: relative;
+  padding: 26px 26px 23px;
+  border-radius: 9px;
+  width: 420px;
+  outline: 0;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) h3 {
+  font-size: 18px;
+  line-height: 26px;
+  margin: 0 0 25px;
+  letter-spacing: 0.015em;
+}
+.ksf-refraction :is(#sheetContent, [data-rf-id='sheetContent']) {
+  font-size: 15px;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) label,
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) :is(#rename, [data-rf-id='rename']) {
+  width: 100%;
+  height: 40px;
+  border-radius: 5px;
+  padding: 0 12px;
+  margin: 9px 0 3px;
+  box-shadow: var(--wellShadow);
+  background: var(--frost);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) :is(#rename, [data-rf-id='rename']):focus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--focus),
+    inset 0 2px 3px var(--occlusion);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) :is(#rename, [data-rf-id='rename'])[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px #d64c42;
+}
+.ksf-refraction :is(#renameHint, [data-rf-id='renameHint']) {
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 3px 0;
+}
+.ksf-refraction :is(#renameHint, [data-rf-id='renameHint']).error {
+  color: color-mix(in srgb, #be301e var(--contrast), #ff9387);
+}
+.ksf-refraction .sheetButtons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.ksf-refraction .sheetButtons button {
+  height: 34px;
+  border-radius: 5px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.ksf-refraction .sheetButtons button:active {
+  translate: 0 1.3px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer {
+  height: 100%;
+  width: 375px;
+  justify-self: end;
+  border-radius: 0;
+  overflow-y: auto;
+  padding: 30px;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) dl {
+  margin: 18px 0 25px;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--rule);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) dd {
+  margin: 0;
+  line-height: 42px;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) strong {
+  font-size: 21px;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) small {
+  color: var(--muted);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) .drawerFlag {
+  height: 4px;
+  border-radius: 1px;
+  display: block;
+  width: 32px;
+  background: var(--project);
+  margin: 42px 0 17px;
+}
+.ksf-refraction :is(#dismiss, [data-rf-id='dismiss']) {
+  position: absolute;
+  right: 19px;
+  top: 19px;
+  width: 38px;
+  height: 38px;
+  border-radius: 5px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']) {
+  position: absolute;
+  width: 172px;
+  z-index: 32;
+  padding: 6px;
+  font-size: 14px;
+}
+.ksf-refraction :is(#share, [data-rf-id='share']) strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+  margin: 7px 10px;
+}
+.ksf-refraction :is(#share, [data-rf-id='share']) [aria-pressed='true']:after {
+  content: '✓';
+  margin-left: auto;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) {
+  position: absolute;
+  z-index: 55;
+  left: 50%;
+  bottom: 30px;
+  translate: -50% 0;
+  background: linear-gradient(160deg, #203256, #10182c);
+  color: #fff;
+  padding: 6px 9px 6px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-shadow:
+    0 0 0 0.8px #aabbdf66,
+    0 6px 22px -7px #02143380,
+    inset 0 1px 1px #ffffff3d;
+  border-radius: 6px;
+  font-size: 14px;
+  max-width: 630px;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) button {
+  height: 32px;
+  min-width: 30px;
+  padding: 0 7px;
+  border-radius: 4px;
+  flex: none;
+  color: #c1ddff;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) button:hover {
+  background: #ffffff17;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) :is(#clearNotice, [data-rf-id='clearNotice']) {
+  font-size: 18px;
+}
+.ksf-refraction :is(#share, [data-rf-id='share']) button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#days, [data-rf-id='days']).compact > * {
+  height: 18.6px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#tree, [data-rf-id='tree']),
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] [data-type='Table'] .paper {
+  scroll-snap-type: y mandatory;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#tree, [data-rf-id='tree']) .leaf,
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#records, [data-rf-id='records']) tr {
+  scroll-snap-align: start;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#month, [data-rf-id='month']) {
+  padding-bottom: 4px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .prompt {
+  padding-top: 6px;
+}
+.ksf-refraction:is(#stage, [data-view]) .knob:before {
+  content: '';
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  mask-image: linear-gradient(147deg, black, transparent 47%, #0007);
+}
+.ksf-refraction:is(#stage, [data-view]) .knob:after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    inset 0 1px 1.5px var(--occlusion);
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#dial, [data-rf-id='dial']) {
+  background: radial-gradient(circle closest-side, var(--well) 71%, transparent 80%);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#work, [data-rf-id='work']) .paper {
+  border-radius: 5px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .row .chip span {
+  max-width: 57px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#tags, [data-rf-id='tags']) .chip {
+  padding-left: 10px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  .sample[data-type='Accordion']
+  :is(#fold, [data-rf-id='fold']):focus-visible {
+  outline-offset: -2px;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample[data-type='Accordion'] input:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.ksf-refraction:is(#stage, [data-view]) .sample[data-type='Accordion'] label {
+  padding-left: 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample[data-type='Accordion']:focus-within {
+  z-index: 10;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#meter, [data-rf-id='meter']) {
+  height: 11px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#actions, [data-rf-id='actions']) button {
+  height: 32px;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample[data-type='Select'] .row {
+  overflow: visible;
+}
+.ksf-refraction:is(#stage, [data-view]) {
+  --slot: color-mix(in srgb, var(--well) 74%, var(--frost));
+  --inside: inset 0 1px 2px var(--occlusion), inset 0 0 0 1px var(--rule), 0 1px 0 var(--shine);
+  --cap:
+    inset 0.5px 1px 1px var(--shine), inset 0 -1.4px 1px var(--occlusion), 0 0.7px 0.6px var(--umbra),
+    0 2.4px 3.8px -1.6px var(--umbra);
+  --act: linear-gradient(168deg, #7db8ff -22%, #387afb 24%, #1758e2 53%, #133eac 88%, #3168de);
+  --keyTop: linear-gradient(163deg, var(--top), var(--frost) 72%, var(--bottom));
+  --tick: color-mix(in srgb, var(--soft) 65%, transparent);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#adjust, [data-rf-id='adjust']) .row {
+  position: relative;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .collection .row {
+  font-weight: 470;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all']
+  :is(:is(#fieldName, [data-rf-id='fieldName']), .stepper, :is(#select, [data-rf-id='select'])) {
+  height: 44px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#adjust, [data-rf-id='adjust']) {
+  --aH: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-refraction:is(#stage, [data-view]) *,
+  .ksf-refraction:is(#stage, [data-view]) *::after,
+  .ksf-refraction:is(#stage, [data-view]) *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.ksf-refraction :is(#adjust, [data-rf-id='adjust']) :is(#dial, [data-rf-id='dial']) .knob {
+  inset: 17.5%;
+  width: 65%;
+  height: 65%;
+  background: radial-gradient(
+    ellipse 86% 86% at var(--rx, 38%) 14%,
+    var(--top),
+    var(--frost) 74%,
+    var(--bottom)
+  );
+  box-shadow:
+    inset 1px 1px 1.4px var(--shine),
+    inset -1px -2px 3px var(--occlusion),
+    0 0 0 0.8px var(--muteline),
+    0 2px 1px var(--occlusion),
+    0 calc(5px - var(--contact, 0) * 3px) 8px -2px var(--umbra);
+}
+.ksf-refraction:is(#stage, [data-view]) .knob:after {
+  inset: -1px;
+  box-shadow: none;
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    #93dcff,
+    transparent 45deg,
+    transparent 300deg,
+    #438aff 353deg,
+    #93dcff
+  );
+  mask: radial-gradient(closest-side, transparent 94%, black 96%);
+  opacity: 0.8;
+}
+.ksf-refraction:is(#stage, [data-view]) .knob span:before {
+  height: 26%;
+  top: 4%;
+  border-radius: 1.7px;
+  width: 4px;
+  left: calc(50% - 2px);
+  background: var(--act);
+  box-shadow:
+    inset 0 0.6px 1px #02083442,
+    0 1px 0 var(--shine);
+}
+.ksf-refraction .knob i {
+  position: absolute;
+  inset: 40%;
+  background: radial-gradient(circle, var(--tick) 1px, transparent 1.15px) center / 4px 4px;
+  mask: radial-gradient(closest-side, #000 45%, #0006 90%, transparent);
+  border-radius: 50%;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .dialUnit {
+  gap: 20px;
+  height: 77px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#dial, [data-rf-id='dial']) {
+  width: 100px;
+  height: 100px;
+  margin: 1px 0 0 -5px;
+}
+.ksf-refraction:is(#stage, [data-view]) .dialText {
+  flex: 1;
+  max-width: 155px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .dialText {
+  max-width: 121px;
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']) {
+  gap: 3px;
+  position: relative;
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']) i {
+  border-radius: 0.6px;
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']) i:nth-child(5n + 1) {
+  height: 16px;
+}
+.ksf-refraction :is(#bars, [data-rf-id='bars']):after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 4px);
+  left: var(--pos);
+  width: 7px;
+  height: 2px;
+  translate: -50% 0;
+  background: var(--sea);
+  border-radius: 1px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#bars, [data-rf-id='bars']) i:nth-child(5n + 1) {
+  height: 13px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#bars, [data-rf-id='bars']) i {
+  height: 9px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) {
+  gap: 0;
+  touch-action: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) button {
+  height: 100%;
+  isolation: isolate;
+  box-shadow: none;
+  transition: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) button:before {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) button i {
+  position: absolute;
+  inset: 2px 4px 3px;
+  rotate: 0deg;
+  translate: none;
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 4px;
+  background: linear-gradient(163deg, #ffffff33, transparent 36%, #01123616 96%), var(--color);
+  box-shadow:
+    inset 0 1px 1px #fff6,
+    inset 0 -1px 1.4px #14204d33,
+    0 1.5px 1px var(--occlusion),
+    0 3px 6px -2px color-mix(in srgb, var(--color) 20%, transparent);
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) > span {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto 0 1px;
+  width: calc(100% / 6 - 2px);
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.6px var(--chip);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) > span > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    inset 0 -1px 1px #11245129,
+    0 1px 3px #04195e42;
+  rotate: none;
+  translate: none;
+  border: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) > span > i:before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: inset 0 1px 1px #051b483b;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime {
+  padding: 0 4px;
+  gap: 0;
+  box-shadow: var(--inside);
+  background: linear-gradient(var(--well), var(--frost) 37%, var(--slot) 90%, var(--frost));
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime > button {
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])) {
+  cursor: ns-resize;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.ksf-refraction:is(#stage, [data-view])
+  .picktime
+  > button:not(:is(#meridian, [data-rf-id='meridian'])):is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--sea);
+  background: linear-gradient(transparent, var(--bluetint), transparent);
+}
+.ksf-refraction .picktime em {
+  width: 4ch;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  overflow: hidden;
+  font-style: normal;
+  perspective: 95px;
+  font-weight: 570;
+  font-size: 1.18em;
+  mask: linear-gradient(transparent, #000 20% 80%, transparent);
+}
+.ksf-refraction .picktime em span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px var(--shine);
+}
+.ksf-refraction .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])):before,
+.ksf-refraction .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])):after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  top: 50%;
+  width: 4px;
+  height: 1.6px;
+  background: var(--soft);
+  box-shadow:
+    0 -5px 0 -0.45px var(--muteline),
+    0 5px 0 -0.45px var(--muteline);
+  border-radius: 0.5px;
+  translate: 0 calc(-50% - 3.5px * var(--lag, 0));
+}
+.ksf-refraction .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])):after {
+  left: auto;
+  right: 14%;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime > i {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime > span {
+  font-weight: 650;
+  font-size: 1.15em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#meridian, [data-rf-id='meridian']) {
+  margin-left: 5px;
+  background: var(--keyTop);
+  height: calc(100% - 7px);
+  box-shadow: var(--cap);
+  flex: 0.72;
+  font-weight: 540;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#timeList, [data-rf-id='timeList']) {
+  z-index: 9;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#timeList, [data-rf-id='timeList']) [aria-selected='true'] {
+  background: var(--act);
+  color: white;
+  box-shadow: var(--blueShadow);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#timeList, [data-rf-id='timeList']) button {
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#timeList, [data-rf-id='timeList']) button:active {
+  scale: 0.94;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#rating, [data-rf-id='rating']) {
+  position: relative;
+  touch-action: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#rating, [data-rf-id='rating']) i {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #e19026, #fac46e);
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#rating, [data-rf-id='rating']) button svg {
+  width: 69%;
+  height: 84%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0.75px var(--occlusion));
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#ratingText, [data-rf-id='ratingText']) {
+  font-size: var(--aType);
+  font-weight: 560;
+  color: var(--ink);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']) i {
+  overflow: hidden;
+  perspective: 90px;
+  background: linear-gradient(var(--slot), var(--frost));
+  box-shadow: var(--inside);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']) i span {
+  position: absolute;
+  inset: 1px 1px 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 1em;
+  transition:
+    color var(--speed),
+    background-color var(--speed);
+  backface-visibility: hidden;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']).complete i span {
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']) i:empty:after {
+  content: '';
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--tick);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']) i.on:empty:after {
+  background: var(--focus);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']):focus-within i.on {
+  box-shadow: inset 0 0 0 1.2px var(--focus);
+  background: var(--air);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']) > b {
+  position: absolute;
+  top: calc(100% + 3px);
+  height: 2px;
+  width: 14px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0.72;
+  transition: opacity var(--speed);
+}
+.ksf-refraction :is(#digits, [data-rf-id='digits']).complete:not(:focus-within) > b {
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button span {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 0.92em;
+  font-weight: 590;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button span:before {
+  z-index: -1;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--slot);
+  box-shadow: var(--inside);
+  transition: opacity var(--speed);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#phases, [data-rf-id='phases'])
+  button[aria-current='step']
+  span:before {
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button {
+  background: none;
+  gap: 5px;
+  font-size: var(--aType);
+  padding: 0 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button:first-of-type {
+  padding-left: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button:last-child,
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button:last-of-type {
+  padding-right: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) > em {
+  position: absolute;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  box-shadow: var(--blueShadow);
+  background: var(--act);
+  pointer-events: none;
+  z-index: 1;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button {
+  z-index: 2;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button:after {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']):before,
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) > i {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) > u {
+  position: absolute;
+  height: 3px;
+  background: var(--slot);
+  box-shadow: var(--inside);
+  border-radius: 1px;
+}
+.ksf-refraction :is(#phases, [data-rf-id='phases']) > u > b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #457fff, #1458dc);
+  transform-origin: left;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button.done span {
+  font-family: system-ui;
+  font-size: 0.84em;
+}
+.ksf-refraction:is(#stage, [data-view]):not([data-view='all']) :is(#phases, [data-rf-id='phases']) button span {
+  width: 25px;
+  height: 25px;
+}
+.ksf-refraction:is(#stage, [data-view]):not([data-view='all']) :is(#phases, [data-rf-id='phases']) em {
+  width: 27px;
+  height: 27px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) {
+  gap: 10px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) > i {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--keyTop);
+  box-shadow: var(--cap);
+  color: var(--sea);
+  flex: none;
+  pointer-events: none;
+  transition: translate var(--speed);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']):hover > i {
+  translate: 0 -1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']):active > i {
+  translate: 0 1px;
+  box-shadow: var(--inside);
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance']) > i:before {
+  content: '';
+  background: currentColor;
+  width: 7px;
+  height: 8px;
+  clip-path: polygon(8% 0, 100% 50%, 8% 100%);
+  margin-left: 2px;
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance'])[data-mode='暂停'] > i:before {
+  clip-path: polygon(0 0, 30% 0, 30% 100%, 70% 100%, 70% 0, 100% 0, 100% 100%, 0 100%);
+  margin: 0;
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance'])[data-mode='重置'] > i:before {
+  content: '↻';
+  font-size: 16px;
+  clip-path: none;
+  background: none;
+  margin: 0;
+  width: auto;
+  height: auto;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) b {
+  width: 39px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#advance, [data-rf-id='advance'])
+  :is(#meter, [data-rf-id='meter']) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#meter, [data-rf-id='meter']):after {
+  display: none;
+}
+.ksf-refraction :is(#meter, [data-rf-id='meter']) span {
+  flex: 1;
+  position: relative;
+  height: 58%;
+  border-radius: 1.2px;
+  background: var(--slot);
+  box-shadow: var(--inside);
+}
+.ksf-refraction :is(#meter, [data-rf-id='meter']) span:before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  box-shadow:
+    inset 0 1px 1px #fff5,
+    inset 0 -1px 1px #16399b42;
+  background: linear-gradient(174deg, #629aff, #1755db 68%, #1e4eb9);
+  border-radius: inherit;
+  opacity: var(--k);
+  filter: brightness(calc(1 + var(--hot) * 0.38));
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) {
+  background: linear-gradient(180deg, var(--well), var(--frost));
+  box-shadow: var(--inside);
+  padding-right: 10px;
+  font-size: var(--aType);
+  font-weight: 500;
+  cursor: grab;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']):active {
+  cursor: grabbing;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) i {
+  background: var(--act);
+  box-shadow:
+    var(--blueShadow),
+    0 calc(3px - 2px * var(--contact, 0)) 5px -3px #07154577;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) i > b {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) .matrix {
+  width: 20px;
+  height: 20px;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) em {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inset: 0 9%;
+  position: absolute;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, #000 0%, #000 18%, transparent 29%, transparent 80%, #000 90%);
+  z-index: -1;
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']) em b {
+  height: 3px;
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--sea);
+}
+.ksf-refraction :is(#confirm, [data-rf-id='confirm']):after {
+  position: absolute;
+  content: '';
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  width: calc(20% - 1px);
+  box-shadow: inset 0 0 0 1px var(--focus);
+  opacity: calc(0.12 + var(--seat, 0) * 0.64);
+  pointer-events: none;
+  z-index: -1;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']).done {
+  color: var(--sea);
+  cursor: pointer;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])):before,
+.ksf-refraction:is(#stage, [data-view]) .picktime > button:not(:is(#meridian, [data-rf-id='meridian'])):after {
+  width: 3.5px;
+  height: 1.3px;
+  background: var(--soft);
+  box-shadow:
+    0 -4px 0 -0.2px var(--tick),
+    0 4px 0 -0.2px var(--tick);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#adjust, [data-rf-id='adjust'])
+  .sample[data-type='TimePicker']
+  [aria-expanded='true']:before,
+.ksf-refraction:is(#stage, [data-view])
+  :is(#adjust, [data-rf-id='adjust'])
+  .sample[data-type='TimePicker']
+  [aria-expanded='true']:after {
+  background: var(--accent);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) .paper {
+  box-shadow:
+    0 0 0 0.85px var(--muteline),
+    0 1px 1px var(--occlusion),
+    0 4px 10px -6px var(--occlusion),
+    inset 0 1px 0 var(--shine);
+  background: linear-gradient(145deg, var(--air), var(--frost));
+  position: relative;
+  isolation: isolate;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) table {
+  position: relative;
+  z-index: 1;
+  line-height: 1.3;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) thead {
+  background: var(--keyTop);
+  box-shadow:
+    0 1px 0 var(--rule),
+    0 2px 4px -2px var(--occlusion);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th {
+  background: transparent;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) :is(td, th) {
+  font-variant-numeric: tabular-nums;
+  border-top: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) td {
+  background: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--rule) 53%, transparent);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) tr.selected td {
+  box-shadow: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) td button {
+  font-weight: 490;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) tr.selected td button {
+  font-weight: 570;
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) tr.selected:hover {
+  background: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th button:active {
+  translate: 0 0.8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th button[data-dir]:after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  rotate: 45deg;
+  background: transparent;
+  border: solid currentColor;
+  border-width: 1.4px 0 0 1.4px;
+  transition: rotate var(--speed) var(--bounce);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th button[data-dir='-1']:after {
+  rotate: 225deg;
+  top: -1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th button[data-dir='']:after {
+  width: 2px;
+  height: 2px;
+  border: none;
+  rotate: none;
+  box-shadow:
+    0 -3px var(--tick),
+    0 3px var(--tick);
+  background: var(--tick);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) td:first-child button {
+  padding-left: 5px;
+  transition: color 0.21s;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) th:first-child button {
+  padding-left: 5px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) td:nth-child(2) {
+  letter-spacing: 0.04em;
+}
+.ksf-refraction:is(#stage, [data-view]) .status {
+  font-weight: 470;
+  gap: 7px;
+  font-size: 0.93em;
+}
+.ksf-refraction:is(#stage, [data-view]) .status:before {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px var(--dot),
+    inset 0 0 0 2px var(--air);
+  background: linear-gradient(90deg, var(--dot) 56%, transparent 56%);
+}
+.ksf-refraction:is(#stage, [data-view]) .status[data-state='2']:before {
+  background: none;
+  border-radius: 50%;
+}
+.ksf-refraction:is(#stage, [data-view]) .status[data-state='3']:before {
+  border: none;
+  box-shadow: none;
+  height: 8px;
+  width: 4px;
+  rotate: 44deg;
+  background: transparent;
+  border-bottom: 2px solid var(--dot);
+  border-right: 2px solid var(--dot);
+  border-radius: 1.5px;
+  margin: -2px 2px 0 1px;
+}
+.ksf-refraction:is(#stage, [data-view]) .status[data-state='4']:before {
+  background: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .traveller {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  border: 0;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  background: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .traveller:before,
+.ksf-refraction:is(#stage, [data-view]) .traveller:after {
+  content: '';
+  position: absolute;
+}
+.ksf-refraction:is(#stage, [data-view]) .rowFace:before,
+.ksf-refraction:is(#stage, [data-view]) .treeFace:before {
+  inset: 1.5px 3px;
+  background: linear-gradient(
+    164deg,
+    color-mix(in srgb, var(--focus) 8%, var(--air)),
+    color-mix(in srgb, var(--focus) 14%, var(--air))
+  );
+  box-shadow:
+    inset 0.5px 1px 0.5px var(--shine),
+    0 0 0 0.7px color-mix(in srgb, var(--focus) 22%, transparent),
+    0 2px 3px -2px var(--umbra);
+  border-radius: 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) .rowFace:after,
+.ksf-refraction:is(#stage, [data-view]) .treeFace:after {
+  width: 3px;
+  height: 52%;
+  top: 24%;
+  left: 6px;
+  translate: 0 calc(-7px * var(--follow));
+  background: var(--project);
+  box-shadow:
+    inset 0 0.7px 1px #fffa,
+    0 1px 1px var(--occlusion);
+  border-radius: 1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#month, [data-rf-id='month']) {
+  background: var(--air);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) {
+  position: relative;
+  isolation: isolate;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  transition: color 65ms;
+  z-index: 1;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button:hover:not(.lit) {
+  background: var(--bluetint);
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button.adjacent {
+  color: var(--muted);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button:active {
+  scale: 0.92;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button.lit {
+  color: white;
+  font-weight: 560;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button.lit:after {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) .dateFace {
+  margin: 0;
+  position: absolute;
+  align-self: start;
+  justify-self: start;
+}
+.ksf-refraction:is(#stage, [data-view]) .dateFace:before {
+  inset: 0 0.5px;
+  background:
+    radial-gradient(
+      ellipse 72% 55% at calc(40% - 28% * var(--side)) calc(9% - 20% * var(--follow)),
+      #a5dbff7b,
+      transparent
+    ),
+    var(--act);
+  box-shadow: var(--blueShadow);
+  border-radius: 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) .dateFace:after {
+  width: 36%;
+  left: 32%;
+  bottom: 1px;
+  height: 1.65px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--project) 33%, white);
+  translate: calc(var(--side) * -3px) 0;
+  opacity: 0.76;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .dateFace:before {
+  border-radius: 3px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#days, [data-rf-id='days']) button {
+  font-size: 10.75px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#month, [data-rf-id='month']) .monthHeader {
+  margin-top: -4px;
+  padding-bottom: 4px;
+  position: relative;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#month, [data-rf-id='month']) .monthHeader:after {
+  content: '';
+  position: absolute;
+  border-bottom: 1px solid var(--rule);
+  left: 2px;
+  right: 2px;
+  bottom: -1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#goMonth, [data-rf-id='goMonth']) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 590;
+  color: var(--txt);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#month, [data-rf-id='month']) .monthHeader {
+  margin-top: 0;
+  padding: 0;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#month, [data-rf-id='month']) .monthHeader:after {
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#month, [data-rf-id='month'])
+  :is(:is(#prevMonth, [data-rf-id='prevMonth']), :is(#nextMonth, [data-rf-id='nextMonth'])) {
+  font-size: 0;
+  height: 24px;
+  width: 26px;
+  background: var(--keyTop);
+  box-shadow: var(--cap);
+  margin-right: 3px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#month, [data-rf-id='month'])
+  :is(:is(#prevMonth, [data-rf-id='prevMonth']), :is(#nextMonth, [data-rf-id='nextMonth'])):before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  border: solid var(--txt);
+  border-width: 1.5px 1.5px 0 0;
+  translate: -1px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#month, [data-rf-id='month'])
+  :is(#prevMonth, [data-rf-id='prevMonth']):before {
+  rotate: 225deg;
+  translate: 1px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all']
+  :is(#month, [data-rf-id='month'])
+  :is(:is(#prevMonth, [data-rf-id='prevMonth']), :is(#nextMonth, [data-rf-id='nextMonth'])) {
+  height: 16px;
+  width: 20px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all']
+  :is(#month, [data-rf-id='month'])
+  :is(:is(#prevMonth, [data-rf-id='prevMonth']), :is(#nextMonth, [data-rf-id='nextMonth'])):before {
+  width: 4px;
+  height: 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) {
+  position: relative;
+  isolation: isolate;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) button {
+  z-index: 1;
+  background: none;
+  border-radius: 3px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#tree, [data-rf-id='tree'])
+  button:not([aria-selected='true']):hover {
+  background: var(--bluetint);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) button[aria-expanded] {
+  background: var(--paper);
+  z-index: 2;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) button.leaf {
+  padding-left: 13px;
+  gap: 8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) .leaf:before {
+  translate: 0 0;
+  width: 11px;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tick), var(--tick)) 0 50%/9px 1px no-repeat;
+  border: 0;
+  border-left: 1px solid var(--tick);
+  border-radius: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) .leaf:last-of-type:before {
+  height: 50%;
+  margin-top: calc(-0.5 * var(--treeH));
+  background-position: 0 100%;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) .leaf[aria-selected='true'] {
+  font-weight: 560;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tree, [data-rf-id='tree']) .leaf[aria-selected='true']:before {
+  background: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .treeFace:before {
+  inset: 1px 1px 1px 24px;
+  border-radius: 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) .treeFace:after {
+  background: var(--project);
+  width: 7px;
+  height: 7px;
+  left: 14px;
+  top: calc(50% - 3.5px);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    inset 0.4px 1px 1px #fff7,
+    0 1px 2px var(--occlusion);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#accordion, [data-rf-id='accordion']) {
+  border: none;
+  overflow: hidden;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#fold, [data-rf-id='fold']) {
+  padding: 0 9px;
+  background: var(--keyTop);
+  box-shadow: var(--cap);
+  border-radius: 4px;
+  font-weight: 500;
+  gap: 8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#accordion, [data-rf-id='accordion']) {
+  margin: 0 -3px;
+  padding: 1px 3px 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#fold, [data-rf-id='fold']) i {
+  margin-right: 1px;
+  margin-top: -2px;
+  transition: rotate var(--speed) var(--bounce);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#checksDone, [data-rf-id='checksDone']) {
+  font-size: 0.9em;
+  margin-left: auto;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  padding: 0 2px;
+  color: var(--sea);
+}
+.ksf-refraction :is(#checksDone, [data-rf-id='checksDone']):after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  height: 2px;
+  background: var(--act);
+  border-radius: 1px;
+  left: 0;
+  right: 0;
+  transform-origin: left;
+  transform: scaleX(var(--completed));
+  transition: transform var(--speed) var(--curve);
+}
+.ksf-refraction:is(#stage, [data-view]) [data-type='Accordion'].open :is(#accordion, [data-rf-id='accordion']) {
+  border-radius: 5px;
+  background: var(--air);
+  box-shadow:
+    0 0 0 0.8px var(--rule),
+    0 7px 17px -6px var(--umbra);
+  padding: 3px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all']
+  [data-type='Accordion'].open
+  :is(#accordion, [data-rf-id='accordion']) {
+  left: 0;
+  right: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#fold, [data-rf-id='fold'])[aria-expanded='true'] {
+  box-shadow: var(--inside);
+  background: var(--slot);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) label {
+  padding-left: 9px;
+  gap: 8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--slot);
+  box-shadow: var(--inside);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input:checked {
+  background: var(--act);
+  box-shadow: var(--blueShadow);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input:after {
+  content: '';
+  width: 3.5px;
+  height: 7px;
+  border: solid white;
+  border-width: 0 1.7px 1.7px 0;
+  transform: translateY(-1px) rotate(42deg) scale(0);
+  transition: transform calc(0.8 * var(--speed)) var(--bounce);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input:checked:after {
+  transform: translateY(-1px) rotate(42deg) scale(1);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#save, [data-rf-id='save']) {
+  margin-top: 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#adjust, [data-rf-id='adjust']) .search {
+  background: linear-gradient(170deg, var(--slot), var(--air));
+  box-shadow: var(--inside);
+}
+.ksf-refraction:is(#stage, [data-view]) .search:focus-within,
+.ksf-refraction:is(#stage, [data-view]) .prompt:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--focus),
+    inset 0 2px 5px var(--occlusion);
+  background: var(--air);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#adjust, [data-rf-id='adjust']) .search:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--focus),
+    inset 0 2px 5px var(--occlusion);
+  background: var(--air);
+}
+.ksf-refraction:is(#stage, [data-view]) .search kbd {
+  box-shadow: var(--cap);
+  background: var(--keyTop);
+  width: 20px;
+  height: 20px;
+}
+.ksf-refraction .search > i {
+  transition: transform var(--speed) var(--curve);
+  box-shadow:
+    inset 1px 1px 1px var(--occlusion),
+    0 1px 1px var(--edge);
+}
+.ksf-refraction .search > i span {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  inset: 2px;
+  box-shadow: inset 0 0 0 2px var(--sea);
+  background: var(--accent);
+  border-radius: 100%;
+  scale: 0.15;
+  opacity: 0;
+  transition:
+    scale var(--speed) var(--bounce),
+    opacity var(--speed) var(--curve);
+}
+.ksf-refraction .search:focus-within > i span {
+  scale: 0.88;
+  opacity: 1;
+}
+.ksf-refraction .search:focus-within > i {
+  transform: translateX(1px) rotate(-14deg);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#results, [data-rf-id='results']) button {
+  display: flex;
+  gap: 8px;
+  transition: background-color 0.11s;
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) b {
+  flex: 1;
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) small {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction :is(#results, [data-rf-id='results']) button[aria-selected='true']:before {
+  content: '';
+  height: 13px;
+  width: 3px;
+  left: 2px;
+  position: absolute;
+  background: var(--project);
+  border-radius: 1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) .prompt {
+  background: linear-gradient(160deg, var(--air), var(--frost));
+  box-shadow:
+    0 0 0 0.9px var(--muteline),
+    0 3px 9px -4px var(--occlusion),
+    inset 0 1px 0 var(--shine);
+  padding: 15px 16px 12px;
+  border-radius: 6px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#work, [data-rf-id='work']) .prompt:focus-within {
+  box-shadow:
+    0 0 0 1.3px var(--focus),
+    0 3px 8px -4px var(--umbra);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#work, [data-rf-id='work']) .prompt {
+  padding: 8px 10px 7px;
+  height: 75px;
+}
+.ksf-refraction :is(#ask, [data-rf-id='ask']) {
+  font-size: 1.025em;
+  color: var(--ink);
+  font-weight: 470;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#attach, [data-rf-id='attach']) {
+  box-shadow: var(--cap);
+  background: var(--keyTop);
+  color: var(--txt);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#attach, [data-rf-id='attach'])[aria-pressed='true'] {
+  box-shadow: var(--inside);
+  color: var(--sea);
+  background: var(--bluetint);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#model, [data-rf-id='model']) {
+  padding: 0 8px;
+  background: var(--slot);
+  border-radius: 4px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#model, [data-rf-id='model']):after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  margin-left: 8px;
+  margin-top: -3px;
+  border-right: 1.2px solid;
+  border-bottom: 1.2px solid;
+}
+.ksf-refraction:is(#stage, [data-view]) .promptTools {
+  gap: 8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#send, [data-rf-id='send']) {
+  width: calc(var(--controlH) + 7px);
+  height: calc(var(--controlH) + 2px);
+  background: var(--act);
+  box-shadow: var(--blueShadow);
+  flex-shrink: 0;
+  isolation: isolate;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#send, [data-rf-id='send'])[aria-busy='true'] {
+  background: linear-gradient(159deg, #425b92, #122a5e);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#send, [data-rf-id='send']) canvas.matrix {
+  display: block;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#send, [data-rf-id='send']) canvas.matrix {
+  width: 20px;
+  height: 20px;
+}
+.ksf-refraction .pulseLine {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ksf-refraction .pulseLine i {
+  width: 2px;
+  height: 13px;
+  transform-origin: center;
+  background: var(--accent);
+  border-radius: 1px;
+}
+.ksf-refraction .prompt:has([aria-busy='true']) .pulseLine {
+  opacity: 1;
+}
+.ksf-refraction .prompt:has([aria-busy='true']) .pulseLine i {
+  animation: ksf-optic-readSignal calc(0.65s * var(--tempo)) calc(-0.1s * var(--j)) infinite alternate
+    var(--curve);
+}
+.ksf-refraction:is(#stage, [data-view]) .prompt:has([aria-busy='true']) :is(#ask, [data-rf-id='ask']) {
+  padding-right: 40px;
+}
+.ksf-refraction[data-view='all'] .pulseLine {
+  right: 12px;
+  top: 12px;
+}
+@keyframes ksf-optic-readSignal {
+  from {
+    scale: 1 0.23;
+    opacity: 0.42;
+  }
+  to {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button {
+  background:
+    radial-gradient(ellipse at var(--rx, 30%) var(--ry, 1%), var(--light), transparent 64%), var(--keyTop);
+  border-radius: 5px;
+  box-shadow:
+    var(--cap),
+    0 0 0 0.6px var(--rule);
+  color: var(--txt);
+  font-weight: 500;
+  isolation: isolate;
+  --port: color-mix(in srgb, var(--focus) 69%, var(--soft));
+  --slotw: 16px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button:before,
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button:after {
+  content: '';
+  position: absolute;
+  background: var(--port);
+  width: var(--slotw);
+  height: 2px;
+  border-radius: 1px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0.5px 0 #ffffff61,
+    0 0.6px 0.4px #09234931;
+  transition:
+    transform var(--speed) var(--bounce),
+    opacity var(--speed);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button:after {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button:before {
+  bottom: 2px;
+  opacity: 0.88;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openDrawer, [data-rf-id='openDrawer']):before {
+  right: 2px;
+  height: 45%;
+  width: 2px;
+  bottom: 27%;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openPopover, [data-rf-id='openPopover']):before {
+  top: 2px;
+  bottom: auto;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openDialog, [data-rf-id='openDialog']):before,
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openDialog, [data-rf-id='openDialog']):after {
+  display: block;
+  left: 4px;
+  bottom: 32%;
+  height: 36%;
+  width: 2px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openDialog, [data-rf-id='openDialog']):after {
+  left: auto;
+  right: 4px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  button:is(:hover, :focus-visible) {
+  --port: var(--accent);
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(:is(#openDialog, [data-rf-id='openDialog']), :is(#openDrawer, [data-rf-id='openDrawer'])):is(
+    :hover,
+    :focus-visible
+  ):before,
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(#openDialog, [data-rf-id='openDialog']):is(:hover, :focus-visible):after {
+  transform: scaleY(1.65);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#actions, [data-rf-id='actions'])
+  :is(:is(#openPopover, [data-rf-id='openPopover']), :is(#openToast, [data-rf-id='openToast'])):is(
+    :hover,
+    :focus-visible
+  ):before {
+  transform: scaleX(2.1);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#actions, [data-rf-id='actions']) button:active {
+  box-shadow: var(--inside);
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#actions, [data-rf-id='actions']) button {
+  --slotw: 12px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#overlay, [data-rf-id='overlay']) {
+  background: #08173536;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) {
+  background: linear-gradient(150deg, var(--air), var(--frost));
+  box-shadow:
+    0 0 0 1px var(--muteline),
+    0 3px 7px -2px var(--umbra),
+    0 25px 72px -20px var(--umbra),
+    inset 0 1px 1px var(--shine);
+  border-radius: 8px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']):not(.drawer) {
+  padding: 25px 25px 19px;
+  width: 418px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']):not(.drawer):before,
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']):not(.drawer):after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 2px;
+  height: 25px;
+  width: 3px;
+  background: var(--act);
+  border-radius: 1px;
+  box-shadow: 0 0.5px 1px var(--occlusion);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']):not(.drawer):after {
+  left: auto;
+  right: 2px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) h3 {
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.025em;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) .glass {
+  box-shadow: var(--cap);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) .sheetButtons {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin-top: 9px;
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) .sheetButtons button {
+  min-width: 80px;
+  transition: transform 0.16s var(--curve);
+}
+.ksf-refraction :is(#sheet, [data-rf-id='sheet']) .sheetButtons button:hover {
+  transform: translateY(-1px);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) :is(#rename, [data-rf-id='rename']) {
+  background: var(--slot);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#sheet, [data-rf-id='sheet'])
+  :is(#rename, [data-rf-id='rename']):focus {
+  background: var(--air);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer {
+  width: 389px;
+  border-radius: 0;
+  padding: 29px 30px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer:before {
+  content: '';
+  position: absolute;
+  top: 48%;
+  left: 4px;
+  background: var(--project);
+  border-radius: 1px;
+  width: 2.5px;
+  height: 34px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer strong {
+  font-size: 22px;
+  font-weight: 600;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer .drawerFlag {
+  height: 3px;
+  margin-top: 62px;
+}
+.ksf-refraction .reviewTrack {
+  display: flex;
+  gap: 9px;
+  margin: 12px 0 30px;
+}
+.ksf-refraction .reviewTrack span {
+  flex: 1;
+  position: relative;
+  padding-top: 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ksf-refraction .reviewTrack span:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--slot);
+  border-radius: 2px;
+  box-shadow: var(--inside);
+}
+.ksf-refraction .reviewTrack span.ready {
+  color: var(--sea);
+}
+.ksf-refraction .reviewTrack span.ready:before {
+  background: var(--act);
+  box-shadow: inset 0 1px 1px #fff5;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']) {
+  background: linear-gradient(164deg, var(--air), var(--frost));
+  width: 183px;
+  padding: 6px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']) button {
+  border-radius: 4px;
+  transition:
+    background-color 0.13s,
+    color 0.13s;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']) [aria-pressed='true'] {
+  box-shadow: var(--inside);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']):after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 43%;
+  width: 14%;
+  height: 2px;
+  background: var(--act);
+  border-radius: 1px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']) {
+  bottom: 15px;
+  min-height: 42px;
+  box-shadow:
+    0 6px 18px -4px var(--umbra),
+    inset 0 1px 1px #fff5;
+  border-radius: 6px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']):before {
+  content: '';
+  width: 6px;
+  height: 10px;
+  border: solid #9fe3ff;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 44deg;
+  translate: 0 -1px;
+  margin-right: 4px;
+  flex: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']):after {
+  content: '';
+  height: 2px;
+  background: #8dceff;
+  position: absolute;
+  inset: auto 5px 1px;
+  border-radius: 1px;
+  transform-origin: left;
+  animation: ksf-optic-remaining 5.8s linear forwards;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']):is(:hover, :focus-within):after {
+  animation-play-state: paused;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']) :is(#undo, [data-rf-id='undo']) {
+  font-weight: 600;
+  background: #ffffff15;
+}
+@keyframes ksf-optic-remaining {
+  to {
+    transform: scaleX(0);
+  }
+}
+.ksf-refraction:is(#stage, [data-view]) .reach {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, #61b0ff00, var(--focus));
+  transform-origin: left;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#meter, [data-rf-id='meter']) span {
+  background: color-mix(in srgb, var(--soft) 21%, var(--slot));
+  box-shadow:
+    inset 0 0.8px 1px var(--occlusion),
+    0 0.5px var(--edge);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#hour, [data-rf-id='hour']):after,
+.ksf-refraction:is(#stage, [data-view]) :is(#minute, [data-rf-id='minute']):before {
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view])
+  .picktime
+  > button:not(:is(#meridian, [data-rf-id='meridian'])):is(:active, :hover, :focus-visible) {
+  box-shadow: inset 0 2px 4px var(--occlusion);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#hour, [data-rf-id='hour']):is(:active, :hover, :focus-visible):after,
+.ksf-refraction:is(#stage, [data-view])
+  :is(#minute, [data-rf-id='minute']):is(:active, :hover, :focus-visible):before {
+  opacity: 1;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime em span {
+  font-weight: 540;
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#adjust, [data-rf-id='adjust'])
+  :is(:is(#hour, [data-rf-id='hour']), :is(#minute, [data-rf-id='minute'])) {
+  border-radius: 4px;
+  flex: 0.95;
+  margin: 0 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#meridian, [data-rf-id='meridian']) {
+  flex: 0.68;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) em {
+  mask-image: linear-gradient(to right, #000 0%, #000 18%, transparent 27%, transparent 81%, #000 93%);
+}
+.ksf-refraction .exposure {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none !important;
+  user-select: none;
+  width: 220%;
+  mask: radial-gradient(ellipse 52% 210% at 0% 24%, transparent 97.6%, #000 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-refraction .exposure {
+    display: none;
+  }
+}
+.ksf-refraction :is(#handle, [data-rf-id='handle']) {
+  left: 0;
+}
+.ksf-refraction :is(#bar, [data-rf-id='bar']) {
+  width: 100%;
+  transform-origin: 0 center;
+}
+.ksf-refraction:is(#stage, [data-view]) .seg .pill {
+  width: 110px;
+  transform-origin: left center;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#pages, [data-rf-id='pages']) .pill {
+  width: 36px;
+  transform-origin: left center;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tabs, [data-rf-id='tabs']) i {
+  width: 54px;
+  transform-origin: left center;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#tabs, [data-rf-id='tabs']) i:before {
+  left: 50%;
+  translate: var(--tab-pull, 0px) 0;
+}
+.ksf-refraction .drums {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.14em;
+  width: 1.07em;
+  height: 1em;
+  overflow: visible;
+  clip-path: inset(0 -0.34em);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.ksf-refraction .drums b {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto auto 50%;
+  margin-left: -0.32em;
+  width: 0.64em;
+  font: inherit;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+}
+.ksf-refraction :is(#volume, [data-rf-id='volume']) {
+  vertical-align: -0.145em;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#readout, [data-rf-id='readout']) + small,
+.ksf-refraction:is(#stage, [data-view]) :is(#volume, [data-rf-id='volume']) + small {
+  display: inline-block;
+}
+
+.ksf-refraction:is(#stage, [data-view]) :is(#save, [data-rf-id='save']) {
+  width: 100%;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#save, [data-rf-id='save']) :is(span, canvas:not(.trace)) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#save, [data-rf-id='save']) i {
+  width: 76%;
+  transform-origin: left;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#save, [data-rf-id='save']):before,
+.ksf-refraction:is(#stage, [data-view]) :is(#save, [data-rf-id='save']):after {
+  border-radius: inherit;
+}
+.ksf-refraction :is(#level, [data-rf-id='level']) {
+  contain: strict;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#bars, [data-rf-id='bars']):after {
+  left: 0;
+  transform: translateX(var(--index-x, 0px));
+}
+
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']):after {
+  transform: scale(calc(1 + var(--push, 0) * 0.14), calc(1 - var(--push, 0) * 0.1));
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) .matrix {
+  translate: calc(var(--push, 0) * -2px) 0;
+}
+.ksf-refraction:is(#stage, [data-view]) .scale:has(:focus-visible) :is(#handle, [data-rf-id='handle']) {
+  outline-offset: 2px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#volume, [data-rf-id='volume']) + small {
+  margin-left: 5px;
+}
+.ksf-refraction:is(#stage, [data-view]) .drums b {
+  contain: layout style;
+}
+
+.ksf-refraction .dialText {
+  position: relative;
+}
+.ksf-refraction .deltaRead {
+  font-size: 11.5px;
+  position: absolute;
+  bottom: -19px;
+  left: 0;
+  color: var(--sea);
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] .deltaRead {
+  bottom: auto;
+  top: -15px;
+}
+.ksf-refraction :is(#swatch, [data-rf-id='swatch']) .pigment {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 116px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  z-index: 8;
+  background: var(--ink);
+  color: var(--air);
+  font-size: 12px;
+  opacity: 0;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px -5px var(--umbra);
+  transform-origin: center bottom;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#swatch, [data-rf-id='swatch']) .pigment:after {
+  position: absolute;
+  content: '';
+  width: 7px;
+  height: 7px;
+  left: 0;
+  bottom: -3px;
+  translate: calc(var(--point) - 50%) 0;
+  rotate: 45deg;
+  background: var(--ink);
+}
+.ksf-refraction .pigment b {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #fff5;
+  transition: background-color 0.14s;
+}
+.ksf-refraction .pigment code {
+  font:
+    11px Menlo,
+    monospace;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime button .detents {
+  position: absolute;
+  top: 50%;
+  left: 9%;
+  display: grid;
+  place-items: center;
+  height: 0;
+  width: 7px;
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .picktime :is(#minute, [data-rf-id='minute']) .detents {
+  left: auto;
+  right: 9%;
+}
+.ksf-refraction .detents b {
+  position: absolute;
+  width: 3.5px;
+  height: 1.2px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+.ksf-refraction:is(#stage, [data-view])
+  .picktime
+  button:has(.detents):is(:is(#hour, [data-rf-id='hour']), :is(#minute, [data-rf-id='minute'])):before,
+.ksf-refraction:is(#stage, [data-view])
+  .picktime
+  button:has(.detents):is(:is(#hour, [data-rf-id='hour']), :is(#minute, [data-rf-id='minute'])):after {
+  visibility: hidden;
+}
+
+.ksf-refraction :is(#rating, [data-rf-id='rating']) .savedStar {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 2px;
+  width: 8px;
+  border-radius: 1px;
+  pointer-events: none;
+  background: var(--muted);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#ratingText, [data-rf-id='ratingText']).preview {
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']):focus-within i.sel span {
+  background: var(--bluetint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']) .outDigit {
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#digits, [data-rf-id='digits']).complete i:after {
+  content: '';
+  position: absolute;
+  width: 50%;
+  height: 2px;
+  background: var(--accent);
+  bottom: 1px;
+  opacity: 0.78;
+  animation: ksf-optic-seal 0.36s var(--curve) backwards;
+}
+@keyframes ksf-optic-seal {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+  to {
+    scale: 1 1;
+    opacity: 0.78;
+  }
+}
+
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) .stride {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]):not([data-view='all']) :is(#phases, [data-rf-id='phases']) .stride {
+  width: 27px;
+  height: 27px;
+}
+.ksf-refraction .stride svg {
+  width: 68%;
+  height: 68%;
+}
+.ksf-refraction .stride path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button.done span {
+  font-family: inherit;
+  font-size: 0.92em;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#phases, [data-rf-id='phases']) button span {
+  transition: color 0.075s;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) > i {
+  position: relative;
+  isolation: isolate;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) > i:before {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#advance, [data-rf-id='advance']) > i .matrix {
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+.ksf-refraction :is(#advance, [data-rf-id='advance'])[data-mode='重置'] b {
+  color: var(--sea);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']) em.engaged {
+  mask-image: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']).done em b {
+  opacity: 0 !important;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#confirm, [data-rf-id='confirm']):after {
+  transform-origin: center;
+}
+
+.ksf-refraction :is(#results, [data-rf-id='results']) mark {
+  background: var(--bluetint);
+  color: var(--sea);
+  font-weight: 630;
+  border-radius: 2px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#dayDelta, [data-rf-id='dayDelta']) {
+  font-weight: 550;
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--sea);
+  overflow: hidden;
+  min-width: 0;
+}
+.ksf-refraction:is(#stage, [data-view])[data-view='all'] :is(#dayDelta, [data-rf-id='dayDelta']) {
+  font-size: 10.5px;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#records, [data-rf-id='records']) tr.selected {
+  position: relative;
+  z-index: 1;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#records, [data-rf-id='records']) tr.selected td:first-child {
+  font-weight: 570;
+}
+
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) {
+  transition: none;
+}
+.ksf-refraction:is(#stage, [data-view]) .sample.open :is(#foldDetail, [data-rf-id='foldDetail']) {
+  grid-template-rows: 1fr;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) label span {
+  position: relative;
+  transition: color var(--speed);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) label span:after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 1px;
+  background: var(--muted);
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform var(--speed) var(--curve);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input:checked + span {
+  color: var(--muted);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#foldDetail, [data-rf-id='foldDetail']) input:checked + span:after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+.ksf-refraction:is(#stage, [data-view])
+  :is(#ask, [data-rf-id='ask'])[aria-invalid='true']
+  ~ *
+  :is(#aiState, [data-rf-id='aiState']) {
+  color: var(--danger, #b73524);
+}
+.ksf-refraction:is(#stage, [data-view])
+  [data-type='Accordion'].open:has(:is(#foldDetail, [data-rf-id='foldDetail'])[inert])
+  :is(#accordion, [data-rf-id='accordion']) {
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view])
+  [data-type='Accordion'].open
+  :is(#accordion, [data-rf-id='accordion'])
+  :is(#fold, [data-rf-id='fold']) {
+  pointer-events: auto;
+}
+
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']) .drawerGrip {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#sheet, [data-rf-id='sheet']).drawer .drawerGrip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 25px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+.ksf-refraction .drawerGrip:before {
+  content: '';
+  width: 3px;
+  height: 48px;
+  border-radius: 2px;
+  background: var(--tick);
+  box-shadow: inset 0 1px 2px var(--occlusion);
+  transition:
+    transform var(--speed) var(--curve),
+    background-color 0.18s;
+}
+.ksf-refraction .drawerGrip:hover:before {
+  background: var(--muted);
+  transform: scaleY(1.18);
+}
+.ksf-refraction .drawerGrip.pulled {
+  cursor: grabbing;
+}
+.ksf-refraction .drawerGrip.pulled:before {
+  background: var(--project);
+  transform: scale(1.4, 0.89);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']):before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 32px;
+  top: 0;
+  transform: translateY(var(--shareY));
+  border-radius: 4px;
+  background: var(--bluetint);
+  pointer-events: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']).preview:before {
+  transition: transform calc(0.8 * var(--speed)) var(--curve);
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#share, [data-rf-id='share']) button {
+  background: none;
+  position: relative;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#notice, [data-rf-id='notice']):after {
+  content: none;
+  animation: none;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) .life {
+  height: 2px;
+  background: #8dceff;
+  position: absolute;
+  inset: auto 5px 1px;
+  border-radius: 1px;
+  transform-origin: left;
+  pointer-events: none;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']).held .life {
+  background: white;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) :is(#undo, [data-rf-id='undo']) {
+  transition:
+    color 0.13s,
+    background-color 0.13s;
+}
+.ksf-refraction :is(#notice, [data-rf-id='notice']) :is(#undo, [data-rf-id='undo']):hover,
+.ksf-refraction :is(#notice, [data-rf-id='notice']) :is(#undo, [data-rf-id='undo']):focus-visible {
+  color: #fff;
+  background: #ffffff25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-refraction :is(#notice, [data-rf-id='notice']) .life {
+    display: none;
+  }
+}
+
+.ksf-refraction .track .origin .difference {
+  position: absolute;
+  bottom: 19px;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  color: var(--sea);
+  border-radius: 3px;
+  padding: 0 5px;
+  box-shadow:
+    0 0 0 0.8px var(--rule),
+    0 2px 5px -2px var(--umbra);
+  background: var(--air);
+  white-space: nowrap;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#dayDelta, [data-rf-id='dayDelta']):empty {
+  display: none;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button.lit {
+  color: #fff;
+  text-shadow: 0 1px 1px #06123833;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#days, [data-rf-id='days']) button[aria-pressed='true']:not(.lit) {
+  font-weight: 620;
+}
+
+.ksf-refraction :is(#fieldName, [data-rf-id='fieldName']) .commitLine {
+  pointer-events: none;
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  transform-origin: left center;
+  background: var(--act);
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) :is(#selection, [data-rf-id='selection']) {
+  transform: translateY(calc(1.4px * var(--aim, 0)));
+  transition: transform var(--speed) var(--curve);
+}
+
+.ksf-refraction:is(#stage, [data-view]) .offsetDigits {
+  width: 3.6em;
+  height: 1.12em;
+  overflow: hidden;
+  contain: strict;
+  display: block;
+  position: relative;
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ksf-refraction:is(#stage, [data-view]) .offsetDigits > span {
+  position: absolute;
+  top: 0.06em;
+  left: 0;
+  display: block;
+  width: 0.72em;
+  color: inherit;
+  white-space: pre;
+  text-align: center;
+  font: inherit;
+  line-height: 1;
+  opacity: 0;
+}
+.ksf-refraction:is(#stage, [data-view]) .track .origin .difference {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 3px;
+}
+.ksf-refraction:is(#stage, [data-view]) .track .offsetDigits {
+  width: 2.88em;
+}
+.ksf-refraction:is(#stage, [data-view]) .deltaRead {
+  height: 14px;
+  display: grid;
+  align-items: center;
+}
+
+/* The library owns grouping, labels and spacing. Only the measured key surface is mounted. */
+.ksf-optical-control {
+  width: var(--rf-w);
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
+  position: relative;
+}
+.ksf-optical-control:focus-within,
+.ksf-optical-control:has([aria-expanded='true']) {
+  z-index: 3;
+}
+.ksf-refraction {
+  position: relative;
+  display: block;
+  width: var(--rf-w);
+  height: var(--rf-h);
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: left;
+  user-select: none;
+  direction: ltr;
+}
+.ksf-refraction[data-view] > :is(section, footer),
+.ksf-refraction [data-rf-id='actions'] {
+  display: contents !important;
+}
+.ksf-refraction[data-view] > section::before,
+.ksf-refraction[data-view] > section::after,
+.ksf-refraction[data-view] > footer::before,
+.ksf-refraction[data-view] > footer::after {
+  content: none !important;
+}
+.ksf-refraction .rf-heading {
+  display: none;
+}
+.ksf-refraction[data-view] [data-type] {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  display: block !important;
+  right: auto !important;
+  margin: 0 !important;
+  width: var(--rf-w) !important;
+  height: var(--rf-h) !important;
+}
+.ksf-refraction[data-view] :is([data-rf-id='overlay'], [data-rf-id='share'], [data-rf-id='notice']) {
+  position: fixed;
+  margin: 0;
+}
+.ksf-refraction [data-rf-id='overlay'] {
+  padding: 0;
+  border: none;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  color: inherit;
+}
+.ksf-refraction [data-rf-id='overlay']::backdrop {
+  background: transparent;
+}
+.ksf-refraction [data-rf-id='sheet'] {
+  max-width: calc(100% - 16px);
+  max-height: 100%;
+  overflow: auto;
+}
+.ksf-refraction [data-rf-id='notice'] {
+  right: auto;
+  top: auto;
+  max-width: calc(100% - 14px);
+}
+.ksf-refraction [data-rf-id='share'] {
+  right: auto;
+  bottom: auto;
+  color: var(--ink);
+}
+.ksf-refraction[data-view]
+  :is([data-rf-id='share'], [data-rf-id='notice'], [data-rf-id='overlay']):not([hidden]) {
+  z-index: 40;
+}
+.ksf-refraction[inert]:not([data-inactive]) {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-refraction *,
+  .ksf-refraction *::before,
+  .ksf-refraction *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.ksf-refraction {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.ksf-refraction[data-view] .rf-heading {
+  display: none !important;
+}
+.ksf-refraction [popover] {
+  margin: 0;
+  border: none;
+}
+.ksf-refraction [popover]:not([popover='auto']) {
+  color: var(--ink);
+}
+.ksf-refraction [popover][data-rf-id='notice'] {
+  color: white;
+}
+.ksf-refraction[data-view] [data-rf-id='overlay'] {
+  inset: 0;
+}
+.ksf-refraction *::before,
+.ksf-refraction *::after {
+  box-sizing: content-box;
+}
+.ksf-optical-control {
+  margin-inline: auto;
+  align-self: center;
+}
+.ksf-refraction [popover][data-rf-id='overlay'] {
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+/* The transformed base surfaces have a larger unscaled layout box.
+   Bound its contribution to scrollWidth but keep the edge light and focus ring. */
+.ksf-refraction:has(> .first, > .collection) {
+  overflow: clip;
+  overflow-clip-margin: 14px;
+}

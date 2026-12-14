@@ -27,7 +27,7 @@ export function mountReact(Component:ComponentType<any>,container:HTMLElement,sd
   if(overlay){content.style.cssText='height:100%;min-height:0';overlay.style.cssText='position:absolute;inset:0;z-index:100;pointer-events:none;overflow:hidden;contain:layout style;isolation:isolate';container.style.position='relative';container.append(content,overlay);}
   const root=createRoot(content,{identifierPrefix:rootIdentifierPrefix(initial.id,'legacy'),onUncaughtError:error=>sdk.reportError(error)});
   const disconnect=connectReadingPositions(initial.id,sdk.session);
-  const unguard=sdk.onBeforeClose(()=>closeGuards.get(initial.id)?.()??true);
+  const unguard=closeGuards.bind(initial.id,guard=>sdk.onBeforeClose(()=>guard()));
   function Surface() {
     const registerMenu=useCallback((items:ApplicationMenuItem[])=>sdk.menu?.register(items)??{update(){},dispose(){}},[]);
     const registerSettings=useCallback((handler:()=>void|Promise<void>)=>sdk.onSettings?.(handler)??(()=>{}),[]);

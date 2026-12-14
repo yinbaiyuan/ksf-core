@@ -1,0 +1,294 @@
+/* Scope these treatments to the fixed-source adapters. Portal content uses
+   the same material. Never restyle a canvas, an image or a caller's SVG. */
+.ksf-kokonut[data-material][data-ksf-reference-theme] {
+  font-family: var(--ksf-font-ui);
+  font-kerning: normal;
+  --ksf-seam: inset 0 0 0 0.65px var(--ksf-contact);
+  --ksf-ref-ink: var(--ksf-color-foreground);
+}
+.ksf-kokonut[data-material]
+  :is(button, a, [role='button'], input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ksf-color-focus-ring);
+  outline-offset: 2px;
+}
+/* Outer cards, approval tickets and the ledgers keep the content legible. */
+.ksf-kokonut:is(
+    [data-material='dialogue'],
+    [data-material='leaf'],
+    [data-material='entry'],
+    [data-material='status']
+  )[data-ksf-reference-theme]
+  :where(div, article, section, form):is(.rounded-xl, .rounded-2xl, .rounded-3xl):is(
+    .border,
+    .ring-1,
+    .shadow-sm
+  ):is(.bg-white, .bg-zinc-50, .bg-neutral-50):not([data-ksf-depth], [role='slider'], [role='switch']) {
+  background: var(--ksf-page);
+  box-shadow: var(--ksf-shadow-paper);
+  border-color: transparent;
+}
+.ksf-kokonut[data-material='dialogue'][data-ksf-reference-theme] :is(p, div).rounded-2xl.bg-zinc-100 {
+  background: var(--ksf-deck);
+  color: var(--ksf-color-foreground);
+  box-shadow: var(--ksf-seam);
+}
+.ksf-kokonut:is([data-material='dialogue'], [data-material='entry'])[data-ksf-reference-theme]
+  :is(div, form):is(.rounded-xl, .rounded-2xl, .rounded-full, .rounded-lg):has(
+    > textarea,
+    > input:not([type='hidden'], [type='checkbox'], [type='radio'], [type='range'], [type='file'], .sr-only)
+  ) {
+  background: var(--ksf-well);
+  box-shadow: var(--ksf-shadow-well);
+  color: var(--ksf-color-foreground);
+}
+.ksf-kokonut[data-material='dialogue'] :is(input, textarea) {
+  caret-color: var(--ksf-color-primary);
+}
+.ksf-kokonut[data-material='dialogue'][data-ksf-reference-theme]
+  :is(form, div).ring-1:is(.rounded-xl, .rounded-full, .rounded-2xl):has(
+    > input:focus-visible,
+    > textarea:focus-visible
+  ) {
+  box-shadow:
+    var(--ksf-shadow-well),
+    0 0 0 1.6px var(--ksf-color-focus-ring);
+}
+.ksf-kokonut[data-material='dialogue']
+  :is(form, div).ring-1:is(.rounded-xl, .rounded-full, .rounded-2xl)
+  > :is(input, textarea):focus-visible {
+  outline: none;
+}
+.ksf-kokonut[data-material='dialogue'] :is(.font-mono, code, kbd) {
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exclude darkroom, print and reveal surfaces, where the element itself
+   provides the contrast. Preserve geometry and the upstream motion paths. */
+.ksf-kokonut[data-material][data-ksf-reference-theme]:not(
+    [data-material='art'],
+    [data-material='media'],
+    .ksf-kokonut--morphic-navbar,
+    .ksf-kokonut--tear-button,
+    .ksf-kokonut--page-flip
+  )
+  :is(button, a).bg-zinc-900:not(:disabled, [aria-disabled='true']) {
+  background: var(--ksf-face-blue);
+  box-shadow: var(--ksf-shadow-blue);
+  color: white;
+  text-shadow: 0 0.5px 0.8px #00123b52;
+}
+.ksf-kokonut:is(
+    [data-material='dialogue'],
+    [data-material='leaf'],
+    [data-material='entry'],
+    [data-material='status'],
+    [data-material='index']
+  )[data-ksf-reference-theme]
+  button:is(.bg-white, .bg-zinc-50):is(.border, .ring-1, .shadow-sm):enabled:not(
+    [data-ksf-depth],
+    [aria-selected='true'],
+    [aria-pressed='true'],
+    [role='switch']
+  ) {
+  background: var(--ksf-face);
+  box-shadow: var(--ksf-shadow-key);
+  border-color: transparent;
+  color: var(--ksf-color-foreground);
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme]:not([data-material='art'], [data-material='media'])
+  button:is(.bg-zinc-900, .bg-white, .bg-zinc-50):enabled:active:not([data-ksf-depth]) {
+  box-shadow: var(--ksf-shadow-press);
+}
+.ksf-kokonut[data-material='command'] :is(button, kbd):not(.sr-only) {
+  font-variant-numeric: tabular-nums;
+}
+/* A shortcut is a printed hint, even inside a command key. */
+.ksf-kokonut[data-material][data-ksf-reference-theme] kbd {
+  background: var(--ksf-color-surface);
+  color: var(--ksf-color-foreground);
+  box-shadow: none;
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme] kbd[data-pressed] {
+  background: var(--ksf-color-primary-surface);
+  color: var(--ksf-color-primary);
+}
+.ksf-kokonut[data-material='index'][data-ksf-reference-theme] [role='menu'] {
+  background: var(--ksf-page);
+  box-shadow: var(--ksf-shadow-float);
+}
+.ksf-kokonut[data-material='index'][data-ksf-reference-theme] [role='menuitem']:focus-visible {
+  background-color: var(--ksf-color-primary-surface);
+  color: var(--ksf-color-foreground);
+}
+.ksf-kokonut[data-material='entry'] [role='listbox'] {
+  font-variant-numeric: tabular-nums;
+}
+.ksf-kokonut.ksf-kokonut--signature-pad[data-material] canvas {
+  box-shadow: var(--ksf-shadow-well);
+}
+.ksf-kokonut[data-material='leaf'] .tabular-nums {
+  letter-spacing: -0.018em;
+}
+.ksf-kokonut[data-material='status'] :is([role='status'], [role='alert'], [aria-live]) {
+  font-variant-numeric: tabular-nums;
+}
+.ksf-kokonut[data-material='media'] [role='slider'] {
+  touch-action: none;
+}
+.ksf-kokonut[data-material='media'] :is(time, .tabular-nums) {
+  text-shadow: 0 1px 1px var(--ksf-contact);
+}
+.ksf-kokonut.ksf-kokonut--synced-transcript[data-material] button[aria-current] {
+  text-underline-offset: 0.18em;
+}
+.ksf-kokonut[data-material='art'] :is(h1, h2, p) {
+  text-wrap: pretty;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ksf-kokonut[data-motion-active='true']:not([data-motion-reduced='true']):is(
+      [data-material='dialogue'],
+      [data-material='index'],
+      [data-material='status'],
+      [data-material='entry'],
+      [data-material='leaf']
+    )
+    button:is(.bg-white, .bg-zinc-50, .bg-zinc-900):enabled:not([role='switch'], [role='slider']):active {
+    translate: 0 0.85px;
+    transition:
+      translate 80ms var(--ksf-ease-out),
+      box-shadow 80ms;
+  }
+  .ksf-kokonut[data-material='dialogue'][data-motion-active='true'][data-motion-reduced='false']
+    button:enabled:hover
+    :is(svg.lucide-arrow-up, svg.lucide-send, svg.lucide-paperclip, svg.lucide-check)
+    > path {
+    stroke-dasharray: 72;
+    animation: ksf-tool-path 320ms var(--ksf-ease-out);
+  }
+  .ksf-kokonut[data-material='index'][data-motion-active='true'][data-motion-reduced='false']
+    button[aria-expanded='true']
+    svg.lucide-chevron-down {
+    transition: rotate var(--ksf-motion-settle) var(--ksf-ease-spring);
+  }
+  .ksf-kokonut[data-material='entry'][data-motion-active='true'][data-motion-reduced='false']
+    [role='option'][aria-selected='true']
+    svg.lucide-check
+    path {
+    stroke-dasharray: 32;
+    animation: ksf-option-path 240ms var(--ksf-ease-out);
+  }
+}
+@keyframes ksf-tool-path {
+  from {
+    stroke-dashoffset: 72;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ksf-option-path {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* This rail has the opposite luminance to the surrounding window. */
+.ksf-kokonut.ksf-kokonut--morphic-navbar[data-ksf-reference-theme] .ksf-morph-ink {
+  color: light-dark(#d7deea, #36435b);
+}
+.ksf-kokonut.ksf-kokonut--morphic-navbar[data-ksf-reference-theme]
+  :is(.ksf-morph-ink-current, .ksf-morph-ink:hover) {
+  color: light-dark(#fff, #0a1830);
+}
+
+.ksf-kokonut.ksf-kokonut--tear-button[data-material] :is(.ksf-tear-danger,.ksf-tear-detail){
+  color:var(--ksf-color-on-primary)
+}
+
+/* Keep the light paper neutral while retaining the source components’ dark stock. */
+.ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme='light'] [class~='bg-[#fbfaf7]'] {
+  background-color: var(--ksf-paper);
+}
+.ksf-kokonut.ksf-kokonut--page-flip[data-ksf-reference-theme='light'] [class~='bg-[#f1efe9]'],
+.ksf-kokonut.ksf-kokonut--shadow-text[data-ksf-reference-theme='light'] [class~='bg-[#f2efe9]'] {
+  background-color: var(--ksf-stock);
+}
+
+/* Output is selectable. Its prompt stays visible when the result changes. */
+.ksf-kokonut.ksf-kokonut--ai-code-run[data-ksf-reference-theme] p.font-mono > span.select-none {
+  color: light-dark(#51647d, #afc1db);
+}
+
+/* Explicit part roles survive utility-class changes and apply inside owned portals. */
+.ksf-kokonut[data-material][data-ksf-reference-theme] [data-ksf-depth='well'] {
+  background: var(--ksf-well);
+  box-shadow: var(--ksf-shadow-well);
+}
+.ksf-kokonut[data-material] [data-ksf-depth='float'] {
+  box-shadow: var(--ksf-shadow-float);
+}
+.ksf-kokonut--action-search-bar [data-ksf-depth='well'] {
+  border-radius: var(--ksf-radius-panel);
+}
+.ksf-kokonut[data-material] :is(form, textarea)[data-ksf-depth='well'],
+.ksf-kokonut[data-material] [data-ksf-depth='well'][role='slider'] {
+  border-radius: var(--ksf-radius-control);
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme] [data-ksf-depth='well']:has(:focus-visible) {
+  box-shadow: var(--ksf-shadow-well), inset 0 0 0 1.5px var(--ksf-color-focus-ring);
+}
+.ksf-kokonut[data-material] [data-ksf-depth='well'] > [role='combobox']:focus-visible {
+  outline: none;
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme] [data-ksf-depth='key']:not(:disabled, [aria-disabled='true'], [aria-pressed='true']) {
+  box-shadow: var(--ksf-shadow-key);
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme]:not(.ksf-kokonut--hold-button) [data-ksf-depth='key']:not(:disabled, [aria-disabled='true'], [aria-pressed='true']) {
+  background: var(--ksf-face);
+  color: var(--ksf-color-foreground);
+  border-color: transparent;
+}
+.ksf-kokonut[data-material][data-ksf-reference-theme] [data-ksf-depth='key']:is(
+  :active, [data-holding], [aria-pressed='true']
+):not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--ksf-shadow-well);
+}
+.ksf-kokonut--cart-button[data-material][data-ksf-reference-theme] [data-ksf-depth='key']:has(> button:enabled:active) {
+  box-shadow: var(--ksf-shadow-well);
+}
+.ksf-kokonut[data-material] [data-ksf-depth='rail']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--ksf-shadow-well);
+  pointer-events: none;
+}
+.ksf-kokonut[data-material] [data-ksf-depth='grip'] {
+  box-shadow: inset 0 1px 1px #ffffff96, inset 0 -2px 1px #521f004d, 0 2px 3px var(--ksf-umbra);
+}
+.ksf-kokonut[data-material] [data-ksf-depth='thumb'] {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ksf-face-blue);
+  box-shadow: var(--ksf-shadow-blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ksf-kokonut[data-motion-active='true'][data-motion-reduced='false']
+    button[data-ksf-depth='key']:enabled:is(:active, [data-holding]) {
+    translate: 0 1px;
+  }
+}
+@media (forced-colors: active) {
+  .ksf-kokonut[data-material] [data-ksf-depth] {outline: 1px solid ButtonText}
+  .ksf-kokonut[data-material] [data-ksf-depth='thumb'] {background: Highlight}
+}

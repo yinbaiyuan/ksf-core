@@ -356,11 +356,20 @@ export default function DetentDial({
   }, []);
 
   const center = size / 2;
-  const tickCount = Math.max(1, Math.min(Math.round(range / step), MAX_TICKS));
+  const tickCount = Math.max(1, Math.min(Math.round(range / step), size<=112?38:MAX_TICKS));
   const valueFraction = range === 0 ? 0 : (value - min) / range;
   const activeTick = Math.round(valueFraction * tickCount);
-  const knobSize = size * 0.64;
-  const outer = size / 2 - 6;
+  const compact=size<=112;
+  const knobSize = size * .68;
+  // One path follows the actual angle, including detents between tick marks.
+  const arcRadius = knobSize / 2 + 2;
+  const arcStart = polar(center, center, arcRadius, START_ANGLE);
+  const arcEnd = polar(center, center, arcRadius, START_ANGLE + SWEEP);
+  const arcLength = Math.PI * arcRadius * SWEEP / 180;
+  const remaining = useTransform(rotation, angle =>
+    arcLength * (1 - Math.max(0, Math.min(1, (angle - START_ANGLE) / SWEEP)))
+  );
+  const outer = size / 2 - (compact?2:6);
 
   // Ticks swell as the indicator passes them, following its exact angle
   // (not the snapped value), so a wave travels round the ring as you turn.
@@ -379,7 +388,7 @@ export default function DetentDial({
     // Rounded to a tenth of a pixel: finer changes aren't visible, and
     // skipping them leaves most ticks untouched on any given frame.
     return (
-      Math.round((base + WAVE_HEIGHT * Math.exp(-distance * distance)) * 10) /
+      Math.round((base + WAVE_HEIGHT * Math.exp(-distance * distance)) * (compact ? size / 168 : 1) * 10) /
       10
     );
   }
@@ -416,7 +425,7 @@ export default function DetentDial({
         disabled && "opacity-50",
         className
       )}
-      style={{ width: size, height: size }}
+      data-dial={compact?"compact":"regular"} style={{ width: size, height: size }}
     >
       <svg
         aria-hidden="true"
@@ -425,6 +434,11 @@ export default function DetentDial({
         viewBox={`0 0 ${size} ${size}`}
         width={size}
       >
+        {compact && (
+          <motion.path fill="none" stroke="var(--ksf-color-primary)" strokeWidth={1.65}
+            d={['M',arcStart.x,arcStart.y,'A',arcRadius,arcRadius,0,1,1,arcEnd.x,arcEnd.y].join(' ')}
+            strokeDasharray={arcLength} style={{strokeDashoffset:remaining}} />
+        )}
         {Array.from({ length: tickCount + 1 }, (_, i) => {
           const lit = i <= activeTick;
           const current = i === activeTick;
@@ -443,6 +457,7 @@ export default function DetentDial({
               )}
               // biome-ignore lint/suspicious/noArrayIndexKey: ticks are positional.
               key={i}
+              data-lit={lit||undefined}
               ref={(node) => {
                 tickRefs.current[i] = node;
               }}
@@ -514,7 +529,7 @@ export default function DetentDial({
           <span className="absolute top-2.5 left-1/2 h-3 w-[3px] -translate-x-1/2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center" data-dial-value="">
           <span
             className="text-xs text-zinc-500 dark:text-zinc-400"
             id={labelId}

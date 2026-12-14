@@ -277,6 +277,7 @@ export default function TipSelector({
 
       {/* The tape. A range input underneath keeps it on the keyboard. */}
       <div
+        data-ksf-depth="well"
         className={cn(
           "relative mt-4 h-20 touch-none select-none overflow-hidden rounded-2xl text-zinc-300 outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-400 dark:text-zinc-700",
           dragging ? "cursor-grabbing" : "cursor-grab"

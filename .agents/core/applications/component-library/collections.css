@@ -1,0 +1,558 @@
+.component-library :is(.library-scene, .library-zoom) .detail-preview-canvas > .ksf-atlas {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.component-library
+  .library-scene:is(
+    [data-component-id='FND-01'],
+    [data-component-id='LAY-03'],
+    [data-component-id='LAY-07'],
+    [data-component-id='LAY-08'],
+    [data-component-id='LAY-12']
+  )
+  .detail-preview-canvas
+  > .ksf-atlas,
+.component-library .library-zoom .detail-preview-canvas > .ka-palette {
+  max-width: 100%;
+}
+.component-library .component-library-content:has(> .gallery-heading) {
+  background: var(--desk);
+}
+/* Category browsing. Keep section actions separate from the live SDK controls. */
+.gallery-heading,
+.gallery-location,
+.gallery-count,
+.gallery-planned button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.component-library .gallery-heading {
+  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 4px 12px;
+  line-height: 28px;
+}
+.component-library .gallery-heading .ksf-heading[data-ksf-heading-level] {
+  margin: 0;
+  font: 680 21px/30px var(--ksf-font-ui);
+  letter-spacing: -0.02em;
+}
+.gallery-location {
+  gap: 7px;
+}
+.gallery-location svg {
+  color: var(--subtle);
+}
+.gallery-heading button,
+.gallery-planned button,
+.library-jumps button {
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 28px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.gallery-location button,
+.gallery-count,
+.gallery-planned small {
+  font: 400 13px/20px var(--ksf-font-ui);
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+.gallery-count button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gallery-count button:before {
+  content: '';
+  width: 1px;
+  height: 12px;
+  background: var(--hairline);
+}
+.gallery-heading button:hover,
+.gallery-planned button:hover,
+.library-jumps button:hover {
+  color: var(--inlay);
+}
+.gallery-heading button:focus-visible,
+.gallery-planned button:focus-visible,
+.library-jumps button:focus-visible {
+  outline: 2px solid var(--ksf-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.component-library .component-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  --cell-pad: clamp(14px, 1.75cqi, 22px);
+}
+.component-library-content:has(.library-jumps) {
+  scroll-padding-top: 52px;
+}
+.component-gallery .library-jumps {
+  position: sticky;
+  /* Stay just inside the scrollport's 20px top gutter. */
+  top: -16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0 clamp(14px, 2.6cqi, 28px);
+  flex-wrap: wrap;
+  background: var(--desk);
+  border-bottom: 1px solid var(--plane-edge);
+  box-shadow:
+    0 -8px 0 var(--desk),
+    0 6px 0 var(--desk);
+}
+.library-jumps button {
+  position: relative;
+  min-height: 36px;
+  color: var(--soft-ink);
+  font: 540 13px/20px var(--ksf-font-ui);
+  white-space: nowrap;
+}
+.library-jumps button:after {
+  position: absolute;
+  inset: auto 0 -1px;
+  content: '';
+  height: 3px;
+  border-radius: 1px;
+  background: var(--ksf-face-blue);
+  opacity: 0;
+  transform: scaleX(0.6);
+}
+.library-jumps button[aria-current] {
+  color: var(--inlay);
+  font-weight: 650;
+}
+.library-jumps button[aria-current]:after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library-jumps button:after {
+    transition:
+      opacity 0.14s,
+      transform 0.2s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .gallery-chapter .library-sample {
+    transition: background-color 0.16s ease;
+  }
+}
+.gallery-chapter {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--plane-edge);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--plane-edge) 75%, var(--sheet));
+  box-shadow: var(--plane-shadow);
+}
+.gallery-chapter .library-sample {
+  position: relative;
+  grid-column: span 6;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--sheet);
+  scroll-margin-block-start: 58px;
+  color: var(--ksf-color-foreground);
+  overflow-wrap: anywhere;
+}
+.library-sample > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title actions' 'hint hint';
+  align-items: center;
+  padding: calc(var(--cell-pad) - 3px) var(--cell-pad) 0;
+  gap: 2px 6px;
+}
+.component-library .library-sample > header h3 {
+  grid-area: title;
+  display: flex;
+  gap: 1px 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font: 660 16px/23px var(--ksf-font-ui);
+  letter-spacing: -0.01em;
+  margin: 0;
+  min-width: 0;
+}
+.component-library .library-sample > header h3 small {
+  color: var(--subtle);
+  margin: 0;
+  font: 11.5px/18px var(--digits);
+  letter-spacing: -0.02em;
+}
+.component-library .library-sample > header p {
+  grid-area: hint;
+  margin: 0;
+  color: var(--subtle);
+  font: 12.5px/20px var(--ksf-font-ui);
+  text-wrap: balance;
+}
+.library-sample .sample-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+}
+.library-sample .sample-actions .ksf-button {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 2px 5px;
+  gap: 0;
+  font: 500 12px/18px var(--ksf-font-ui);
+  color: var(--subtle);
+  background: none;
+  box-shadow: none;
+}
+.library-sample .sample-actions .ksf-button:last-child {
+  color: var(--inlay);
+  padding-inline-end: 1px;
+}
+.library-sample .sample-actions .ksf-button svg {
+  width: 14px;
+  height: 14px;
+}
+.library-sample .sample-actions .ksf-button:hover {
+  background: var(--ice);
+  color: var(--inlay);
+}
+.component-library .library-sample > .detail-preview-canvas {
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: var(--cell-pad);
+  justify-content: safe center;
+}
+.component-library .library-sample > .detail-preview-canvas > * {
+  margin-inline: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack {
+  gap: 12px;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack > .ksf-button {
+  align-self: flex-start;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack > .ksf-demo-row {
+  row-gap: 10px;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack > output {
+  min-height: 18px;
+}
+.library-sample:focus-within {
+  background: color-mix(in srgb, var(--sheet) 95%, var(--ice));
+}
+.library-sample:has(.sample-actions:focus-within) {
+  box-shadow: inset 3px 0 var(--inlay);
+}
+.library-sample > .ksf-text {
+  align-self: center;
+  padding: var(--cell-pad);
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack > .ksf-button,
+.library-sample > .detail-preview-canvas > .ksf-button {
+  flex: none;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack:has(> .ksf-button:only-child) {
+  width: fit-content;
+}
+.library-sample > [data-example-id='kokonut.morphic-navbar'] nav a {
+  /* Keep all five drag targets in view between the SDK's compact and desktop breakpoints. */
+  padding-inline: clamp(8px, 10cqi - 22px, 16px) !important;
+  white-space: nowrap;
+}
+.library-sample > [data-example-id='steps.basic'] .ksf-step-description {
+  text-wrap: balance;
+}
+@container ksf-library-content (max-width: 430px) {
+  .component-library .gallery-chapter .library-sample[data-component-id='NAV-04'] .ksf-pagination {
+    --ksf-page-size: 28px;
+    column-gap: 4px;
+  }
+}
+.component-library
+  .library-sample
+  > .detail-preview-canvas:is(
+    [data-example-id='field.basic'],
+    [data-example-id='fieldset.basic'],
+    [data-example-id='form.basic']
+  )
+  > * {
+  width: min(100%, 520px);
+}
+.library-sample > .detail-preview-canvas[data-example-id='kokonut.ai-autocomplete'] > * {
+  width: min(100%, 512px);
+}
+.library-sample:is([data-component-id^='OVR-'], [data-component-id='ACT-09'])
+  > .detail-preview-canvas
+  > .ksf-demo-stack {
+  width: fit-content;
+}
+.library-sample[data-component-id='OVR-04'] > .detail-preview-canvas > .ksf-demo-stack {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.library-sample[data-component-id='OVR-04'] .ksf-demo-stack > output {
+  order: 1;
+  flex-basis: 100%;
+  justify-content: center;
+}
+.library-sample[data-component-id='OVR-06'] > .detail-preview-canvas > .ksf-demo-stack {
+  align-items: center;
+}
+.library-sample[data-component-id='OVR-06'] > .detail-preview-canvas > .ksf-demo-stack > .ksf-button {
+  align-self: stretch;
+}
+.library-sample[data-component-id='FDB-01'] > .detail-preview-canvas > .ksf-demo-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+}
+.library-sample[data-component-id='OVR-02'] > .detail-preview-canvas > .ksf-demo-stack > .ksf-button {
+  align-self: stretch;
+}
+.library-sample > .detail-preview-canvas > .ksf-demo-stack > output {
+  color: var(--subtle);
+}
+
+.gallery-planned {
+  margin-top: 24px;
+  color: var(--soft-ink);
+}
+.gallery-planned h2 {
+  font: 600 14px/24px var(--ksf-font-ui);
+  margin: 0 0 10px;
+}
+.gallery-planned h2 small {
+  display: inline;
+  margin-inline-start: 6px;
+}
+.gallery-planned > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 6px 20px;
+}
+.gallery-planned button {
+  font: 500 13px/20px var(--ksf-font-ui);
+  border-bottom: 1px solid var(--hairline);
+  padding: 6px 0;
+  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  overflow-wrap: anywhere;
+}
+.gallery-planned button small {
+  display: inline;
+  font: 11.5px/18px var(--digits);
+  margin-inline-start: 4px;
+}
+@container ksf-library-content (max-width:525px) {
+  .library-jumps button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .component-library .gallery-heading .ksf-heading[data-ksf-heading-level] {
+    font-size: 18px;
+  }
+  .gallery-location button,
+  .gallery-count {
+    font-size: 12px;
+  }
+  .gallery-heading .gallery-count {
+    margin-inline-start: auto;
+  }
+}
+
+/* Sample-specific space constraints, scoped to category previews. */
+.component-library .library-sample > .detail-preview-canvas > .ksf-skeleton {
+  width: 100%;
+}
+.component-library .library-sample > .detail-preview-canvas > .ksf-view > p {
+  margin-block: 0;
+}
+.component-library .library-sample > .detail-preview-canvas[data-example-id='kokonut.ai-prompt'] > div {
+  max-width: 512px !important;
+}
+.library-sample[data-component-id='INP-19'] .ksf-demo-stack {
+  width: fit-content;
+}
+/* The text area already displays the same character count. */
+.library-sample > .detail-preview-canvas[data-example-id='text-area.basic'] > .ksf-demo-stack > output {
+  display: none;
+}
+.library-sample[data-component-id='ACT-01'] .ksf-view > div {
+  justify-content: center;
+}
+.library-sample[data-component-id='ACT-01'] .ksf-view {
+  align-items: center;
+}
+.library-sample[data-component-id='ACT-01'] .ksf-view > output {
+  align-self: center;
+}
+/* Only reserve space for the absolutely positioned feedback form while open.
+   The example's inline spacing is intended for a standalone preview. */
+.library-sample > .detail-preview-canvas[data-example-id='kokonut.morph-popover'] {
+  justify-content: flex-start;
+}
+.library-sample > .detail-preview-canvas[data-example-id='kokonut.morph-popover'] > div {
+  min-height: 0 !important;
+  padding-top: 4px !important;
+}
+.library-sample > .detail-preview-canvas[data-example-id='kokonut.morph-popover'] > div > p {
+  margin: 0;
+}
+.library-sample > .detail-preview-canvas[data-example-id='kokonut.morph-popover'] > div > p:empty {
+  display: none;
+}
+.library-sample
+  > .detail-preview-canvas[data-example-id='kokonut.morph-popover']
+  > div:not(:has(form))
+  > label {
+  margin-top: 0 !important;
+}
+.library-sample > [data-example-id='kokonut.ai-memory'] [aria-label='Chat'] > .overflow-y-auto {
+  height: clamp(132px, 20cqi, 228px);
+}
+@container ksf-library-content (max-width:500px) {
+  .component-gallery .library-jumps:has(button:nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  .library-jumps:has(button:nth-child(5)) button {
+    white-space: normal;
+  }
+  .library-jumps button:after {
+    right: auto;
+    width: 28px;
+  }
+}
+
+/* Adjacent cells share the title row so live previews start on the same baseline. */
+@container ksf-library-content (min-width:760px) {
+  .gallery-chapter .library-sample[data-pair='2'] {
+    grid-column: span 3;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+@container ksf-library-content (min-width:1110px) {
+  .gallery-chapter .library-sample[data-trio='3'] {
+    grid-column: span 2;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+@container ksf-library-content (min-width:760px) {
+  .gallery-chapter
+    .library-sample
+    > .detail-preview-canvas:has(> .ksf-atlas, > .ksf-demo-stack > .ksf-field) {
+    justify-content: flex-start;
+  }
+}
+
+/* Row contents share a grid. Medium widths get a caption beside the demo,
+   unless a multi-pane example needs the full width. */
+@container ksf-library-content (min-width:526px) {
+  .gallery-chapter .library-sample {
+    grid-template-columns: clamp(176px, 27cqi, 244px) minmax(0, 1fr);
+    & > header {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'title' 'hint' 'actions';
+      align-content: start;
+      align-self: stretch;
+      gap: 8px;
+      padding: var(--cell-pad) 10px var(--cell-pad) var(--cell-pad);
+      background: color-mix(in srgb, var(--ice) 43%, var(--sheet));
+    }
+    & .sample-actions {
+      margin: 4px 0 0 -5px;
+    }
+    & > .detail-preview-canvas {
+      padding-inline: clamp(16px, 2.5cqi, 32px);
+    }
+  }
+}
+@container ksf-library-content (526px <= width < 980px) {
+  .gallery-chapter .library-sample[data-spacious] {
+    grid-template-columns: minmax(0, 1fr);
+    & > header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'title actions' 'hint hint';
+      gap: 3px 5px;
+      padding: calc(var(--cell-pad) - 3px) var(--cell-pad) 0;
+      background: none;
+    }
+    & .sample-actions {
+      margin: 0;
+    }
+    & > .detail-preview-canvas {
+      padding-inline: var(--cell-pad);
+    }
+  }
+}
+@container ksf-library-content (min-width:760px) {
+  .gallery-chapter .library-sample[data-pair='2'] {
+    grid-template-columns: minmax(0, 1fr);
+    & > header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'title actions' 'hint hint';
+      gap: 3px 5px;
+      padding: calc(var(--cell-pad) - 3px) var(--cell-pad) 0;
+      background: none;
+    }
+    & .sample-actions {
+      margin: 0;
+    }
+    & > .detail-preview-canvas {
+      padding-inline: var(--cell-pad);
+    }
+  }
+}
+@container ksf-library-content (min-width:1110px) {
+  .gallery-chapter .library-sample[data-trio='3'] {
+    grid-template-columns: minmax(0, 1fr);
+    & > header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'title actions' 'hint hint';
+      gap: 3px 5px;
+      padding: calc(var(--cell-pad) - 3px) var(--cell-pad) 0;
+      background: none;
+    }
+    & .sample-actions {
+      margin: 0;
+    }
+    & > .detail-preview-canvas {
+      padding-inline: var(--cell-pad);
+    }
+  }
+}
+
+/* Reserve space in the grid until a sample approaches the scrollport. */
+.library-sample > .library-preview-pending {
+  min-height: 124px;
+  background: linear-gradient(var(--desk), var(--desk)) center / 60% 32px no-repeat;
+}
+.library-sample[data-width='full'] > .library-preview-pending {
+  min-height: 240px;
+}

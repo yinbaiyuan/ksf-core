@@ -1,5 +1,30 @@
-.workbench-backdrop.is-side-rays .side-rays { position:absolute; inset:0; mix-blend-mode:screen; }
-.workbench-backdrop.is-side-rays .side-rays::before { content:''; position:absolute; inset:0; opacity:min(1,var(--side-rays-strength,1)); filter:brightness(var(--side-rays-strength,1)); background:conic-gradient(from 210deg at 108% -8%,transparent 0deg,#ffe1a066 8deg,transparent 13deg,#fff4dd8c 20deg,transparent 24deg,#ffdf9b66 32deg,transparent 42deg); }
-.workbench-backdrop.is-side-rays .side-rays[data-renderer=webgl]::before { display:none; }
-.workbench-backdrop.is-aero-shards { background:#edf3fa; filter:none; }
-.host-theme-dark .workbench-backdrop.is-aero-shards { background:#070b12; }
+.workbench-backdrop {
+  background-color:#29466f;
+  background-image:linear-gradient(180deg,#071f4914,transparent 55%,#071f4912),var(--workbench-wallpaper);
+  background-size:cover;
+  background-position:var(--scene-x,50%) var(--scene-y,50%);
+}
+.workbench-backdrop[data-background=local]::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#0d213647,transparent 56%,#0d213624);
+}
+/* Preserve white label contrast on the bright paper and porcelain highlights. */
+.workbench-backdrop:is([data-background=folio],[data-background=lotus],[data-background=ascent]) {
+  background-image:linear-gradient(180deg,#071f490d,#071f492b 52%,#071f4917),var(--workbench-wallpaper);
+}
+/* Leave the sunrise clear and soften the clouds behind white desktop labels. */
+.workbench-backdrop[data-background=ridge] {
+  background-position:var(--scene-x,50%) var(--scene-y,44%);
+  background-image:
+    linear-gradient(180deg,#091e501a,transparent 38%,transparent 70%,#081e4a12),
+    linear-gradient(90deg,#15377214,transparent 40%,transparent 60%,#102f6e2b 83%,#102f6e21),
+    var(--workbench-wallpaper);
+}
+
+/* Preserve the gap below the clock and keep the climber above the Dock
+   when a wide, shallow viewport would crop both ends of the ridge. */
+@media (min-aspect-ratio: 2/1) {
+  .workbench-backdrop[data-background=ridge] {
+    background-size:cover,cover,100% 112.5%;
+  }
+}

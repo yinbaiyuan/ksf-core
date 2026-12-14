@@ -250,6 +250,7 @@ export default function AI_Voice({className,label,status,samples,elapsed,duratio
             ref={ringRef}
           />
           <button
+            data-ksf-depth={mode === "idle" ? "key" : undefined}
             aria-label={mainLabelFor(mode, playing)} disabled={mainDisabled}
             aria-pressed={recording && announce}
             className={cn(
@@ -272,7 +273,7 @@ export default function AI_Voice({className,label,status,samples,elapsed,duratio
           className={cn(
             "relative font-mono text-sm tabular-nums transition-colors duration-300",
             mode === "idle"
-              ? "text-black/30 dark:text-white/30"
+              ? "text-zinc-500 dark:text-zinc-400"
               : "text-black/70 dark:text-white/70"
           )}
         >

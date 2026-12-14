@@ -1553,6 +1553,2079 @@
         "sha256": "fd4ed6ff54df6f4122d525b39a38ebea822088eadb9ba1d661aef816a10f79d8",
         "size": 6660880
       }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.yinbaiyuan.time-management",
+        "name": "KSF时间管理",
+        "description": "任务、项目、标签与时间表；自动衔接OmniFocus收取、整理与完成状态。",
+        "version": "1.0.3",
+        "author": "尹白猿",
+        "icon": "check",
+        "minCoreVersion": "0.6.22",
+        "permissions": [
+          "filesystem",
+          "background"
+        ],
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "resident"
+        },
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1280,
+            "height": 820
+          },
+          "minSize": {
+            "width": 360,
+            "height": 480
+          },
+          "styles": [
+            "frontend/assets/view-DDh2lOFU.css",
+            "frontend/assets/index-y4bI3Pdg.css"
+          ]
+        },
+        "cards": [
+          {
+            "id": "attention",
+            "name": "当前关注",
+            "description": "当前需要关注的任务与最近日程；支持勾选完成、打开任务和快速收集。",
+            "icon": "check",
+            "entry": "frontend/cards/attention.js",
+            "defaultSize": {
+              "w": 4,
+              "h": 3
+            },
+            "minSize": {
+              "w": 3,
+              "h": 3
+            },
+            "styles": [
+              "frontend/assets/view-DDh2lOFU.css",
+              "frontend/assets/attention-dB0Qe4d9.css"
+            ]
+          }
+        ],
+        "dataStores": [],
+        "cli": {
+          "contractVersion": 1,
+          "entry": "cli/index.mjs",
+          "documentation": "docs/cli.md",
+          "commands": [
+            {
+              "id": "sync.inboxPerspective",
+              "description": "预览或显式对齐原生待分配透视规则",
+              "inputSchema": "docs/schema.json#/$defs/sync.inboxPerspective"
+            },
+            {
+              "id": "history.get",
+              "description": "history.get",
+              "inputSchema": "docs/schema.json#/$defs/history.get"
+            },
+            {
+              "id": "history.undo",
+              "description": "history.undo",
+              "inputSchema": "docs/schema.json#/$defs/history.undo"
+            },
+            {
+              "id": "history.redo",
+              "description": "history.redo",
+              "inputSchema": "docs/schema.json#/$defs/history.redo"
+            },
+            {
+              "id": "history.skip",
+              "description": "history.skip",
+              "inputSchema": "docs/schema.json#/$defs/history.skip"
+            },
+            {
+              "id": "tasks.process",
+              "description": "原子确认一项任务的分流与关联设置",
+              "inputSchema": "docs/schema.json#/$defs/tasks.process"
+            },
+            {
+              "id": "dailyReview.list",
+              "description": "按日期列出复盘草稿与完成状态",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.list"
+            },
+            {
+              "id": "dailyReview.get",
+              "description": "读取日复盘事实、标旗汇总与历史版本",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.get"
+            },
+            {
+              "id": "dailyReview.save",
+              "description": "保存日复盘草稿，不改动任务计划",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.save"
+            },
+            {
+              "id": "dailyReview.complete",
+              "description": "原子完成日复盘并保留快照及明确选择的明日安排",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.complete"
+            },
+            {
+              "id": "data.identitySession",
+              "description": "读取应用身份交接的草稿种子",
+              "inputSchema": "docs/schema.json#/$defs/data.identitySession"
+            },
+            {
+              "id": "data.identityArchive",
+              "description": "按需读取已退出Demo的历史及来源档案",
+              "inputSchema": "docs/schema.json#/$defs/data.identityArchive"
+            },
+            {
+              "id": "data.migrateSQLite",
+              "description": "data.migrateSQLite",
+              "inputSchema": "docs/schema.json#/$defs/data.migrateSQLite"
+            },
+            {
+              "id": "data.exportMarkdown",
+              "description": "data.exportMarkdown",
+              "inputSchema": "docs/schema.json#/$defs/data.exportMarkdown"
+            },
+            {
+              "id": "workspace.changes",
+              "description": "workspace.changes",
+              "inputSchema": "docs/schema.json#/$defs/workspace.changes"
+            },
+            {
+              "id": "data.unifyArrangements",
+              "description": "data.unifyArrangements",
+              "inputSchema": "docs/schema.json#/$defs/data.unifyArrangements"
+            },
+            {
+              "id": "tasks.appointments",
+              "description": "tasks.appointments",
+              "inputSchema": "docs/schema.json#/$defs/tasks.appointments"
+            },
+            {
+              "id": "tasks.setAppointment",
+              "description": "tasks.setAppointment",
+              "inputSchema": "docs/schema.json#/$defs/tasks.setAppointment"
+            },
+            {
+              "id": "tasks.cancelAppointment",
+              "description": "tasks.cancelAppointment",
+              "inputSchema": "docs/schema.json#/$defs/tasks.cancelAppointment"
+            },
+            {
+              "id": "tasks.convertToPlan",
+              "description": "tasks.convertToPlan",
+              "inputSchema": "docs/schema.json#/$defs/tasks.convertToPlan"
+            },
+            {
+              "id": "data.simplifyTaskTimes",
+              "description": "data.simplifyTaskTimes",
+              "inputSchema": "docs/schema.json#/$defs/data.simplifyTaskTimes"
+            },
+            {
+              "id": "data.inspect",
+              "description": "data.inspect",
+              "inputSchema": "docs/schema.json#/$defs/data.inspect"
+            },
+            {
+              "id": "data.init",
+              "description": "data.init",
+              "inputSchema": "docs/schema.json#/$defs/data.init"
+            },
+            {
+              "id": "data.recover",
+              "description": "data.recover",
+              "inputSchema": "docs/schema.json#/$defs/data.recover"
+            },
+            {
+              "id": "data.reindex",
+              "description": "data.reindex",
+              "inputSchema": "docs/schema.json#/$defs/data.reindex"
+            },
+            {
+              "id": "data.backup",
+              "description": "data.backup",
+              "inputSchema": "docs/schema.json#/$defs/data.backup"
+            },
+            {
+              "id": "tasks.list",
+              "description": "tasks.list",
+              "inputSchema": "docs/schema.json#/$defs/tasks.list"
+            },
+            {
+              "id": "tasks.get",
+              "description": "tasks.get",
+              "inputSchema": "docs/schema.json#/$defs/tasks.get"
+            },
+            {
+              "id": "tasks.create",
+              "description": "tasks.create",
+              "inputSchema": "docs/schema.json#/$defs/tasks.create"
+            },
+            {
+              "id": "tasks.update",
+              "description": "tasks.update",
+              "inputSchema": "docs/schema.json#/$defs/tasks.update"
+            },
+            {
+              "id": "tasks.move",
+              "description": "tasks.move",
+              "inputSchema": "docs/schema.json#/$defs/tasks.move"
+            },
+            {
+              "id": "tasks.organize",
+              "description": "tasks.organize",
+              "inputSchema": "docs/schema.json#/$defs/tasks.organize"
+            },
+            {
+              "id": "tasks.arrange",
+              "description": "tasks.arrange",
+              "inputSchema": "docs/schema.json#/$defs/tasks.arrange"
+            },
+            {
+              "id": "tasks.schedule",
+              "description": "tasks.schedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.schedule"
+            },
+            {
+              "id": "tasks.reschedule",
+              "description": "tasks.reschedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.reschedule"
+            },
+            {
+              "id": "tasks.unschedule",
+              "description": "tasks.unschedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.unschedule"
+            },
+            {
+              "id": "tasks.complete",
+              "description": "tasks.complete",
+              "inputSchema": "docs/schema.json#/$defs/tasks.complete"
+            },
+            {
+              "id": "tasks.reopen",
+              "description": "tasks.reopen",
+              "inputSchema": "docs/schema.json#/$defs/tasks.reopen"
+            },
+            {
+              "id": "tasks.drop",
+              "description": "tasks.drop",
+              "inputSchema": "docs/schema.json#/$defs/tasks.drop"
+            },
+            {
+              "id": "tasks.progress",
+              "description": "tasks.progress",
+              "inputSchema": "docs/schema.json#/$defs/tasks.progress"
+            },
+            {
+              "id": "tasks.deletePreview",
+              "description": "预览任务删除及关联引用",
+              "inputSchema": "docs/schema.json#/$defs/tasks.deletePreview"
+            },
+            {
+              "id": "tasks.delete",
+              "description": "本地删除任务并保留可恢复历史",
+              "inputSchema": "docs/schema.json#/$defs/tasks.delete"
+            },
+            {
+              "id": "tasks.restore",
+              "description": "恢复已删除任务及原稳定ID",
+              "inputSchema": "docs/schema.json#/$defs/tasks.restore"
+            },
+            {
+              "id": "projects.deletePreview",
+              "description": "预览普通对象删除及受影响引用",
+              "inputSchema": "docs/schema.json#/$defs/projects.deletePreview"
+            },
+            {
+              "id": "projects.delete",
+              "description": "本地删除普通对象并保留任务或子标签",
+              "inputSchema": "docs/schema.json#/$defs/projects.delete"
+            },
+            {
+              "id": "projects.restore",
+              "description": "按原删除操作撤销，变化冲突时不覆盖",
+              "inputSchema": "docs/schema.json#/$defs/projects.restore"
+            },
+            {
+              "id": "projects.list",
+              "description": "projects.list",
+              "inputSchema": "docs/schema.json#/$defs/projects.list"
+            },
+            {
+              "id": "projects.get",
+              "description": "projects.get",
+              "inputSchema": "docs/schema.json#/$defs/projects.get"
+            },
+            {
+              "id": "projects.create",
+              "description": "projects.create",
+              "inputSchema": "docs/schema.json#/$defs/projects.create"
+            },
+            {
+              "id": "projects.update",
+              "description": "projects.update",
+              "inputSchema": "docs/schema.json#/$defs/projects.update"
+            },
+            {
+              "id": "tags.deletePreview",
+              "description": "预览普通对象删除及受影响引用",
+              "inputSchema": "docs/schema.json#/$defs/tags.deletePreview"
+            },
+            {
+              "id": "tags.delete",
+              "description": "本地删除普通对象并保留任务或子标签",
+              "inputSchema": "docs/schema.json#/$defs/tags.delete"
+            },
+            {
+              "id": "tags.restore",
+              "description": "按原删除操作撤销，变化冲突时不覆盖",
+              "inputSchema": "docs/schema.json#/$defs/tags.restore"
+            },
+            {
+              "id": "tags.list",
+              "description": "tags.list",
+              "inputSchema": "docs/schema.json#/$defs/tags.list"
+            },
+            {
+              "id": "tags.get",
+              "description": "tags.get",
+              "inputSchema": "docs/schema.json#/$defs/tags.get"
+            },
+            {
+              "id": "tags.create",
+              "description": "tags.create",
+              "inputSchema": "docs/schema.json#/$defs/tags.create"
+            },
+            {
+              "id": "tags.update",
+              "description": "tags.update",
+              "inputSchema": "docs/schema.json#/$defs/tags.update"
+            },
+            {
+              "id": "appointments.save",
+              "description": "创建或编辑独立日程",
+              "inputSchema": "docs/schema.json#/$defs/appointments.save"
+            },
+            {
+              "id": "appointments.cancel",
+              "description": "取消独立日程并保留历史",
+              "inputSchema": "docs/schema.json#/$defs/appointments.cancel"
+            },
+            {
+              "id": "holidays.status",
+              "description": "读取中国节假日订阅与缓存状态",
+              "inputSchema": "docs/schema.json#/$defs/holidays.status"
+            },
+            {
+              "id": "holidays.configure",
+              "description": "设置节假日订阅及放假补班模板",
+              "inputSchema": "docs/schema.json#/$defs/holidays.configure"
+            },
+            {
+              "id": "holidays.refresh",
+              "description": "检查中国节假日及相邻年份，保留成功缓存",
+              "inputSchema": "docs/schema.json#/$defs/holidays.refresh"
+            },
+            {
+              "id": "timetable.get",
+              "description": "读取时间表、跨日期推荐时段与工作／学习／生活参考分类及兼容来源",
+              "inputSchema": "docs/schema.json#/$defs/timetable.get"
+            },
+            {
+              "id": "timetable.update",
+              "description": "原子保存时间表与跨日期推荐时段对象、独立参考分类",
+              "inputSchema": "docs/schema.json#/$defs/timetable.update"
+            },
+            {
+              "id": "settings.get",
+              "description": "settings.get",
+              "inputSchema": "docs/schema.json#/$defs/settings.get"
+            },
+            {
+              "id": "settings.update",
+              "description": "settings.update",
+              "inputSchema": "docs/schema.json#/$defs/settings.update"
+            },
+            {
+              "id": "records.list",
+              "description": "records.list",
+              "inputSchema": "docs/schema.json#/$defs/records.list"
+            },
+            {
+              "id": "records.get",
+              "description": "records.get",
+              "inputSchema": "docs/schema.json#/$defs/records.get"
+            },
+            {
+              "id": "records.create",
+              "description": "records.create",
+              "inputSchema": "docs/schema.json#/$defs/records.create"
+            },
+            {
+              "id": "records.update",
+              "description": "records.update",
+              "inputSchema": "docs/schema.json#/$defs/records.update"
+            },
+            {
+              "id": "desktop.overview",
+              "description": "desktop.overview",
+              "inputSchema": "docs/schema.json#/$defs/desktop.overview"
+            },
+            {
+              "id": "workspace.overview",
+              "description": "workspace.overview",
+              "inputSchema": "docs/schema.json#/$defs/workspace.overview"
+            },
+            {
+              "id": "calendar.week",
+              "description": "calendar.week",
+              "inputSchema": "docs/schema.json#/$defs/calendar.week"
+            },
+            {
+              "id": "reviews.list",
+              "description": "按应用当地今天读取全项目待回顾队列",
+              "inputSchema": "docs/schema.json#/$defs/reviews.list"
+            },
+            {
+              "id": "reviews.get",
+              "description": "读取完整项目回顾范围及快照令牌",
+              "inputSchema": "docs/schema.json#/$defs/reviews.get"
+            },
+            {
+              "id": "reviews.mark",
+              "description": "明确确认整份回顾并原子核验范围",
+              "inputSchema": "docs/schema.json#/$defs/reviews.mark"
+            },
+            {
+              "id": "sync.request",
+              "description": "sync.request",
+              "inputSchema": "docs/schema.json#/$defs/sync.request"
+            },
+            {
+              "id": "sync.configure",
+              "description": "sync.configure",
+              "inputSchema": "docs/schema.json#/$defs/sync.configure"
+            },
+            {
+              "id": "sync.preview",
+              "description": "sync.preview",
+              "inputSchema": "docs/schema.json#/$defs/sync.preview"
+            },
+            {
+              "id": "sync.status",
+              "description": "sync.status",
+              "inputSchema": "docs/schema.json#/$defs/sync.status"
+            },
+            {
+              "id": "sync.import",
+              "description": "sync.import",
+              "inputSchema": "docs/schema.json#/$defs/sync.import"
+            },
+            {
+              "id": "sync.run",
+              "description": "sync.run",
+              "inputSchema": "docs/schema.json#/$defs/sync.run"
+            },
+            {
+              "id": "sync.resolve",
+              "description": "sync.resolve",
+              "inputSchema": "docs/schema.json#/$defs/sync.resolve"
+            },
+            {
+              "id": "sync.reconcile",
+              "description": "sync.reconcile",
+              "inputSchema": "docs/schema.json#/$defs/sync.reconcile"
+            },
+            {
+              "id": "referenceLists.list",
+              "description": "referenceLists.list",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.list"
+            },
+            {
+              "id": "referenceLists.get",
+              "description": "referenceLists.get",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.get"
+            },
+            {
+              "id": "referenceLists.create",
+              "description": "referenceLists.create",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.create"
+            },
+            {
+              "id": "referenceLists.update",
+              "description": "referenceLists.update",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.update"
+            },
+            {
+              "id": "referenceLists.capture",
+              "description": "referenceLists.capture",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.capture"
+            },
+            {
+              "id": "referenceLists.convertProject",
+              "description": "referenceLists.convertProject",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.convertProject"
+            },
+            {
+              "id": "operations.get",
+              "description": "operations.get",
+              "inputSchema": "docs/schema.json#/$defs/operations.get"
+            },
+            {
+              "id": "links.projects",
+              "description": "links.projects",
+              "inputSchema": "docs/schema.json#/$defs/links.projects"
+            },
+            {
+              "id": "links.objects",
+              "description": "links.objects",
+              "inputSchema": "docs/schema.json#/$defs/links.objects"
+            }
+          ]
+        },
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0"
+      },
+      "listing": {
+        "subtitle": "本地管理任务、时间与复盘，自动衔接 OmniFocus",
+        "description": "KSF 时间管理是一款运行于 KSF 的本地时间管理应用。\n\n通过待分配中的分步处理，把收集内容整理为行动、项目、日程、将来也许或参考资料。当前关注按有效可开始时间筛选；预测集中查看日期提醒与实际日程。支持项目与层级标签、参考清单、日复盘、匹配偏好及紧凑的作息日历。\n\n每周标准作息和日期例外表示推荐活动，支持跨日期时段；中国大陆节假日订阅包含放假和调休补班，日期调整保留已有安排。重复任务可在本地完成后立即生成下一次，支持日、周、月、年、固定周期与完成后起算，以及次数和结束日期。最近100步业务操作支持持久撤销／重做，界面和CLI共用历史。\n\n可选 OmniFocus 自动同步（仅 macOS）：收取收件箱、回传已整理的行动并跟踪完成状态，保留项目和标签结构；本地生成的重复实例与原生重复去重。\n\n要求 KSF Core 0.6.22及以上，使用宿主提供的 Node.js 运行环境，应用包不设置操作系统或芯片安装门槛。OmniFocus连接仅在macOS可用，须本机已安装该应用并授予自动化权限；其他系统禁用该连接及自动同步，本地任务管理仍可使用。节假日订阅需要联网。任务数据保存在当前KSF实例，应用不附带个人数据。\n\n已知限制：本地不支持小时／分钟周期；不支持的原生复杂规则保留原样并在本地完成时提示。重复任务组双端同时完成且对应不明时停止并要求核对。实际完整消费者验收已在Apple芯片Mac完成；其他系统和芯片尚未完成完整实机验收，平台门禁和非macOS功能分支已通过隔离验证。",
+        "releaseNotes": "1.0.2：修复深色主题下顶部工具栏图标和文字的颜色显示，采用宿主工具栏主题色，保持浅色主题正常显示。",
+        "icon": {
+          "url": "store/icon.png",
+          "sha256": "ecb58fa997dfc99f051d43a167abf783d8a4e5aa7107670eefe5403644dd3fd4",
+          "size": 194279,
+          "alt": "KSF时间管理：黑底紫色渐变勾"
+        }
+      },
+      "package": {
+        "url": "com.yinbaiyuan.time-management-1.0.3.ksfapp",
+        "sha256": "71a05b31116cb684b97a7d2762742fb310c724d37b5f23540d4e6ccc3a69d996",
+        "size": 1685768
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.ksf.projects",
+        "name": "KSF项目",
+        "version": "0.12.6",
+        "description": "查看和编辑项目、里程碑与任务的属性及Markdown正文，保留项目目录、上下文文件与原保存机制。",
+        "author": "KSF",
+        "icon": "package",
+        "sdkVersion": 1,
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "permissions": [
+          "filesystem",
+          "shell",
+          "codex-conversations"
+        ],
+        "window": {
+          "entry": "frontend/index.js",
+          "styles": [
+            "frontend/assets/projects-BVOmiVBf.css"
+          ],
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1180,
+            "height": 760
+          },
+          "minSize": {
+            "width": 540,
+            "height": 420
+          }
+        },
+        "minCoreVersion": "0.6.0",
+        "dataStores": [
+          {
+            "name": "conversations.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          },
+          {
+            "name": "preferences.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          },
+          {
+            "name": "project-briefs.json",
+            "scope": "user",
+            "schemaVersion": 1,
+            "migrateFrom": []
+          }
+        ],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 600,
+          "body": {
+            "pivot": [
+              38,
+              114
+            ],
+            "frames": [
+              {
+                "rotate": 0
+              },
+              {
+                "rotate": -2
+              },
+              {
+                "rotate": 1
+              },
+              {
+                "rotate": 0
+              }
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 37 49 L 109 37 L 106 20 Q 105 15 99 16 L 41 25 Q 33 26 35 34 Z",
+              "fill": "#f7fcff",
+              "frames": [
+                {
+                  "opacity": 0,
+                  "y": 13
+                },
+                {
+                  "opacity": 1,
+                  "y": -3
+                },
+                {
+                  "opacity": 1,
+                  "y": 1
+                },
+                {
+                  "opacity": 1
+                }
+              ]
+            },
+            {
+              "d": "M 44 34 L 66 30",
+              "stroke": "#009e9c",
+              "width": 5,
+              "frames": [
+                {
+                  "opacity": 0,
+                  "y": 13
+                },
+                {
+                  "opacity": 1,
+                  "y": -3
+                },
+                {
+                  "opacity": 1,
+                  "y": 1
+                },
+                {
+                  "opacity": 1
+                }
+              ]
+            },
+            {
+              "d": "M 45 40 L 90 32",
+              "stroke": "#8eaccb",
+              "width": 2.4,
+              "frames": [
+                {
+                  "opacity": 0,
+                  "y": 13
+                },
+                {
+                  "opacity": 1,
+                  "y": -3
+                },
+                {
+                  "opacity": 1,
+                  "y": 1
+                },
+                {
+                  "opacity": 1
+                }
+              ]
+            },
+            {
+              "d": "M 26 117 Q 37 64 47 61 L 130 42",
+              "stroke": "#ffdcfd",
+              "width": 3,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.67
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.67
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.29
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "查看项目属性与Markdown正文。",
+        "description": "项目列表独立成页，以卡片呈现项目名称、状态与说明，保留固定项目并按最近访问排列其他项目。进入项目后保留对象导航、上下文文件与正文三栏。项目、里程碑和任务的原有元数据按属性展示并允许手动修改，正文原样显示和编辑，沿用现有保存机制。",
+        "releaseNotes": "0.12.0：全应用采用公共KSF组件；独立项目卡片目录保留固定项目与最近访问排序。对象详情简化为属性与原样Markdown正文，分别编辑，保留三栏结构和原保存机制。本轮候选先供用户审查。",
+        "icon": {
+          "url": "store/icon.png",
+          "sha256": "b0fe6fef954b6794c9e2d66cc833353bcd456ba3605aee74bf2bbf6f4fb6d9e0",
+          "size": 1198361
+        },
+        "screenshots": [
+          {
+            "url": "store/catalog-cards-012.png",
+            "sha256": "019a64e8b964b795dea7389675319f9baf163d2d9cc67c4314f3d90d79c5e166",
+            "size": 69625,
+            "alt": "虚构项目的独立卡片目录：已固定项目与最近访问排序，默认KSF组件主题"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.projects-0.12.6.ksfapp",
+        "sha256": "db210ecfb179f8dad23efc1fede6a4cfe3328edf0c5a0880e893657adb083405",
+        "size": 7089813
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.ksf.conversations",
+        "name": "KSF飞轮",
+        "version": "0.3.18",
+        "description": "汇聚工作记录、回顾结果与改进建议，推动项目、知识和能力持续积累。",
+        "author": "KSF",
+        "icon": "flywheel",
+        "sdkVersion": 1,
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1180,
+            "height": 740
+          },
+          "minSize": {
+            "width": 480,
+            "height": 420
+          },
+          "styles": [
+            "frontend/assets/sheet-DEK3DvSq.css",
+            "frontend/assets/index-cAepGjdx.css"
+          ]
+        },
+        "cards": [
+          {
+            "id": "work-stats",
+            "name": "工作统计",
+            "description": "切换今日与本周统计，查看对话分布、项目、知识和能力明细",
+            "icon": "work-stats",
+            "entry": "frontend/cards/work-stats.js",
+            "defaultSize": {
+              "w": 4,
+              "h": 2
+            },
+            "minSize": {
+              "w": 1,
+              "h": 1
+            },
+            "styles": [
+              "frontend/assets/sheet-DEK3DvSq.css",
+              "frontend/assets/work-stats-xdhM65d6.css"
+            ]
+          }
+        ],
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "resident"
+        },
+        "permissions": [
+          "filesystem",
+          "background",
+          "ai",
+          "codex-conversations"
+        ],
+        "minCoreVersion": "0.5.7",
+        "dataStores": [],
+        "cli": {
+          "contractVersion": 1,
+          "entry": "cli/index.mjs",
+          "documentation": "docs/cli.md",
+          "commands": [
+            {
+              "id": "overview",
+              "description": "回顾概览与运行状态"
+            },
+            {
+              "id": "profiles",
+              "description": "可用执行配置"
+            },
+            {
+              "id": "configure",
+              "description": "设置自动回顾"
+            },
+            {
+              "id": "generate",
+              "description": "生成指定日期报告"
+            },
+            {
+              "id": "report",
+              "description": "读取报告"
+            },
+            {
+              "id": "confirm",
+              "description": "用户审阅并归档"
+            },
+            {
+              "id": "resume",
+              "description": "恢复原运行"
+            },
+            {
+              "id": "suggestions",
+              "description": "查询建议"
+            },
+            {
+              "id": "suggestion",
+              "description": "更新建议状态"
+            },
+            {
+              "id": "chats",
+              "description": "按归档状态查询聊天"
+            },
+            {
+              "id": "restore",
+              "description": "恢复对话"
+            },
+            {
+              "id": "retry",
+              "description": "显式重试已确认失败的任务"
+            },
+            {
+              "id": "handoff",
+              "description": "读取带来源与版本的改进处理草稿，不启动执行"
+            }
+          ]
+        },
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 840,
+          "body": {
+            "frames": [
+              {},
+              {
+                "rotate": -3,
+                "scale": 1.018
+              },
+              {
+                "rotate": 2
+              },
+              {}
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 18 66 C 36 -3 92 135 124 91 C 153 48 112 18 73 69 C 37 112 5 108 18 66",
+              "stroke": "#fff2b2",
+              "width": 5,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.95
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.95
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.16
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "回顾工作，落实改进，观察后续结果。",
+        "description": "按工作事项回顾当天的进展、成果和证据，提出能力复用及现有资产的改进建议。用户审阅后，归档已结束且证据完整的对话。\n\n保留原始请求、路由、结果和历史搜索；建议跨日期集中跟踪。支持每日自动生成、手动补做、后台恢复与工作统计卡片。",
+        "releaseNotes": "支持按准确聊天来源生成回顾，重新核对保持范围且不替代全局日报；CLI 可读取带版本的改进处理草稿。保留现有报告、配置、建议落实与来源撤回边界。 修正公共 CLI params 信封解析，保留旧顶层调用并拒绝歧义混用。",
+        "icon": {
+          "url": "store/icon.png",
+          "sha256": "521ef7d5452c5f8e6cdb545daf3acee36d87e1aed8bee5f01de2149e1e135e19",
+          "size": 1344574
+        },
+        "screenshots": [
+          {
+            "url": "store/overview.png",
+            "sha256": "75c23637875d8307d21a102dc2cd2d2038f9a13be1725b67fdcc7e0312c47bde",
+            "size": 58587,
+            "alt": "查看归属聊天、完整轮次与原始结果"
+          },
+          {
+            "url": "store/cards.png",
+            "sha256": "6dc324acfaf7de130031105d6288036b712c7acca04a382eca182e39369b4175",
+            "size": 85378,
+            "alt": "工作统计卡片；虚构桌面同时展示两种示例卡片"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.conversations-0.3.18.ksfapp",
+        "sha256": "e9146ea521df12a34d9a41a04ed26cc9d118587da0d2da5800072a6871b61955",
+        "size": 1826740
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.ksf.abilities",
+        "name": "KSF能力",
+        "version": "0.2.8",
+        "description": "发现、读取、维护和检查现有能力定义，保留有效来源、精确引用与用户派生。",
+        "author": "KSF",
+        "icon": "abilities",
+        "minCoreVersion": "0.5.7",
+        "permissions": [
+          "filesystem"
+        ],
+        "dataStores": [],
+        "cards": [],
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 980,
+            "height": 720
+          },
+          "minSize": {
+            "width": 480,
+            "height": 420
+          },
+          "styles": [
+            "frontend/assets/abilities-s4BTnpQX.css"
+          ]
+        },
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 560,
+          "body": {
+            "pivot": [
+              71,
+              86
+            ],
+            "frames": [
+              {},
+              {
+                "rotate": 7,
+                "scale": 0.95,
+                "y": -5
+              },
+              {
+                "rotate": -2,
+                "scale": 1.015
+              },
+              {}
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 14 61 L 17 40 Q 17 34 24 34 L 48 36 Q 65 36 57 23 C 42 1 102 0 89 23 Q 81 38 98 35 L 121 31",
+              "stroke": "#faf0ff",
+              "width": 3.4,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.28
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "现有能力定义与来源的工作入口。",
+        "description": "直接使用现有资产；应用不建立第二份能力正文或知识结论。支持检索、阅读、显式维护、版本冲突保护与来源回看。",
+        "releaseNotes": "从空白占位升级为实际资产工作台；与项目和飞轮保留原件关联。"
+      },
+      "package": {
+        "url": "com.ksf.abilities-0.2.8.ksfapp",
+        "sha256": "5bd264b1dccb61d7a56b055a90cfe685886bbdf2d75f960d0687178188a88573",
+        "size": 135441
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.ksf.knowledge",
+        "name": "KSF知识",
+        "version": "0.2.6",
+        "description": "浏览、搜索、记录和修订现有知识原文，核对来源与链接并沿实例规则组织。",
+        "author": "KSF",
+        "icon": "knowledge",
+        "minCoreVersion": "0.5.7",
+        "permissions": [
+          "filesystem"
+        ],
+        "dataStores": [],
+        "cards": [],
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 980,
+            "height": 720
+          },
+          "minSize": {
+            "width": 480,
+            "height": 420
+          },
+          "styles": [
+            "frontend/assets/knowledge-s4BTnpQX.css"
+          ]
+        },
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 760,
+          "body": {
+            "pivot": [
+              70,
+              115
+            ],
+            "frames": [
+              {
+                "rotate": 0
+              },
+              {
+                "rotate": 1.7
+              },
+              {
+                "rotate": -1
+              },
+              {
+                "rotate": 0
+              }
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 72 71 Q 75 35 100 11 Q 110 10 119 17 L 122 53 Q 92 51 72 71 Z",
+              "fill": "#f7f9ff",
+              "pivot": [
+                72,
+                71
+              ],
+              "frames": [
+                {
+                  "opacity": 0,
+                  "scale": 0.9
+                },
+                {
+                  "rotate": -15,
+                  "scale": 0.9,
+                  "opacity": 0.8
+                },
+                {
+                  "rotate": -47,
+                  "scale": 0.84,
+                  "opacity": 0.65
+                },
+                {
+                  "rotate": -74,
+                  "scale": 0.72,
+                  "opacity": 0
+                }
+              ]
+            },
+            {
+              "d": "M 73 70 Q 76 37 100 11",
+              "stroke": "#d1d8ed",
+              "width": 2,
+              "pivot": [
+                72,
+                71
+              ],
+              "frames": [
+                {
+                  "opacity": 0,
+                  "scale": 0.9
+                },
+                {
+                  "rotate": -15,
+                  "scale": 0.9,
+                  "opacity": 0.8
+                },
+                {
+                  "rotate": -47,
+                  "scale": 0.84,
+                  "opacity": 0.65
+                },
+                {
+                  "rotate": -74,
+                  "scale": 0.72,
+                  "opacity": 0
+                }
+              ]
+            },
+            {
+              "d": "M 83 48 Q 90 35 109 31 M 82 54 Q 95 42 111 39",
+              "stroke": "#e0e6f2",
+              "width": 2,
+              "pivot": [
+                72,
+                71
+              ],
+              "frames": [
+                {
+                  "opacity": 0,
+                  "scale": 0.9
+                },
+                {
+                  "rotate": -15,
+                  "scale": 0.9,
+                  "opacity": 0.8
+                },
+                {
+                  "rotate": -47,
+                  "scale": 0.84,
+                  "opacity": 0.65
+                },
+                {
+                  "rotate": -74,
+                  "scale": 0.72,
+                  "opacity": 0
+                }
+              ]
+            },
+            {
+              "d": "M 70 70 Q 48 46 20 57",
+              "stroke": "#ffffff",
+              "width": 3,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.28
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "知识原文、来源和修订的工作入口。",
+        "description": "直接使用现有资产；应用不建立第二份能力正文或知识结论。支持检索、阅读、显式维护、版本冲突保护与来源回看。",
+        "releaseNotes": "从空白占位升级为实际资产工作台；与项目和飞轮保留原件关联。"
+      },
+      "package": {
+        "url": "com.ksf.knowledge-0.2.6.ksfapp",
+        "sha256": "8a155931f32debbac09e5ed6e433be77d6d899befa269b695f400da69d7f0d87",
+        "size": 135550
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.ksf.cooperation-center",
+        "name": "KSF合作",
+        "description": "声明可承接事项，以 KSF 实例为单位发起、处理和交付合作任务，管理历史与消息。",
+        "version": "0.4.6",
+        "author": "KSF",
+        "icon": "handshake",
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": false,
+          "defaultSize": {
+            "width": 1180,
+            "height": 780
+          },
+          "minSize": {
+            "width": 520,
+            "height": 440
+          },
+          "styles": [
+            "frontend/assets/cooperation-center-fuin1b3A.css"
+          ]
+        },
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "resident"
+        },
+        "permissions": [
+          "messages.send",
+          "messages.receive",
+          "ai",
+          "background",
+          "data.export",
+          "workflows.invoke",
+          "codex-conversations",
+          "projects.read"
+        ],
+        "activation": {
+          "messages": {
+            "channels": [
+              "lan.message.v1"
+            ]
+          }
+        },
+        "cli": {
+          "contractVersion": 1,
+          "entry": "cli/index.mjs",
+          "documentation": "docs/cli.md",
+          "commands": [
+            {
+              "id": "peers"
+            },
+            {
+              "id": "conversations"
+            },
+            {
+              "id": "message.send"
+            },
+            {
+              "id": "message.status"
+            },
+            {
+              "id": "message.reconcile"
+            },
+            {
+              "id": "task.create"
+            },
+            {
+              "id": "task.list"
+            },
+            {
+              "id": "task.get"
+            },
+            {
+              "id": "task.action"
+            },
+            {
+              "id": "task.comment"
+            },
+            {
+              "id": "task.material"
+            },
+            {
+              "id": "task.deliver"
+            },
+            {
+              "id": "task.rework"
+            },
+            {
+              "id": "policy.list"
+            },
+            {
+              "id": "policy.match"
+            },
+            {
+              "id": "sync.status"
+            },
+            {
+              "id": "sync.retry"
+            },
+            {
+              "id": "task.export"
+            },
+            {
+              "id": "material.import"
+            },
+            {
+              "id": "material.text"
+            },
+            {
+              "id": "material.read"
+            },
+            {
+              "id": "offer.list"
+            },
+            {
+              "id": "offer.preview"
+            },
+            {
+              "id": "peer.offers"
+            },
+            {
+              "id": "peer.offers.refresh"
+            },
+            {
+              "id": "execution.catalog"
+            },
+            {
+              "id": "task.result"
+            },
+            {
+              "id": "workflow.catalog"
+            }
+          ]
+        },
+        "minCoreVersion": "0.5.7",
+        "dataStores": [
+          {
+            "name": "messages.json",
+            "scope": "user",
+            "schemaVersion": 3,
+            "migrateFrom": [
+              1,
+              2
+            ]
+          }
+        ],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 680,
+          "body": {
+            "pivot": [
+              71,
+              73
+            ],
+            "frames": [
+              {},
+              {
+                "y": -6,
+                "rotate": -3
+              },
+              {
+                "y": 3.6,
+                "rotate": 2
+              },
+              {
+                "y": -1.8,
+                "rotate": -0.9
+              },
+              {}
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 12 34 Q 23 37 33 41 Q 23 58 18 90",
+              "stroke": "#d3efff",
+              "width": 3.2,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.64
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.64
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.3
+            },
+            {
+              "d": "M 109 40 L 127 33 Q 136 46 137 68",
+              "stroke": "#affff2",
+              "width": 3,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.63
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.63
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.23
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "在 KSF 实例之间发起、承接和交付任务",
+        "description": "先发布可承接事项，再为每项声明配置本机处理逻辑。合作实例发任务时选择声明，跟踪目标、材料、进展、讨论和成果。默认手动处理始终保留，支持人和 Agent、离线排队、历史检索、关联请求和子任务；B 提交成果即完成。",
+        "releaseNotes": "合作规则升级为承接声明：公开可承接事项、材料要求、交付内容及大致处理方式；按声明选择处理逻辑。旧规则保留为未发布草稿，不扩大授权。默认手动处理无需配置 Agent。",
+        "screenshots": [
+          {
+            "url": "store/cooperation-offers.png",
+            "sha256": "93e3e463ec31ccaf59ed31b2ac1d6ac4434fdb5a0fcd1facf44f781184e446c7",
+            "size": 94556,
+            "alt": "我的承接声明：公开承接内容、处理方式及交付方式，默认手动入口常驻。"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.cooperation-center-0.4.6.ksfapp",
+        "sha256": "8708b752e62819acc4b9b7407b77778c91c1fe4ac72f48f68520931aa5af1e46",
+        "size": 436485
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.ksf.documentation",
+        "name": "KSF手册",
+        "version": "0.1.8",
+        "description": "离线阅读完整KSF手册，按路线浏览、搜索正文和跳转章节。",
+        "author": "KSF",
+        "icon": "manual",
+        "minCoreVersion": "0.6.0",
+        "dataStores": [],
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1160,
+            "height": 780
+          },
+          "minSize": {
+            "width": 540,
+            "height": 420
+          },
+          "styles": [
+            "frontend/assets/documentation-DQ5cgBZw.css"
+          ]
+        },
+        "cards": [],
+        "permissions": [
+          "filesystem"
+        ],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 840,
+          "paths": [
+            {
+              "d": "M 42 75 C 39 46 75 35 91 58",
+              "stroke": "#fff4cd",
+              "width": 3.2,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.28
+            }
+          ],
+          "piece": {
+            "polygon": [
+              [
+                100,
+                72
+              ],
+              [
+                98.9,
+                80.3
+              ],
+              [
+                95.7,
+                88
+              ],
+              [
+                90.6,
+                94.6
+              ],
+              [
+                84,
+                99.7
+              ],
+              [
+                76.3,
+                102.9
+              ],
+              [
+                68,
+                104
+              ],
+              [
+                59.7,
+                102.9
+              ],
+              [
+                52,
+                99.7
+              ],
+              [
+                45.4,
+                94.6
+              ],
+              [
+                40.3,
+                88
+              ],
+              [
+                37.1,
+                80.3
+              ],
+              [
+                36,
+                72
+              ],
+              [
+                37.1,
+                63.7
+              ],
+              [
+                40.3,
+                56
+              ],
+              [
+                45.4,
+                49.4
+              ],
+              [
+                52,
+                44.3
+              ],
+              [
+                59.7,
+                41.1
+              ],
+              [
+                68,
+                40
+              ],
+              [
+                76.3,
+                41.1
+              ],
+              [
+                84,
+                44.3
+              ],
+              [
+                90.6,
+                49.4
+              ],
+              [
+                95.7,
+                56
+              ],
+              [
+                98.9,
+                63.7
+              ]
+            ],
+            "pivot": [
+              68,
+              72
+            ],
+            "frames": [
+              {},
+              {
+                "rotate": 53,
+                "scale": 1.05
+              },
+              {
+                "rotate": -17,
+                "scale": 1.045
+              },
+              {
+                "rotate": 6,
+                "scale": 1.045
+              },
+              {
+                "rotate": 0,
+                "scale": 1.04
+              }
+            ]
+          }
+        }
+      },
+      "listing": {
+        "subtitle": "离线阅读完整KSF手册，按路线浏览、搜索正文和跳转章节。"
+      },
+      "package": {
+        "url": "com.ksf.documentation-0.1.8.ksfapp",
+        "sha256": "ffcee7b8507b2fa3882768fd86cd72b73e3224939a70738458848ee2ac61ba5d",
+        "size": 4131727
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.ksf.git",
+        "name": "KSF仓库",
+        "version": "0.1.18",
+        "description": "查看和管理本地 Git 仓库、变更、历史、分支与同步。",
+        "author": "KSF",
+        "icon": "git",
+        "sdkVersion": 1,
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1240,
+            "height": 780
+          },
+          "minSize": {
+            "width": 600,
+            "height": 440
+          },
+          "styles": [
+            "frontend/assets/git-B8UZsIsS.css"
+          ]
+        },
+        "cards": [],
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "permissions": [
+          "filesystem",
+          "shell",
+          "network",
+          "environment"
+        ],
+        "minCoreVersion": "0.6.0",
+        "dataStores": [],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 670,
+          "body": {
+            "pivot": [
+              65,
+              117
+            ],
+            "frames": [
+              {
+                "rotate": 0
+              },
+              {
+                "rotate": -3
+              },
+              {
+                "rotate": 1
+              },
+              {
+                "rotate": 0
+              }
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 87 55 C 61 55 75 80 48 80",
+              "stroke": "#ffdfa9",
+              "width": 4.5,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.55
+            },
+            {
+              "d": "M 48 80 C 65 80 69 97 86 97",
+              "stroke": "#ffdfa9",
+              "width": 4.5,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.55
+            },
+            {
+              "d": "M 85 54 L 86 54 M 85 97 L 86 97",
+              "stroke": "#fff1c8",
+              "width": 11,
+              "frames": [
+                {
+                  "opacity": 0
+                },
+                {
+                  "opacity": 0.05
+                },
+                {
+                  "opacity": 0.86
+                },
+                {
+                  "opacity": 0.12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "看清变更，组织每次提交。",
+        "description": "管理当前工作区和关联的本地 Git 仓库。浏览提交图、分支和文件差异，按文件或差异块暂存。\n\n支持提交、远程同步、储藏及合并冲突处理。写操作前协调文档保存，保持原生 Git 的状态和错误语义。",
+        "releaseNotes": "修复应用弹层边界：侧栏、表单与详情在所属窗口内打开，其他窗口可继续操作；保留原有业务功能与数据。",
+        "screenshots": [
+          {
+            "url": "store/overview.png",
+            "sha256": "9397f1267d42ab82d056468bc038914694afe45a8ac3e97fb917d1d53594a956",
+            "size": 69907,
+            "alt": "提交历史、分支与项目文档的逐行差异"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.git-0.1.18.ksfapp",
+        "sha256": "40222ea6a00cb28cb320933496f49900b2726d594fd3f1564590ebc48acacfdf",
+        "size": 1281246
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.ksf.activity-monitor",
+        "name": "活动监视器",
+        "description": "查看 KSF 正在执行的任务、后台应用和资源占用，并管理它们的运行。",
+        "version": "0.1.7",
+        "author": "KSF",
+        "icon": "activity",
+        "minCoreVersion": "0.6.0",
+        "dataStores": [],
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": false,
+          "defaultSize": {
+            "width": 1120,
+            "height": 740
+          },
+          "minSize": {
+            "width": 620,
+            "height": 440
+          },
+          "styles": [
+            "frontend/assets/activity-monitor-DyFa3i5f.css"
+          ]
+        },
+        "cards": [],
+        "permissions": [
+          "runtime.read",
+          "runtime.manage"
+        ],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 780,
+          "paths": [
+            {
+              "d": "M 24 77 L 44 77 L 47 74 L 52 85 L 60 50 L 68 96 L 76 77 L 93 77 L 100 60 L 106 84 L 109 77 L 117 77",
+              "stroke": "#deffff",
+              "width": 4.5,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 1
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 1
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.25
+            },
+            {
+              "d": "M 111 113 L 112 113",
+              "stroke": "#acffef",
+              "width": 5,
+              "frames": [
+                {
+                  "opacity": 0
+                },
+                {
+                  "opacity": 0.08
+                },
+                {
+                  "opacity": 0.16
+                },
+                {
+                  "opacity": 1
+                },
+                {
+                  "opacity": 0.2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "查看 KSF 正在执行的任务、后台应用和资源占用，并管理它们的运行。"
+      },
+      "package": {
+        "url": "com.ksf.activity-monitor-0.1.7.ksfapp",
+        "sha256": "09dd7b6db4b77212ea12b49c8927e11559435bb65d5d7595fff01511d5dbaef7",
+        "size": 271487
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.ksf.markdown",
+        "name": "KSF文档",
+        "version": "0.1.16",
+        "description": "浏览、编辑和预览 KSF 文件，保留自动保存、恢复草稿和版本冲突处理。",
+        "author": "KSF",
+        "icon": "documents",
+        "sdkVersion": 1,
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1180,
+            "height": 760
+          },
+          "minSize": {
+            "width": 540,
+            "height": 420
+          },
+          "styles": [
+            "frontend/assets/documents-Kl0aT9u4.css"
+          ]
+        },
+        "cards": [],
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "on-demand"
+        },
+        "permissions": [
+          "filesystem"
+        ],
+        "minCoreVersion": "0.5.7",
+        "dataStores": [],
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0",
+        "iconMotion": {
+          "version": 1,
+          "duration": 670,
+          "body": {
+            "pivot": [
+              66,
+              99
+            ],
+            "frames": [
+              {},
+              {
+                "rotate": -3,
+                "y": -3
+              },
+              {
+                "rotate": 1
+              },
+              {}
+            ]
+          },
+          "paths": [
+            {
+              "d": "M 38 111 Q 44 101 62 99",
+              "stroke": "#1849ae",
+              "width": 3,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 1
+                },
+                {
+                  "opacity": 0.22
+                }
+              ]
+            },
+            {
+              "d": "M 73 87 L 118 35",
+              "stroke": "#e4ffff",
+              "width": 3.7,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.85
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.35
+            },
+            {
+              "d": "M 66 101 Q 72 106 66 107 Q 60 106 66 101 Z",
+              "fill": "#1d4fac",
+              "pivot": [
+                66,
+                104
+              ],
+              "frames": [
+                {
+                  "opacity": 0,
+                  "scale": 0.2
+                },
+                {
+                  "opacity": 0,
+                  "scale": 0.2
+                },
+                {
+                  "opacity": 1,
+                  "scale": 1.2
+                },
+                {
+                  "opacity": 0.32,
+                  "scale": 0.9
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "listing": {
+        "subtitle": "原位阅读、编辑与保存。",
+        "description": "在工作台中浏览和编辑 Markdown 原件，切换即时预览、源码、分栏或阅读模式。\n\n支持文件树、搜索、多窗口、自动保存、草稿恢复、版本冲突核对，以及移动文件和插入图片。",
+        "releaseNotes": "修复应用弹层边界：侧栏、表单与详情在所属窗口内打开，其他窗口可继续操作；保留原有业务功能与数据。",
+        "screenshots": [
+          {
+            "url": "store/overview.png",
+            "sha256": "64066e8cfa4e5ca58a9828bf330647ca6f3e67c1371154f4beaf1036b0a09538",
+            "size": 59472,
+            "alt": "即时预览编辑器、文件树与项目文档"
+          }
+        ]
+      },
+      "package": {
+        "url": "com.ksf.markdown-0.1.16.ksfapp",
+        "sha256": "4ef4434f14c72a363998295004ebe888136eda5e3f717cd8075e45d13dddab6a",
+        "size": 5222945
+      }
     }
   ]
 }

@@ -193,7 +193,12 @@
         "purpose": "为图片、视频和预览内容保留稳定宽高比。",
         "delivery": "planned",
         "kind": "component",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "媒体槽在内容到达前占稳比例。",
+          "interaction": "按宽度等比例计算高度，明确裁切或留白。",
+          "interruption": "媒体失败时保留尺寸与替代说明。"
+        }
       },
       {
         "id": "LAY-07",
@@ -1448,7 +1453,12 @@
         "note": "普通List表达内容，ListBox表达值选择；可支撑Select/Combobox/Transfer，不要求每个使用者单独实现。",
         "delivery": "planned",
         "kind": "component",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "高亮行和已选标记分别表达焦点与选择。",
+          "interaction": "上下移动焦点，确认更改选择，支持长列表定位。",
+          "interruption": "取消保留原值，跳过禁用行。"
+        }
       },
       {
         "id": "INP-29",
@@ -2091,7 +2101,12 @@
         "note": "不承接代码编辑器。 参考 Aceternity UI Code Block：文件名、多文件页签、重点行高亮及代码阅读层次。https://ui.aceternity.com/components/code-block",
         "delivery": "planned",
         "kind": "component",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "等宽代码、行号与复制区分层。",
+          "interaction": "长行允许横滚，复制有明确结果。",
+          "interruption": "取消选择不改源文，失败允许手动复制。"
+        }
       },
       {
         "id": "DSP-13",
@@ -2101,7 +2116,12 @@
         "note": "须明确外来内容清理边界；编辑另列扩展。",
         "delivery": "planned",
         "kind": "component",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "纸白背景配分级标题、引文与代码块。",
+          "interaction": "按章节定位，图表和代码独立处理溢出。",
+          "interruption": "加载失败保留可读原文与当前位置。"
+        }
       },
       {
         "id": "DSP-14",
@@ -2155,7 +2175,12 @@
         "note": "按实际内容复用Accordion或Dialog；不能只按视觉名字决定模态性。",
         "kind": "pattern",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "摘要与详情共用同一纸页和标题。",
+          "interaction": "展开从摘要延伸，详情按内容增长。",
+          "interruption": "收起时回到原摘要和激活位置。"
+        }
       },
       {
         "id": "DSP-24",
@@ -2378,7 +2403,12 @@
         "purpose": "提供播放、进度、音量与字幕等媒体控制。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "播放面与控制条分离，进度槽和时间等宽。",
+          "interaction": "播放、缓冲、暂停与定位有独立反馈。",
+          "interruption": "取消拖动回到原播放点，退出时释放媒体。"
+        }
       },
       {
         "id": "DSP-15",
@@ -2432,7 +2462,12 @@
         "note": "不同于Carousel的逐项切换。 参考 Aceternity UI Compare：拖动分界查看两张图像差异。https://ui.aceternity.com/components/compare",
         "kind": "pattern",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "两张图共用比例和取景框，分界柄独立。",
+          "interaction": "拖动或键盘调整边界，左右标签始终可辨。",
+          "interruption": "取消恢复上次边界，单图失败时说明缺失侧。"
+        }
       },
       {
         "id": "OVR-05",
@@ -2880,7 +2915,12 @@
         "aliases": [
           "链接摘要",
           "网址预览"
-        ]
+        ],
+        "design": {
+          "material": "预览纸片保留站点名与目标地址。",
+          "interaction": "等待后展示摘要，明确操作才跳转。",
+          "interruption": "离开或取消终止过期加载，失败保留原链接。"
+        }
       },
       {
         "id": "OVR-08",
@@ -2967,7 +3007,12 @@
         "note": "Steps继续表达位置，Wizard组织内容；业务校验与完成条件归应用。 参考 Cult UI Wizard Expandable：步骤切换、返回修改与校验反馈；校验规则由应用提供。https://www.cult-ui.com/docs/components/wizard-expandable",
         "kind": "pattern",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "每页一个目标，进度与退出入口固定。",
+          "interaction": "上一步与下一步按方向切换，已完成项有记录。",
+          "interruption": "退出可继续，回看不重复执行业务动作。"
+        }
       },
       {
         "id": "NAV-09",
@@ -2998,7 +3043,12 @@
         "note": "优先讨论List的扩展方式。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "行高基线稳定，空白区只用于定位。",
+          "interaction": "按滚动位置换入可见行并预留少量上下缓冲。",
+          "interruption": "滚动中插入数据保持锚点，聚焦项不消失。"
+        }
       },
       {
         "id": "EXT-02",
@@ -3008,7 +3058,12 @@
         "note": "包括单元格导航、编辑和大量数据操作的扩展参考；专业引擎按需引入，查询、聚合和真实保存由应用处理。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "表头、读数和在编单元三层清晰。",
+          "interaction": "键盘定位后单格进入内槽，提交只刷新对应行。",
+          "interruption": "Esc 取消编辑，失败保留原输入并标注字段。"
+        }
       },
       {
         "id": "EXT-03",
@@ -3018,7 +3073,12 @@
         "note": "图表库及指标模型按场景选择。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "数据墨色优先，网格线低对比，图例明确。",
+          "interaction": "悬停联动标记、读数和图例，切换序列保留坐标。",
+          "interruption": "离开恢复全局，减少动态直接显示终态。"
+        }
       },
       {
         "id": "EXT-04",
@@ -3044,7 +3104,12 @@
         "note": "提供拖放基础交互参考；完整列表重排另见SortableList，数据保存和冲突处理归应用。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "抓手与落位线分开，原位有尺寸占位。",
+          "interaction": "越过目标中线后邻项让位，到边缘自动滚动。",
+          "interruption": "取消归位，键盘可完成等价移动。"
+        }
       },
       {
         "id": "EXT-06",
@@ -3053,7 +3118,12 @@
         "purpose": "编辑格式化文档及内嵌内容，明确文档模型和保存边界。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "正文保持纸白，格式区使用紧凑瓷键。",
+          "interaction": "选区驱动格式状态，修改只作用于选择范围。",
+          "interruption": "撤销保留选区，组合输入期间不重建节点。"
+        }
       },
       {
         "id": "EXT-07",
@@ -3063,7 +3133,12 @@
         "note": "不附带代码执行环境。",
         "kind": "extension",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "等宽代码、行号、标注与折叠槽分列。",
+          "interaction": "光标、选择和错误定位同步，语义色服从主题。",
+          "interruption": "取消补全不改源文，异步诊断按版本隔离。"
+        }
       },
       {
         "id": "EXT-09",
@@ -3073,7 +3148,12 @@
         "note": "泛化DragAndDrop不是完整排序交互；重排保存和冲突由应用处理。 参考 Cult UI Sortable List：拖动位置变化、占位和落位反馈；补齐键盘替代操作。https://www.cult-ui.com/docs/components/sortable-list",
         "kind": "pattern",
         "delivery": "planned",
-        "aliases": []
+        "aliases": [],
+        "design": {
+          "material": "稳定行键、显式抓手与窄落点线。",
+          "interaction": "拖动与键盘调整使用同一位置模型，邻行补位。",
+          "interruption": "Esc 恢复原序，保存失败可恢复并保留焦点。"
+        }
       },
       {
         "id": "EXT-10",

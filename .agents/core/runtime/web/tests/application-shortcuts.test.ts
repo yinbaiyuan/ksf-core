@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultDesktop,currentGroup,appendWidget,parseDesktop,reconcileApplicationShortcuts,adjustWidgetLayout,type WidgetLayout} from '../src/desktop-model.ts';
+import {defaultDesktop,currentGroup,removeGroup,appendWidget,parseDesktop,reconcileApplicationShortcuts,adjustWidgetLayout,type WidgetLayout} from '../src/desktop-model.ts';
 import {validateDesktop} from '../../../applications/sdk/src/shared/preferences-validation.js';
 import {runningBackgroundApplications,backgroundIconSlots,windowApplicationIds} from '../src/desktop/background-apps-model.ts';
 const app=(id='example.one',installationId='install-1',hasWindow=true)=>({id,name:id,installationId,hasWindow});
@@ -38,11 +38,47 @@ test('launcher geometry remains one cell across parsing, resize attempts, and na
  const malformed={...value,groups:value.groups.map(group=>({...group,layout:group.layout.map(item=>item.kind==='app'?{...item,w:4,h:3}:item)}))};
  assert.throws(()=>validateDesktop(malformed));assert.equal(launchers(currentGroup(parseDesktop(malformed)).layout)[0].w,1);
 });
-test('renamed home retains identity and removed home is recreated; headless installs get no launcher',()=>{
+test('renamed home retains identity; headless installs get no launcher',()=>{
  const initial=reconcile(defaultDesktop());const renamed={...initial,groups:initial.groups.map(group=>({...group,name:'常用'}))};
  const next=reconcile(renamed,[app(),app('example.two'),app('example.service','install-1',false)]);assert.equal(next.groups.length,1);assert.equal(next.groups[0].name,'常用');assert.equal(launchers(next.groups[0].layout).length,2);
  const removed={...next,activeGroupId:'work',groups:[{id:'work',name:'工作',icon:'grid' as const,layout:[]}]};
- const recreated=reconcile(removed,[app(),app('example.three')]);assert.equal(recreated.groups.find(group=>group.name==='主页')?.layout.length,1);validateDesktop(recreated);
+ const restored=reconcile(removed,[app(),app('example.three')]);
+ assert.deepEqual(restored.groups.map(group=>group.name),['工作']);
+ assert.deepEqual(launchers(restored.groups[0].layout).map(item=>item.appId),['example.three']);
+ validateDesktop(restored);
+});
+test('deleting an inactive generated home atomically retargets new installs without restoring the group',()=>{
+ const value=reconcile({...defaultDesktop(),activeGroupId:'summit',groups:[
+  {id:'summit',name:'登峰',icon:'star',layout:[]},
+  {id:'work',name:'第二屏',icon:'briefcase',layout:[]},
+  {id:'app-generated',name:'主页',icon:'home',layout:[]},
+ ]});
+ const removed=removeGroup(value,'app-generated');
+ assert.equal(value.shortcuts?.homeGroupId,'app-generated');
+ assert.equal(removed.shortcuts?.homeGroupId,'summit');
+ assert.deepEqual(removed.groups,value.groups.slice(0,2));validateDesktop(removed);
+ const restored=parseDesktop(JSON.parse(JSON.stringify(removed)));
+ assert.equal(reconcile(restored),restored);
+ const next=reconcile({...restored,activeGroupId:'work'},[app(),app('example.two')]);
+ assert.deepEqual(next.groups.map(g=>g.name),['登峰','第二屏']);
+ assert.deepEqual(launchers(next.groups[0].layout).map(x=>x.appId),['example.one','example.two']);
+ assert.deepEqual(next.groups[1].layout,[]);validateDesktop(next);
+});
+test('deleting the active home keeps the adjacent group and never replays removed icons',()=>{
+ const initial=reconcile({...defaultDesktop(),groups:[
+  {id:'work',name:'工作',icon:'grid',layout:[]},...defaultDesktop().groups,
+  {id:'other',name:'其他',icon:'star',layout:[]}
+ ]});
+ const removed=removeGroup(initial,'home');
+ assert.equal(removed.activeGroupId,'work');assert.equal(removed.shortcuts?.homeGroupId,'work');
+ assert.equal(reconcile(removed),removed);assert.deepEqual(currentGroup(removed).layout,[]);
+ const last=removeGroup(removed,'other');assert.equal(removeGroup(last,'work'),last);validateDesktop(last);
+});
+test('stale shortcut targets and legacy layouts do not manufacture a home desktop',()=>{
+ const value={...defaultDesktop(),activeGroupId:'work',groups:[{id:'work',name:'工作',icon:'grid' as const,layout:[]}]};
+ const initial=reconcile(value);assert.equal(initial.groups.length,1);assert.equal(initial.shortcuts?.homeGroupId,'work');
+ const recovered=reconcile({...initial,shortcuts:{...initial.shortcuts!,homeGroupId:'deleted'}});
+ assert.deepEqual(recovered,initial);assert.equal(reconcile(recovered),recovered);
 });
 test('backend runtime status and window Dock membership are independent and deduplicate per application',()=>{
  const base={name:'App',enabled:true,hasWindow:true,lifecycle:'resident',runtimes:[{id:'one'},{id:'two'}]};

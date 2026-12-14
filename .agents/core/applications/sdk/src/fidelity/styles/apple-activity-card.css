@@ -322,7 +322,7 @@
     }
   }
 .ksf-kokonut.ksf-kokonut--apple-activity-card .text-zinc-600 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 68%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--apple-activity-card .text-zinc-900 {
     color: color-mix(in srgb,var(--ksf-color-foreground) 90%,var(--ksf-color-background));
@@ -536,7 +536,7 @@
     color: color-mix(in srgb,var(--ksf-color-foreground) 98%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--apple-activity-card[data-ksf-reference-theme="dark"] .dark\:text-zinc-400 {
-    color: color-mix(in srgb,var(--ksf-color-foreground) 64%,var(--ksf-color-background));
+    color: color-mix(in srgb,var(--ksf-color-foreground) 70%,var(--ksf-color-background));
   }
 .ksf-kokonut.ksf-kokonut--apple-activity-card[data-ksf-reference-theme="dark"] .dark\:text-zinc-800\/60 {
     color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 60%, transparent);

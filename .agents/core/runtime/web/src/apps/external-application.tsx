@@ -1,5 +1,5 @@
 import {applicationScope} from '../../../../applications/sdk/src/surface-scope.js';
-import {waitForSurfaceCleanup} from './surface-lifecycle';
+import {createSurfaceAssetCache,loadSurfaceModule,waitForSurfaceCleanup} from './surface-lifecycle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { request, getSession } from './client';
 import { useWindowContext } from '../window-context';
@@ -9,7 +9,7 @@ import { overlays } from '../overlay-coordinator';
 import { closeGuards, applicationPageId } from './app-services';
 import {validateCardConfiguration} from '../../../../applications/sdk/src/configuration';
 import { flushDocuments, registerResourcePreparation } from '../../../../applications/sdk/src/resources';
-import {replacementRelease,type ApplicationSnapshot,type AppRelease,type ApplicationEntry } from './application-model';
+import {replacementRelease,type ApplicationSnapshot,type AppRelease,type ApplicationCard } from './application-model';
 import type { ApplicationSDK, SurfaceSnapshot } from './application-sdk';
 import type { AppProps } from '../desktop/registry';
 import './external-application.css';
@@ -27,18 +27,29 @@ window.addEventListener('pagehide',event=>{if((event as PageTransitionEvent).per
 let leaseTimer:ReturnType<typeof setInterval>|undefined;
 function lease(id:string){leases.add(id);leaseTimer??=setInterval(()=>{if(leases.size)void request('/api/apps/heartbeat',{ids:[...leases]}).catch(()=>{});},20000);return()=>{leases.delete(id);if(!leases.size){clearInterval(leaseTimer);leaseTimer=undefined;}};}
 const cleanups=new Map<string,Promise<unknown>>();
-const modules=new Map<string,Promise<ApplicationModule>>();
-function loadModule(url:string){let module=modules.get(url);if(!module){module=import(/* @vite-ignore */url).catch(error=>{modules.delete(url);throw error;});modules.set(url,module);}return module;}
-const styles=new Map<string,{users:number;link:HTMLLinkElement;ready:Promise<void>}>();
+const modules=createSurfaceAssetCache(url=>({ready:import(/* @vite-ignore */url) as Promise<ApplicationModule>}));
+const styles=createSurfaceAssetCache(url=>{
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.fetchPriority='high';
+  link.href=url;
+  const ready=new Promise<void>((resolve,reject)=>{
+    const fail=(reason:string)=>{link.remove();reject(Error(reason));};
+    const timer=setTimeout(()=>fail('应用样式加载超时。'),15000);
+    link.onload=()=>{clearTimeout(timer);resolve();};
+    link.onerror=()=>{clearTimeout(timer);fail('应用样式无法加载。');};
+  });
+  document.head.append(link);
+  return {users:0,link,ready};
+});
 function retainStyle(url:string){
-  let style=styles.get(url);
-  if(!style){const link=document.createElement('link');link.rel='stylesheet';link.href=url;
-    const ready=new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('应用样式加载超时。')),15000);link.onload=()=>{clearTimeout(timer);resolve();};link.onerror=()=>{clearTimeout(timer);reject(Error('应用样式无法加载。'));};});
-    style={users:0,link,ready};styles.set(url,style);document.head.append(link);
-  }
-  style.users++;const value=style;return {ready:value.ready,release:()=>{if(!--value.users){value.link.remove();styles.delete(url);}}};
+  const style=styles.get(url);
+  style.users++;
+  return {ready:style.ready,release:()=>{
+    if(--style.users===0){style.link.remove();styles.release(url,style);}
+  }};
 }
-interface CardSurface {entry:ApplicationEntry;cardId:string;instanceId:string;compact:boolean;visible:boolean;width:number;height:number;config:unknown;onConfigChange:(value:unknown)=>void;onActivate?:()=>void}
+interface CardSurface {entry:ApplicationCard;cardId:string;instanceId:string;compact:boolean;visible:boolean;width:number;height:number;config:unknown;onConfigChange:(value:unknown)=>void;onActivate?:()=>void}
 type Props=Partial<AppProps>&{release:AppRelease;card?:CardSurface};
 export function ExternalApplication({release,card,search,navigate,onDiagnostics,openApp,onReleaseChanged}:Props){
   const root=useRef<HTMLDivElement>(null),surfaceRoot=useRef<HTMLDivElement>(null),context=useWindowContext(),{settings:material}=useMaterial();
@@ -60,19 +71,33 @@ export function ExternalApplication({release,card,search,navigate,onDiagnostics,
     const container=document.createElement('div');container.className='external-application-mount '+applicationScope(release.manifest.id,release.manifest.version);root.current!.append(container);
     const guard=async(request:CloseRequest={requestId:randomId(),reason:'close'})=>{const checks:(()=>boolean)[]=[];for(const callback of [...structuredGuards]){const result=await callback(request);if(result?.status==='cancelled')return false;if(result?.status!=='ready')throw Error(result?.status==='failed'?result.message:'应用关闭响应无效。');if(result.validate!==undefined){if(typeof result.validate!=='function')throw Error('应用关闭校验无效。');checks.push(result.validate);}}for(const callback of [...guards])if(!await callback())return false;if(checks.some(validate=>validate()!==true))throw Error('准备后又有新内容，窗口已保留。');return true;};
     if(kind==='window')closeGuards.set(identity,guard);
-    const releaseReload=reloadParticipants.register(createReloadParticipant({id:identity,name:release.manifest.name+(kind==='card'?'（桌面部件）':''),isAlive:()=>started&&!disposed&&!failed,guards:()=>[...structuredGuards],legacyCount:()=>guards.size}));
+    const releaseReload=reloadParticipants.register(createReloadParticipant({id:identity,kind,name:release.manifest.name+(kind==='card'?'（桌面部件）':''),isAlive:()=>started&&!disposed&&!failed,guards:()=>[...structuredGuards],legacyCount:()=>guards.size}));
     const assetBase=`/app-assets/${release.manifest.id}/${release.digest}/`;
     const releaseInstance=()=>{unlease?.();unlease=undefined;if(instanceId){void request('/api/apps/release',{instanceId}).catch(()=>{});instanceId=undefined;}};
     const fail=(error:unknown)=>{if(disposed||failed)return;failed=true;cancelSessionCloseChoices(identity);clearSettings();capabilities?.dispose();commandRegistry.removeOwner(identity);overlays.removeOwner(identity);controller.abort();setFailure(error instanceof Error?error.message:'应用运行失败。');setLoading(false);const active=mounted;mounted=undefined;disposal=Promise.resolve().then(()=>active?.dispose?.()).catch(()=>{}).finally(releaseInstance);};
     const stopped=(event:Event)=>{const issue=(event as CustomEvent<{id:string;error:string}>).detail;if(issue.id===instanceId)fail(Error(issue.error));};window.addEventListener('ksf:app-instance-failed',stopped);
     setFailure(null);setLoading(true);
+    // Immutable styles can transfer while the host verifies the release.
+    // Only retainStyle applies them, after launch succeeds. Module evaluation
+    // still waits for all styles; preloads never own a surface or a lease.
+    const hints:HTMLLinkElement[]=[];
+    const clearHints=()=>{for(const link of hints.splice(0))link.remove();};
     async function start(){try{await waitForSurfaceCleanup(cleanups.get(identity));if(disposed)return;
       if(!entry)throw Error('此应用没有主窗口。');assertFrontendClient();
       if(card)validateCardConfiguration(card.config);const auth=await getSession();
+      if(kind==='window')for(const path of entry.styles??[]){
+        const link=document.createElement('link');
+        link.rel='preload';link.as='style';link.href=assetBase+path;
+        hints.push(link);document.head.append(link);
+      }
       const instance=await request<{id:string}>('/api/apps/launch',{appId:release.manifest.id,digest:release.digest,surface:{kind,cardId:card?.cardId,pageId:applicationPageId,surfaceId:identity,frontend:getFrontendBinding()}});instanceId=instance.id;
       if(disposed){releaseInstance();return;}unlease=lease(instance.id);
-      for(const path of entry.styles??[])retained.push(retainStyle(assetBase+path));await Promise.all(retained.map(value=>value.ready));
-      if(disposed)return;const module=await loadModule(assetBase+entry.entry);if(typeof module.mount!=='function')throw Error('应用前端必须导出 mount(container, sdk)。');if(disposed)return;
+      for(const path of entry.styles??[])retained.push(retainStyle(assetBase+path));
+      clearHints();
+      const stylesReady=Promise.all(retained.map(value=>value.ready));
+      const module=await loadSurfaceModule(kind,stylesReady,()=>modules.get(assetBase+entry.entry).ready,()=>disposed);
+      if(disposed||failed||!module)return;
+      if(typeof module.mount!=='function')throw Error('应用前端必须导出 mount(container, sdk)。');
       const base:Pick<ApplicationSDK,'sdkVersion'|'appId'|'version'|'instanceId'|'styleNonce'|'call'|'setTitle'|'onBeforeClose'|'onCloseRequest'|'chooseSessionClose'|'onSettings'|'menu'>={sdkVersion:1,appId:release.manifest.id,version:release.manifest.version,instanceId:instance.id,styleNonce:auth.nonce,
         call:async(method,params)=>{try{return await request('/api/apps/call',{instanceId:instance.id,method,params},controller.signal);}catch(error){if(!disposed&&(error as {code?:string}).code==='APP_PROCESS_EXITED'){fail(error);}throw error;}},
         setTitle:(title,detail)=>{if(!disposed&&kind==='window')current.current.context.setObject?.({title,detail});},
@@ -93,10 +118,10 @@ export function ExternalApplication({release,card,search,navigate,onDiagnostics,
       if(!disposed&&!instanceId&&kind==='window'&&(error as {code?:string}).code==='APP_RELEASE_CHANGED'&&current.current.onReleaseChanged){
         try{const snapshot=await request<ApplicationSnapshot>('/api/apps/installed'),next=replacementRelease(snapshot,release.manifest.id,release.digest,kind);if(next&&!disposed){await current.current.onReleaseChanged(next.digest);return;}}catch(recoveryError){error=recoveryError;}
       }
-      releaseInstance();fail(error);}}
+      releaseInstance();fail(error);}finally{clearHints();}}
 
-    const startup=start();return()=>{disposed=true;releaseReload();cancelSessionCloseChoices(identity);activeCloseRequests.clear();clearSettings();capabilities?.dispose();controller.abort();overlays.removeOwner(identity);commandRegistry.removeOwner(identity);window.removeEventListener('ksf:app-instance-failed',stopped);if(closeGuards.get(identity)===guard)closeGuards.delete(identity);const cleanup=Promise.resolve(startup).then(()=>disposal).then(()=>mounted?.dispose?.()).catch(()=>{}).finally(()=>{releaseInstance();retained.forEach(value=>value.release());container.remove();if(cleanups.get(identity)===cleanup)cleanups.delete(identity);});cleanups.set(identity,cleanup);};
+    const startup=start();return()=>{disposed=true;clearHints();releaseReload();cancelSessionCloseChoices(identity);activeCloseRequests.clear();clearSettings();capabilities?.dispose();controller.abort();overlays.removeOwner(identity);commandRegistry.removeOwner(identity);window.removeEventListener('ksf:app-instance-failed',stopped);if(closeGuards.get(identity)===guard)closeGuards.delete(identity);const cleanup=Promise.resolve(startup).then(()=>disposal).then(()=>mounted?.dispose?.()).catch(()=>{}).finally(()=>{releaseInstance();retained.forEach(value=>value.release());container.remove();if(cleanups.get(identity)===cleanup)cleanups.delete(identity);});cleanups.set(identity,cleanup);};
   },[release,identity,retry,entry,kind]);
   const activateCard=()=>{if(card?.visible&&!failure){card.onActivate?.();overlays.setActiveOwner(identity);}};
-  return <div ref={surfaceRoot} className={card?'external-card':'external-application'} data-surface-owner={card?identity:undefined} data-surface-kind={card?'card':undefined} data-surface-active={card?String(surface.active):undefined} tabIndex={card?-1:undefined} onPointerDownCapture={card?activateCard:undefined} onFocusCapture={card?activateCard:undefined}>{loading&&<div className="app-loading">正在启动{card?card.cardId:release.manifest.name}…</div>}{failure&&<div className="app-platform-error" role="alert"><p>{failure}</p><button onClick={()=>setRetry(value=>value+1)}>重新启动{card?'卡片':'应用'}</button></div>}<div ref={root} className="external-application-content" hidden={!!failure}/>{card&&<div ref={setCardOverlay} className="external-card-overlays" data-app-overlay-root={identity}/>}</div>;
+  return <div ref={surfaceRoot} className={card?'external-card':'external-application'} data-surface-owner={card?identity:undefined} data-surface-kind={card?'card':undefined} data-surface-active={card?String(surface.active):undefined} tabIndex={card?-1:undefined} onPointerDownCapture={card?activateCard:undefined} onFocusCapture={card?activateCard:undefined}>{loading&&<div className="app-loading">正在启动{card?card.entry.name:release.manifest.name}…</div>}{failure&&<div className="app-platform-error" role="alert"><p>{failure}</p><button onClick={()=>setRetry(value=>value+1)}>重新启动{card?'卡片':'应用'}</button></div>}<div ref={root} className="external-application-content" hidden={!!failure}/>{card&&<div ref={setCardOverlay} className="external-card-overlays" data-app-overlay-root={identity}/>}</div>;
 }

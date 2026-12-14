@@ -294,6 +294,7 @@ export default function PhotoStraighten({
 
       {/* The ruler slides under a fixed centre mark. */}
       <div
+        data-ksf-depth="well"
         aria-label="Straighten"
         aria-valuemax={MAX}
         aria-valuemin={-MAX}

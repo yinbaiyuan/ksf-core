@@ -3,7 +3,7 @@ import {StateField,Compartment,EditorState,Transaction,type Extension} from '@co
 import {EditorView,Decoration,ViewPlugin,WidgetType,keymap,lineNumbers,drawSelection,highlightActiveLine,panels,type DecorationSet} from '@codemirror/view';
 import {history,historyKeymap,defaultKeymap,indentWithTab} from '@codemirror/commands';
 import {markdown,markdownLanguage} from '@codemirror/lang-markdown';
-import {syntaxTree,syntaxHighlighting,defaultHighlightStyle,bracketMatching} from '@codemirror/language';
+import {syntaxTree,syntaxHighlighting,HighlightStyle,defaultHighlightStyle,bracketMatching} from '@codemirror/language';
 import {search,searchKeymap,highlightSelectionMatches,searchPanelOpen,closeSearchPanel} from '@codemirror/search';
 import {GFM} from '@lezer/markdown';
 import {applyRawChanges} from '../apps/document-model';
@@ -11,6 +11,11 @@ import {TableWidget} from './table-widget';
 import {minimalChange,safeHref,parseTable} from './model';
 import {createMarkdownSearchPanel} from './search-panel';
 
+// Keep the parser's token assignments and decorations. The bundled
+// highlighting palette has fixed dark inks, including punctuation.
+const paperHighlight = HighlightStyle.define(defaultHighlightStyle.specs.map(spec =>
+ typeof spec.color === 'string' ? {...spec,color:'light-dark('+spec.color+',color-mix(in srgb,'+spec.color+' 24%,var(--ksf-color-foreground)))'} : spec
+));
 export type EditorResources={
  uploadImage?:(file:File,options:{signal:AbortSignal})=>Promise<{href:string;alt?:string}>;
  resolveImage?:(href:string,options:{signal:AbortSignal})=>Promise<string|null>;
@@ -77,7 +82,7 @@ export function createMarkdownEngine(host:HTMLElement,initial:EngineOptions){
  const display=new Compartment(),permission=new Compartment();
  const anchors=new Map<string,{pos:number;valid:boolean}>();
  const view=new EditorView({parent:host,state:EditorState.create({doc:raw.replace(/\r\n?/g,'\n'),extensions:[
-  ...(initial.nonce?[EditorView.cspNonce.of(initial.nonce)]:[]),search({top:true,createPanel:createMarkdownSearchPanel}),...(initial.searchHost?[panels({topContainer:initial.searchHost})]:[]),EditorState.phrases.of({'Find':'查找','Replace':'替换','next':'下一处','previous':'上一处','all':'选中全部','match case':'区分大小写','regexp':'正则表达式','by word':'全词匹配','replace':'替换此处','replace all':'全部替换','close':'关闭查找','current match':'当前匹配','on line':'所在行'}),EditorView.lineWrapping,EditorState.allowMultipleSelections.of(true),history(),drawSelection(),bracketMatching(),syntaxHighlighting(defaultHighlightStyle),highlightSelectionMatches(),markdown({base:markdownLanguage,extensions:GFM}),
+  ...(initial.nonce?[EditorView.cspNonce.of(initial.nonce)]:[]),search({top:true,createPanel:createMarkdownSearchPanel}),...(initial.searchHost?[panels({topContainer:initial.searchHost})]:[]),EditorState.phrases.of({'Find':'查找','Replace':'替换','next':'下一处','previous':'上一处','all':'选中全部','match case':'区分大小写','regexp':'正则表达式','by word':'全词匹配','replace':'替换此处','replace all':'全部替换','close':'关闭查找','current match':'当前匹配','on line':'所在行'}),EditorView.lineWrapping,EditorState.allowMultipleSelections.of(true),history(),drawSelection(),bracketMatching(),syntaxHighlighting(paperHighlight),highlightSelectionMatches(),markdown({base:markdownLanguage,extensions:GFM}),
   permission.of([EditorState.readOnly.of(initial.readOnly),EditorView.editable.of(!initial.readOnly)]),display.of(initial.live?liveExtensions(liveOptions):[lineNumbers(),highlightActiveLine()]),
   keymap.of([{key:'Mod-s',run:()=>{if(!composing)options.onSave();return true;}},...defaultKeymap,...historyKeymap,...searchKeymap,indentWithTab]),
   EditorView.updateListener.of(update=>{

@@ -1,9 +1,12 @@
 import {Children,Fragment,forwardRef,isValidElement,type CSSProperties,type HTMLAttributes,type ReactNode,type RefObject} from 'react';
+import {useElementRef} from '../primitives/state';
+import {LayoutMotion} from './layout-motion';
 import './layout.css';
 export interface GridProps extends HTMLAttributes<HTMLDivElement> {columns?: number | string; minItemWidth?: number | string; gap?: CSSProperties['gap']}
 export const Grid=forwardRef<HTMLDivElement,GridProps>(function Grid({columns,minItemWidth=220,gap=16,className='',style,...props},ref){
   if(typeof columns==='number'&&(!Number.isInteger(columns)||columns<1))throw new RangeError('Grid columns 必须为正整数。');
-  return <div {...props} ref={ref} className={`ksf-grid ${className}`.trim()} style={{'--ksf-grid-min':typeof minItemWidth==='number'?`${minItemWidth}px`:minItemWidth,gridTemplateColumns:typeof columns==='number'?`repeat(${columns},minmax(0,1fr))`:columns,gap,...style} as CSSProperties}/>;
+  const [root,assign]=useElementRef(ref);
+  return <LayoutMotion root={root} layout={String(columns)+'/'+(Array.isArray(props.children)?props.children.length:1)}><div {...props} ref={assign} className={`ksf-grid ${className}`.trim()} style={{'--ksf-grid-min':typeof minItemWidth==='number'?`${minItemWidth}px`:minItemWidth,gridTemplateColumns:typeof columns==='number'?`repeat(${columns},minmax(0,1fr))`:columns,gap,...style} as CSSProperties}/></LayoutMotion>;
 });
 export interface GridItemProps extends HTMLAttributes<HTMLDivElement> {columnSpan?:number;rowSpan?:number}
 export const GridItem=forwardRef<HTMLDivElement,GridItemProps>(function GridItem({columnSpan,rowSpan,className='',style,...props},ref){

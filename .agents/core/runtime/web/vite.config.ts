@@ -9,9 +9,9 @@ export default defineConfig({
   build: { manifest: true, sourcemap: false, target: 'es2022', rolldownOptions: { preserveEntrySignatures: 'allow-extension', input: {
     main: fileURLToPath(new URL('./index.html', import.meta.url)),
   }, output: { codeSplitting: { groups: [
-    // Consolidate language entry wrappers. Mermaid keeps its own lazy module
-    // boundaries because diagram engines share cyclic exports.
-    { name: 'code-languages', test: /\/node_modules\/(?:@codemirror\/(?:lang-|legacy-modes|language-data)|@lezer\/(?!common|lr|highlight))/, includeDependenciesRecursively: false },
+    // Keep the Markdown parser and its dependencies in their natural import
+    // order. Forcing them into a language bundle creates a cycle with the editor.
+    { name: 'code-languages', test: /\/node_modules\/@codemirror\/(?:legacy-modes|language-data)\//, includeDependenciesRecursively: false },
   ] } } } },
   server: { host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1' } },
 });

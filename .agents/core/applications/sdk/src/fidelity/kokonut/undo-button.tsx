@@ -199,6 +199,7 @@ export default function UndoButton({
   return (
     <span className="relative inline-flex">
       <motion.button
+        data-ksf-depth={phase === "idle" ? "key" : undefined}
         animate={{ width: width ?? "auto" }}
         disabled={disabled} aria-disabled={phase === "done"||disabled}
         aria-label={ariaLabel}

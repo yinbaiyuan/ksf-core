@@ -1,12 +1,12 @@
 @import './data-presenters.css';
 @import '../theme.css';
-.ksf-accordion{border:1px solid var(--ksf-color-border);border-radius:8px;overflow:hidden;color:var(--ksf-color-foreground);font:14px/1.5714285714 system-ui}
+.ksf-accordion{border:1px solid var(--ksf-color-border);border-radius:var(--ksf-radius-panel);overflow:hidden;color:var(--ksf-color-foreground);font:14px/1.5714285714 var(--ksf-font-ui)}
 .ksf-accordion>section+section{border-block-start:1px solid var(--ksf-color-border)}
 .ksf-accordion>section>header{display:flex;align-items:flex-start;gap:12px;padding:0 16px;background:var(--ksf-color-surface)}
 .ksf-accordion>section>header>h3{flex:1;min-width:0;margin:0;font:inherit}
 .ksf-accordion>section>header>h3>button{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .ksf-accordion>section[data-disabled]>header{color:var(--ksf-color-muted-foreground)}.ksf-accordion>section>header>h3>button:disabled{cursor:not-allowed;opacity:.4}
-.ksf-accordion [data-expand-icon]{height:22px;flex:none;display:flex;align-items:center;justify-content:center;min-width:12px;font-size:12px}.ksf-accordion [data-default-icon]>svg{transition:transform .3s ease}
+.ksf-accordion [data-expand-icon]{height:22px;flex:none;display:flex;align-items:center;justify-content:center;min-width:12px;font-size:12px}.ksf-accordion [data-default-icon]>svg{transition:transform var(--ksf-motion-settle) ease}
 .ksf-accordion>section[data-open]>header [data-default-icon]>svg{transform:rotate(90deg)}
 .ksf-accordion-title{min-width:0;flex:1;overflow-wrap:anywhere}.ksf-accordion-extra{flex:none;max-width:50%;padding-block:12px;overflow-wrap:anywhere}
 .ksf-accordion-panel{overflow:hidden;box-sizing:border-box}.ksf-accordion-panel[hidden]{display:none}.ksf-accordion-body{box-sizing:border-box;padding:16px;background:var(--ksf-color-surface-raised);border-block-start:1px solid var(--ksf-color-border)}
@@ -16,3 +16,21 @@
 .ksf-accordion[data-size=large]>section>header{padding-inline:16px 24px}.ksf-accordion[data-size=large]>section>header>h3>button,.ksf-accordion[data-size=large]>section>header>.ksf-accordion-extra{padding-block:16px}.ksf-accordion[data-size=large]>section>.ksf-accordion-panel>.ksf-accordion-body{padding:24px}
 .ksf-accordion[data-icon-position=end]>section>header>h3>button{flex-direction:row-reverse}.ksf-accordion>section>header>h3>button:focus-visible{outline:2px solid var(--ksf-color-focus-ring);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){.ksf-accordion-panel[data-moving],.ksf-accordion [data-default-icon]>svg{transition:none;will-change:auto}}
+.ksf-accordion>section>header:focus-within{color:var(--ksf-color-primary)}
+@media(prefers-reduced-motion:no-preference){
+ .ksf-accordion>section>header{transition:background-color var(--ksf-motion-change),color var(--ksf-motion-change)}
+ .ksf-accordion [data-default-icon]>svg,.ksf-accordion .ksf-accordion-panel[data-moving]{transition-duration:var(--ksf-motion-settle);transition-timing-function:var(--ksf-ease-out)}
+}
+
+.ksf-accordion[data-appearance=outlined]>section>header{position:relative;z-index:1}
+.ksf-accordion[data-appearance=outlined]>section[data-open]>header{box-shadow:inset 0 -1px var(--ksf-color-border)}
+.ksf-accordion[data-appearance=outlined]>section:not([data-disabled])>header:hover{background:var(--ksf-color-primary-surface)}
+.ksf-accordion[data-appearance=outlined]>section:not([data-disabled]) .ksf-accordion-extra{position:relative;color:var(--ksf-color-primary);font:550 12px/20px var(--ksf-font-ui);font-variant-numeric:tabular-nums}
+.ksf-accordion[data-appearance=outlined]>section:not([data-disabled]) .ksf-accordion-extra:after{content:'';position:absolute;inset:auto auto 3px 0;width:11px;height:2px;background:currentColor;border-radius:1px}
+.ksf-accordion[data-size=small][data-appearance=outlined]>section>header :is(h3>button,.ksf-accordion-extra){padding-block:5px;line-height:20px}
+
+/* Bookcloth / porcelain · V2 */
+.ksf-accordion:not([data-ghost]) .ksf-accordion-title{font-weight:560}
+.ksf-accordion:not([data-ghost]) [aria-expanded=true] .ksf-accordion-title{color:var(--ksf-color-primary)}
+.ksf-accordion .ksf-accordion-extra{font-variant-numeric:tabular-nums}
+.ksf-accordion:not([data-ghost]) .ksf-accordion-panel{background-image:var(--ksf-page);box-shadow:inset 0 1px 1px var(--ksf-contact)}

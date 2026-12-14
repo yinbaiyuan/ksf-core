@@ -1,0 +1,335 @@
+/* Only the two desktop views share these surfaces. Keep SDK dialogs and
+   application windows outside the card color and size rules. */
+.os-desktop.summit-desktop .desktop-tile:is([data-card-type="attention"],[data-card-type="work-stats"]) .desktop-card-frame {
+  -webkit-font-smoothing:antialiased;
+  --mb-ink:var(--summit-ink);
+  --mb-muted:var(--summit-muted);
+  --mb-line:var(--summit-fine);
+  --mb-edge:var(--summit-edge);
+  --mb-well:var(--summit-hover);
+  --mb-surface:var(--summit-paper);
+  --mb-focus:var(--summit-accent);
+  --mb-highlight:var(--summit-edge);
+  --mb-shadow:var(--summit-shadow);
+  --mb-glow-rgb:71,120,228;
+  --mb-spot-alpha:.028;
+  --mb-glow-alpha:.16;
+  --count-blue:light-dark(#185ad5,#93c1ff);
+  --count-orange:light-dark(#bd5800,#ffb65c);
+  --count-green:light-dark(#008158,#57dfaf);
+  --count-red:light-dark(#d42e46,#ff909b);
+  --count-purple:light-dark(#7741c7,#c8a7ff);
+}
+/* Shape the continuous lower curve inside the card. Only soft shadows
+   fall outside its grid bounds. Keep the pointer-driven rim above the glaze. */
+.summit-desktop .desktop-tile:is([data-card-type="attention"],[data-card-type="work-stats"]) .desktop-card-visual {
+  --mb-edge:light-dark(#536c921a,#deeaff12);
+  background:var(--summit-paper);
+  box-shadow:0 1px 2px light-dark(#07172f2b,#02091652),
+    0 3px 6px -3px light-dark(#091e4647,#02091675),
+    0 6px 14px -7px light-dark(#1023473d,#01061370);
+}
+.summit-desktop .desktop-tile:is([data-card-type="attention"],[data-card-type="work-stats"]) .desktop-card-visual::before {
+  background:linear-gradient(118deg,light-dark(#ffffffc9,#e3eeff0a),transparent 45%),var(--summit-glaze);
+  box-shadow:
+    inset 0 1.5px 1px var(--summit-edge),
+    inset 0 -1px 1px light-dark(#35466a57,#02050a94),
+    inset 0 -5px 3.5px -1px light-dark(#91a6c186,#0309178a),
+    inset 0 -9px 7px -4px light-dark(#b0c4db52,#040b1a40),
+    inset 0 -13px 4px -5px light-dark(#ffffffba,#ffffff08),
+    inset 2px 0 3px -1px light-dark(#b4c5dc77,#ffffff1f),
+    inset -2.5px 0 3px -1px light-dark(#91a5b973,#03071063);
+  border-radius:inherit;
+}
+.summit-desktop .desktop-tile:is([data-card-type="attention"],[data-card-type="work-stats"]) .desktop-card-visual>.glass-surface {display:none}
+.summit-desktop .desktop-tile:is([data-card-type="attention"],[data-card-type="work-stats"]) .desktop-card-visual .magic-bento__content {border-radius:inherit}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .widget-content:has(.tm-desktop-card) {padding:13px 10px 10px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .widget-content:has(.work-stats-header) {padding:clamp(9px,calc(4vh - 20px),13px) 18px 12px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-desktop-card {
+  --ksf-color-foreground:var(--summit-ink)!important;
+  --ksf-color-muted-foreground:var(--summit-muted)!important;
+  --ksf-color-primary:var(--summit-accent)!important;
+  --ksf-color-border:var(--summit-fine)!important;
+  --ksf-color-border-strong:var(--summit-muted)!important;
+  --ksf-color-primary-surface:var(--summit-tint)!important;
+  --ksf-color-danger:var(--summit-danger)!important;
+  --ksf-color-warning:var(--summit-warm)!important;
+  --ksf-color-focus-ring:var(--summit-accent)!important;
+  --ksf-color-success:var(--summit-green)!important;
+  --ksf-color-success-surface:var(--summit-paper)!important;
+  --ksf-color-warning-surface:var(--summit-paper)!important;
+  color:var(--summit-ink)!important;
+}
+/* The same pictograms as the application toolbar. Work data and controls
+   still belong to the card. Header actions use M, small cards switch to S. */
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] {
+  --tool-h:var(--desk-size-md);
+  --tool-art:29px;
+  --key-radius:var(--desk-radius-key-md);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-header h2) {
+  font-size:16px!important;letter-spacing:.01em;line-height:1.3;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-title) {
+  height:var(--tool-h);gap:5px;white-space:nowrap;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-title) svg {color:var(--summit-muted);flex:none}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-title):hover {background:none;color:var(--summit-accent)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-title):hover svg {translate:2px 0;color:inherit}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-title,.work-stats-title)::before {
+  content:"";width:var(--tool-art);height:var(--tool-art);flex:none;margin-right:2px;
+  background:center / contain no-repeat var(--art);
+  filter:drop-shadow(0 1px 1px #14284a29);
+}
+.summit-desktop .tm-card-title{--art:url('../assets/task-slip.webp?inline')}
+.summit-desktop .work-stats-title{--art:url('../assets/weekly-figure.webp?inline')}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-header-right {gap:8px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-tool,.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-actions>button {
+  position:relative;flex:none;width:var(--tool-h);height:var(--tool-h);padding:0;opacity:1;
+  border:0;border-radius:var(--key-radius);color:var(--summit-ink);
+  background:var(--summit-key);box-shadow:var(--summit-key-shadow);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-actions {gap:8px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard .work-stats-header .work-stats-actions>button:enabled {opacity:1}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-actions>button svg {width:15px;height:15px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-add, .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-tool[aria-expanded=true] {
+  background:var(--summit-blue);box-shadow:var(--summit-lit);color:white;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-tool,.work-stats-actions>button):enabled:active {
+  box-shadow:var(--desk-shadow-press);filter:brightness(.96)
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-popover {
+  background:var(--summit-paper);border-radius:8px;border:1px solid var(--summit-fine);
+  box-shadow:var(--summit-shadow);padding:4px;color:var(--summit-ink);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-popover button {border-radius:4px;min-height:32px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-popover button:hover {background:var(--summit-hover)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary {gap:0;padding:4px 0 10px;font-variant-numeric:tabular-nums}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary>button {
+  position:relative;border-radius:5px;
+  &[data-metric=inbox] {--count-color:var(--count-blue)}
+  &[data-metric=todayFlagged] {--count-color:var(--count-orange)}
+  &[data-metric=todayTodo] {--count-color:var(--count-green)}
+  &[data-metric=todayDue] {--count-color:var(--count-red)}
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary>button+button::before {
+  content:'';position:absolute;left:0;top:18%;height:64%;width:1px;
+  background:linear-gradient(transparent,var(--summit-fine) 22% 78%,transparent);box-shadow:1px 0 var(--desk-edge)
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary .tm-card-metric-label {font-weight:480}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary .tm-card-metric-value {
+  font-size:clamp(19px,min(7.1cqw,8.9cqh),27px);line-height:1.2;margin-bottom:3px;
+}
+/* Installed attention cards may still distribute all extra space across
+   their tasks. Keep a fixed writing line, even for a single remaining item. */
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-tasks:not(:has(.tm-card-empty)) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:52px;align-content:start
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task {
+  position:relative;box-sizing:border-box;min-width:0;height:52px;min-height:0;padding-block:5px
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-copy {line-height:18px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-name {line-height:18px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-meta {line-height:16px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task:is(:hover,:focus-within) {background:var(--summit-hover)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-name {font-size:clamp(12px,3.65cqw,14px);font-weight:530}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-meta {font-size:clamp(11px,3.2cqw,12px)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task-main {gap:7px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-when {font-weight:500;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-when b {
+  border-radius:4px;font:550 11px/17px var(--ksf-font-ui);padding-inline:6px;
+  background:color-mix(in srgb,var(--summit-danger) 10%, transparent);
+  box-shadow:inset 0 0 0 .6px color-mix(in srgb,var(--summit-danger) 18%,transparent);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-check {
+  position:relative;border:0;border-radius:4px;color:var(--summit-accent)!important;
+  background:var(--summit-well);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--summit-muted) 65%,transparent),var(--summit-recess);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-check::before {content:'';position:absolute;inset:-4px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-check:is(:hover,:focus-visible):enabled {
+  box-shadow:inset 0 0 0 1px var(--summit-accent),var(--summit-recess),0 0 0 3px color-mix(in srgb,var(--summit-accent) 14%,transparent);
+  background:var(--summit-tint);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-check:enabled:active {transform:translateY(1px) scale(.94);box-shadow:var(--desk-shadow-press)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task[data-saved=true] .tm-card-check {background:var(--summit-blue);box-shadow:var(--summit-lit);color:white!important}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-task:has(.tm-card-check:hover) {background:none}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-footer {padding-top:7px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-footer button {height:var(--desk-size-sm);gap:5px;color:var(--summit-muted)!important;font-weight:500;border-radius:4px}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-footer button:first-child {color:var(--summit-accent)!important}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-footer button:hover {background:var(--summit-hover);color:var(--summit-accent)!important}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-notice {border-radius:6px;box-shadow:var(--summit-shadow)}
+
+/* The leading and trailing edges also clip the ink. The transparent rim
+   keeps the absolute positioning area exactly two button widths wide. */
+@property --desk-follow {syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --desk-period {syntax:'<percentage>';inherits:true;initial-value:0%}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard {grid-template-rows:var(--tool-h) auto minmax(0,1fr)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-switch {
+  --desk-period:var(--slide);--desk-follow:var(--slide);
+  --desk-start:min(var(--desk-period),var(--desk-follow));--desk-end:max(var(--desk-period),var(--desk-follow));
+  padding:0;border:2px solid transparent;height:var(--tool-h);border-radius:calc(var(--key-radius) + 2px);
+  background:var(--summit-well);box-shadow:var(--summit-recess)
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard .work-stats-switch::before {
+  inset:0 calc((100% - var(--desk-end))/2) 0 calc(var(--desk-start)/2);width:auto;border-radius:calc(var(--key-radius) - 1px);
+  transform:none;transition:none;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-switch button {height:calc(var(--tool-h) - 4px);width:clamp(36px,12cqw,48px);font-weight:560}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  @media (forced-colors:none) {
+    .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard .work-stats-actions .work-stats-switch button[aria-pressed] {
+      --offset:0%;
+      --boundary:calc(var(--desk-start) + var(--offset));--far:calc(100% + var(--desk-end) + var(--offset));
+      transition:none;
+      text-shadow:none;
+      color:transparent;
+      background:linear-gradient(to right,var(--desk-ink) var(--boundary),white var(--boundary) var(--far),var(--desk-ink) var(--far));
+      background-clip:text;-webkit-background-clip:text;
+    }
+    .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard .work-stats-actions .work-stats-switch button[aria-pressed]+button[aria-pressed] {--offset:-100%}
+    /* The captured button keeps focus while the thumb is being dragged.
+       Its stationary focus ring must not bisect the moving legend. */
+    .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-switch[data-preview] button:focus-visible {outline:none}
+  }
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-metrics::before {
+  background:linear-gradient(174deg,light-dark(#f5f8ff,#283f66),var(--desk-active));
+  box-shadow:inset 0 0 0 .8px color-mix(in srgb,var(--desk-accent) 28%,transparent),inset 0 1.2px var(--desk-edge),0 1px 2px var(--desk-contact);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-metrics button[aria-pressed=true] {background:transparent}
+/* Installed statistics cards expose workMetrics in order, without metric IDs. */
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-metrics {
+  & > button:nth-of-type(1) {--count-color:var(--count-green)}
+  & > button:nth-of-type(2) {--count-color:var(--count-blue)}
+  & > button:nth-of-type(3) {--count-color:var(--count-purple)}
+  & > button:nth-of-type(4) {--count-color:var(--count-orange)}
+  & > button:nth-of-type(5) {--count-color:var(--count-red)}
+}
+/* Zero is a count too. Only the loading placeholder is muted. */
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] :is(.tm-card-summary,.work-stats-metrics) > button {
+  & > :is(.tm-card-metric-value,strong) {
+    color:var(--count-color,var(--summit-ink));font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+  }
+  &:disabled > :is(.tm-card-metric-value,strong) {color:var(--summit-muted)}
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-track {
+  background:linear-gradient(var(--desk-fine) .7px, transparent .7px) left bottom/100% 50%;
+  box-shadow:0 1px var(--desk-edge);
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-track i {
+  width:min(52%,24px);border-radius:3.5px 3.5px 1px 1px;
+  background:linear-gradient(90deg,#ffffff36,transparent 24% 78%,#102c732a),linear-gradient(#96bcff,#4974cf);
+  box-shadow:inset 0 0 0 .7px #13369b4d,inset 0 1.5px 1px #ffffffb3;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-bars [data-peak=true] i {
+  background:linear-gradient(90deg,#ffffff30,transparent 20% 80%,#0f2c6c30),var(--summit-blue);
+  box-shadow:inset .6px 1px 1px #ffffff91,inset 0 0 0 .8px #0e35884d,0 1px 2px #113c9640;
+}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-bars button[aria-disabled=false] .work-stats-track::after {background:var(--summit-accent);width:min(52%,24px)}
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-bars button[aria-disabled=true]>span:last-child {opacity:1}
+@container attention (height < 300px) or (width < 320px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-header {--tool-h:var(--desk-size-sm);--key-radius:var(--desk-radius-key-sm);--tool-art:23px;padding-bottom:3px}
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-summary {padding-top:0}
+}
+@container attention (width < 250px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-header {padding-inline:1px}
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .tm-card-title::before {display:none}
+}
+@container work-stats (width < 335px) or (height < 188px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-dashboard {--tool-h:var(--desk-size-sm);--key-radius:var(--desk-radius-key-sm);--tool-art:23px}
+}
+@container work-stats (width < 245px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-title::before {display:none}
+}
+@container work-stats (width < 295px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-title {gap:1px;font-size:14px}
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-actions {gap:4px}
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .work-stats-switch button {width:34px}
+}
+@media(max-height:780px) {
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .widget-content:has(.work-stats-header) {padding:9px 12px}
+  .os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] .widget-content:has(.tm-desktop-card) {padding:9px 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .summit-desktop:not(.no-host-motion) .desktop-card-frame .work-stats-switch:not([data-preview]) {
+    transition:--desk-period 235ms cubic-bezier(.15,.84,.23,1),--desk-follow 310ms cubic-bezier(.37,.64,.3,1)
+  }
+}
+.summit-desktop.no-host-motion .desktop-card-frame :is(.work-stats-digit,.tm-card-task,.tm-card-check svg path){animation:none}
+
+/* Only the key that owns the contact takes the load. Keep text and the
+   original icon paths above the moving highlight. */
+.os-desktop.summit-desktop .desktop-grid .desktop-card-frame[data-bento-card] {
+  & :is(.tm-card-tool,.work-stats-actions>button) {
+    cursor:pointer;
+    /* Scoped application hover rules may replace a solid key with a translucent
+       text-button fill. Keep its foreground and surface paired in all states. */
+    &:enabled:is(:hover,:focus-visible,:active):not(.tm-card-add,[aria-expanded=true]) {
+      color:var(--summit-accent);background:var(--summit-key);
+    }
+    &:is(.tm-card-add,[aria-expanded=true]):is(:hover,:focus-visible,:active) {
+      background:var(--summit-blue);color:white;
+    }
+    &:enabled:is(:hover,:focus-visible):not(:active){filter:brightness(1.035)}
+    &:disabled{cursor:default}
+    &::before,&::after {
+      content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;
+    }
+    &::before {
+      background:radial-gradient(ellipse 65% 67% at var(--ksf-light-x,36%) var(--ksf-spot-y,0%),#fff6,transparent);
+      opacity:var(--ksf-shine,0);
+    }
+    &::after {
+      background:radial-gradient(ellipse 22% 11% at var(--ksf-light-x,50%) 100%,#ebfbffdb,#73bdff4d 56%,transparent);
+      opacity:var(--ksf-shine,0);
+    }
+    &>svg,&>span {position:relative}
+  }
+  & :is(.tm-card-summary,.work-stats-metrics) button:enabled:is(:hover,:focus-visible):not([aria-pressed=true]) {
+    background:var(--summit-hover);
+    box-shadow:inset 0 0 0 .7px color-mix(in srgb,var(--summit-accent) 13%,transparent);
+  }
+  & :is(.tm-card-summary,.work-stats-metrics) button:enabled:active {
+    background:var(--summit-tint);box-shadow:var(--summit-recess);
+  }
+  & .work-stats-switch:not([data-preview]) button[aria-pressed=false]:is(:hover,:focus-visible) {
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--summit-accent) 21%,transparent);
+  }
+  & .work-stats-switch:is([data-preview],:has(button:active))::before {
+    box-shadow:var(--desk-shadow-press);filter:brightness(.94);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .os-desktop.summit-desktop:not(.no-host-motion) .desktop-grid .desktop-card-frame[data-bento-card] {
+    & :is(.tm-card-tool,.work-stats-actions>button):enabled {
+      transition:color 160ms,filter 100ms;
+      &[data-card-load] {
+        transform:perspective(640px) translate3d(var(--ksf-bias),var(--ksf-rise),0)
+          rotateZ(var(--ksf-roll)) rotateX(var(--ksf-tilt-x)) rotateY(var(--ksf-tilt-y))
+          scale(calc(1 - var(--ksf-load)*.005),calc(1 - var(--ksf-load)*.021));
+      }
+      &[data-pressing]:not(:active) {
+          --depth:calc(1 - var(--ksf-load));
+          box-shadow:inset 0 1px 1px #ffffff63,inset 0 -1px 1px #0a245132,inset 0 0 0 .7px var(--desk-contact),
+            var(--ksf-bias) calc(.25px + 1.3px * var(--depth)) .75px #122b574d,
+            calc(2 * var(--ksf-bias)) calc(1px + 3px * var(--depth)) 4px -2px #06183c52;
+      }
+    }
+    & .work-stats-switch::before {transition:filter 100ms,box-shadow 160ms}
+    & .work-stats-switch button:active {translate:0 1px}
+    & :is(.tm-card-summary,.work-stats-metrics) button {
+      transition:background-color 120ms,box-shadow 120ms,scale 180ms var(--summit-return);
+      &:enabled:active {scale:.965;transition-duration:80ms}
+      & :is(.tm-card-metric-value,strong) {transition:translate 200ms var(--summit-return)}
+      &:enabled:is(:hover,:focus-visible):not(:active) :is(.tm-card-metric-value,strong) {translate:0 -1px}
+    }
+    & :is(.tm-card-open,.tm-card-agenda header button,.tm-card-title,.work-stats-title,.tm-card-task-main) {
+      transition:translate 160ms var(--summit-return),color 120ms;
+      &:enabled:active {translate:0 1px;transition-duration:80ms}
+    }
+    & .tm-card-open:is(:hover,:focus-visible) svg {translate:1px -1px}
+    & .tm-card-open svg {transition:translate 180ms var(--summit-return)}
+    & .tm-card-check {transition:transform 160ms var(--summit-return),box-shadow 120ms}
+    & .work-stats-bars button[aria-disabled=false]:active i {filter:brightness(.9)}
+  }
+}

@@ -997,6 +997,7 @@ function PromptBar({
   return (
     <>
       <form
+        data-ksf-depth="well"
         className="flex h-11 items-center gap-2 pr-1.5 pl-3"
         onSubmit={(event) => {
           event.preventDefault();

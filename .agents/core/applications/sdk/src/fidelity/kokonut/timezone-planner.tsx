@@ -1171,6 +1171,7 @@ function StepButton({
 }) {
   return (
     <button
+      data-ksf-depth="key"
       aria-label={label}
       className="flex size-7 items-center justify-center rounded-lg text-sm text-zinc-500 transition-colors duration-150 ease-out hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:cursor-default disabled:text-zinc-300 dark:text-zinc-400 dark:disabled:text-zinc-600 dark:hover:text-white"
       disabled={disabled}

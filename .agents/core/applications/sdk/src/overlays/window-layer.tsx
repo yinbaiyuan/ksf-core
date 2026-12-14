@@ -17,12 +17,20 @@ export const WindowLayer=forwardRef<HTMLDivElement,WindowLayerProps>(function Wi
  const context=useWindowContext(),scope=useSurfaceScope(),source=useRef<HTMLSpanElement>(null),layer=useRef<HTMLDivElement>(null),backdrop=useRef<HTMLDivElement>(null),[panel,assign]=useElementRef(ref),[host,setHost]=useState<HTMLElement|null>(null),boundary=useRef<HTMLElement|null>(null),managed=useRef(false),latest=useRef({open,onClose,context});latest.current={open,onClose,context};
  const priorOpen=useRef(open),exitHadFocus=useRef(false);
  if(priorOpen.current&&!open)exitHadFocus.current=!!panel.current?.contains(panel.current.ownerDocument.activeElement);if(open)exitHadFocus.current=false;priorOpen.current=open;
- const presence=useFinitePresence(open&&context.enabled,{enabled:!!motion,enterDuration:300,exitDuration:300},source,context.active&&context.enabled),present=presence.present;
+ const presence=useFinitePresence(open&&context.enabled,{enabled:!!motion,enterDuration:motion==='dialog'?386:motion==='drawer'?440:300,exitDuration:300},source,context.active&&context.enabled),present=presence.present;
  // A kept panel is still display:none until presence commits the opening frame.
  // Measure its unscaled layout only after that frame exposes the actual box.
  const dialogOrigin=useDialogOrigin(motion==='dialog',open&&context.enabled&&present,source,panel,host,context);
  const hostVisible=context.enabled&&(present||keepMounted);
- const opener=useMemo(()=>{const node=source.current,doc=node?.ownerDocument;if(!present||!doc)return null;const active=doc.activeElement;return active instanceof HTMLElement&&(context.root?.current??node?.closest('.ksf-sdk-surface')??node?.parentElement)?.contains(active)?active:null;},[present,context.id,host]);
+ const opener=useMemo(()=>{
+  const node=source.current,doc=node?.ownerDocument;
+  if(!present||!doc)return null;
+  const active=doc.activeElement;
+  // The host mounts an application's toolbar alongside (not inside) its
+  // content. Only that window's own toolbar is a valid focus destination.
+  const root=context.root?.current??node?.closest('.ksf-sdk-surface')??node?.parentElement;
+  return active instanceof HTMLElement&&(root?.contains(active)||context.toolbarHost?.contains(active))?active:null;
+ },[present,context.id,host,context.toolbarHost]);
  useLayoutEffect(()=>{
   if(!hostVisible){setHost(null);return;}
   const node=source.current;if(!node)return;
@@ -45,7 +53,28 @@ export const WindowLayer=forwardRef<HTMLDivElement,WindowLayerProps>(function Wi
   const stackObserver=registration&&interaction&&interaction!==element?new MutationObserver(syncStack):null;
   syncStack();if(stackObserver&&interaction)stackObserver.observe(interaction,{attributes:true,attributeFilter:['style']});
   const unlock=new Map<HTMLElement,()=>void>();let inertObserver:MutationObserver|undefined;
-  if(!registration&&modal&&owner){const lock=()=>{for(const child of owner.children)if(child instanceof HTMLElement&&child!==host&&!child.hasAttribute('data-ksf-modal-host')&&!unlock.has(child))unlock.set(child,suspendWindowContent(child));};lock();inertObserver=new MutationObserver(lock);inertObserver.observe(owner,{childList:true});}
+  if(!registration&&modal&&owner){
+    // A host can be nested in the window body beside the scrollable content.
+    // Suspend siblings at each level, never the ancestor of the active dialog.
+    const lock=()=>{
+      inertObserver?.disconnect();
+      const siblings=new Set<HTMLElement>();
+      let branch:Element|null=owner;
+      while(branch && branch!==host){
+        inertObserver?.observe(branch,{childList:true});
+        let next:Element|null=null;
+        const children:Element[]=Array.from(branch.children);
+        for(const child of children){
+          if(child===host||child.contains(host)){next=child;continue;}
+          if(child instanceof HTMLElement&&!child.hasAttribute('data-ksf-modal-host'))siblings.add(child);
+        }
+        branch=next;
+      }
+      for(const [child,release] of unlock)if(!siblings.has(child)){release();unlock.delete(child);}
+      for(const child of siblings)if(!unlock.has(child))unlock.set(child,suspendWindowContent(child));
+    };
+    inertObserver=new MutationObserver(lock);lock();
+  }
   if(!registration&&context.active&&context.enabled)(initialFocus?.current??(element.contains(doc.activeElement)?doc.activeElement as HTMLElement:element)).focus({preventScroll:true});
   const key=(event:KeyboardEvent)=>{if(latest.current.open&&event.key==='Escape'&&closeOnEscape&&!event.defaultPrevented&&!event.isComposing&&event.keyCode!==229&&latest.current.context.active&&latest.current.context.enabled){event.preventDefault();event.stopPropagation();void latest.current.onClose('escape');}};
   if(!registration)owner?.addEventListener('keydown',key);

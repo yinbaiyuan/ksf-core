@@ -109,3 +109,32 @@ test('offline Codex and failed recovery storage do not dispatch task-header crea
  const f=readyLauncher(storage(),{offline:true});try{await f.model.launch(project,readyTask);assert.equal(f.requests.some(r=>r.method==='conversation.create'),false);}finally{f.model.dispose();}
  const store=storage();store.failed=true;const denied=readyLauncher(store);try{await denied.model.launch(project,readyTask);assert.equal(denied.requests.some(r=>r.method==='conversation.create'),false);store.failed=false;await denied.model.launch(project,readyTask);assert.equal(denied.requests.filter(r=>r.method==='conversation.create').length,1);}finally{denied.model.dispose();}
 });
+
+test('long Chinese identities restore the same pending summon across different load orders',async()=>{
+ const store=storage(),surface='projects-window-一',long={...readyTask,id:'项目当前任务'.repeat(14)};
+ const other={...long,id:long.id+'乙'};
+ const f=readyLauncher(store,{surface,lost:true});
+ try{
+  await f.model.launch(project,long);
+  assert.equal(f.operations.size,1);
+  assert.equal(f.model.getSnapshot().entries[f.model.key(project,long)].status,'unknown');
+  const [stored]=store.records.keys();
+  assert.match(stored,/^projects-task-ready-v2-[a-f0-9]{64}$/);
+  const reopened=createTaskReadyLauncher(f.sdk,{randomId:()=>{throw Error('must recover earlier operation')},wait:async()=>{}});
+  try{
+   await reopened.restore(reopened.key(project,other));
+   assert.equal(reopened.getSnapshot().entries[reopened.key(project,other)].status,'idle');
+   await reopened.launch(project,long);
+   assert.equal(f.requests.filter(r=>r.method==='conversation.create').length,1);
+   assert.equal(store.records.get(stored).record.value.pending,null);
+   assert.ok(store.records.get(stored).record.value.last?.threadId);
+  }finally{reopened.dispose();}
+ }finally{f.model.dispose();}
+});
+test('short ready identities keep the existing storage key',async()=>{
+ const store=storage(),f=readyLauncher(store);
+ try{
+  await f.model.launch(project,readyTask);
+  assert.ok(store.records.has('projects-task-ready-ready-window:current%3Afixture%3Aready-task'));
+ }finally{f.model.dispose();}
+});
