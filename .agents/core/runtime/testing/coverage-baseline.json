@@ -2231,8 +2231,8 @@
         "win32"
       ],
       "amendment": {
-        "hash": "859a77bea864a93da5094cb68a13a7aecca203cda2d86479cfa2b9ce31983d2f",
-        "reason": "M4 removes bundled scene-source mirrors: native PTY assertions use a synthetic optional package, runtime-only copies include their real modules, Core readers remain disabled across restarts and reject standalone uninstall; optional app removal remains independently asserted. Ability resource checks inspect complete v2 source groups. All original platform obligations retained.",
+        "hash": "40365352333a3087fbcf7d172399e0df1f91d00c9d49601add436a9f1f237030",
+        "reason": "M4 removes bundled scene-source mirrors: native PTY assertions use a synthetic optional package, runtime-only copies include their real modules, Core readers remain disabled across restarts and reject standalone uninstall; optional app removal remains independently asserted. Ability resource checks inspect complete v2 source groups. All original platform obligations retained. Wait for a real Windows loopback reply before testing Ctrl-C. Preserve the interrupt marker, resize, UTF-8, and session isolation checks.",
         "originalAssertions": [
           "f4026ed1c3ae623f46710bafe67f8eba4df036188e1a54bba54ae0fa9472a63b",
           "3d9a7cc9e10b1d2497112d9dc95944515778fbc88581ca60fb660084c5dff53f",
@@ -2940,7 +2940,21 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "hash": "70616f9243171d63d375dc0784c429a8d58249cffa96c721071cda579a925158",
+        "reason": "Verify entry-specific CSS: keep the toolbar check on every window, require the desktop statistics card styling and reject window toolbar CSS on that card.",
+        "originalAssertions": [
+          "bebe39532397b0d4dd621d7a0a817d2efa1766fbdb0a71a82580493344e7a982",
+          "a0cef37225e25f3a06cfbfa853523c2c704a0b1e174efbcbade862c809905f5c",
+          "cdd0c801bf896863551f4150cbb0235af0d83200925fb9ef6030796818f59b31",
+          "7ba58f4d97a4dfede03f02c3830a456de019fd0b4c5231a17591a5e6c11dace7",
+          "bf7bbe6b0902e72a64de2c7117f5a33ed8208e56ca6d1c8f9a2809a42894b451",
+          "058af1b5600d27305f80c7c3b4ff11d90e88fc74517fea8535c551e9bda91806",
+          "1e93f493c479232ebd52105203369581024b8eea34f83c7c7da187f707d44a39",
+          "b905cdcdb16cb33e7539541dbe1a76f538ad73dfac734877e7dd4e2d6234cd58"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/bundled-applications.test.js",

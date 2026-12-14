@@ -15,7 +15,15 @@ test('all migrated apps are self-contained packages with declared CSS, windows, 
   const catalog=JSON.parse(await readFile(join(store,'index.json'),'utf8'));
   for(const id of ['com.ksf.conversations','com.ksf.markdown','com.ksf.git']){
     const entry=catalog.apps.filter(item=>item.manifest.id===id).sort((a,b)=>compareVersions(b.manifest.version,a.manifest.version))[0],pkg=decodePackage(await readFile(join(store,entry.package.url)));assert.equal(pkg.manifest.sdkVersion,1);assert.ok(pkg.manifest.window);assert.ok(pkg.manifest.backend);
-    for(const surface of [pkg.manifest.window,...pkg.manifest.cards]){assert.ok(surface.styles.length>0);const css=surface.styles.map(path=>pkg.files.get(path).data.toString()).join('\n');assert.match(css,/window-toolbar/);assert.match(css,/ksf-app-/);}
+    for(const surface of [pkg.manifest.window,...pkg.manifest.cards]){assert.ok(surface.styles.length>0);const css=surface.styles.map(path=>pkg.files.get(path).data.toString()).join('\n');
+      if(surface===pkg.manifest.window) assert.match(css,/window-toolbar/);
+      else {
+        assert.equal(surface.id,'work-stats');
+        assert.match(css,/\.work-stats-card/);
+        assert.doesNotMatch(css,/\.window-toolbar/);
+      }
+      assert.match(css,/ksf-app-/);
+    }
     for(const [path,file] of pkg.files)if(path.endsWith('.js')||path.endsWith('.mjs'))assert.doesNotMatch(file.data.toString(),/from\s*['"](?:@ksf\/sdk|\/Users\/|\.\.\/.*runtime\/)/,path);
     if(id==='com.ksf.conversations')assert.deepEqual(pkg.manifest.cards.map(card=>card.id),['work-stats']);
   }

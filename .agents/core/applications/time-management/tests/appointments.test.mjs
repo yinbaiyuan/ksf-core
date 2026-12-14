@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {Application} from '../domain/api.mjs';import {appointmentRange} from '../domain/appointments.mjs';import {appointmentForm,applyAppointmentForm,switchAppointmentMode,appointmentSummary} from '../ui/appointment-form.mjs';import {at,epoch} from '../domain/dates.mjs';import {forecastDayModel,forecastDayAxis} from '../ui/forecast-day-model.mjs';import {forecastBusy} from '../ui/attention-model.mjs';
 const D='2030-01-02',TZ='Asia/Shanghai',civil=value=>({kind:'date',value}),block=(patch={})=>({id:'event',title:'日程',state:'active',start:at(D,'09:00',TZ),end:at(D,'10:00',TZ),allDay:false,...patch});
-async function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'ksf-appointments-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const a=new Application(root);assert((await a.call('data.init',{operationId:'init'})).ok);return a;}
+async function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'ksf-appointments-')));t.after(()=>{a.automatic.stop();a.repo.store.close?.();fs.rmSync(root,{recursive:true,force:true});});const a=new Application(root);assert((await a.call('data.init',{operationId:'init'})).ok);return a;}
 
 test('timed appointments require both clock values and a positive interval',()=>{
  const b=block();assert.equal((appointmentRange(b,TZ).end-appointmentRange(b,TZ).start)/60000,60);

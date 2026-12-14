@@ -3,7 +3,7 @@ import {Application} from '../domain/api.mjs';import {at} from '../domain/dates.
 import {appointmentSeed,appointmentEditorState,appointmentInput,switchTaskAppointmentMode,appointmentChanged,cancelTaskAppointment} from '../ui/task-appointment-model.mjs';
 import {forecastBusy} from '../ui/attention-model.mjs';
 const TZ='Asia/Shanghai',D='2030-01-02',timed=(from='09:00',to='10:00')=>({start:at(D,from,TZ),end:at(D,to,TZ),allDay:false});
-async function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'ksf-task-appointments-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const a=new Application(root);assert((await a.call('data.init',{operationId:'init'})).ok);const task=(await a.call('tasks.create',{operationId:'task',name:'待安排的任务',estimatedMinutes:180})).data;return {a,task};}
+async function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'ksf-task-appointments-')));t.after(()=>{a.automatic.stop();a.repo.store.close?.();fs.rmSync(root,{recursive:true,force:true});});const a=new Application(root);assert((await a.call('data.init',{operationId:'init'})).ok);const task=(await a.call('tasks.create',{operationId:'task',name:'待安排的任务',estimatedMinutes:180})).data;return {a,task};}
 const save=(a,id,data,operationId='appointment',extra={})=>a.call('tasks.setAppointment',{id,data,ifMatch:a.repo.get('timetable','personal').version,operationId,...extra});
 
 test('linked appointment is stored in timetable, with a single mirrored plan, preserving estimate and lifecycle',async t=>{

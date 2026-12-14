@@ -3,7 +3,7 @@ import {Application} from '../domain/api.mjs';import {SyncService} from '../doma
 import {INBOX_CLEAR_HISTORY,inboxTaskCount} from '../domain/inbox-history.mjs';import {localDay,addDays,fail} from '../domain/dates.mjs';
 
 async function fixture(t,engine='sqlite'){
- const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'inbox-clear-'))),app=new Application(root,{storageEngine:engine});let n=0;
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'inbox-clear-'))),app=new Application(root,{platform:'darwin',storageEngine:engine});let n=0;
  const call=async(method,input={})=>{const out=await app.call(method,{operationId:'clear-test-'+(++n),...input});assert(out.ok,JSON.stringify(out.errors));return out;};
  await call('data.init');t.after(()=>{app.repo.store.close?.();fs.rmSync(root,{recursive:true,force:true});});
  return {app,call,root,today:()=>localDay(Date.now(),app.repo.get('timetable','personal').data.timezone),history:()=>app.repo.store.json(INBOX_CLEAR_HISTORY),version:(kind,id)=>app.repo.get(kind,id).version};

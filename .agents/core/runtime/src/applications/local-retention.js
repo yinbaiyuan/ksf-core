@@ -156,7 +156,8 @@ async function compact(ctx,item,decoded,receipt) {
   try {
     const copy=join(temp,'original.ksfapp');
     await copyFile(original,copy,constants.COPYFILE_EXCL);
-    const fd=await open(copy,'r');
+    // Windows requires write access to flush the recovery copy. Do not truncate it.
+    const fd=await open(copy,'r+');
     try { await fd.sync(); } finally {await fd.close();}
     check(checksum(await bytes(copy,MAX_PACKAGE))===key);
     await atomicJSON(join(temp,'record.json'),{schemaVersion:1,appId,digest:key,at:Date.now(),receipt});
