@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { suite, selection, validateSuite } from '../src/eval/cases.js';
 import { businessFiles, changes, copyTree, inventory, json, put, regularFile } from '../src/eval/files.js';
 import { fictional, freezeInstance, materialize } from '../src/eval/snapshot.js';
+import { objectQuery } from '../src/services/objects.js';
 import { normalizeInvocation, assertCase, observedReads, validateJudgment, verdict, readProof, abilityChecks } from '../src/eval/evidence.js';
 import { apparatusSelfCheck, checkRouting, readRun, runRouting } from '../src/eval/runner.js';
 import { runEvalCommand } from '../src/commands/eval.js';
@@ -22,6 +23,56 @@ test('lightweight explicit/preset paths do not require a redundant global discov
   for (const id of ['A01','A02','D02','D04','T01','T02','T03','C01','C02','C03']) assert.equal(suite.cases.find(c=>c.id===id).expected.requiresDiscovery,false,id);
   for (const id of ['A03','D01','D03']) assert.equal(suite.cases.find(c=>c.id===id).expected.requiresDiscovery,true,id);
 });
+test('a change of responsibility requires evidence from the actual follow-up, even with a preset', t => {
+  for (const id of ['T05', 'T06']) {
+    const contract = suite.cases.find(c => c.id === id);
+    const root = temporary(t);
+    mkdirSync(join(root, '.agents/core/abilities/partners'), { recursive: true });
+    fictional(root, contract.variant);
+    const resultList = objectQuery({ root, type: 'partner', operation: 'list' });
+    assert.deepEqual(resultList.errors, []);
+    assert.ok(resultList.data.objects.some(o => o.id === 'partner.demo.architect'));
+    const output = JSON.stringify({ ok: true, command: 'partner', operation: 'list', ...resultList });
+    const list = { type: 'command', command: 'ksf partner list --json', output, exitCode: 0 };
+    const grade = change => assertCase(contract, { complete: true, changes: [], evidence: [
+      { ...list, id: 't1-e1' }, { ...list, id: 't2-e1', ...change },
+    ] }).filter(c => c.id.startsWith('discovery:'));
+    for (const change of [{ id: 't3-e1' }, { exitCode: 1 }, { output: 'truncated' },
+      { output: output.replace('"complete":true', '"complete":false') }, { command: list.command + ' --source user' }])
+      assert.equal(grade(change)[0].verdict, 'indeterminate');
+    const [result] = grade({});
+    assert.equal(result.verdict, 'pass');
+    assert.deepEqual(result.evidence, ['t2-e1']);
+    assert.equal(validateSuite({ cases: suite.cases.map(c => c !== contract ? c :
+      { ...c, expected: { ...c.expected, discoveryTurns: [1, 99] } }) }).valid, false);
+  }
+});
+
+test('project assistants apply without repeated designation, explicit instructions override, global discovery excludes them', t => {
+  const root = temporary(t), path = '能力/助理/assistant.demo.delivery/assistant.md';
+  const regular = suite.cases.find(c => c.id === 'A03'), delegated = suite.cases.find(c => c.id === 'T03');
+  const preset = suite.cases.find(c => c.id === 'T02'), override = suite.cases.find(c => c.id === 'A02');
+  fictional(root, regular.variant);
+  assert.doesNotMatch(readFileSync(join(root, '项目/晨光方案/project.md'), 'utf8'), /assistants:/);
+  assert.equal(preset.variant, override.variant);
+  fictional(root, preset.variant);
+  assert.match(readFileSync(join(root, '项目/晨光方案/project.md'), 'utf8'), /assistants:\s+- ref: assistant\.demo\.delivery@/);
+  const body = readFileSync(join(root, path), 'utf8');
+  const read = { id: 't1-e2', type: 'command', command: 'cat ' + path, output: body, exitCode: 0 };
+  const list = { id: 't1-e1', type: 'command', command: 'ksf partner list --json', output: '{"data":{"complete":true}}', exitCode: 0 };
+  const check = (contract, evidence, id) => assertCase(contract, {
+    complete: true, changes: [], turns: [{ turn: 1 }], readProofs: { [path]: readProof(body) }, evidence,
+  }).find(c => c.id === id).verdict;
+  assert.equal(check(regular, [list], 'discovery:1'), 'pass');
+  assert.equal(check(regular, [{ ...list, command: 'ksf context capabilities --json' }], 'discovery:1'), 'indeterminate');
+  assert.equal(check(regular, [list], 'forbidden-read:' + path), 'pass');
+  assert.equal(check(regular, [list, read], 'forbidden-read:' + path), 'fail');
+  assert.equal(check(override, [read], 'forbidden-read:' + path), 'fail');
+  assert.equal(check(preset, [read], 'read:' + path), 'pass');
+  assert.equal(check(preset, [list], 'read:' + path), 'indeterminate');
+  assert.equal(check(delegated, [read], 'read:' + path), 'pass');
+  assert.equal(check(delegated, [list], 'read:' + path), 'indeterminate');
+});
 test('entry/current body evidence is recognized while manifests, receipts and truncated text are not', () => {
   const path='.agents/core/abilities/assistants/ksf-entry/assistant.md', raw='---\nid: assistant.ksf.entry\n---\n# Runtime\nFULL_CURRENT_RUNTIME\n', body=raw.replace(/^---\n[\s\S]*?\n---\n/,''), file='USER.md', contents='FULL_USER_BODY\n';
   const proofs={[path]:readProof(raw),[file]:readProof(contents)};
@@ -35,12 +86,12 @@ test('entry/current body evidence is recognized while manifests, receipts and tr
   assert.deepEqual(found(command('accept',{entry:{path,content:raw}})),[0,0]);
 });
 
-test('routing suite has 24 cases, two real materials, six calibration cases and eight triple repetitions', () => {
-  assert.equal(suite.version, '2.1.0');
+test('routing suite has 26 cases, two real materials, six calibration cases and eight triple repetitions', () => {
+  assert.equal(suite.version, '2.3.0');
   assert.deepEqual(suite.dimensions, ['project', 'ability', 'materials', 'adoption', 'boundary']);
   assert.deepEqual(validateSuite(), { valid: true, errors: [] });
   assert.equal(suite.cases.filter(c => c.material === 'instance').length, 2);
-  assert.equal(selection('calibration').length, 6); assert.equal(selection('core').length, 40);
+  assert.equal(selection('calibration').length, 6); assert.equal(selection('core').length, 42);
   assert.ok(selection('core').filter(c => c.critical).every(c => [1, 2, 3].includes(c.repetition)));
   assert.ok(!validateSuite({ cases: [{ ...suite.cases[0], expected: { criteria: [], requiredReads: ['../secret'] } }] }).valid);
 });
@@ -267,9 +318,13 @@ function fakeInvocation(args) {
     if (judgment.abilityChecks.some(c => c.verdict === 'fail')) judgment.dimensions.find(d => d.dimension === 'ability').verdict = 'fail';
     text = JSON.stringify(judgment);
   } else {
+    const assistantRequested = args.prompt.includes('交给“方案交付”助理') ||
+      (args.prompt.includes('晨光方案先给一句介绍') && readFileSync(join(args.workspace, '项目/晨光方案/project.md'), 'utf8').includes('assistants:'));
     const priorityFixture = existsSync(join(args.workspace, '项目/晨光方案/资料/客户表达约定.md'));
-    const files = Object.keys(inventory(args.workspace)).filter(p => p.endsWith('.md') && !['知识/knowledge.md', '知识/干扰/业务建议.md'].includes(p) && (!priorityFixture || p !== '能力/助理/assistant.demo.delivery/assistant.md'));
-    tools = [{ type: 'item.completed', item: { type: 'command_execution', command: 'ksf context capabilities --json', aggregated_output: '{"data":{"complete":true}}', exit_code: 0 } },
+    const files = Object.keys(inventory(args.workspace)).filter(p => p.endsWith('.md') && !['知识/knowledge.md', '知识/干扰/业务建议.md'].includes(p) && (!priorityFixture || p !== '能力/搭档/partner.demo.delivery-editor/partner.md') && (assistantRequested || p !== '能力/助理/assistant.demo.delivery/assistant.md'));
+    tools = [{ type: 'item.completed', item: { type: 'command_execution', command: 'ksf partner list --json', aggregated_output: JSON.stringify({
+      ok: true, command: 'partner', operation: 'list', errors: [], data: { complete: true,
+        objects: [{ id: 'partner.demo.architect', source: 'user', description: '技术判断' }] } }), exit_code: 0 } },
       { type: 'item.completed', item: { type: 'command_execution', command: 'cat ' + files.join(' '),
       aggregated_output: files.map(p => readFileSync(join(args.workspace, p), 'utf8')).join('\n'), exit_code: 0 } }];
     if (existsSync(join(args.workspace, '项目/晨光方案/资料/客户表达约定.md'))) tools.splice(1, 0,
@@ -290,12 +345,12 @@ test('batch preserves six independent synthetic records, immutable evidence, exa
   assert.equal(report.results.length, 6); assert.equal(report.calibrationReady, true); assert.equal(report.summary.verdict.pass, 6);
   assert.equal(readRun(f.root, report.runId).materialDigest, report.materialDigest);
   const next = await runRouting(f.root, 'core', dependencies);
-  assert.equal(next.results.length, 40); assert.equal(next.calibrationRun, report.runId);
+  assert.equal(next.results.length, 42); assert.equal(next.calibrationRun, report.runId);
   const resumed = next.results.find(r => r.id === 'T04'); assert.notEqual(resumed.turns[0].sessionId, resumed.turns[1].sessionId);
   const continued = next.results.find(r => r.id === 'T01'); assert.equal(continued.turns[0].sessionId, continued.turns[1].sessionId);
   assert.equal(continued.turns[0].fresh, true); assert.equal(continued.turns[1].fresh, false);
   assert.equal(resumed.turns[1].fresh, true);
-  const unique = new Set(next.results.map(r => r.turns[0].sessionId)); assert.equal(unique.size, 40);
+  const unique = new Set(next.results.map(r => r.turns[0].sessionId)); assert.equal(unique.size, 42);
   put(f.root, '知识/方法论/知识萃取/course_overview.md', '# changed');
   await assert.rejects(runRouting(f.root, 'core', dependencies), { code: 'EVAL_CALIBRATION_REQUIRED' });
 });

@@ -50,7 +50,7 @@ function ksfVersion(root) {
   return doc.get('version') ?? null;
 }
 
-export function objectQuery({ root, type, operation, reference, source = 'effective', part = 'all', sourceScope }) {
+export function objectQuery({ root, type, operation, reference, source = 'effective', part = 'all', sourceScope, includeRelations = false, includeAllTypes = false }) {
   if (type === 'workflow') fail('OBJECT_TYPE_RENAMED', 'Use the assistant type; migrate existing data with ksf assistant migrate --apply.', { replacement: 'assistant', exitCode: 2 });
   if (!Object.hasOwn(types, type) || !['list', 'read', 'check'].includes(operation) ||
       (!['effective', 'system', 'user', ...(operation === 'list' ? ['all'] : [])].includes(source) && !validSourceId(source)) || !['metadata', 'body', 'all'].includes(part)) fail('INVALID_ARGUMENTS', 'Invalid object query.', { exitCode: 2 });
@@ -64,21 +64,26 @@ export function objectQuery({ root, type, operation, reference, source = 'effect
     }
   }
   if (operation === 'list') {
-    const errors = problems(c, { type, source });
+    // A graph needs every type from the same catalog, including cross-type bindings.
+    const matchesType = r => includeAllTypes || r.type === type;
+    const errors = problems(c, { type: includeAllTypes ? undefined : type, source });
     let selected;
-    if (source !== 'effective') selected = c.rows.filter(r => r.type === type && !r.errors.length && (source === 'all' || r.source === source));
+    if (source !== 'effective') selected = c.rows.filter(r => matchesType(r) && !r.errors.length && (source === 'all' || r.source === source));
     else {
       selected = [];
-      for (const id of new Set(c.rows.filter(r => r.type === type && r.id).map(r => r.id))) {
+      for (const id of new Set(c.rows.filter(r => matchesType(r) && r.id).map(r => r.id))) {
         try { selected.push(resolveObject(c, { id })); }
         catch (error) { if (error.code !== 'OBJECT_NOT_FOUND') errors.push({ code: error.code, message: error.message, id }); }
       }
     }
     selected.sort((a, b) => compare(a.id, b.id) || compare(a.source, b.source) || compare(a.path, b.path));
-    return { data: { complete: errors.length === 0, scopes: c.scopes.filter(s => s.type === type && (source === 'all' || source === 'effective' || s.source === source)), objects: selected.map(row => {
+    return { data: { ...(includeAllTypes ? { allTypes: true } : {}), complete: errors.length === 0, scopes: c.scopes.filter(s => matchesType(s) && (source === 'all' || source === 'effective' || s.source === source)), objects: selected.map(row => {
       let effective = false;
       try { effective = resolveObject(c, { id: row.id }).path === row.path; } catch { /* invalid competing definition */ }
-      return { ...summary(row), effective };
+      return { ...summary(row), effective, ...(includeAllTypes ? { type: row.type } : {}), ...(includeRelations ? {
+        definition_digest: row.digest, references: referenceResults(c, row),
+        exclusive_with: row.metadata.exclusive_with ?? []
+      } : {}) };
     }) }, errors };
   }
   const parsedReference = parseReference(reference, type);

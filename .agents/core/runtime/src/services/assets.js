@@ -23,7 +23,8 @@ export function createAssetService(root, { files, reviewSource }) {
     downloadAbilityPackage(input) { return downloadLocalAbilityPackage(root,input); },
     listObjects(input = {}) {
       const request = objectInput(input);
-      return objectQuery({ ...request, operation: 'list' });
+      return objectQuery({ ...request, operation: 'list', includeRelations: input.includeRelations === true,
+        includeAllTypes: input.includeAllTypes === true });
     },
     readObject(input) { return objectQuery({ ...objectInput(input), operation: 'read' }); },
     checkObject(input) { return objectQuery({ ...objectInput(input), operation: 'check' }); },

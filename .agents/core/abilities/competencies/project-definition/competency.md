@@ -36,6 +36,8 @@ references:
 
 负责项目根卡建档及方案；需要分解工作时交项目计划。外部导入交独立能力；不自动创建工程、发布或开展未授权外部操作。
 
+新建项目或子项目时，按[建档步骤](references/process.md#confirm校准并建档)为每张根卡填写并核对项目简称 `short_name`。用户未指定时由 Agent 直接拟定。
+
 本步骤的进度记录、个人设置读取、条件写入和证据区分沿[进度记录与条件写入](../../partners/project-manager/references/governance.md#进度记录与条件写入)执行。
 
 ## 项目成果
