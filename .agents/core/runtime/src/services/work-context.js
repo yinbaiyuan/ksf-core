@@ -13,6 +13,7 @@ import { safePath } from '../user-data/storage.js';
 import { readFileSnapshot, sameIdentity, withTemporaryFile } from '../shared/files.js';
 import { replaceFileSync, syncDirectorySync } from '../platform/index.js';
 import { sha256 } from '../shared/hash.js';
+import {checkParticipation} from '../objects/participation.js';
 import { catalog } from '../objects/catalog.js';
 import { parseReference } from '../objects/schema.js';
 import { resolveObject, referenceResults } from '../objects/references.js';
@@ -93,6 +94,7 @@ export function validateCurrentWork(input, c, resolve = false) {
   const executor = input.executor === null ? null : exactAbility(input.executor, c, resolve);
   if (executor && executor.ref.startsWith('data-package.')) invalid('A data package is supporting material, not an executor.');
   const methods = input.methods.map(v => exactAbility(v, c, resolve));
+  if (resolve) checkParticipation(c, [executor,...methods]);
   const files = input.files.map(fileInput);
   const taskRef = input.taskRef === null || input.taskRef === undefined ? null : fileInput({ path: input.taskRef, purpose: 'checkpoint' }).path;
   const current = { schemaVersion: 1, goal: input.goal, status: input.status, ownership, relatedTargets: boundRelatedTargets,
@@ -284,6 +286,10 @@ export function currentWorkContext(options) {
       } catch (error) { errors.push({ ...issue(error), target: input.path }); }
     };
     if (current) {
+      if (current.status === 'active') {
+        try { checkParticipation(definitions(),[current.executor,...current.methods]); }
+        catch (error) { errors.push(issue(error)); }
+      }
       if (current.executor) loadAbility(current.executor, 'executor');
       for (const method of current.methods) loadAbility(method, 'method');
       for (const target of [current.ownership.target, ...current.relatedTargets].filter(Boolean)) {

@@ -1,3 +1,4 @@
+import {checkToolbar} from './check-toolbar.mjs';
 import {checkIconMotion} from '../src/shared/icon-motion.js';
 import{readFile,readdir}from'node:fs/promises';
 import{existsSync}from'node:fs';
@@ -11,9 +12,10 @@ async function checkProductionImports(root,manifest,entries,add){
  const pending=[...(manifest.window?[entries.window??'frontend.tsx']:[]),...(manifest.cards??[]).map(c=>entries.cards?.[c.id]??c.id+'.tsx'),...(manifest.backend?[entries.backend??'backend.mjs']:[]),...(manifest.cli?[entries.cli??manifest.cli.entry]:[])],seen=new Set();
  while(pending.length){const file=pending.pop();if(seen.has(file))continue;seen.add(file);if(isTestSource(file)){add('error','APP_TEST_IMPORT','生产入口不能依赖测试装置。',file);continue;}
  let text;try{text=await readFile(sourcePath(root,file),'utf8');}catch{continue;}
+ await checkToolbar(file,text,add);
  for(const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)){const spec=match[1];if(!spec.startsWith('.'))continue;const target=resolve(root,dirname(file),spec),rel=relative(root,target);if(isTestSource(rel)){add('error','APP_TEST_IMPORT','生产模块不能导入包外测试装置。',file);continue;}if(rel.startsWith('..'))continue;
  if(isTestSource(rel)){add('error','APP_TEST_IMPORT','生产模块不能通过测试目录导入宿主或测试代码。',file);continue;}
- const candidates=[rel,...(!extname(rel)?['.js','.mjs','.ts','.tsx','/index.js','/index.ts'].map(s=>rel+s):[])];const found=candidates.find(c=>existsSync(join(root,c)));if(found&&/\.[cm]?[jt]sx?$/.test(found))pending.push(found);
+ const candidates=[rel,...(!extname(rel)?['.js','.jsx','.mjs','.ts','.tsx','/index.js','/index.jsx','/index.ts','/index.tsx'].map(s=>rel+s):[])];const found=candidates.find(c=>existsSync(join(root,c)));if(found&&/\.[cm]?[jt]sx?$/.test(found))pending.push(found);
  }
  }
 }

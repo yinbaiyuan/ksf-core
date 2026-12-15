@@ -10,8 +10,8 @@
 
 | 方法 | 输入 | 结果 |
 | --- | --- | --- |
-| check | 可选 intent:"create" | 当前平台、连接可用性与契约版本；创建检查可返回 desktop-queue，不发起模型轮次 |
-| create | operationId、project{name,scope}、text、可选 title、includeProjectContext | 异步操作回执；includeProjectContext=false 时原样发送 text，不加项目定位前言 |
+| check | 可选 intent:"create" | 当前平台、连接可用性与契约版本；创建检查可返回 desktop-queue。projectlessCreate=true 表示可显式传入空项目，不发起模型轮次 |
+| create | operationId、project（{name,scope} 或 null）、text、可选 title、includeProjectContext | 异步操作回执；includeProjectContext=false 时原样发送 text，不加项目定位前言 |
 | attach | taskId、project | 核验历史归属与原生身份后关联；不能匹配则只读 |
 | read | threadId | 有界消息、当前轮次、问题/计划、KSF 路由及聊天状态 |
 | history | threadId、offset、limit(1–50)、可选 version | 最多 256 KiB 一页；单条过长明确标 truncated |
@@ -26,7 +26,7 @@
 
 ## 创建与接续
 
-1. 使用 Desktop 随包 CLI 启动短生命周期 App Server，分页读取 Codex 项目，按规范化根目录精确匹配唯一项目；以 KSF 根和原生 projectId 创建持久线程，并核对原生返回的项目身份。缺少、歧义或不匹配时停止，不退回普通对话。KSF 内的业务归属项目仍保留在首句定位中，与 Codex 侧栏项目分开。
+1. 使用 Desktop 随包 CLI 启动短生命周期 App Server，分页读取 Codex 项目，按规范化根目录精确匹配唯一项目；以 KSF 根和原生 projectId 创建持久线程，并核对原生返回的项目身份。缺少、歧义或不匹配时停止，不退回普通对话。KSF 业务项目与 Codex 侧栏项目分开。显式传 project=null 时不绑定业务项目，原样投递首句，仍校验原生根目录与项目。省略 project、携带 executionGrant 的无项目请求或要求注入项目上下文的无项目请求均会被拒绝。
 2. 设置名称，注入最小事实元数据，等待草稿写进程退出。此阶段不启动模型轮次。
 3. 用 `codex://threads/<id>` 打开 Desktop，轮询只读持有者发现。
 4. 经持有者发送一次正常 userMessage。首句包含明确项目定位以及逐字保留的用户原文；不额外增加“上下文就绪”轮次。

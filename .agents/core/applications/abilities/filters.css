@@ -1,0 +1,332 @@
+.ab-filter-rail {
+  flex: 0 0 208px;
+  min-width: 0;
+  min-height: 0;
+}
+.ab-filters {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--ksf-book-thread), var(--ksf-book);
+  color: var(--ksf-book-ink);
+  box-shadow:
+    inset -1px 0 #03173550,
+    inset -4px 0 8px -6px #00163899;
+  font: 14px/1.4 var(--ksf-font-ui);
+  font-variant-numeric: tabular-nums;
+  container: filter-panel / size;
+  --filter-hover: #ffffff14;
+  --filter-current: #ffffff21;
+  --filter-current-hover: #ffffff2b;
+  --filter-columns: minmax(0, 1fr) 18px minmax(24px, auto);
+}
+.ab-filter-heading,
+.ab-filter-title,
+.ab-filter-total,
+.ab-choice-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.ab-filter-heading {
+  padding: 0 14px 0 20px;
+  min-height: 54px;
+  font-size: 16px;
+}
+.ab-filter-heading button.ksf-button {
+  color: inherit;
+  font-size: 13px;
+}
+.ab-filter-heading button.ksf-button:disabled {
+  visibility: hidden;
+}
+.ab-filter-heading button.ksf-button:hover {
+  background: #ffffff20;
+}
+.ab-filter-scroll {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  padding: 0 8px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff55 transparent;
+}
+.ab-filter-title {
+  padding: 6px 12px;
+  color: #d6e6ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ab-filter-title span {
+  font-weight: 400;
+}
+.ab-filter-divider {
+  margin: 14px 12px 10px;
+  border-top: 1px solid #ffffff35;
+}
+.ab-filters .ksf-navigation-list.ab-origins:not([data-layout='horizontal']) {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  padding: 0;
+}
+.ab-filters .ab-origins li > button,
+.ab-filters .ab-origins .ksf-nav-row > button {
+  margin: 0;
+  width: 100%;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--ksf-radius-panel);
+  cursor: pointer;
+  font: 14px/1.4 var(--ksf-font-ui);
+  background: transparent;
+  box-sizing: border-box;
+}
+.ab-origins li + li {
+  margin-top: 2px;
+}
+.ab-filters .ab-origins li > .ksf-nav-row {
+  position: relative;
+  margin: 0;
+}
+/* Leave the navigation list's porcelain selection intact. */
+.ab-filter-kinds .ab-choice-copy svg,
+.ab-filters .ab-origins .ksf-nav-icon,
+.ab-filters .ab-origins .ksf-nav-icon > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ab-filter-kinds [data-kind='assistant'],
+.ab-origins [data-nav-id='all'] {
+  --filter-tint: #a6d3ff;
+}
+.ab-filter-kinds [data-kind='competency'],
+.ab-origins [data-nav-id='system'] {
+  --filter-tint: #84f3da;
+}
+.ab-filter-kinds [data-kind='partner'],
+.ab-origins [data-nav-id='user'] {
+  --filter-tint: #dfb9ff;
+}
+.ab-filter-kinds [data-kind='data-package'],
+.ab-origins [data-nav-id='external'] {
+  --filter-tint: #ffce85;
+}
+.ab-filter-kinds .ab-choice-copy svg,
+.ab-origins button:not([aria-current]) .ksf-nav-icon {
+  color: var(--filter-tint);
+}
+/* An independent hit area for disclosure, in the same column as type checks. */
+.ab-origins .ksf-nav-select .ab-choice-copy {
+  gap: 36px;
+}
+.ab-filters .ab-origins .ksf-nav-row > .ksf-nav-toggle {
+  position: absolute;
+  inset-inline-end: 36px;
+  top: 4px;
+  width: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--ksf-radius-control);
+}
+.ab-filters .ab-origins .ksf-nav-row:has([aria-current]) > .ksf-nav-toggle:enabled {
+  color: #16499d;
+}
+.ab-filters .ab-origins .ksf-nav-row:has([aria-current]) > .ksf-nav-toggle:enabled:hover {
+  background: #16499d14;
+}
+.ab-origins .ksf-nav-toggle > svg {
+  display: none;
+}
+.ab-origins .ksf-nav-toggle::after {
+  content: '';
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  border-radius: 1px;
+  scale: 0.8;
+  transform: rotate(-45deg) translate(-1px, -1px);
+}
+.ab-origins .ksf-nav-toggle[aria-expanded='true']::after {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-origins .ksf-nav-toggle::after {
+    transition: transform var(--ksf-motion-change) var(--ksf-ease-out);
+  }
+}
+.ab-filters .ab-origins .ksf-nav-branch {
+  padding-inline-start: 24px;
+  position: relative;
+}
+.ab-origins .ksf-nav-branch::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 12px 19px;
+  width: 1px;
+  background: #ffffff42;
+}
+.ab-filters .ab-origins .ksf-nav-branch li > button {
+  min-height: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+.ab-choice-copy {
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
+}
+.ab-choice-copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-choice-copy small {
+  margin-left: auto;
+  opacity: 0.85;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep the native SDK control and its two-stroke check. Align the text and
+   totals with the source rows, leaving the selection in a separate column. */
+.ab-filter-kinds .ksf-checkbox-label {
+  display: grid;
+  grid-template-columns: var(--filter-columns);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 38px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: var(--ksf-radius-panel);
+}
+.ab-filter-kinds .ksf-checkbox-label + .ksf-checkbox-label {
+  margin-top: 2px;
+}
+.ab-filter-kinds .ksf-checkbox-label > span {
+  display: contents;
+}
+.ab-filter-kinds .ab-choice-copy {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.ab-filter-kinds .ksf-checkbox-label small {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  opacity: 0.9;
+  font-size: 12px;
+}
+.ab-filter-kinds .ksf-checkbox-label > input.ksf-checkbox {
+  grid-area: 1/2;
+  scale: 0.84;
+  border-radius: 5px;
+}
+/* The label remains clickable, and focus stays on the SDK input when clearing the last type. */
+.ab-filter-kinds:not(:has(:checked)) input.ksf-checkbox {
+  opacity: 0;
+}
+@media (forced-colors: none) {
+  .ab-filters
+    .ab-filter-kinds
+    .ksf-checkbox-label
+    > input.ksf-checkbox[type='checkbox']:enabled:not(:checked) {
+    border-color: #e0eeff94;
+    background: #06256130;
+    box-shadow:
+      inset 0 1px 2px #02173955,
+      0 1px #ffffff24;
+  }
+  .ab-filters
+    .ab-filter-kinds
+    .ksf-checkbox-label:hover
+    > input.ksf-checkbox[type='checkbox']:enabled:not(:checked) {
+    border-color: #fff;
+    background: #ffffff15;
+  }
+  .ab-filter-kinds .ksf-checkbox-label > input.ksf-checkbox[type='checkbox']:checked {
+    background: linear-gradient(#fff, #dbeaff);
+    border-color: #fff;
+    --ksf-color-on-primary: #16499d;
+    box-shadow: 0 1px 2px #0016474d;
+  }
+}
+.ab-filter-kinds .ksf-checkbox-label:hover {
+  background: var(--filter-hover);
+}
+.ab-filter-kinds .ksf-checkbox-label:has(:checked) {
+  background: var(--filter-current);
+}
+.ab-filter-kinds .ksf-checkbox-label:has(:checked):hover {
+  background: var(--filter-current-hover);
+}
+.ab-filter-kinds .ksf-checkbox-label:has(:focus-visible) {
+  outline: 2px solid #ffc887;
+  outline-offset: -2px;
+}
+.ab-filter-kinds .ksf-checkbox-label > input.ksf-checkbox:focus-visible {
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-filter-kinds .ksf-checkbox-label {
+    transition: background-color var(--ksf-motion-change);
+  }
+}
+
+.ab-filter-total {
+  padding: 0 20px;
+  min-height: 46px;
+  border-top: 1px solid #ffffff24;
+  font-size: 13px;
+}
+@container filter-panel (max-height:570px) {
+  .ab-filter-heading {
+    min-height: 42px;
+  }
+  .ab-filter-divider {
+    margin-block: 6px;
+  }
+  .ab-filter-kinds .ksf-checkbox-label {
+    min-height: 34px;
+  }
+  .ab-filter-total {
+    min-height: 38px;
+  }
+}
+.ab-filters .ab-choice-copy small {
+  color: inherit;
+  opacity: 0.9;
+}
+.ab-filter-drawer.ksf-dialog-panel > .ksf-dialog-body {
+  padding: 0;
+  overflow: hidden;
+}
+.ab-filter-drawer .ab-filter-scroll {
+  padding-top: 10px;
+}
+.ab-filter-drawer .ab-filter-total button[title] {
+  color: inherit;
+  margin-left: auto;
+}
+.ab-filter-drawer .ab-filter-total button[title]:disabled {
+  visibility: hidden;
+}

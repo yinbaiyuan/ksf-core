@@ -3,6 +3,7 @@ import { Button } from '@ksf/sdk/button';
 import type { CatalogItem } from '@ksf/sdk/component-catalog';
 import { guideChapters } from '@ksf/sdk/component-guide';
 import standard from '@ksf/sdk/design-standard?raw';
+import { PorcelainReference, referencePath } from './porcelain-reference';
 import AiGuide from './ai-guide';
 import type { LibraryPage } from './manual-tools';
 import SizeBench from './size-bench';
@@ -36,6 +37,7 @@ function Chapter({ body }: { body: string }) {
               .split(/\n\s*\n/)
               .filter(Boolean)
               .map((block, index) => {
+                if (block.startsWith('![') && block.endsWith('(' + referencePath + ')')) return <PorcelainReference key={index} />;
                 if (block.startsWith('### ')) return <h3 key={index}>{plain(block.slice(4))}</h3>;
                 if (block.startsWith('|')) {
                   const [labels, , ...values] = block.split('\n').map((row) =>
@@ -140,7 +142,7 @@ export default function DesignManual({
   selectedId,
   onOpen,
 }: {
-  page: Exclude<LibraryPage, 'catalog'>;
+  page: Exclude<LibraryPage, 'catalog'|'icons'>;
   onPage: (p: LibraryPage) => void;
   selectedId?: string;
   onOpen: (entry: CatalogItem) => void;

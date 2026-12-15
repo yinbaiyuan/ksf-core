@@ -191,7 +191,8 @@ export function createBackend(context, {cli: injectedCLI, management: injectedMa
       await Promise.all(Array.from({length:Math.min(4,entries.length)},async()=>{
         while(next<entries.length){const index=next++,p=entries[index];let timer;
           try{const root=await Promise.race([project(p,'metadata'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('项目身份读取超时，请重试新项目提示。')),catalogTimeoutMs);})]);
-            enriched[index]={...p,...(discoveryId(root.metadata?.id)?{id:root.metadata.id}:{}),wasArchived:!!root.metadata?.archive_history?.length,...(root.metadata?.governance_schema===2&&root.metadata.kind==='project'?{parentProject:root.metadata.parent_project??null,childProjects:root.metadata.child_projects??[]}:{})};
+            const shortName=typeof root.metadata?.short_name==='string'?root.metadata.short_name.trim():'';
+            enriched[index]={...p,...(shortName?{shortName}:{}),...(discoveryId(root.metadata?.id)?{id:root.metadata.id}:{}),wasArchived:!!root.metadata?.archive_history?.length,...(root.metadata?.governance_schema===2&&root.metadata.kind==='project'?{parentProject:root.metadata.parent_project??null,childProjects:root.metadata.child_projects??[]}:{})};
           }finally{clearTimeout(timer);}
         }
       }));

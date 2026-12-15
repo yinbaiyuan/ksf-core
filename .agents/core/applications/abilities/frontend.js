@@ -1,2 +1,2 @@
-import { mountLibrary } from '../shared/asset-library.js';
-export const mount = (container, sdk) => mountLibrary(container, sdk, 'abilities');
+import { start } from './Explorer.jsx';
+export const mount = (container, sdk) => start(container, sdk);

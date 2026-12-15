@@ -1,6 +1,6 @@
 {
   "protocol": "ksf-web-build-v1",
-  "sourceDigest": "cdea537e4f1c92e20888e529cecb8ce2e82c56cf48bf30160b0563af739a3bee",
+  "sourceDigest": "8b20aa7886a9946987dc0a725f614dfb9be654d76c40933c231c22fb5dd51db8",
   "files": {
     "THIRD_PARTY_NOTICES.txt": "4a42e915ab23b36b35732966e76c16bcc7b51049842695a744480349070dbfaf",
     "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
@@ -254,11 +254,11 @@
     "assets/window-toolbar-BxI9OK7T.js": "be2882ee70cda55490831eaf52dc96db71900f2002024e691fb3bf0cb29cde82",
     "assets/x-DPWjnOYc.js": "d84043094328f7cf8193c72cd6c067cb96ae51813db081b9bcda0730704c06e5",
     "assets/xychartDiagram-4URNHDU4-BlnilVdk.js": "3f7ea2776957ef55260e58fc5a9d065e5f4239565374d81a8b4e89ef5849918d",
-    "index.html": "3e71f9d3ad3c205834f1ee9f9c07459b6c2521d8cef18dc832e19b9a7c921afe"
+    "index.html": "52a5288e9138a6668b2be4a038995cf618784513e71afd5cf800d5b36f7b9550"
   },
   "frontendRuntime": {
     "protocol": "ksf-frontend-runtime-v1",
-    "frontendReleaseId": "797ce46c614cb64a3e5e0e7425b110b14f79bf3e0f06928d229a3a69a66fe75c",
+    "frontendReleaseId": "99b508cbe78be3cd12c0c661aa29552e781ca0ad0937a15400caf8fbbbe5d4e3",
     "hostCompatibility": {
       "workbenchContract": "ksf-workbench-v1",
       "minimumCoreVersion": "0.6.0",

@@ -290,3 +290,21 @@ test('a real native fork baseline excludes copied parent turns after global acti
   assert.match(invalid.hookSpecificOutput.additionalContext, /CHAT_SOURCE_UNSUPPORTED/);
   assert.equal(readChat({ root: f.root, identity }).system.chatTurnNumber, 1);
 });
+
+test('ability exclusions block current adoptions in either order and do not bind historical turns',t=>{
+  const f=fixture(t);
+  for(const [id,limits] of [['partner.demo.alpha','[partner]'],['partner.demo.beta','[]'],['partner.demo.solo','["*"]']]){
+    const dir=join(f.root,'能力','搭档',id);
+    mkdirSync(dir,{recursive:true});
+    writeFileSync(join(dir,'partner.md'),['---','id: '+id,'version: 1.0.0','name: '+id,'description: fixture','status: active','user_revision: 1','exclusive_with: '+limits,'---','fixture',''].join('\n'));
+  }
+  f.start('one');
+  f.use('partner.demo.alpha');
+  assert.throws(()=>f.use('partner.demo.beta'),{code:'ABILITY_EXCLUSIVE'});
+  f.start('two');
+  f.use('partner.demo.beta','two');
+  assert.throws(()=>f.use('partner.demo.alpha','two'),{code:'ABILITY_EXCLUSIVE'});
+  assert.throws(()=>f.use('partner.demo.solo','two'),{code:'ABILITY_EXCLUSIVE'});
+  f.start('three');f.use('partner.demo.solo','three');f.use('partner.demo.solo','three');
+  f.use('assistant.ksf.entry','three');
+});

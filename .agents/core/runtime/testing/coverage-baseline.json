@@ -5693,6 +5693,8 @@
         "win32"
       ],
       "contractUpdate": {
+        "hash": "b24c1a2e37726fd901a246af4aaf1eee4ca2c8979aeb05516dce982bfd386daf",
+        "reason": "Routing suite 2.3.0 adds T05 and T06. Check all 42 executions, retaining both real materials, calibration and repetition obligations.",
         "originalAssertions": [
           "9b889971a904672eaaa3ebc146ec5d1de0cc11a6a4966daaff676db6b158553c",
           "2d6ff9018da64187d56f985d166bc498ca0a0c25a6b039120f17609ef17612fe",
@@ -5707,12 +5709,16 @@
           {
             "before": "9b889971a904672eaaa3ebc146ec5d1de0cc11a6a4966daaff676db6b158553c",
             "after": [
-              "b2a5fa237f83b937bfbb982588b2ee32d189619624638aa26cfb9aa763aeea93"
+              "570d5dae7fe9163c0b7dbdef4568fb823ed39bd54cb04234f0a720b380d51725"
+            ]
+          },
+          {
+            "before": "2bc69455defaf3a2b1b2ffe1d26c0c5fe00952dcf8f51bf085a9508ea4247649",
+            "after": [
+              "9b3f1d02f3ff59c125fee78495b53e8434b7b80cd30bd3a4b74eb3cacf3146d5"
             ]
           }
-        ],
-        "hash": "05151605d0d04d7c312fd595423686f8479d14f3c5a87cdb1e4d30fcb489919f",
-        "reason": "Mainline routing evaluation suite 2.1.0 supersedes 2.0.0; retain case counts, dimensions and calibration assertions."
+        ]
       }
     },
     {
@@ -5968,7 +5974,40 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "contractUpdate": {
+        "hash": "45f1c9f3d2036bd6e23d172ed8bdc4bbce895d62c76517f36c300579e93fd075",
+        "reason": "T05 and T06 extend the synthetic batch from 40 to 42. Require all 42 results and distinct sessions, preserving calibration, immutability and continuation checks.",
+        "originalAssertions": [
+          "71c846be9b4e40b1fd09babb67eb166e401a0450f0c583ce385718213e5b72a0",
+          "2ea23550432de404615035bd6aea70ee72bc61678d1dd13be08b3114e6896ef2",
+          "c009197ba8748c1ecc34c2895633ba1e0d383981c81d7ec9b2385e2b7eea1e38",
+          "e98fc7781ceb4b9e1ad4776578f2cb201b92179ea6f326bf9fd1a4acdcf65861",
+          "9375aa3980d138491951caee3c24ebfb6a698f16190f22c5d2404c92de6b74c9",
+          "defedd3a23371c1b865396b896ccafac67e94a9ba14ad518dae46bdbc4b2407a",
+          "6b0553809f629e0652bcf915c30afd04865d02cace757ad0de651e2b555965fd",
+          "d9837935ba5fcbfd5c2e419188b0f1e50fe0fcbfdaa47a354b72ff0f36eba8a4",
+          "ea6ef176b6480164930e01e617171e081d7ebfc383572a68b08037f3bde11c6d",
+          "0c4f150942ff0876bc05703ad602107e45af6fdddf529378143632afa7376cbd",
+          "6b7f068d371b1378ed3714c857bd0ddd8aecde598b48a87aa478f2ec348fb79a",
+          "32234a21b7855d68ad61a4263c472f5592c5092d6d68fae6dfd10c0daf2e219c",
+          "da8f3d07775c9c0e47706dedb0e10c551d56b730e2ce7875e4d5bb75d7c93b2e"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "9375aa3980d138491951caee3c24ebfb6a698f16190f22c5d2404c92de6b74c9",
+            "after": [
+              "017158fc1fc53af015b45622b852641563954b9e4fb6701c4c18529094827253"
+            ]
+          },
+          {
+            "before": "32234a21b7855d68ad61a4263c472f5592c5092d6d68fae6dfd10c0daf2e219c",
+            "after": [
+              "ab7e258b540072f3c10daba4e170c010d7fdaec8184ddd7b2d69f67ea70eebcf"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/eval.test.js",

@@ -83,6 +83,14 @@ test('guide starts small and follows a chapter, group, component or planned entr
   for (const phrase of ['rule:12', 'group:actions', 'guide ACT-01', 'example button.basic', '--app-dir', 'canGenerateSdkUsage'])
     assert.ok(index.includes(phrase), phrase);
   assert.doesNotMatch(index, /### ACT-01|设计与验收/);
+  const icons = await read('rule:8');
+  assert.ok(index.includes('rule:8'));
+  for (const phrase of ['陶瓷材质视觉基准', '塑料感', '金属感', '玻璃感', '批量制作前先验样板', '暂停扩量'])
+    assert.ok(icons.includes(phrase), phrase);
+  const reference = 'src/porcelain-reference.png';
+  assert.ok(icons.includes('(./' + reference + ')'));
+  const integrity = JSON.parse(await readFile(join(sdk, 'components/integrity.json'), 'utf8'));
+  assert.ok(integrity.files[reference]);
   const chapter = await read('rule:12');
   assert.match(chapter, /输入面略内凹/);
   assert.doesNotMatch(chapter, /## 可复用尺度/);
@@ -108,6 +116,11 @@ test('every guide section stays aligned with the complete document', async () =>
   const standard = await readFile(join(sdk,'DESIGN.md'),'utf8');
   const inventory = await readFile(join(sdk,'components/guide.md'),'utf8');
   const read = selector => guideSection(standard,groups,contracts,selector);
+  const example = read('rule:10');
+  assert.match(example, /<StackedTool\b[^>]*artwork=/);
+  assert.match(example, /actions=\{\[\]\}/);
+  assert.doesNotMatch(example, /from ['"]lucide-react['"]/);
+  assert.match(read('rule:8'), /写实物件/);
   for (const chapter of guideChapters(standard)) assert.ok(standard.includes(read(chapter.selector)));
   for (const group of groups) {
     const summary = read('group:' + group.id);

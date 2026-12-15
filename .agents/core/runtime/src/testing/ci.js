@@ -53,7 +53,7 @@ export function restorePreparedLinks(root){
 
 export function validateGroupPreparation(root,group){
  if(group.toolchains===false&&group.prepared){
-  for(const path of ['applications/sdk/node_modules','applications/projects/node_modules','applications/time-management/node_modules','runtime/web/node_modules'])
+  for(const path of ['applications/sdk/node_modules','applications/projects/node_modules','applications/abilities/node_modules','applications/time-management/node_modules','runtime/web/node_modules'])
    if(existsSync(join(root,'.agents/core',path)))fail('TEST_CI_PREPARATION_INVALID','Runtime-only native verification must not inherit developer toolchains.',{target:path});
  }
 }

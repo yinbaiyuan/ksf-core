@@ -37,22 +37,8 @@
 .ksf-toolbar-refined .window-navigation .of-toolbar .desk-object:disabled {opacity:.42;filter:saturate(.35)}
 .ksf-toolbar-refined .window-navigation .of-toolbar .desk-object:enabled:hover {background:color-mix(in srgb,var(--tm-text) 6%,transparent)}
 .ksf-toolbar-refined .window-navigation .of-toolbar .desk-object:enabled:active {box-shadow:var(--tm-down)}
-.of-toolbar .desk-object i, .desk-menu-object {
-  display:inline-block;pointer-events:none;flex:none;position:relative;overflow:hidden;
-}
-.desk-menu-object {width:21px;height:21px}
-.of-toolbar .desk-object i::before, .desk-menu-object::before {
-  content:"";display:block;position:absolute;inset:0;background:var(--desk-icon) center/contain no-repeat;
-}
-.of-toolbar .desk-object i::before {background-size:98%;filter:drop-shadow(0 .85px .75px #16377b6a)}
-.of-toolbar [data-art="create"] i::before {filter:drop-shadow(0 .8px .85px #274e94a0) saturate(1.2)}
-.of-toolbar[data-ksf-theme="dark"] .desk-object:enabled i::before {filter:brightness(1.13) contrast(.92)}
-.of-toolbar[data-ksf-theme="dark"] .desk-object:disabled i::before {filter:brightness(1.24) contrast(.55)}
-.of-toolbar [data-art="create"], .desk-menu-object[data-art="create"] {--desk-icon:url("./create.webp")}
-.of-toolbar [data-art="capture"], .desk-menu-object[data-art="capture"] {--desk-icon:url("./capture.webp")}
-.of-toolbar [data-art="refresh"], .desk-menu-object[data-art="refresh"] {--desk-icon:url("./refresh.webp")}
-.of-toolbar [data-art="undo"], .desk-menu-object[data-art="undo"] {--desk-icon:url("./undo.webp")}
-.of-toolbar [data-art="redo"], .desk-menu-object[data-art="redo"] {--desk-icon:url("./redo.webp")}
+.of-toolbar .desk-object i {display:grid;place-items:center;filter:drop-shadow(0 1px 1px #16377b44)}
+.ksf-toolbar-refined .window-navigation .of-toolbar button.desk-object i svg.ksf-motion-icon {width:100%;height:100%;stroke-width:1}
 .of-toolbar [data-art="refresh"], .of-toolbar [data-art="undo"] {margin-left:14px}
 .of-toolbar .desk-object:is([data-art="refresh"],[data-art="undo"])::after {
   content:"";position:absolute;top:50%;transform:translateY(-50%);left:-12px;height:29px;width:1px;background:var(--tm-border);box-shadow:1px 0 var(--tm-lip);
@@ -88,24 +74,8 @@
   .of-toolbar .of-search .ksf-input-prefix {display:none}
   .of-toolbar .of-search .ksf-input-container{padding-left:9px}
 }
-@media (prefers-reduced-motion:no-preference) {
-  .of-toolbar .desk-object:enabled:is(:hover,:focus-visible) i {animation:tm-lift .52s var(--tm-ease)}
-  .of-toolbar .desk-object[data-art=refresh]:is(:hover,:focus-visible,[aria-busy=true]) i {animation:tm-spin .63s var(--tm-ease)}
-  .of-toolbar .desk-object:is([data-art=undo],[data-art=redo]):enabled:is(:hover,:focus-visible) i {animation:tm-swing .56s var(--tm-ease)}
-  .of-toolbar [data-art=redo] i {--turn:-1}
-  .of-toolbar .desk-key:enabled:is(:hover,:focus-visible) svg path,
-  .of-toolbar .of-search button:hover svg path {animation:tm-ink .45s var(--tm-ease)}
-  .of-toolbar .of-search:is(:hover,:focus-within) .desk-lens {animation:tm-lens .47s var(--tm-ease)}
-}
-@keyframes tm-ink {from{stroke-dasharray:60;stroke-dashoffset:60}to{stroke-dasharray:60;stroke-dashoffset:0}}
-@keyframes tm-lens {30%{transform:translate(-2px,1px) rotate(-12deg)}65%{transform:translate(1px,-1px) rotate(7deg)}}
-@keyframes tm-lift {33%{transform:translateY(-2px) rotate(-6deg)}70%{transform:translateY(1px) rotate(2deg)}}
-@keyframes tm-spin {to{transform:rotate(360deg)}}
-@keyframes tm-swing {30%{transform:rotate(calc(-17deg * var(--turn,1)))}65%{transform:rotate(calc(5deg * var(--turn,1)))}}
 .ksf-toolbar-refined .window-navigation .of-toolbar button.desk-key.ksf-button {border-radius:50%}
 .ksf-toolbar-refined .window-navigation .of-toolbar .of-search .ksf-input-container {height:32px;min-height:32px;box-sizing:border-box}
 .ksf-toolbar-refined .window-navigation .of-toolbar .of-search .ksf-control-icon {width:24px;height:24px;min-width:24px;padding:0}
 .ksf-toolbar-refined .window-navigation .of-toolbar button.desk-object:enabled:is(:hover,:active) {background:transparent;box-shadow:none}
 .of-toolbar .desk-object:enabled:hover span {color:var(--tm-accent)}
-.of-toolbar .desk-object i {transition:translate 80ms}
-.of-toolbar .desk-object:enabled:active i {translate:0 2px}

@@ -1,3 +1,4 @@
+import {MotionIcon} from '@ksf/sdk/motion-icon';
 import {useLayoutEffect,useRef,useState,type ReactNode,type Ref} from 'react';
 import {useApplicationSDK} from '@ksf/sdk/react';
 import {bindTheme} from '@ksf/sdk/theme';
@@ -5,7 +6,7 @@ import {StackedTool} from '@ksf/sdk/window-toolbar';
 import './toolbar.css';
 
 type Tool = {
- id:'catalog'|'flag'|'refresh'|'lifecycle'; label:string; ariaLabel?:string;
+ id:'catalog'|'flag'|'refresh'|'lifecycle'; restore?:boolean; label:string; ariaLabel?:string;
  disabled?:boolean; busy?:boolean; pressed?:boolean; onAction:()=>void;
 };
 export function ProjectTool({tool,compact=false}:{tool:Tool;compact?:boolean}){
@@ -14,7 +15,7 @@ export function ProjectTool({tool,compact=false}:{tool:Tool;compact?:boolean}){
   aria-label={tool.ariaLabel??tool.label} title={tool.ariaLabel??tool.label}
   aria-pressed={tool.pressed} aria-busy={tool.busy||undefined}
   disabled={tool.disabled||tool.busy} onClick={tool.onAction}
-  artwork={<i className="project-art" data-art={tool.id} aria-hidden="true"/>}/>;
+  artwork={<MotionIcon name={tool.id==='catalog'?'projects':tool.id==='lifecycle'?(tool.restore?'restore':'archive'):tool.id}/>}/>;
 }
 
 // Navigation lives outside the application root in the draggable host title bar.

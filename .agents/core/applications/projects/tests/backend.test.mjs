@@ -184,6 +184,12 @@ test('准备上班从最新原件定位项目、里程碑与任务，只准备�
  const milestoneReady=await prepare({id:'m',path:mp});
  assert.equal(milestoneReady.title,'项目最新名称·M01·阶段最新名称');assert(milestoneReady.text.includes(pp));assert(milestoneReady.text.includes(mp));assert(!milestoneReady.text.includes(tp));assert.match(milestoneReady.text,/只读这两份业务主文/);
  assert.deepEqual(await prepare({id:'t',path:tp}),result);
+ project.metadata.short_name='  简称  ';
+ assert.deepEqual(await prepare({id:'p',path:pp}),{...projectReady,title:'简称'});
+ assert.deepEqual(await prepare({id:'m',path:mp}),{...milestoneReady,title:'简称·M01·阶段最新名称'});
+ assert.deepEqual(await prepare({id:'t',path:tp}),{...result,title:'简称·M01·T00 任务最新名称'});
+ project.metadata.short_name='   ';
+ assert.deepEqual(await prepare({id:'p',path:pp}),projectReady);
  await assert.rejects(prepare({id:'p',path:mp}),/对象身份/);
  project.metadata.milestones=[];await assert.rejects(prepare({id:'m',path:mp}),/对象身份/);project.metadata.milestones=[{id:'m',path:mp}];
  assert.deepEqual(calls,[]);

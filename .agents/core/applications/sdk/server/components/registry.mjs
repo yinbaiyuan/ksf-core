@@ -75,9 +75,13 @@ export async function registryFiles(root, contracts) {
   const files = new Set(['package.json', 'build.mjs', 'components/catalog.json', 'components/contracts.json', 'components/proposals.json', 'components/references.json', 'THIRD_PARTY_NOTICES.txt', 'src/component-catalog.js', 'src/component-catalog.d.ts']);
   const queue = contracts.flatMap(contract => [...contract.sourceFiles, ...contract.examples.map(example => example.file)]);
   const pkg = await json(root, 'package.json');
+  if (pkg.exports?.['./motion-icon']) queue.push('src/motion-icon.tsx', 'src/motion-icon.css');
   if (pkg.exports?.['./component-guide']) queue.push('src/component-guide.js');
   if (pkg.exports?.['./design-guide']) {
     files.add('DESIGN.md');
+    // Older SDKs have no local reference figures. Include only the images their guide actually links.
+    const standard = (await bytes(root, 'DESIGN.md')).toString();
+    for (const [, image] of standard.matchAll(/!\[[^\]\n]*\]\(\.\/(src\/[\w/-]+\.png)\)/g)) files.add(image);
     files.add('components/guide.md');
     queue.push('src/window-toolbar.tsx', 'src/window-toolbar.css');
   }

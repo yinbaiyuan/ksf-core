@@ -156,3 +156,28 @@ test('飞轮采纳、落实、验证与后续效果分开，历史标记保留�
   assert.throws(()=>suggestionUpdate(old,{revision:1,status:'resolved',delivery:{...delivery,outcome:'improved'}},'now'));
   assert.match(suggestionHandoff(old),/a\/b/);assert.match(suggestionHandoff(old),/待发送草稿/);
 });
+
+test('能力图谱全类型查询与逐类目录等价，保留来源范围和默认摘要契约', t => {
+  const {api} = fixture(t);
+  const kinds = ['assistant', 'partner', 'competency', 'data-package'];
+  const summary = api.listObjects({type:'assistant'}).data;
+  assert.equal(summary.allTypes, undefined);
+  assert(summary.objects.length);
+  assert(summary.objects.every(n => !('type' in n) && !('references' in n)));
+  for (const source of ['effective', 'system', 'user']) {
+    const input = {source, includeRelations:true};
+    const all = api.listObjects({...input, type:'assistant', includeAllTypes:true});
+    assert.equal(all.data.allTypes, true);
+    assert.deepEqual(all.errors, []);
+    for (const type of kinds) {
+      const one = api.listObjects({...input, type});
+      assert.deepEqual(all.data.objects.filter(n => n.type === type), one.data.objects.map(n => ({...n,type})));
+      assert.deepEqual(all.data.scopes.filter(s => s.type === type), one.data.scopes);
+    }
+    for (const row of all.data.objects) {
+      assert(Array.isArray(row.references));
+      assert(!('body' in row) && !('metadata' in row));
+    }
+  }
+  assert.throws(() => api.listObjects({type:'invalid',includeAllTypes:true}), {code:'ASSET_TYPE_INVALID'});
+});

@@ -4,6 +4,8 @@
 
 ## React、导航、工具栏、临时状态与关闭保护
 
+下例保留 SDK 1.0 的标准单行命令和关闭保护。开发高工具栏请使用 [主工具物件示例](../../applications/sdk/DESIGN.md#真实接入示例)。
+
 ```tsx
 import {useEffect,useRef,useSyncExternalStore} from 'react';
 import {Save,Info} from 'lucide-react';

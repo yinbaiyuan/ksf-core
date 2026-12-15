@@ -68,6 +68,11 @@ export function validateObject(metadata, { type, source, path }) {
   }
   if (typeof metadata.id === 'string' && currentReference(metadata.id) !== metadata.id) issue('id', `Use ${currentReference(metadata.id)}; migrate existing data with ksf ${metadata.id === 'partner.ksf.object-designer' ? 'ability-manager' : 'assistant'} migrate --apply.`, 'OBJECT_RENAMED');
   else if (!validId(metadata.id, type)) issue('id', 'ID must match the storage type and use three safe path segments.');
+  if (Object.hasOwn(metadata,'exclusive_with')) {
+    const v=metadata.exclusive_with;
+    if (!Array.isArray(v) || new Set(v).size!==v.length || v.some(t=>typeof t!=='string'||t!=='*'&&!Object.hasOwn(types,t)) || v.includes('*')&&v.length!==1)
+      issue('exclusive_with','Use unique ability types or ["*"] alone.');
+  }
   if (!statuses.has(metadata.status)) issue('status', 'Expected draft, active or archived.');
   if (!versionPattern.test(metadata.version ?? '')) issue('version', 'Expected an exact x.y.z version.');
   if (source === 'user' && (!Number.isSafeInteger(metadata.user_revision) || metadata.user_revision < 1)) issue('user_revision', 'User objects require a positive integer revision.');

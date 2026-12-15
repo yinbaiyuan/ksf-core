@@ -348,3 +348,21 @@ test('a caller-supplied complete prompt is dispatched verbatim without repeating
   assert.throws(()=>service.create(caller,{...params,includeProjectContext:true}),{code:'CODEX_OPERATION_CONFLICT'});
   assert.throws(()=>service.create(caller,{...params,includeProjectContext:'false'}),{code:'CODEX_ARGUMENT'});
 });
+
+test('explicit null creates an unbound KSF conversation, preserving native workspace and idempotency', async t => {
+  const { service, peer, root } = await serviceFixture(t);
+  const input = { ...createParams, project: null, includeProjectContext: false };
+  assert.equal((await service.check(caller, { intent: 'create' })).projectlessCreate, true);
+  for (const patch of [{project: undefined}, {project: {}}, {executionGrant: {id:'test'}}, {includeProjectContext:true}])
+    assert.throws(() => service.create(caller, { ...input, ...patch }), {code:'CODEX_ARGUMENT'});
+  assert.equal((await finish(service, service.create(caller, input))).status, 'accepted');
+  assert.equal(service.create(caller, input).status, 'accepted');
+  assert.equal(peer.starts, 1);
+  const sent = peer.requests.find(m => m.method === 'thread-follower-start-turn').params.turnStart.request;
+  assert.equal(sent.input[0].text, input.text);
+  assert.equal(await realpath(sent.cwd), await realpath(root));
+  const binding = createStore(root).read().bindings[threadId];
+  assert.equal(binding.project, null);
+  assert.equal(binding.pendingRoute, false);
+  assert.throws(() => service.create(caller, createParams), {code:'CODEX_OPERATION_CONFLICT'});
+});
