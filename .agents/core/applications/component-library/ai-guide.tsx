@@ -9,6 +9,7 @@ import {
 } from '@ksf/sdk/component-catalog';
 import { guideChapters, guideSection } from '@ksf/sdk/component-guide';
 import standard from '@ksf/sdk/design-standard?raw';
+import { PorcelainReference, referencePath } from './porcelain-reference';
 
 const chapters = guideChapters(standard);
 const chapterOptions = chapters.map(({ name, selector }, i) => ({ label: (i + 1) + ' · ' + name, value: selector }));
@@ -124,6 +125,7 @@ function GuideText({ selector, title, example }: { selector: string; title: stri
           {example ? '复制示例' : selector ? '复制当前段' : '复制入口'}
         </Button>
       </div>
+      {!example && content.includes('(' + referencePath + ')') && <PorcelainReference />}
       <textarea ref={field} aria-label="AI 可读取的 Markdown 原文" readOnly value={content} spellCheck={false} />
     </>
   );

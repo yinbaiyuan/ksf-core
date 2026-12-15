@@ -5,7 +5,7 @@ export function workspaceTarget(key){
  return ['current','archived'].includes(scope)&&name&&!['.','..'].includes(name)&&!/[\/\\\x00-\x1f]/.test(name)?{scope,name}:null;
 }
 export function workspaceProjects(projects,{query='',scope='all',selected=''}={}){
- const text=query.trim().toLocaleLowerCase(),entries=projects.filter(p=>(scope==='all'||p.scope===scope)&&[p.title,p.name,p.description].some(value=>typeof value==='string'&&value.toLocaleLowerCase().includes(text)));
+ const text=query.trim().toLocaleLowerCase(),entries=projects.filter(p=>(scope==='all'||p.scope===scope)&&[p.title,p.shortName,p.name,p.description].some(value=>typeof value==='string'&&value.toLocaleLowerCase().includes(text)));
  return {entries,excluded:!!selected&&!entries.some(p=>workspaceProjectKey(p)===selected)};
 }
 export function workspaceReadState(error){

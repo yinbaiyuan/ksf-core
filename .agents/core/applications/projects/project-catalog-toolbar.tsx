@@ -5,7 +5,7 @@ import {Popover} from '@ksf/sdk/popover';
 import {SearchField} from '@ksf/sdk/search-field';
 import {ToggleGroup} from '@ksf/sdk/toggle-group';
 import {Kbd} from '@ksf/sdk/kbd';
-import {CircleHelp} from 'lucide-react';
+import {MotionIcon} from '@ksf/sdk/motion-icon';
 import {ProjectCatalogLegend} from './project-catalog-card';
 import {ProjectTool,ProjectToolRow} from './project-tools';
 
@@ -42,7 +42,7 @@ export function ProjectCatalogToolbar({count,matchedCount,searching,flagOnly,onF
    <ToggleGroup label="项目范围" shape="round" size="medium" options={scopes} value={scope} onValueChange={onScope}/>
    <div className="project-find" role="search" data-empty={!query}>
     <SearchField ref={searchRef} aria-label="搜索项目" placeholder="搜索项目" clearable
-     searchPosition="start" searchLabel="聚焦搜索" searchAction={<i className="project-lens"/>}
+     searchPosition="start" searchLabel="聚焦搜索" searchAction={<MotionIcon name="search" size={17}/>}
      onSearch={()=>searchRef.current?.focus()} value={query} onValueChange={onQuery}
      suffix={shortcut&&!query?<Kbd>{shortcut}</Kbd>:undefined}
      onKeyDown={event=>{
@@ -52,7 +52,7 @@ export function ProjectCatalogToolbar({count,matchedCount,searching,flagOnly,onF
      }}/>
    </div>
    <Popover trigger="click" placement="bottom-end" label="项目颜色图例" heading="颜色图例" content={<ProjectCatalogLegend/>}>
-    <Button className="project-catalog-help" shape="circle" icon={<CircleHelp size={17}/>} aria-label="查看项目颜色图例" title="颜色图例"/>
+    <Button className="project-catalog-help" shape="circle" icon={<MotionIcon name="help" size={17}/>} aria-label="查看项目颜色图例" title="颜色图例"/>
    </Popover>
   </div>
  </ProjectToolRow>;

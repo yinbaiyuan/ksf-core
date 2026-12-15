@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "ksf-core",
-  "version": "0.6.25",
+  "version": "0.7.0",
   "runtime": {
     "version": "24.21.0",
     "release_channel": "lts",

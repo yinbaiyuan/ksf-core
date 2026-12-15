@@ -10,6 +10,10 @@
  padding:22px 0 16px;overflow-wrap:anywhere;
 }
 .project-object-properties {display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.project-name-alias {
+ display:inline; font-size:max(12px,.84em);font-weight:450;letter-spacing:0;
+ color:var(--ksf-color-muted-foreground);overflow-wrap:anywhere;
+}
 .project-summary h1 {
  margin:0;color:var(--ksf-color-foreground);font-size:clamp(21px,3.2cqi,26px);
  letter-spacing:.025em;line-height:1.42;font-weight:680;text-wrap:pretty;

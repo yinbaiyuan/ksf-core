@@ -44,6 +44,8 @@ function guideIndex(chapters, groups) {
     '# KSF 组件库 · AI 读取入口',
     '',
     '按任务选读，信息够用即停。输入与轨道凹，按键与抓手凸，阅读与定位平，临时覆盖浮。',
+    '图标先读 rule:8，按陶瓷正反例验收样板后再批量制作。',
+    '改窗口主工具栏先读 rule:7、8、10。对照时间管理，用 StackedTool 和写实物件，普通 actions 仅适合标准命令。实测选中、动效和窄窗。',
     '在 KSF 实例根目录执行下列命令，将「应用目录」换成目标工程的绝对路径。若无法运行命令，请索取对应章节、组件或示例。',
     '',
     '    node .agents/core/applications/sdk/scripts/ksf-app.mjs components guide rule:12 --json',

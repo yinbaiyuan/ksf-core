@@ -1,3 +1,6 @@
+import {checkParticipation} from '../objects/participation.js';
+import {catalog} from '../objects/catalog.js';
+import {CURRENT_WORK_KEY} from '../chat-state/storage.js';
 import { randomUUID } from 'node:crypto';
 import { hostIdentity, sessionKey } from '../routing/storage.js';
 import { isToken } from '../routing/schema.js';
@@ -124,6 +127,17 @@ export function mutateChat({ root, env = process.env, identity, objectId, operat
     validateParticipation(turns, before);
     if (['use', 'restart'].includes(operation) && turnId !== active) fail('CHAT_TURN_CONFLICT', 'Only the current registered native turn can participate or restart.');
     if (operation !== 'use') expect(before, ifMatch);
+    if (['use','restart'].includes(operation)) {
+      const c=catalog(root);
+      if(c.rows.some(r=>Object.hasOwn(r.metadata??{},'exclusive_with'))) {
+        const work=scope(root,key).document?.values?.[CURRENT_WORK_KEY];
+        const bound=work?.status==='active'?[work.executor,...work.methods]:[];
+        const activeRecords=abilitySnapshots(root,key,MAX_CONTEXT_SCAN);
+        if(activeRecords.issues.length)fail('CHAT_CONTEXT_UNAVAILABLE','无法核对本轮能力参与情况。');
+        const participants=activeRecords.records.filter(r=>r.before.document?.turnIds.includes(active)).map(r=>r.objectId);
+        checkParticipation(c,bound,[...participants,objectId]);
+      }
+    }
     const old = before.document;
     const next = old ? structuredClone(old) : { schemaVersion: 1, kind: 'scope', chatId: key, objectId: objectId ?? null, revision: 0, runId: objectId === undefined ? null : randomUUID(), turnIds: [], values: {} };
     let removedFields;

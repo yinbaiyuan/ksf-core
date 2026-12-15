@@ -117,3 +117,20 @@ test('损坏的提示状态不覆盖；重复稳定ID不发布新的身份快照
  await assert.rejects(app.call('catalog.discovery'),/记录格式无效/);assert.equal(await readFile(file,'utf8'),original);
  await writeFile(file,'{"schemaVersion":1}');state.records.push(item('重复','old'));await assert.rejects(app.call('catalog.discovery'),/身份重复/);assert.equal((await app.call('preferences.read')).projectDiscovery,undefined);
 });
+
+test('项目卡片与切换器取根卡简称，变更和清空后搜索同步更新',async t=>{
+ const {app,state}=await fixture(t);
+ const {workspaceProjects}=await import('../workspace-model.js');
+ const {projectSwitchGroups}=await import('../project-switcher-model.js');
+ const root=state.records[0],legacy=state.records[2];
+ root.metadata={short_name:'  KSF开发  '};legacy.metadata={short_name:'大航海'};
+ const scan=async()=> (await app.call('catalog.discovery')).projects;
+ const projects=await scan();
+ assert.equal(projects[0].shortName,'KSF开发');
+ assert.equal(workspaceProjects(projects,{query:'ksf开'}).entries[0].name,root.name);
+ assert.equal(projectSwitchGroups(projects,{query:'大航海'})[0].items[0].name,legacy.name);
+ root.metadata.short_name='系统开发';
+ assert.equal((await scan())[0].shortName,'系统开发');
+ root.metadata.short_name=null;
+ assert.equal((await scan())[0].shortName,undefined);
+});

@@ -3,6 +3,7 @@ governance_schema: 2
 kind: project
 id: PROJECT_ID
 name: 项目名称
+short_name: 项目简称
 status: planned
 owner: null
 updated: 2026-01-01T00:00:00+08:00

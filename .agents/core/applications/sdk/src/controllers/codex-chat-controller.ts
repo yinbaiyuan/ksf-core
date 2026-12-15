@@ -4,7 +4,7 @@ import {randomId} from '../random-id.ts';
 import type {ApplicationSessionStorage} from '../application-session.ts';
 import type {ConversationOperation,ConversationProject} from '../codex-conversations.ts';
 
-export interface CodexChatRequest {project:ConversationProject;text:string;title?:string;includeProjectContext?:boolean}
+export interface CodexChatRequest {project:ConversationProject|null;text:string;title?:string;includeProjectContext?:boolean}
 export type CodexChatSubmission<T=CodexChatRequest> = T & {operationId:string};
 export interface CodexChatClient<T=CodexChatRequest> {
   check(params:{intent:'create'}):Promise<{available:boolean;message?:string}>;

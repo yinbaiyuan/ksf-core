@@ -78,6 +78,8 @@
     "./component-examples/theme-dom": "./src/component-examples/theme-dom.ts",
     "./component-tools": "./server/components/query.mjs",
     "./typography": "./src/typography.tsx",
+    "./motion-icon": "./src/motion-icon.tsx",
+    "./motion-icon.css": "./src/motion-icon.css",
     "./icon": "./src/icon.tsx",
     "./kbd": "./src/kbd.tsx",
     "./component-examples/typography-basic": "./src/component-examples/typography-basic.tsx",

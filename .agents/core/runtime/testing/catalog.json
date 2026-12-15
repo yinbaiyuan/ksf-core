@@ -23,8 +23,7 @@
       "directory": ".agents/core/applications/abilities",
       "testRoots": [
         ".agents/core/applications/abilities/tests"
-      ],
-      "coverageNotes": "No app-owned business tests; declared shared host/model coverage does not certify complete app behavior."
+      ]
     },
     "app:com.ksf.activity-monitor": {
       "directory": ".agents/core/applications/activity-monitor",
@@ -111,7 +110,8 @@
         ".agents/core/applications/sdk/package-lock.json",
         ".agents/core/runtime/web/package-lock.json",
         ".agents/core/applications/projects/package-lock.json",
-        ".gitattributes"
+        ".gitattributes",
+        ".agents/core/applications/abilities/package-lock.json"
       ],
       "components": [
         "core",
@@ -186,6 +186,302 @@
     }
   ],
   "tests": [
+    {
+      "id": "app:com.ksf.abilities:abilities",
+      "path": ".agents/core/applications/abilities/tests/abilities.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [
+        "@ksf/sdk/codex-conversations"
+      ],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:focusLayers",
+      "path": ".agents/core/applications/abilities/tests/focusLayers.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [
+        "d3-force-3d"
+      ],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:geometry",
+      "path": ".agents/core/applications/abilities/tests/geometry.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [
+        "d3-force"
+      ],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:graphClicks",
+      "path": ".agents/core/applications/abilities/tests/graphClicks.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:navigation",
+      "path": ".agents/core/applications/abilities/tests/navigation.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:origins",
+      "path": ".agents/core/applications/abilities/tests/origins.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:stars",
+      "path": ".agents/core/applications/abilities/tests/stars.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [
+        "d3-force-3d"
+      ],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
+    {
+      "id": "app:com.ksf.abilities:toolbar",
+      "path": ".agents/core/applications/abilities/tests/toolbar.test.mjs",
+      "owner": "app:com.ksf.abilities",
+      "covers": [
+        "app:com.ksf.abilities"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial one-second scheduling estimate for isolated graph tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Graph, navigation and prompt behavior use pure data and mocked host services."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/abilities",
+        ".agents/core/applications/sdk/src/codex-conversations.ts"
+      ]
+    },
     {
       "id": "sdk:markdown-editor",
       "path": ".agents/core/applications/sdk/tests/markdown-editor.test.mjs",

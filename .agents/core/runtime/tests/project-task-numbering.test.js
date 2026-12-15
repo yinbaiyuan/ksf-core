@@ -51,3 +51,13 @@ test('renumbering and archive/restore compose old source links and history evide
  const f=setup(t),old=readFileSync(join(f.root,f.tp)),ev=dirname(f.tp)+'/10-原文.md';writeFileSync(join(f.root,ev),'[任务](task.md)');const r=request(f);assert.deepEqual(f.call('renumber',r.data).errors,[]);f.apply([f.change(f.pp,{status:'paused',status_reason:'稍后继续',resume_condition:'有输入',next_action:'核对现状'})]);
  for(const operation of ['archive','restore']){const q={reason:'隔离验证',actor:'测试'},preview=project({root:f.root,name:f.name,operation,data:q,dryRun:true});assert(preview.data.allowed,JSON.stringify(preview));const out=project({root:f.root,name:f.name,operation,data:{...q,operationId:'numbering-'+operation+'-'+(++count),ifMatch:preview.data.ifMatch}});assert.deepEqual(out.errors,[]);assert(locateProjectResource(f.root,{path:f.tp,digest:hash(old)}).bytes.equals(old));const source=locateProjectResource(f.root,{path:ev}).path;assert.equal(locateProjectResource(f.root,{path:'task.md',source}).path,locateProjectResource(f.root,{path:f.tp}).path);}
 });
+
+test('a missing archive journal does not hide a verified version from a later directory move',t=>{
+ const f=setup(t),old=readFileSync(join(f.root,f.tp)),r=request(f);
+ assert.deepEqual(f.call('renumber',r.data).errors,[]);
+ const pp=join(f.root,f.pp),projectText=readFileSync(pp,'utf8');
+ assert.match(projectText,/^task_numbering_history:/m);
+ writeFileSync(pp,projectText.replace(/^task_numbering_history:/m,'task_numbering_history:\n  - operation_id: missing-history-20261215\n    at: 2026-11-01T00:00:00.000Z\n    moves: []'));
+ assert.deepEqual(locateProjectResource(f.root,{path:f.tp,digest:hash(old)}).bytes,old);
+ assert.throws(()=>locateProjectResource(f.root,{path:f.tp,digest:'0'.repeat(64)}),{code:'PROJECT_REFERENCE_STALE'});
+});

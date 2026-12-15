@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-export const FRONTEND_HOST_COMPATIBILITY=Object.freeze({workbenchContract:'ksf-workbench-v1',minimumCoreVersion:'0.6.0',maximumCoreVersionExclusive:'0.7.0'});
+export const FRONTEND_HOST_COMPATIBILITY=Object.freeze({workbenchContract:'ksf-workbench-v1',minimumCoreVersion:'0.6.0',maximumCoreVersionExclusive:'0.8.0'});
 const hash=value=>createHash('sha256').update(value).digest('hex');
 export function createUIBootstrap(manifest,{sourceDigest,files,hostCompatibility=FRONTEND_HOST_COMPATIBILITY}){
  if(!/^[a-f0-9]{64}$/.test(files['index.html']??''))throw Error('Missing base workbench HTML digest.');

@@ -3,7 +3,7 @@ import {Card} from '@ksf/sdk/card';
 import {Button} from '@ksf/sdk/button';
 import {Pin,Flag,Layers,GitBranch,Check} from 'lucide-react';
 import {projectCoverTone,PROJECT_CATALOG_STATES} from './project-catalog-summary.js';
-import {labels} from './project-components';
+import {labels,ProjectName} from './project-components';
 import {projectVisitLabel} from './project-catalog-model.js';
 import {useProjectSummary} from './project-summary-view';
 
@@ -25,7 +25,7 @@ export function ProjectCatalogCard({project,flagged,flagBusy,onFlag,flagRef,fres
    </span>
    <span className="project-catalog-heading">
     <span className="project-catalog-title-line">{fresh&&<span className="project-catalog-new">新</span>}
-     <Button variant="text" className="project-catalog-open" title={title} aria-label={title} data-project-switch-target={switchMode?true:undefined} aria-current={switchMode?.current?'page':undefined} aria-describedby={switchMode?summaryId:undefined} disabled={switchMode?.busy} onClick={event=>{event.stopPropagation();open();}}>{title}</Button>
+     <Button variant="text" className="project-catalog-open" title={title} aria-label={title} data-project-switch-target={switchMode?true:undefined} aria-current={switchMode?.current?'page':undefined} aria-describedby={switchMode?summaryId:undefined} disabled={switchMode?.busy} onClick={event=>{event.stopPropagation();open();}}><ProjectName name={title} shortName={project.shortName}/></Button>
     </span>
     {!switchMode&&totals}
    </span>

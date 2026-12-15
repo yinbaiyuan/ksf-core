@@ -25,7 +25,7 @@ test('CI prepares locked toolchains once per platform and restores them before f
   const preparation=YAML.parse(readFileSync(join(directory,'verification-prepare.yml'),'utf8'));
   const setup = preparation.jobs.prepare.steps, full = native.jobs.tests.steps;
   const installer=setup.find(s=>s.name==='Install locked platform dependencies').run;
-  for (const part of ['applications/sdk', 'applications/projects', 'applications/time-management', 'runtime/web']) {
+  for (const part of ['applications/sdk', 'applications/projects', 'applications/abilities', 'applications/time-management', 'runtime/web']) {
     assert.ok(installer.includes('npm --prefix .agents/core/'+part+' ci'));
   }
   assert.match(installer,/wait "\$ksf_pid" \|\| ksf_install_status=\$\?/);
@@ -219,8 +219,10 @@ test('qualified Core files share runtime workers without moving frontend or unqu
  for(const id of ['core:application-open-ui','core:eval'])assert.equal(runtimeOnlyTest(catalog.tests.find(t=>t.id===id)),false);
  assert.equal(runtimeOnlyTest({id:'core:new-native-file',owner:'core',requirements:[]}),false);
  for(const [target,count] of [['mac-runtime',4],['mac',1],['win-runtime',10],['win',2]])assert.equal(plan.groups.filter(g=>g.target===target).length,count);
- // The full catalog includes desktop, SDK, storage, and time management obligations.
- assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),707);
+ // The full catalog includes desktop, SDK, storage, time management and eight shared ability graph tests.
+ assert.equal(plan.groups.length,24);assert.equal(plan.groups.reduce((sum,g)=>sum+g.files.length,0),715);
+ const abilityFiles=plan.groups.flatMap(g=>g.files.filter(path=>path.includes('/applications/abilities/tests/')).map(()=>g.target));
+ assert.deepEqual(abilityFiles,Array(8).fill('shared-linux'));
  assert.deepEqual(plan.groups.filter(g=>g.files.includes('.agents/core/applications/sdk/tests/markdown-editor.test.mjs')).map(g=>g.target),['shared-linux']);
 });
 

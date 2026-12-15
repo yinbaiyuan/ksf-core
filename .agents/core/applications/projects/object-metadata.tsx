@@ -4,14 +4,14 @@ import {ProjectStatusMark} from './project-status-mark';
 import {Button} from '@ksf/sdk/button';
 import {DescriptionList} from '@ksf/sdk/description-list';
 import {Form} from '@ksf/sdk/form';
-import {Fields,Fold,Status,fieldLabels,labels} from './project-components';
+import {Fields,Fold,Status,fieldLabels,labels,ProjectName} from './project-components';
 import {ReferenceLink} from './references-view';
 import {objectMetadata,objectMetadataEdit} from './object-file-model.js';
 
 const captions:Record<string,string>={...fieldLabels,updated:'更新时间',created:'创建时间',governance_schema:'数据格式',kind:'对象类型',project:'所属项目',milestone:'所属里程碑',subject:'复盘对象',review_ref:'复盘原件',verification:'复核记录',criterion_results:'逐项复核记录',milestones:'里程碑索引',tasks:'任务索引',task_code:'任务编号'};
 export function ObjectMetadata({document,model,onOpen,onObject,editing,readOnly}:{document:any;model:any;onOpen:(reference:any)=>void;onObject:(path:string)=>void;editing:boolean;readOnly:boolean}){
  const [moreOpen,setMoreOpen]=useState(false);
- const m=document.metadata,fields=objectMetadata(m),record=model.getSnapshot().record;
+ const m=document.metadata,fields=objectMetadata(m,{editing}),record=model.getSnapshot().record;
  function change(next:any){const edit=objectMetadataEdit(m,next);model.edit(document.path,(d:any)=>{d.metadata=edit.metadata;},{verification:edit.verification});}
  const value=(item:any,key:string):any=>{
   if(item===null||item===undefined||item==='')return <span className="project-muted">—</span>;
@@ -30,10 +30,10 @@ export function ObjectMetadata({document,model,onOpen,onObject,editing,readOnly}
  const properties=(entries:any[])=> <DescriptionList columns={1} size="small" items={entries.map(({key,value:item})=>({id:key,label:captions[key]??key,content:value(item,key)}))}/>;
  if(editing)return <Form disabled={readOnly} className="project-editor" onCommit={()=>model.save()} onCompositionStart={()=>model.composition(true)} onCompositionEnd={()=>model.composition(false)} onKeyDown={event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'&&!event.nativeEvent.isComposing){event.preventDefault();void model.save();}}}><Fields value={Object.fromEntries(fields.primary.map(({key,value}:any)=>[key,value]))} disabled={readOnly} options={{status:record.stateModel?.states?.[m.kind]??[m.status]}} onChange={next=>change(next)}/><Fold initial={moreOpen} title={'其他属性（'+fields.other.length+'）'}><Fields value={Object.fromEntries(fields.other.map(({key,value}:any)=>[key,value]))} disabled={readOnly} options={{status:record.stateModel?.states?.[m.kind]??[m.status]}} onChange={next=>change(next)}/></Fold></Form>;
  const present=(key:string)=>Object.hasOwn(m,key)&&m[key]!=null&&m[key]!=='';
- const more=[...fields.primary.filter(({key})=>!present(key)),...fields.other];
+ const more=[...fields.primary.filter(({key})=>key!=='short_name'&&!present(key)),...fields.other];
  return <div className="project-object-properties">
   <header className="project-summary">
-   <h1>{m.name}</h1>
+   <h1><ProjectName name={m.name} shortName={m.kind==='project'?m.short_name:undefined}/></h1>
    {present('description')&&<div className="project-summary-description">{value(m.description,'description')}</div>}
    <div className="project-summary-facts">
     {present('status')&&<span className="project-summary-state">

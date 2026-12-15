@@ -3,7 +3,7 @@ import {workspaceProjects,workspaceProjectKey} from './workspace-model.js';
 import {inheritedProjectPins} from './project-catalog-hierarchy.js';
 
 /**
- * @typedef {{name:string,scope:string,title?:string,description?:string}} SwitchProject
+ * @typedef {{name:string,scope:string,title?:string,shortName?:string,description?:string}} SwitchProject
  * @param {SwitchProject[]} projects
  * @param {{pins?:string[],visits?:Record<string,string>,selected?:string,query?:string,combineCurrent?:boolean}} [options]
  * @returns {{id:string,label:string,items:SwitchProject[]}[]}

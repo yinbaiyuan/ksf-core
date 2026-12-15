@@ -133,10 +133,10 @@ export async function mountLibrary(container, sdk, kind) {
   function startEdit() {
     if (!file) return;
     creation = false; editing = true; preview = null; needsMerge=false;draftBaseVersion=file.definition_digest ?? file.version;
-    draft = ability ? { id: file.id, name: file.metadata.name, description: file.metadata.description, version: file.version, status: file.metadata.status, references: (file.metadata.references ?? []).join('\n'), body: file.body } : { path: file.path, text: file.text };
+    draft = ability ? { id: file.id, name: file.metadata.name, description: file.metadata.description, version: file.version, status: file.metadata.status, exclusive_with: file.metadata.exclusive_with, references: (file.metadata.references ?? []).join('\n'), body: file.body } : { path: file.path, text: file.text };
     stash(); render();
   }
-  function objectData() { return { metadata: { name: draft.name, description: draft.description, version: draft.version, status: draft.status, references: draft.references.split('\n').map(s => s.trim()).filter(Boolean) }, body: draft.body }; }
+  function objectData() { return { metadata: { name: draft.name, description: draft.description, version: draft.version, status: draft.status, ...(draft.exclusive_with===undefined?{}:{exclusive_with:draft.exclusive_with}), references: draft.references.split('\n').map(s => s.trim()).filter(Boolean) }, body: draft.body }; }
   async function save(previewOnly = false) {
     if(needsMerge&&!previewOnly)throw Object.assign(Error('原件已变化，请先比较并合并，再保存当前草稿。'),{code:'ASSET_MERGE_REQUIRED'});
     const expected = file?.definition_digest ?? file?.version ?? 'missing';
@@ -204,6 +204,27 @@ export async function mountLibrary(container, sdk, kind) {
       const versionLabel = label('版本', draft.version, v => draft.version = v); versionLabel.querySelector('input').readOnly = !creation && (file?.source === 'system' || file?.metadata.upstream);
       grid.append(versionLabel, selectField('状态', draft.status, Object.entries(stateNames), v => draft.status = v)); form.append(grid, label('用途说明', draft.description, v => draft.description = v), label('精确依赖（每行一个 ID@版本）', draft.references, v => draft.references = v, true), label('能力正文', draft.body, v => draft.body = v, true));
       form.querySelector('textarea').style.minHeight = '90px';
+      const restrictions=el('div','ka-restrictions');
+      function restrictionFields(mode) {
+        const values=Array.isArray(draft.exclusive_with)?draft.exclusive_with:[];
+        mode??=!values.length?'free':values[0]==='*'?'solo':values.length===1&&values[0]===type?'peer':'custom';
+        const select=selectField('组合限制',mode,[['free','不限制'],['peer','同类型互斥'],['custom','自定义'],['solo','完全独立']],v=>{
+          draft.exclusive_with=v==='peer'?[type]:v==='solo'?['*']:[];
+          restrictionFields(v);
+        });
+        restrictions.replaceChildren(select);
+        if(mode==='custom'){
+          restrictions.append(el('p','ka-muted','不能一起使用的类型'));
+          for(const [key,name] of Object.entries(typeNames)){
+            const box=el('input'),caption=el('label','',name);
+            box.type='checkbox';box.style.width='auto';box.checked=values.includes(key);
+            box.onchange=()=>{draft.exclusive_with=[...restrictions.querySelectorAll('input:checked')].map(n=>n.value);stash();};
+            box.value=key;caption.prepend(box);caption.style.display='inline-flex';restrictions.append(caption);
+          }
+        }
+        if(mode==='solo')restrictions.append(el('p','ka-muted','本次不能采用其他能力，包括配套数据包。请核对必需依赖。'));
+      }
+      restrictionFields();grid.after(restrictions);
     } else { const pathLabel = label('保存位置', draft.path, v => draft.path = v); pathLabel.querySelector('input').readOnly = !creation; form.append(pathLabel, label('知识正文', draft.text, v => draft.text = v, true), el('p', 'ka-muted', creation ? '创建普通记录，不自动套用认知框架。新主题或结构整理请按当前知识规则由 Agent 处理，并核对必要导航。' : '保存到同一原件，保留来源、适用范围和未确认内容；不会自动提炼或建立能力。')); }
     main.append(form);
     const compare = el('details'); compare.open = !!preview || needsMerge; compare.append(el('summary', '', preview ? '检查结果与前后差异' : '查看原件与草稿')); const columns = el('div', 'ka-preview');

@@ -88,12 +88,13 @@ jobs:
           npm --prefix .agents/core/applications/sdk ci --prefer-offline --ignore-scripts > sdk.install.log 2>&1 & ksf_sdk_pid=$!
           npm --prefix .agents/core/runtime/web ci --prefer-offline > web.install.log 2>&1 & ksf_web_pid=$!
           npm --prefix .agents/core/applications/projects ci --prefer-offline --ignore-scripts > projects.install.log 2>&1 & ksf_projects_pid=$!
+          npm --prefix .agents/core/applications/abilities ci --prefer-offline --ignore-scripts > abilities.install.log 2>&1 & ksf_abilities_pid=$!
           npm --prefix .agents/core/applications/time-management ci --prefer-offline --ignore-scripts > time.install.log 2>&1 & ksf_time_pid=$!
           ksf_install_status=0
-          for ksf_pid in "$ksf_sdk_pid" "$ksf_web_pid" "$ksf_projects_pid" "$ksf_time_pid" "$ksf_fixtures_pid"; do
+          for ksf_pid in "$ksf_sdk_pid" "$ksf_web_pid" "$ksf_projects_pid" "$ksf_abilities_pid" "$ksf_time_pid" "$ksf_fixtures_pid"; do
             wait "$ksf_pid" || ksf_install_status=$?
           done
-          cat sdk.install.log web.install.log projects.install.log time.install.log fixtures.prepare.log
+          cat sdk.install.log web.install.log projects.install.log abilities.install.log time.install.log fixtures.prepare.log
           exit "$ksf_install_status"
       - name: Prepare runtime-only native fixtures
         if: ${{ !inputs.toolchains }}
@@ -109,10 +110,10 @@ jobs:
         run: |
           set -o pipefail
           if [ "$RUNNER_OS" = Windows ]; then
-            tar -cf prepared.tar .agents/core/applications/sdk/node_modules .agents/core/applications/projects/node_modules .agents/core/applications/time-management/node_modules .agents/core/runtime/web/node_modules .agents/core/runtime/web/dist .agents/runtime-data/ci-seeds
+            tar -cf prepared.tar .agents/core/applications/sdk/node_modules .agents/core/applications/projects/node_modules .agents/core/applications/abilities/node_modules .agents/core/applications/time-management/node_modules .agents/core/runtime/web/node_modules .agents/core/runtime/web/dist .agents/runtime-data/ci-seeds
             node .agents/core/runtime/src/testing/prepared-archive.js compress prepared.tar prepared.tar.zst
           else
-            tar -cf - .agents/core/applications/sdk/node_modules .agents/core/applications/projects/node_modules .agents/core/applications/time-management/node_modules .agents/core/runtime/web/node_modules .agents/core/runtime/web/dist .agents/runtime-data/ci-seeds | node .agents/core/runtime/src/testing/prepared-archive.js compress - prepared.tar.zst
+            tar -cf - .agents/core/applications/sdk/node_modules .agents/core/applications/projects/node_modules .agents/core/applications/abilities/node_modules .agents/core/applications/time-management/node_modules .agents/core/runtime/web/node_modules .agents/core/runtime/web/dist .agents/runtime-data/ci-seeds | node .agents/core/runtime/src/testing/prepared-archive.js compress - prepared.tar.zst
           fi
       - name: Freeze prepared runtime fixtures
         if: ${{ !inputs.toolchains }}

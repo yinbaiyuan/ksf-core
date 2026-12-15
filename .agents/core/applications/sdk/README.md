@@ -160,7 +160,9 @@ SDK自带 `ksf-app components search|read|example` 离线只读查询。准备�
 
 Toolbar是应用内部工具栏：items的group分隔，priority高者优先保留，溢出进入更多；左右/Home/End在单一Tab入口内移动。Menubar只处理应用内部常驻菜单，宿主顶栏/OS菜单与全局命令仍沿原SDK服务。旧components/ui/context-menu、WindowToolbar等入口不迁移或删除。新项属于1.2.0未发布开发候选，以正式元数据摘要和目标SDK类型核对为准；平台API版本和最低Core不变。
 
-WindowToolbar默认使用20px单色图标、统一线宽和中性选中底；文字操作及导航保留可见标签，图标操作的中文名称在悬停约300ms或键盘聚焦时显示，相邻图标连续查看时即时切换。提示包括当前状态及已提供的快捷键，支持Escape关闭、移入提示阅读和窄窗避让；更多菜单保留完整中文。SDK与宿主共享样式及提示实现，同时适配已安装应用的旧结构，不新增组件属性或快捷键。
+新建或改造主工具栏时先读 [窗口与工具栏](DESIGN.md#窗口与工具栏)、[图标与状态](DESIGN.md#图标与状态) 和 [真实接入示例](DESIGN.md#真实接入示例)。按时间管理标准使用 `WindowToolbar layout="stacked"`，在 `navigation` 排列带写实物件的 `StackedTool`，普通命令数组留空。应用负责测量可用宽度与整项收纳。SDK check 的 `APP_TOOLBAR_ARTWORK` 提醒检查高栏普通命令或缺失的物件。检查通过仍需在实际窗口核对视觉和动效。
+
+既有标准栏的 WindowToolbar 普通命令默认使用20px单色图标、统一线宽和中性选中底；文字操作及导航保留可见标签，图标操作的中文名称在悬停约300ms或键盘聚焦时显示，相邻图标连续查看时即时切换。提示包括当前状态及已提供的快捷键，支持Escape关闭、移入提示阅读和窄窗避让；更多菜单保留完整中文。SDK与宿主共享样式及提示实现，同时适配已安装应用的旧结构，不新增组件属性或快捷键。
 
 ## Markdown 编辑器（EXT-10）
 

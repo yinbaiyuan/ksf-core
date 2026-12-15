@@ -1,3 +1,4 @@
+import {MotionIcon} from '@ksf/sdk/motion-icon';
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {useApplicationSDK} from '@ksf/sdk/react';
 import {bindTheme} from '@ksf/sdk/theme';
@@ -20,40 +21,9 @@ export function JournalDate({date}: {date?: string}) {
   </time>;
 }
 
-// Small controls use ink silhouettes. Keep straight navigation arrows distinct
-// from the paper turns that undo/redo a change to a task.
-function panelMark(left: boolean) {
-  return <>
-    <rect x="1.5" y="2.5" width="17" height="15" rx="2.5"/>
-    <rect x={left ? 2 : 12} y="3" width="6" height="14" rx="1" stroke="none" fill="currentColor" fillOpacity=".56"/>
-    <path d={left ? 'M8 3v14M11 7h4M11 11h3' : 'M12 3v14M5 7h4M5 11h3'}/>
-  </>;
-}
-const toolbarMarks = {
-  directory: panelMark(true),
-  inspector: panelMark(false),
-  back: <path d="M17.5 10h-15M9 3.5 2.5 10 9 16.5"/>,
-  forward: <path d="M2.5 10h15M11 3.5l6.5 6.5-6.5 6.5"/>,
-  more: <g stroke="none" fill="currentColor">
-    {[3,10,17].map(x=><circle key={x} cx={x} cy="10" r="1.9"/>)}
-  </g>,
-  search: <>
-    <circle cx="8.3" cy="8.3" r="6.4" fill="currentColor" fillOpacity=".07" strokeWidth="2.1"/>
-    <path d="m5.4 8.2 1.9 1.9 3.7-4" strokeWidth="1.65"/>
-    <path d="m13 13 4.7 4.7" strokeWidth="3"/>
-  </>
-};
-type Mark = keyof typeof toolbarMarks;
-function ToolbarMark({name}: {name: Mark}) {
-  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"
-    fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {toolbarMarks[name]}
-  </svg>;
-}
-
-function isMark(id: string): id is Mark {
-  return Object.hasOwn(toolbarMarks, id);
-}
+const marks = ['directory','inspector','back','forward','more','search'] as const;
+type Mark = typeof marks[number];
+function isMark(id:string):id is Mark { return marks.some(mark=>mark===id); }
 
 interface Tool {
   id: Mark | 'create' | 'capture' | 'refresh' | 'undo' | 'redo';
@@ -134,12 +104,12 @@ export function TimeToolbar(props: Props) {
       variant={item.pressed?'solid':'outlined'} tone={item.pressed?'primary':'neutral'}
       aria-label={item.name} title={item.name} data-tool={item.name} data-art={item.id}
       aria-pressed={item.pressed} disabled={!props.ready||item.disabled} onClick={item.run}
-      icon={<ToolbarMark name={item.id}/>}/>;
+      icon={<MotionIcon size={16} name={item.id}/>}/>;
     return <button type="button" key={item.id} aria-label={item.name} title={item.hint || item.name}
       className="desk-object" data-tool={item.name} data-art={item.id} aria-description={item.hint}
       aria-pressed={item.pressed} aria-busy={item.busy || undefined}
       disabled={!props.ready || item.disabled} onClick={item.run}>
-      <i aria-hidden="true"/><span>{item.name}</span>
+      <i aria-hidden="true"><MotionIcon name={item.id}/></i><span>{item.name}</span>
     </button>;
   }
   return <div ref={root} className="of-toolbar" data-ksf-toolbar-layout="stacked" role="group" aria-label="时间管理工具">
@@ -148,18 +118,18 @@ export function TimeToolbar(props: Props) {
     <div className="desk-right">
       {search !== undefined && <div className="of-search" role="search">
         <SearchField ref={searchRef} aria-label="搜索此处" placeholder="搜索此处" autoComplete="off"
-          searchPosition="start" searchLabel="聚焦搜索" searchAction={<i className="desk-lens"><ToolbarMark name="search"/></i>}
+          searchPosition="start" searchLabel="聚焦搜索" searchAction={<i className="desk-lens"><MotionIcon size={16} name="search"/></i>}
           onSearch={()=>searchRef.current?.focus()} value={search} onValueChange={onSearch}
           onKeyDown={e=>{if(e.key==='Escape'&&!e.nativeEvent.isComposing&&e.nativeEvent.keyCode!==229){e.preventDefault();clear();}}}
           clearable suffix={!search&&width>940?<Kbd>{props.shortcut}K</Kbd>:undefined}/>
       </div>}
       {right.map(control)}
       {!!extra.length && <DropdownMenu label="更多操作" className="desk-more" triggerMode="click"
-        placement="bottom-end" trigger={<ToolbarMark name="more"/>} triggerProps={{className:'desk-key',shape:'circle'}}
+        placement="bottom-end" trigger={<MotionIcon size={16} name="more"/>} triggerProps={{className:'desk-key',shape:'circle'}}
         items={extra.map(item=>({
           id:item.id, label:item.name, disabled:!props.ready || item.disabled, onAction:item.run,
           ...(item.pressed !== undefined ? {checked:item.pressed}:{}),
-          icon:isMark(item.id) ? <ToolbarMark name={item.id}/> : <i className="desk-menu-object" data-art={item.id}/>
+          icon:<MotionIcon size={18} name={item.id}/>
         }))}/>}
     </div>
   </div>;

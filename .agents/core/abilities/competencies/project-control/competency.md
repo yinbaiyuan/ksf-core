@@ -46,7 +46,7 @@ references:
 
 恢复工作时先核对公共上下文的PROJECT_WORK_ARCHIVED提示及项目、祖先的范围。已归档时只读定位原件，停止执行；按最新etag退出受影响绑定，不能凭旧缓存继续。用户要求恢复时交验收基本功处理位置恢复，再核对目标、依赖、证据及下一步。已结束对象不自动重开，暂停对象先核对原环节。
 
-新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
+新增或受托改名时，先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度。新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
 
 ## 项目成果
 

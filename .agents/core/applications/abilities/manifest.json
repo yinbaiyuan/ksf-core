@@ -3,13 +3,14 @@
   "sdkVersion": 1,
   "id": "com.ksf.abilities",
   "name": "KSF能力",
-  "version": "0.2.8",
-  "description": "发现、读取、维护和检查现有能力定义，保留有效来源、精确引用与用户派生。",
+  "version": "0.2.42",
+  "description": "搜索当前能力、探索引用关系，按需组合并召唤 Agent。",
   "author": "KSF",
   "icon": "abilities",
-  "minCoreVersion": "0.5.7",
+  "minCoreVersion": "0.6.25",
   "permissions": [
-    "filesystem"
+    "filesystem",
+    "codex-conversations"
   ],
   "dataStores": [],
   "cards": [],
@@ -35,9 +36,50 @@
   "iconMotion": {
     "version": 1,
     "duration": 560,
-    "body": {"pivot":[71,86],"frames":[{},{"rotate":7,"scale":0.95,"y":-5},{"rotate":-2,"scale":1.015},{}]},
+    "body": {
+      "pivot": [
+        71,
+        86
+      ],
+      "frames": [
+        {},
+        {
+          "rotate": 7,
+          "scale": 0.95,
+          "y": -5
+        },
+        {
+          "rotate": -2,
+          "scale": 1.015
+        },
+        {}
+      ]
+    },
     "paths": [
-      {"d":"M 14 61 L 17 40 Q 17 34 24 34 L 48 36 Q 65 36 57 23 C 42 1 102 0 89 23 Q 81 38 98 35 L 121 31","stroke":"#faf0ff","width":3.4,"frames":[{"draw":0,"opacity":0},{"draw":0.3,"opacity":0.85},{"draw":0.7,"opacity":0.85},{"draw":1,"opacity":0}],"trail":0.28}
+      {
+        "d": "M 14 61 L 17 40 Q 17 34 24 34 L 48 36 Q 65 36 57 23 C 42 1 102 0 89 23 Q 81 38 98 35 L 121 31",
+        "stroke": "#faf0ff",
+        "width": 3.4,
+        "frames": [
+          {
+            "draw": 0,
+            "opacity": 0
+          },
+          {
+            "draw": 0.3,
+            "opacity": 0.85
+          },
+          {
+            "draw": 0.7,
+            "opacity": 0.85
+          },
+          {
+            "draw": 1,
+            "opacity": 0
+          }
+        ],
+        "trail": 0.28
+      }
     ]
   }
 }

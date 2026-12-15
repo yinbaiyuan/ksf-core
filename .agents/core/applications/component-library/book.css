@@ -79,13 +79,8 @@
 .ksf-sdk-surface.ksf-toolbar-refined.window-toolbar .window-navigation .library-window-controls.ksf-theme button.library-theme-command {padding-inline:9px}
 .library-window-controls .library-theme-controls {margin-left:0}
 .library-window-controls .library-objects {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;margin-inline:auto}
-.library-objects .library-art {display:block;background:center/contain no-repeat}
-.library-objects .library-art[data-art="01"] {background-image:url('./materials/tool-01.webp');background-size:110%}
-.library-objects .library-art[data-art="04"] {background-image:url('./materials/tool-04.webp');background-size:105%}
-.library-objects .library-art[data-art="08"] {background-image:url('./materials/tool-08.webp');background-size:105%}
-.library-objects .library-art[data-art="G"] {background-image:url('./materials/tool-G.webp');background-size:106%}
-.library-objects button[data-ksf-object-tool]:nth-child(4) {margin-inline-start:10px}
-.library-objects button[data-ksf-object-tool]:nth-child(4)::after {
+.library-objects button[data-ksf-object-tool]:nth-child(5) {margin-inline-start:10px}
+.library-objects button[data-ksf-object-tool]:nth-child(5)::after {
   content:"";position:absolute;inset-inline-start:-10px;width:1px;height:26px;background:var(--ksf-color-border);
   box-shadow:1px 0 var(--ksf-edge)
 }
@@ -167,3 +162,10 @@
 @container manual (max-width:300px) {
   .manual-source .guide-tools {grid-template-columns:minmax(0,1fr)}
 }
+
+.ksf-action-menu .ksf-menu-check:has(> .ksf-motion-icon) {opacity:1;scale:1}
+
+.manual-sheet .porcelain-reference {margin:14px 0 18px;min-width:0}
+.manual-sheet .porcelain-reference figcaption {margin-bottom:8px;font:500 13px/1.6 var(--ksf-font-ui);color:var(--ksf-color-foreground)}
+.manual-sheet .porcelain-reference > div {overflow-x:auto;max-width:760px;border:1px solid var(--hairline);border-radius:9px}
+.manual-sheet .porcelain-reference img {display:block;width:100%;min-width:600px;height:auto}

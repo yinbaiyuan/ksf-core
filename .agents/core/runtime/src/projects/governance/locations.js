@@ -97,7 +97,7 @@ export function historicalProjectBytes(root,path,expected,current,roots=projectL
   const records=memoRead(mergeRecords.length?mergeRecords:roots,'history:'+root,()=>{
   const records=[],seen=new Set();
   for(const p of roots)for(const e of [...(Array.isArray(p.metadata.archive_history)?p.metadata.archive_history:[]),...(Array.isArray(p.metadata.task_numbering_history)?p.metadata.task_numbering_history:[])]){const id=e?.operation_id;if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/.test(id)||seen.has(id))continue;seen.add(id);
-    try{const r=journal(root,id);if(['governance-transition','governance-numbering'].includes(r.kind)&&r.phase==='completed'&&Array.isArray(r.files))records.push(r);}catch(e){if(e.code!=='ENOENT')throw e;}
+    try{const r=journal(root,id);if(['governance-transition','governance-numbering'].includes(r.kind)&&r.phase==='completed'&&Array.isArray(r.files))records.push(r);}catch(e){if(e.code!=='ENOENT'&&e.code!=='FILE_NOT_FOUND')throw e;}
   }
   records.push(...projectMergeRecords(root,roots,mergeRecords));
   return records.sort((a,b)=>b.at.localeCompare(a.at));

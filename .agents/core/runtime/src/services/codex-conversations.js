@@ -162,20 +162,25 @@ export function createCodexConversations(root, options = {}) {
     async monitorInterrupt(input){const b=binding(input.threadId),observed=await observe(input.threadId,true);assert(observed.version===input.version,'MONITOR_STALE','对话状态已经变化，请刷新。');return service.interrupt({appId:b.appId},{operationId:input.operationId,threadId:input.threadId,expectedTurnId:input.turnId});},
     async check(caller, params = {}) {
       callerOK(caller); keys(params, ['intent']);assert(params.intent===undefined||params.intent==='create','CODEX_ARGUMENT','连接检查用途无效。');
-      try { supported(); const permissions = workbenchPermissions(root), executable = await (options.locateCLI ?? locateCLI)(); const transport=params.intent==='create'?await creationTransport(executable):(await ipc.connect(),'desktop-ipc'); return { available: true, contractVersion: 'codex-conversations-v1', executable, platform, permissions,transport }; }
+      try { supported(); const permissions = workbenchPermissions(root), executable = await (options.locateCLI ?? locateCLI)(); const transport=params.intent==='create'?await creationTransport(executable):(await ipc.connect(),'desktop-ipc'); return { available: true, projectlessCreate: true, contractVersion: 'codex-conversations-v1', executable, platform, permissions,transport }; }
       catch (error) { return { available: false, contractVersion: 'codex-conversations-v1', code: error.code ?? 'CODEX_OFFLINE', message: error.message, platform }; }
     },
     create(caller, params) {
       keys(params, ['operationId', 'project', 'text', 'title','executionGrant','includeProjectContext']); textInput(params.text);
       assert(params.includeProjectContext===undefined||typeof params.includeProjectContext==='boolean','CODEX_ARGUMENT','项目定位提示选项无效。');
-      const p = checkedProject(params.project); const title = params.title ?? params.text.trim().split('\n')[0].slice(0, 80);
+      // Only an explicit null opts out of KSF project routing. The native
+      // workspace and execution grant checks still belong to the host.
+      const p = params.project === null ? null : checkedProject(params.project);
+      assert(p || (params.executionGrant === undefined && params.includeProjectContext !== true),
+        'CODEX_ARGUMENT', '任务授权与项目上下文需要指定项目。');
+      const title = params.title ?? params.text.trim().split('\n')[0].slice(0, 80);
       assert(typeof title === 'string' && title.trim().length && title.length <= 200, 'CODEX_ARGUMENT', '对话名称需要 1 至 200 个字符。');
       return queue(caller, 'create', params, async key => {
         const execution=params.executionGrant?await (options.prepareDesktopExecution??prepareDesktopExecution)(root,caller,params.executionGrant,await (options.locateCLI??locateCLI)(),p):null;
         // Restricted execution grants still require the live Desktop transport:
         // a wake URI cannot enforce their exact runtime workspace on resume.
         const executable=await (options.locateCLI??locateCLI)(),transport=execution?(await ipc.connect(),'desktop-ipc'):await creationTransport(executable);
-        const text = execution||params.includeProjectContext===false?params.text:`KSF 项目定位（不是另一套运行规则）：\n${JSON.stringify({ name: p.name, scope: p.scope, projectCard: p.path, workingDirectory: root })}\n本轮操作范围以以下用户原文为准；请通过当前 KSF 的 AGENTS.md 与总助理处理项目、能力路由和会话状态。\n\n--- 用户原文开始 ---\n${params.text}\n--- 用户原文结束 ---`;
+        const text = !p||execution||params.includeProjectContext===false?params.text:`KSF 项目定位（不是另一套运行规则）：\n${JSON.stringify({ name: p.name, scope: p.scope, projectCard: p.path, workingDirectory: root })}\n本轮操作范围以以下用户原文为准；请通过当前 KSF 的 AGENTS.md 与总助理处理项目、能力路由和会话状态。\n\n--- 用户原文开始 ---\n${params.text}\n--- 用户原文结束 ---`;
         const queued=transport==='desktop-queue';
         const threadId = await draft({ root, name: title,execution,executable,...(queued?{
           submission:{id:params.operationId,text},
@@ -183,7 +188,7 @@ export function createCodexConversations(root, options = {}) {
           onQueued(queuedSubmissionId){update(key,{queuedSubmissionId});},
         }:{}),async onCreated(id, metadata = {}) {
           update(key, { threadId: id });
-          store.change(state => { state.bindings[id] = { schemaVersion: 1, threadId: id, project: { name: p.name, scope: p.scope, path: p.path }, desktopProjectId: metadata.desktopProjectId ?? null, appId: caller.appId, createdAt: new Date().toISOString(), pendingRoute: true,...(execution?{execution}:{}), permissionProfile: metadata.permissionProfile ?? null }; });
+          store.change(state => { state.bindings[id] = { schemaVersion: 1, threadId: id, project: p ? { name: p.name, scope: p.scope, path: p.path } : null, desktopProjectId: metadata.desktopProjectId ?? null, appId: caller.appId, createdAt: new Date().toISOString(), pendingRoute: !!p,...(execution?{execution}:{}), permissionProfile: metadata.permissionProfile ?? null }; });
         } });
         if(queued){
           catalogAt=0;await open(threadId,{wake:true});

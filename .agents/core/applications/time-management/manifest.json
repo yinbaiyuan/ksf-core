@@ -4,7 +4,7 @@
   "id": "com.yinbaiyuan.time-management",
   "name": "KSF时间管理",
   "description": "任务、项目、标签与时间表；自动衔接OmniFocus收取、整理与完成状态。",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "尹白猿",
   "icon": "check",
   "minCoreVersion": "0.6.22",

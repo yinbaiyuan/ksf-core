@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertFrontendHost } from '../../src/web/frontend-policy.js';
 import { webSourceDigest } from '../../src/web/assets.js';
 import { createUIBootstrap, injectUIBootstrap } from './ui-runtime.mjs';
 const directory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +51,8 @@ const files = Object.fromEntries([...names].sort().map(name => {
 }));
 const sourceDigest = webSourceDigest(directory);
 const frontendRuntime = createUIBootstrap(manifest, {sourceDigest, files});
+const coreVersion = JSON.parse(readFileSync('../../build.json', 'utf8')).version;
+assertFrontendHost(frontendRuntime, {coreVersion});
 writeFileSync('dist/index.html', injectUIBootstrap(readFileSync('dist/index.html', 'utf8'), frontendRuntime));
 files['index.html'] = createHash('sha256').update(readFileSync('dist/index.html')).digest('hex');
 writeFileSync('dist/build.json', JSON.stringify({ protocol: 'ksf-web-build-v1', sourceDigest, files, frontendRuntime }, null, 2) + '\n');

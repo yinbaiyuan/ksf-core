@@ -4,7 +4,7 @@
   "id": "com.ksf.component-library",
   "name": "KSF 组件库",
   "description": "按场景试用 KSF 组件，查看交互配置、示例源码与公共 SDK 接口。",
-  "version": "0.16.0",
+  "version": "0.16.2",
   "minCoreVersion": "0.5.7",
   "dataStores": [],
   "permissions": [],

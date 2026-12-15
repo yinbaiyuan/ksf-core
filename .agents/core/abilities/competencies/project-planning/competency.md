@@ -45,7 +45,7 @@ references:
 
 本步骤的进度记录、个人设置读取、条件写入和证据区分沿[进度记录与条件写入](../../partners/project-manager/references/governance.md#进度记录与条件写入)执行。
 
-新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
+新增任务先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度，再按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
 
 ## 项目成果
 

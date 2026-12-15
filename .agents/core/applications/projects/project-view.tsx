@@ -1,6 +1,7 @@
+import {MotionIcon} from '@ksf/sdk/motion-icon';
 import {createPortal} from 'react-dom';
 import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {PencilLine,SlidersHorizontal,ArrowLeft,ArrowRight,PanelLeftOpen,PanelLeftClose,MoreHorizontal,Undo2,Redo2,Plus,ChevronRight,ChevronDown} from 'lucide-react';
+import {PencilLine,SlidersHorizontal,MoreHorizontal,Undo2,Redo2,Plus,ChevronRight,ChevronDown} from 'lucide-react';
 import {Breadcrumb} from '@ksf/sdk/breadcrumb';
 import {Button} from '@ksf/sdk/button';
 import {IconButton} from '@ksf/sdk/icon-button';
@@ -18,7 +19,7 @@ import {Checkbox} from '@ksf/sdk/checkbox';
 import {DropdownMenu} from '@ksf/sdk/dropdown-menu';
 import {createGovernanceManagement} from './governance.js';
 import {milestoneCode,projectCardHierarchy,taskLabel} from './hierarchy-model.js';
-import {Block,Fold,CachedMarkdown,labels,objectStatusTones} from './project-components';
+import {Block,Fold,CachedMarkdown,labels,objectStatusTones,ProjectName} from './project-components';
 import {HeaderSaveStatus} from './header-save-status';
 import {readingHeadings} from './object-file-model.js';
 import {ObjectMetadata} from './object-metadata';
@@ -31,6 +32,8 @@ import {createContextChangesReader} from './context-changes.js';
 import {workspaceFileReference} from './workspace-model.js';
 import {contextObjectReference,retainContextSubject} from './context-scopes.js';
 
+const BackIcon=()=> <MotionIcon name="back" size={16}/>;
+const ForwardIcon=()=> <MotionIcon name="forward" size={16}/>;
 export function ProjectView({layout,sdk,project,detail,register,location,onLocation,stale=false,onProject,navigationHost,historyHost}:{layout:any;sdk:any;project:any;detail:any;register:(model:any)=>()=>void;location:any;onLocation:(patch:any)=>void;stale?:boolean;navigationHost?:HTMLElement|null;historyHost?:HTMLElement|null;onProject:(path:string)=>void}){
  const objectPanelId=useId(),objectSizing=useProjectPanelWidth(layout,'objectsWidth');
  const [selected,setSelected]=useState(location.objectPath??detail.governance.project.path),[editing,setEditing]=useState<'metadata'|'body'|null>(null),[reference,setReference]=useState<Reference|null>(workspaceFileReference(location,detail.governance.project.path)),[issue,setIssue]=useState(''),[freshness,setFreshness]=useState<any>({changed:false,checkedAt:'',error:''});
@@ -88,11 +91,11 @@ export function ProjectView({layout,sdk,project,detail,register,location,onLocat
  const changeObjects=(ids:string[])=>{setWideCollapsed(ids);setShowObjects(!ids.includes('objects'));layout.update({objectsCollapsed:ids.includes('objects')});};
  const toggleObjects=()=>{if(narrow)changeObjects(showObjects?['objects']:[]);else changeObjects(wideCollapsed.includes('objects')?wideCollapsed.filter(id=>id!=='objects'):[...wideCollapsed.filter(id=>id!=='detail'),'objects']);requestAnimationFrame(()=>objectToggle.current?.focus());};
  const structureLabel=objectsCollapsed?'展开项目结构':'收起项目结构';
- const structureToggle=<Button ref={objectToggle} className="project-structure-toggle" shape="circle" icon={objectsCollapsed?<PanelLeftOpen size={16}/>:<PanelLeftClose size={16}/>} aria-label={structureLabel} title={structureLabel} aria-expanded={!objectsCollapsed} aria-controls={objectPanelId} onClick={toggleObjects}/>;
+ const structureToggle=<Button ref={objectToggle} className="project-structure-toggle" shape="circle" icon={<MotionIcon name="directory" size={16}/>} aria-label={structureLabel} title={structureLabel} aria-expanded={!objectsCollapsed} aria-controls={objectPanelId} onClick={toggleObjects}/>;
  const trail=[record.project,...(branch&&doc.path!==record.project.path?[branch.milestone]:[]),...(['task','review'].includes(m.kind)?[doc]:[])];
  const historyControls=<div className="project-title-history" role="group" aria-label="对象浏览历史">
-  <IconButton label="后退" icon={ArrowLeft} shape="circle" disabled={historyIndex<=0} onClick={async()=>{const index=historyIndex-1;if(await navigate(history[index],true))setHistoryIndex(index);}}/>
-  <IconButton label="前进" icon={ArrowRight} shape="circle" disabled={historyIndex>=history.length-1} onClick={async()=>{const index=historyIndex+1;if(await navigate(history[index],true))setHistoryIndex(index);}}/>
+  <IconButton label="后退" icon={BackIcon} shape="circle" disabled={historyIndex<=0} onClick={async()=>{const index=historyIndex-1;if(await navigate(history[index],true))setHistoryIndex(index);}}/>
+  <IconButton label="前进" icon={ForwardIcon} shape="circle" disabled={historyIndex>=history.length-1} onClick={async()=>{const index=historyIndex+1;if(await navigate(history[index],true))setHistoryIndex(index);}}/>
  </div>;
  return <div ref={frame} className="project-detail" onKeyDown={event=>{if(event.key==='Escape'&&!event.nativeEvent.isComposing&&narrow&&showObjects){event.preventDefault();changeObjects(['objects']);requestAnimationFrame(()=>objectToggle.current?.focus());}}}>{historyHost&&createPortal(<>{structureToggle}{historyControls}</>,historyHost)}{navigationHost&&createPortal(<DetailTitleNavigation trail={trail} navigate={navigate}/>,navigationHost)}<div className="project-navigation-layout" data-compact={objectsCollapsed}>{objectsCollapsed&&<ObjectNavigationRail toggle={!historyHost&&structureToggle} hierarchy={hierarchy} selectedPath={doc.path} activeMilestonePath={branch?.milestone.path} onSelect={path=>navigate(path)}/>}<SplitView {...objectSizing} className="project-objects-split" collapseButtons={narrow?'hidden':undefined} collapsed={narrow?(showObjects?['detail']:['objects']):wideCollapsed} onCollapsedChange={ids=>{if(narrow)changeObjects((showObjects?ids.includes('detail'):!ids.includes('objects'))?[]:['objects']);else changeObjects(ids);}} panels={[{id:'objects',label:'项目对象',minSize:190,collapsible:true,content:<div id={objectPanelId} className="project-object-navigation"><header className="project-navigation-header"><div className="project-navigation-heading"><h3>项目结构</h3>{!historyHost&&!objectsCollapsed&&structureToggle}</div><SearchField clearable searchPosition="start" placeholder="查找里程碑或任务" aria-label="查找里程碑或任务" value={query} onValueChange={setQuery}/></header><ScrollArea ref={navigation} label="项目对象" style={{height:'100%'}} onScroll={event=>onLocation({navigationScroll:event.currentTarget.scrollTop})}><TreeView className="project-object-tree" onClickCapture={activateCurrentObject} onKeyDownCapture={activateCurrentObject} blockRows label="项目、里程碑与任务" nodes={tree} filter={query} selectedId={doc.path} expandedIds={expanded} onExpandedChange={setExpanded} renderLabel={node=>{const d=documents.find((d:any)=>d.path===node.id);return <span className="project-object-label"><span title={String(node.label)}>{node.label}</span><Tag className="project-object-status" tone={objectStatusTones[d?.metadata.status]??'neutral'}>{labels[d?.metadata.status]??d?.metadata.status??'未标注'}</Tag></span>;}} onSelect={path=>void navigate(path,false,true)}/></ScrollArea><footer className="project-navigation-statusbar" aria-label="项目结构状态"><span>{hierarchy.branches.length} 个里程碑</span></footer></div>},{id:'detail',label:'当前对象',minSize:360,collapsible:true,content:<FilesView layout={layout} navigationControls={!historyHost&&historyControls} sdk={sdk} project={project} changesReader={changesReader} record={stale?{...record,readOnly:true}:record} subject={contextSubject} reference={reference} onReference={r=>void open(r)} onSelectObject={navigate} onInspiration={openInspiration} register={registerEmbedded} beforeOpen={settle} initialScroll={location.fileView?.objectPath===doc.path?location.fileView.scroll:0} onView={view=>onLocation({objectPath:doc.path,fileView:view?{...view,objectPath:doc.path}:null})} primary={{label:(labels[m.kind]??'原件')+'详情',title,path:doc.path,parentPath:navigationHost?undefined:trail.slice(0,-1).map((d:any)=>d.metadata.name).join(' / '),status:objectSaveStatus,actions:objectActions,header:freshnessNotice,content,readerRef:reader,onReturn:()=>setReference(null),onScroll:event=>{if(editing)return;positions.current.set(doc.path,event.currentTarget.scrollTop);onLocation({objectScroll:event.currentTarget.scrollTop});}}}/>}]} defaultSizes={[23,77]}/></div><InspirationView model={state.notes}/></div>;
 }
@@ -100,7 +103,7 @@ function DetailTitleNavigation({trail,navigate}:{trail:any[];navigate:(path:stri
  const host=useRef<HTMLDivElement>(null),[compact,setCompact]=useState(false);
  useLayoutEffect(()=>{if(!host.current)return;const observer=new ResizeObserver(()=>setCompact((host.current?.clientWidth??500)<300));observer.observe(host.current);return()=>observer.disconnect();},[]);
  const label=(d:any)=>d.metadata.kind==='task'?[d.metadata.task_code,d.metadata.name].filter(Boolean).join(' · '):d.metadata.name;
- const items=trail.map((d:any,i:number)=>({label:<span title={d.metadata.name}>{label(d)}</span>,...(i<trail.length-1?{onClick:()=>void navigate(d.path)}:{})}));
+ const items=trail.map((d:any,i:number)=>({label:<span title={d.metadata.name}><ProjectName toolbar name={label(d)} shortName={d.metadata.kind==='project'?d.metadata.short_name:undefined}/></span>,...(i<trail.length-1?{onClick:()=>void navigate(d.path)}:{})}));
  return <div ref={host} className="project-title-navigation" data-compact={compact}>
   <Breadcrumb className="project-title-breadcrumb" label="对象位置" title={trail.map(label).join(' / ')} items={compact?items.slice(-1):items}/>
  </div>;

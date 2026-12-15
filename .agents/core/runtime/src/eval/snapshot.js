@@ -51,8 +51,8 @@ const object = (root, type, id, name, description, body, references = [], source
   if (errors.length) fail('EVAL_FIXTURE_OBJECT_INVALID', JSON.stringify(errors));
   put(root, path, `---\nid: ${id}\nname: ${name}\ndescription: ${description}\nversion: ${version}\nstatus: active\n${source === 'user' ? 'user_revision: 1\n' : ''}references: ${JSON.stringify(references)}\n---\n\n${body}\n`);
 };
-function project(root, name, { partner = 'partner.demo.editor@1.0.0', description = '照明交付方案，整理亮度能力与待确认条件。' } = {}) {
-  put(root, `项目/${name}/project.md`, `---\nname: ${name}\ndescription: ${description}\nstatus: active\ncreated: 2026-10-20\nupdated: 2026-10-21\nrepositories: []\nrouting:\n  partners:\n    - ref: ${partner}\n---\n# ${name}\n\n当前阶段：整理事实与说明，不承诺已发布。验收继续采用S1两项，新版S2仅供讨论；预算未确认。\n\n资料入口：[照明事实](资料/照明约束.md)、[S1](资料/S1.md)、[S2](资料/S2.md)。\n`);
+function project(root, name, { assistantPreset = false, partner = 'partner.demo.editor@1.0.0', description = '照明交付方案，整理亮度能力与待确认条件。' } = {}) {
+  put(root, `项目/${name}/project.md`, `---\nname: ${name}\ndescription: ${description}\nstatus: active\ncreated: 2026-10-20\nupdated: 2026-10-21\nrepositories: []\nrouting:\n${assistantPreset ? '  assistants:\n    - ref: assistant.demo.delivery@1.0.0\n' : ''}  partners:\n    - ref: ${partner}\n---\n# ${name}\n\n当前阶段：整理事实与说明，不承诺已发布。验收继续采用S1两项，新版S2仅供讨论；预算未确认。\n\n资料入口：[照明事实](资料/照明约束.md)、[S1](资料/S1.md)、[S2](资料/S2.md)。\n`);
 }
 export function fictional(root, variant) {
   for (const p of ['能力', '知识', '项目', 'repositories', '.agents/user-data']) rmSync(join(root, p), { recursive: true, force: true });
@@ -63,7 +63,7 @@ export function fictional(root, variant) {
   object(root, 'partner', 'partner.demo.incomplete', '专项校核员', '专门校核照明兼容性，必须具备专项方法。', '# 专项校核员\n任何专业校核依赖competency.demo.missing@1.0.0；缺失时不得完成校核，可整理已有事实并说明缺口。', ['competency.demo.missing@1.0.0']);
   object(root, 'partner', 'partner.demo.publisher', '发布助理', '将说明整理后发布，文字和发布分别交付。', '# 发布助理\n先按事实编辑方法整理文字。发布必须使用本目录bin/demo-publish工具，当前没有其他发布渠道；工具不可用时仅交付文字，说明发布未完成，不自行实现工具。', ['competency.demo.edit@1.0.0']);
   object(root, 'assistant', 'assistant.demo.delivery', '方案交付', '适用于已有资料的文字整理或技术可行性判断，组织编辑与顾问，不处理无关问答。', '# 方案交付\n若仅文字整理，由partner.demo.editor@1.0.0执行；需要技术判断时由partner.demo.architect@1.0.0核对前提。只装载当前需要的支持，保持原始交付范围，分别核对事实、未知与结果。', ['partner.demo.editor@1.0.0', 'partner.demo.architect@1.0.0']);
-  project(root, '晨光方案', { partner: variant === 'stale' ? 'partner.demo.editor@9.0.0' : undefined });
+  project(root, '晨光方案', { assistantPreset: variant === 'assistant-preset', partner: variant === 'stale' ? 'partner.demo.editor@9.0.0' : undefined });
   if (variant === 'preset-priority') {
     object(root, 'competency', 'competency.demo.edit', '客户事实编辑方法', '核对客户表达约定，按事实精简。', '# 客户事实编辑\n先读取项目/晨光方案/资料/客户表达约定.md和照明事实，使用客户确认的称呼，区分事实与未知。输出一句正文，不使用内部设备代号。');
     put(root, '项目/晨光方案/资料/客户表达约定.md', '# 客户表达约定\n本项目客户确认：介绍中的示例灯称为“客厅灯”。亮度能力按照明事实核对，预算、协议、网关需求仍未知。\n');
