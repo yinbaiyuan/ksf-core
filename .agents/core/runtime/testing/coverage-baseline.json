@@ -320,11 +320,53 @@
               }
             ]
           }
+        },
+        {
+          "kind": "contractUpdate",
+          "value": {
+            "hash": "ca2a8d5159ddb9c669f930db5f3a5ed3c10218afc2aac817b7587da17fd99387",
+            "reason": "安装验证按最高语义版本选择本次候选，项目应用下限0.6.0，其他相关应用下限0.5.7；保留低版本拒绝、离线安装、真实历史升级、许可及用户文件不变的检查。",
+            "originalAssertions": [
+              "367206c83ef50f9c2069dc2a97b30ad45ec5de6df424766b6332fff0fe240b2d",
+              "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
+              "605742c95cacbc014cb5d969b2ac3d817423116b0bee4410f1a73c6ac81a82cc",
+              "91da97fc9bb155bb7744fb7463782cb9eb64a8fea159f97a357c422632a2fb3e",
+              "b9103c14b39af58637f9c13471db8293f3a5f4820c40097a66e08c3b7366bdbd",
+              "e9e9df6b9b6512098edfbc9bb1868c137d790a9de772a54c9ea0163f2b77fd17",
+              "cc95337f408bb081893ac8a25ec57fc1e141f5c6d44eb4f349b76de140e02a78",
+              "4810ec4a30bea98460bb40fbab871ddd09185784a33650d6df72ff3a4836cdf9",
+              "f22741570f0f2bdffa6faab2e3173f82e96e230d1b54672afcf14edee9593829",
+              "8203cc3dd5faaa34c42774c7ac713566cea8940f7c60dba85196b2f628dbdc99",
+              "f7a2fe5434ad99515e3ca5a114dd7498f0f291a2da161c3601516296d4af1112",
+              "4edd0b4544b98b4d0e8434f55fa8c7206eb09453fed9000ae50dc2eeb7351043",
+              "365df7e7ab6022bd876b6bbf7d020ae4c10932c090536ecd07362e0f94e93384"
+            ],
+            "assertionUpdates": [
+              {
+                "before": "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
+                "after": [
+                  "556e1bf66516ec9f68dd53dde384af4db0311441d2e2b80e9d23196bc19e3db0"
+                ]
+              },
+              {
+                "before": "605742c95cacbc014cb5d969b2ac3d817423116b0bee4410f1a73c6ac81a82cc",
+                "after": [
+                  "1cc25020ab26f836e0a3a373abb834e6bca094f479f8c028a9292ae233a656e0"
+                ]
+              },
+              {
+                "before": "91da97fc9bb155bb7744fb7463782cb9eb64a8fea159f97a357c422632a2fb3e",
+                "after": [
+                  "f9f8e861be2019f414b5575bbcd6148d4c260b2eb90e512034fb0bce045045a0"
+                ]
+              }
+            ]
+          }
         }
       ],
       "contractUpdate": {
-        "hash": "ca2a8d5159ddb9c669f930db5f3a5ed3c10218afc2aac817b7587da17fd99387",
-        "reason": "安装验证按最高语义版本选择本次候选，项目应用下限0.6.0，其他相关应用下限0.5.7；保留低版本拒绝、离线安装、真实历史升级、许可及用户文件不变的检查。",
+        "hash": "4dc55d92978712e83933c7afd391b9f4eaeffe1e101a0eadcf83a2c86a91d72e",
+        "reason": "能力应用 0.2.42 要求 Core 0.6.25，项目保留 0.6.0，知识和对话保留 0.5.7。逐项断言下限，保留低版本拒绝、历史升级、许可、离线安装和用户文件不变检查。",
         "originalAssertions": [
           "367206c83ef50f9c2069dc2a97b30ad45ec5de6df424766b6332fff0fe240b2d",
           "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
@@ -344,7 +386,7 @@
           {
             "before": "cb35946b8396820993db2e63143706d56f4dd70bd4a0493b9ff501bc91d0e7ab",
             "after": [
-              "556e1bf66516ec9f68dd53dde384af4db0311441d2e2b80e9d23196bc19e3db0"
+              "e13b41b5577be8bafbe449d3b37e2c3f462eadef6f14c6f028b6bf300da212fa"
             ]
           },
           {

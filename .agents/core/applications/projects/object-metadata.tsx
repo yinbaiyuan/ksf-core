@@ -11,7 +11,7 @@ import {objectMetadata,objectMetadataEdit} from './object-file-model.js';
 const captions:Record<string,string>={...fieldLabels,updated:'更新时间',created:'创建时间',governance_schema:'数据格式',kind:'对象类型',project:'所属项目',milestone:'所属里程碑',subject:'复盘对象',review_ref:'复盘原件',verification:'复核记录',criterion_results:'逐项复核记录',milestones:'里程碑索引',tasks:'任务索引',task_code:'任务编号'};
 export function ObjectMetadata({document,model,onOpen,onObject,editing,readOnly}:{document:any;model:any;onOpen:(reference:any)=>void;onObject:(path:string)=>void;editing:boolean;readOnly:boolean}){
  const [moreOpen,setMoreOpen]=useState(false);
- const m=document.metadata,fields=objectMetadata(m),record=model.getSnapshot().record;
+ const m=document.metadata,fields=objectMetadata(m,{editing}),record=model.getSnapshot().record;
  function change(next:any){const edit=objectMetadataEdit(m,next);model.edit(document.path,(d:any)=>{d.metadata=edit.metadata;},{verification:edit.verification});}
  const value=(item:any,key:string):any=>{
   if(item===null||item===undefined||item==='')return <span className="project-muted">—</span>;

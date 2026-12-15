@@ -1,8 +1,8 @@
 // A presentation of the MD frontmatter only. No inferred summaries or workflow state.
 const primaryKeys=['name','short_name','description','status','owner','next_action','updated'];
-export function objectMetadata(metadata){
+export function objectMetadata(metadata,{editing=false}={}){
  const keys=metadata.kind==='project'?primaryKeys:primaryKeys.filter(key=>key!=='short_name');
- const primary=keys.filter(key=>key==='short_name'||Object.hasOwn(metadata,key)).map(key=>({key,value:metadata[key]}));
+ const primary=keys.filter(key=>Object.hasOwn(metadata,key)||(editing&&key==='short_name')).map(key=>({key,value:metadata[key]}));
  const other=Object.entries(metadata).filter(([key])=>!keys.includes(key)).map(([key,value])=>({key,value}));
  return {primary,other};
 }

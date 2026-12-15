@@ -261,7 +261,8 @@ test('项目简称可从空白属性设置、修改和清空，保存重读后�
  for(const d of initial.documents.filter(d=>d.metadata.kind!=='project'))assert(!objectMetadata(d.metadata).primary.some(x=>x.key==='short_name'));
  for(const shortName of ['初版','新简称','']){
   const {metadata}=f.read().project;
-  const fields=Object.fromEntries(objectMetadata(metadata).primary.map(x=>[x.key,x.value]));
+  assert.equal(objectMetadata(metadata).primary.some(x=>x.key==='short_name'),Object.hasOwn(metadata,'short_name'));
+  const fields=Object.fromEntries(objectMetadata(metadata,{editing:true}).primary.map(x=>[x.key,x.value]));
   assert(Object.hasOwn(fields,'short_name'));
   const edited=objectMetadataEdit(metadata,{...fields,short_name:shortName});
   const saved=f.apply([f.change(f.pp,edited.metadata)]);
