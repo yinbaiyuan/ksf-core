@@ -84,7 +84,10 @@ const StandardButton = forwardRef<HTMLButtonElement, ButtonProps>(function Butto
   </button>;
 });
 
-export const Button = withRefraction<typeof StandardButton, never>(StandardButton, {
+// Submit buttons follow the form's confirmed result. The standalone example keeps its timed preview.
+type SavePhase = 'idle' | 'saving' | 'success';
+type OpticalAction = {type?: 'button'} | {type: 'submit'; value: SavePhase};
+export const Button = withRefraction<typeof StandardButton, SavePhase, OpticalAction>(StandardButton, {
   width:236, height:32.0, mount:mountButton,
   markup:`<footer><div class="save" data-type="Button"><button class="key" id="save" aria-label="保存设置"><canvas width="116" height="116" aria-hidden="true"></canvas><span>保存设置</span><i></i></button></div></footer><span class="sr" role="status"></span>`,
 });

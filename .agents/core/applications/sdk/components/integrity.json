@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "fingerprint": "a5039636a96ba2e472e4598adc73be417767ae5fb50272931209269ece1ef19c",
+  "fingerprint": "892450deb1899e288714159da24b2f2cc1c9be061855b70420fa7b787a517db3",
   "files": {
     "DESIGN.md": "9117fab321a8908f01725495aebce9e1371e50cc731d00f85ba975faa5343228",
     "THIRD_PARTY_NOTICES.txt": "b44a7d069ec4c1fda360da60e9ff24b114558f69a292e65a89e902b45f020e6d",
@@ -61,7 +61,7 @@
     "src/breadcrumb.tsx": "174a89979f4f884af1510314fddaeb2552dd6297e31b91f334b2e4805951b12f",
     "src/button-group.tsx": "c4d9df466b73d39cb1bab6718aa97316225be852e3bc8684239583eb227d4147",
     "src/button.css": "ee6dc2a9159bee6b80be191e0f0475a12bc5612fa1111f7753a53de86690bcae",
-    "src/button.tsx": "8876ea2da2d061221efb0d74e70caea78fe84c8461f000ba8919522cc289c518",
+    "src/button.tsx": "8bf74e1edd663553bce839d0fe89dd51956169105ff0ff2cef962ca5ea402df1",
     "src/calendar.tsx": "fea09c5ce897389685af77dbf6278867be1fc5633438d90fc601aeab09676a21",
     "src/card-stack.tsx": "1a34d494f4cd8cc42bfd2a7a179af3ecebca189fd478fb95760893ee38db763a",
     "src/card.tsx": "379cce8543a04ecb978b801b6fc45effa87ccf1a5cebf3c377f34863f5140026",
@@ -1747,7 +1747,7 @@
     "src/redaction.tsx": "0e3424ad233c5ee391c836f37fb7efd2c8d26c2aab19787e575ae4b5119ef4fd",
     "src/refraction/accordion.js": "6aeaf37334ae5b6a166faae7b61474cc9305d5eb88f599b36b598e30f3e881d1",
     "src/refraction/ai-prompt.js": "8989a81a10490817aa4fb5ab83c7ffe47a4495648d7ddb5053c58267f895661d",
-    "src/refraction/button.js": "464266792b41c3a097ce1d14c512f0fbfc003b38cc0dc68b903d3a0fe25263e7",
+    "src/refraction/button.js": "68a12f562bc6c7bcf5c2802a1174adef0ab2f18331c6aabea33dc8712f84a61e",
     "src/refraction/calendar.js": "e212871fb8fb903775d6286cb97f2f5a3edba1d3f0e52e23c88e718b1f2af4df",
     "src/refraction/choices.js": "c57a595dc740021b84c2d1b76b7975c6ddd5f611b82454b08b0a55f0d59bbfcb",
     "src/refraction/color-picker.js": "41900427659b5f569704f73bc224923117c0a93cd56c3bafa9845b7373fe7598",

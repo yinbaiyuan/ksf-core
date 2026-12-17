@@ -4533,6 +4533,615 @@
         "sha256": "994cd01b500c86880eb72a437ddd210ddb63e4261092d7f0983058ec57aa8ea1",
         "size": 2990690
       }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "sdkVersion": 1,
+        "id": "com.yinbaiyuan.time-management",
+        "name": "KSF时间管理",
+        "description": "任务、项目、标签与时间表；自动衔接OmniFocus收取、整理与完成状态。",
+        "version": "1.0.5",
+        "author": "尹白猿",
+        "icon": "check",
+        "minCoreVersion": "0.6.22",
+        "permissions": [
+          "filesystem",
+          "background"
+        ],
+        "backend": {
+          "runtime": "node",
+          "entry": "backend/index.mjs",
+          "lifecycle": "resident"
+        },
+        "window": {
+          "entry": "frontend/index.js",
+          "multiInstance": true,
+          "defaultSize": {
+            "width": 1280,
+            "height": 820
+          },
+          "minSize": {
+            "width": 360,
+            "height": 480
+          },
+          "styles": [
+            "frontend/assets/view-DDh2lOFU.css",
+            "frontend/assets/index-o7UadzQT.css"
+          ]
+        },
+        "cards": [
+          {
+            "id": "attention",
+            "name": "当前关注",
+            "description": "当前需要关注的任务与最近日程；支持勾选完成、打开任务和快速收集。",
+            "icon": "check",
+            "entry": "frontend/cards/attention.js",
+            "defaultSize": {
+              "w": 4,
+              "h": 3
+            },
+            "minSize": {
+              "w": 3,
+              "h": 3
+            },
+            "styles": [
+              "frontend/assets/view-DDh2lOFU.css",
+              "frontend/assets/attention-dB0Qe4d9.css"
+            ]
+          }
+        ],
+        "dataStores": [],
+        "cli": {
+          "contractVersion": 1,
+          "entry": "cli/index.mjs",
+          "documentation": "docs/cli.md",
+          "commands": [
+            {
+              "id": "sync.inboxPerspective",
+              "description": "预览或显式对齐原生待分配透视规则",
+              "inputSchema": "docs/schema.json#/$defs/sync.inboxPerspective"
+            },
+            {
+              "id": "history.get",
+              "description": "history.get",
+              "inputSchema": "docs/schema.json#/$defs/history.get"
+            },
+            {
+              "id": "history.undo",
+              "description": "history.undo",
+              "inputSchema": "docs/schema.json#/$defs/history.undo"
+            },
+            {
+              "id": "history.redo",
+              "description": "history.redo",
+              "inputSchema": "docs/schema.json#/$defs/history.redo"
+            },
+            {
+              "id": "history.skip",
+              "description": "history.skip",
+              "inputSchema": "docs/schema.json#/$defs/history.skip"
+            },
+            {
+              "id": "tasks.process",
+              "description": "原子确认一项任务的分流与关联设置",
+              "inputSchema": "docs/schema.json#/$defs/tasks.process"
+            },
+            {
+              "id": "dailyReview.list",
+              "description": "按日期列出复盘草稿与完成状态",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.list"
+            },
+            {
+              "id": "dailyReview.get",
+              "description": "读取日复盘事实、标旗汇总与历史版本",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.get"
+            },
+            {
+              "id": "dailyReview.save",
+              "description": "保存日复盘草稿，不改动任务计划",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.save"
+            },
+            {
+              "id": "dailyReview.complete",
+              "description": "原子完成日复盘并保留快照及明确选择的明日安排",
+              "inputSchema": "docs/schema.json#/$defs/dailyReview.complete"
+            },
+            {
+              "id": "data.identitySession",
+              "description": "读取应用身份交接的草稿种子",
+              "inputSchema": "docs/schema.json#/$defs/data.identitySession"
+            },
+            {
+              "id": "data.identityArchive",
+              "description": "按需读取已退出Demo的历史及来源档案",
+              "inputSchema": "docs/schema.json#/$defs/data.identityArchive"
+            },
+            {
+              "id": "data.migrateSQLite",
+              "description": "data.migrateSQLite",
+              "inputSchema": "docs/schema.json#/$defs/data.migrateSQLite"
+            },
+            {
+              "id": "data.exportMarkdown",
+              "description": "data.exportMarkdown",
+              "inputSchema": "docs/schema.json#/$defs/data.exportMarkdown"
+            },
+            {
+              "id": "workspace.changes",
+              "description": "workspace.changes",
+              "inputSchema": "docs/schema.json#/$defs/workspace.changes"
+            },
+            {
+              "id": "data.unifyArrangements",
+              "description": "data.unifyArrangements",
+              "inputSchema": "docs/schema.json#/$defs/data.unifyArrangements"
+            },
+            {
+              "id": "tasks.appointments",
+              "description": "tasks.appointments",
+              "inputSchema": "docs/schema.json#/$defs/tasks.appointments"
+            },
+            {
+              "id": "tasks.setAppointment",
+              "description": "tasks.setAppointment",
+              "inputSchema": "docs/schema.json#/$defs/tasks.setAppointment"
+            },
+            {
+              "id": "tasks.cancelAppointment",
+              "description": "tasks.cancelAppointment",
+              "inputSchema": "docs/schema.json#/$defs/tasks.cancelAppointment"
+            },
+            {
+              "id": "tasks.convertToPlan",
+              "description": "tasks.convertToPlan",
+              "inputSchema": "docs/schema.json#/$defs/tasks.convertToPlan"
+            },
+            {
+              "id": "data.simplifyTaskTimes",
+              "description": "data.simplifyTaskTimes",
+              "inputSchema": "docs/schema.json#/$defs/data.simplifyTaskTimes"
+            },
+            {
+              "id": "data.inspect",
+              "description": "data.inspect",
+              "inputSchema": "docs/schema.json#/$defs/data.inspect"
+            },
+            {
+              "id": "data.init",
+              "description": "data.init",
+              "inputSchema": "docs/schema.json#/$defs/data.init"
+            },
+            {
+              "id": "data.recover",
+              "description": "data.recover",
+              "inputSchema": "docs/schema.json#/$defs/data.recover"
+            },
+            {
+              "id": "data.reindex",
+              "description": "data.reindex",
+              "inputSchema": "docs/schema.json#/$defs/data.reindex"
+            },
+            {
+              "id": "data.backup",
+              "description": "data.backup",
+              "inputSchema": "docs/schema.json#/$defs/data.backup"
+            },
+            {
+              "id": "tasks.list",
+              "description": "tasks.list",
+              "inputSchema": "docs/schema.json#/$defs/tasks.list"
+            },
+            {
+              "id": "tasks.get",
+              "description": "tasks.get",
+              "inputSchema": "docs/schema.json#/$defs/tasks.get"
+            },
+            {
+              "id": "tasks.create",
+              "description": "tasks.create",
+              "inputSchema": "docs/schema.json#/$defs/tasks.create"
+            },
+            {
+              "id": "tasks.update",
+              "description": "tasks.update",
+              "inputSchema": "docs/schema.json#/$defs/tasks.update"
+            },
+            {
+              "id": "tasks.move",
+              "description": "tasks.move",
+              "inputSchema": "docs/schema.json#/$defs/tasks.move"
+            },
+            {
+              "id": "tasks.organize",
+              "description": "tasks.organize",
+              "inputSchema": "docs/schema.json#/$defs/tasks.organize"
+            },
+            {
+              "id": "tasks.arrange",
+              "description": "tasks.arrange",
+              "inputSchema": "docs/schema.json#/$defs/tasks.arrange"
+            },
+            {
+              "id": "tasks.schedule",
+              "description": "tasks.schedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.schedule"
+            },
+            {
+              "id": "tasks.reschedule",
+              "description": "tasks.reschedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.reschedule"
+            },
+            {
+              "id": "tasks.unschedule",
+              "description": "tasks.unschedule",
+              "inputSchema": "docs/schema.json#/$defs/tasks.unschedule"
+            },
+            {
+              "id": "tasks.complete",
+              "description": "tasks.complete",
+              "inputSchema": "docs/schema.json#/$defs/tasks.complete"
+            },
+            {
+              "id": "tasks.reopen",
+              "description": "tasks.reopen",
+              "inputSchema": "docs/schema.json#/$defs/tasks.reopen"
+            },
+            {
+              "id": "tasks.drop",
+              "description": "tasks.drop",
+              "inputSchema": "docs/schema.json#/$defs/tasks.drop"
+            },
+            {
+              "id": "tasks.progress",
+              "description": "tasks.progress",
+              "inputSchema": "docs/schema.json#/$defs/tasks.progress"
+            },
+            {
+              "id": "tasks.deletePreview",
+              "description": "预览任务删除及关联引用",
+              "inputSchema": "docs/schema.json#/$defs/tasks.deletePreview"
+            },
+            {
+              "id": "tasks.delete",
+              "description": "本地删除任务并保留可恢复历史",
+              "inputSchema": "docs/schema.json#/$defs/tasks.delete"
+            },
+            {
+              "id": "tasks.restore",
+              "description": "恢复已删除任务及原稳定ID",
+              "inputSchema": "docs/schema.json#/$defs/tasks.restore"
+            },
+            {
+              "id": "projects.deletePreview",
+              "description": "预览普通对象删除及受影响引用",
+              "inputSchema": "docs/schema.json#/$defs/projects.deletePreview"
+            },
+            {
+              "id": "projects.delete",
+              "description": "本地删除普通对象并保留任务或子标签",
+              "inputSchema": "docs/schema.json#/$defs/projects.delete"
+            },
+            {
+              "id": "projects.restore",
+              "description": "按原删除操作撤销，变化冲突时不覆盖",
+              "inputSchema": "docs/schema.json#/$defs/projects.restore"
+            },
+            {
+              "id": "projects.list",
+              "description": "projects.list",
+              "inputSchema": "docs/schema.json#/$defs/projects.list"
+            },
+            {
+              "id": "projects.get",
+              "description": "projects.get",
+              "inputSchema": "docs/schema.json#/$defs/projects.get"
+            },
+            {
+              "id": "projects.create",
+              "description": "projects.create",
+              "inputSchema": "docs/schema.json#/$defs/projects.create"
+            },
+            {
+              "id": "projects.update",
+              "description": "projects.update",
+              "inputSchema": "docs/schema.json#/$defs/projects.update"
+            },
+            {
+              "id": "tags.deletePreview",
+              "description": "预览普通对象删除及受影响引用",
+              "inputSchema": "docs/schema.json#/$defs/tags.deletePreview"
+            },
+            {
+              "id": "tags.delete",
+              "description": "本地删除普通对象并保留任务或子标签",
+              "inputSchema": "docs/schema.json#/$defs/tags.delete"
+            },
+            {
+              "id": "tags.restore",
+              "description": "按原删除操作撤销，变化冲突时不覆盖",
+              "inputSchema": "docs/schema.json#/$defs/tags.restore"
+            },
+            {
+              "id": "tags.list",
+              "description": "tags.list",
+              "inputSchema": "docs/schema.json#/$defs/tags.list"
+            },
+            {
+              "id": "tags.get",
+              "description": "tags.get",
+              "inputSchema": "docs/schema.json#/$defs/tags.get"
+            },
+            {
+              "id": "tags.create",
+              "description": "tags.create",
+              "inputSchema": "docs/schema.json#/$defs/tags.create"
+            },
+            {
+              "id": "tags.update",
+              "description": "tags.update",
+              "inputSchema": "docs/schema.json#/$defs/tags.update"
+            },
+            {
+              "id": "appointments.save",
+              "description": "创建或编辑独立日程",
+              "inputSchema": "docs/schema.json#/$defs/appointments.save"
+            },
+            {
+              "id": "appointments.cancel",
+              "description": "取消独立日程并保留历史",
+              "inputSchema": "docs/schema.json#/$defs/appointments.cancel"
+            },
+            {
+              "id": "holidays.status",
+              "description": "读取中国节假日订阅与缓存状态",
+              "inputSchema": "docs/schema.json#/$defs/holidays.status"
+            },
+            {
+              "id": "holidays.configure",
+              "description": "设置节假日订阅及放假补班模板",
+              "inputSchema": "docs/schema.json#/$defs/holidays.configure"
+            },
+            {
+              "id": "holidays.refresh",
+              "description": "检查中国节假日及相邻年份，保留成功缓存",
+              "inputSchema": "docs/schema.json#/$defs/holidays.refresh"
+            },
+            {
+              "id": "timetable.get",
+              "description": "读取时间表、跨日期推荐时段与工作／学习／生活参考分类及兼容来源",
+              "inputSchema": "docs/schema.json#/$defs/timetable.get"
+            },
+            {
+              "id": "timetable.update",
+              "description": "原子保存时间表与跨日期推荐时段对象、独立参考分类",
+              "inputSchema": "docs/schema.json#/$defs/timetable.update"
+            },
+            {
+              "id": "settings.get",
+              "description": "settings.get",
+              "inputSchema": "docs/schema.json#/$defs/settings.get"
+            },
+            {
+              "id": "settings.update",
+              "description": "settings.update",
+              "inputSchema": "docs/schema.json#/$defs/settings.update"
+            },
+            {
+              "id": "records.list",
+              "description": "records.list",
+              "inputSchema": "docs/schema.json#/$defs/records.list"
+            },
+            {
+              "id": "records.get",
+              "description": "records.get",
+              "inputSchema": "docs/schema.json#/$defs/records.get"
+            },
+            {
+              "id": "records.create",
+              "description": "records.create",
+              "inputSchema": "docs/schema.json#/$defs/records.create"
+            },
+            {
+              "id": "records.update",
+              "description": "records.update",
+              "inputSchema": "docs/schema.json#/$defs/records.update"
+            },
+            {
+              "id": "desktop.overview",
+              "description": "desktop.overview",
+              "inputSchema": "docs/schema.json#/$defs/desktop.overview"
+            },
+            {
+              "id": "workspace.overview",
+              "description": "workspace.overview",
+              "inputSchema": "docs/schema.json#/$defs/workspace.overview"
+            },
+            {
+              "id": "calendar.week",
+              "description": "calendar.week",
+              "inputSchema": "docs/schema.json#/$defs/calendar.week"
+            },
+            {
+              "id": "reviews.list",
+              "description": "按应用当地今天读取全项目待回顾队列",
+              "inputSchema": "docs/schema.json#/$defs/reviews.list"
+            },
+            {
+              "id": "reviews.get",
+              "description": "读取完整项目回顾范围及快照令牌",
+              "inputSchema": "docs/schema.json#/$defs/reviews.get"
+            },
+            {
+              "id": "reviews.mark",
+              "description": "明确确认整份回顾并原子核验范围",
+              "inputSchema": "docs/schema.json#/$defs/reviews.mark"
+            },
+            {
+              "id": "sync.request",
+              "description": "sync.request",
+              "inputSchema": "docs/schema.json#/$defs/sync.request"
+            },
+            {
+              "id": "sync.configure",
+              "description": "sync.configure",
+              "inputSchema": "docs/schema.json#/$defs/sync.configure"
+            },
+            {
+              "id": "sync.preview",
+              "description": "sync.preview",
+              "inputSchema": "docs/schema.json#/$defs/sync.preview"
+            },
+            {
+              "id": "sync.status",
+              "description": "sync.status",
+              "inputSchema": "docs/schema.json#/$defs/sync.status"
+            },
+            {
+              "id": "sync.import",
+              "description": "sync.import",
+              "inputSchema": "docs/schema.json#/$defs/sync.import"
+            },
+            {
+              "id": "sync.run",
+              "description": "sync.run",
+              "inputSchema": "docs/schema.json#/$defs/sync.run"
+            },
+            {
+              "id": "sync.resolve",
+              "description": "sync.resolve",
+              "inputSchema": "docs/schema.json#/$defs/sync.resolve"
+            },
+            {
+              "id": "sync.reconcile",
+              "description": "sync.reconcile",
+              "inputSchema": "docs/schema.json#/$defs/sync.reconcile"
+            },
+            {
+              "id": "referenceLists.list",
+              "description": "referenceLists.list",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.list"
+            },
+            {
+              "id": "referenceLists.get",
+              "description": "referenceLists.get",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.get"
+            },
+            {
+              "id": "referenceLists.create",
+              "description": "referenceLists.create",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.create"
+            },
+            {
+              "id": "referenceLists.update",
+              "description": "referenceLists.update",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.update"
+            },
+            {
+              "id": "referenceLists.capture",
+              "description": "referenceLists.capture",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.capture"
+            },
+            {
+              "id": "referenceLists.convertProject",
+              "description": "referenceLists.convertProject",
+              "inputSchema": "docs/schema.json#/$defs/referenceLists.convertProject"
+            },
+            {
+              "id": "operations.get",
+              "description": "operations.get",
+              "inputSchema": "docs/schema.json#/$defs/operations.get"
+            },
+            {
+              "id": "links.projects",
+              "description": "links.projects",
+              "inputSchema": "docs/schema.json#/$defs/links.projects"
+            },
+            {
+              "id": "links.objects",
+              "description": "links.objects",
+              "inputSchema": "docs/schema.json#/$defs/links.objects"
+            }
+          ]
+        },
+        "iconMotion": {
+          "version": 1,
+          "duration": 820,
+          "paths": [
+            {
+              "d": "M 60 81 L 65 84 L 51 108 L 43 107 Z",
+              "fill": "#efedf3",
+              "frames": [
+                {},
+                {}
+              ]
+            },
+            {
+              "d": "M 62.5 82 L 47 107",
+              "stroke": "#d62b21",
+              "width": 2.8,
+              "pivot": [
+                65.5,
+                77
+              ],
+              "frames": [
+                {},
+                {
+                  "rotate": 62
+                },
+                {
+                  "rotate": 154
+                },
+                {
+                  "rotate": 148
+                }
+              ]
+            },
+            {
+              "d": "M 24 64 C 31 35 69 21 94 44",
+              "stroke": "#ffffff",
+              "width": 4,
+              "frames": [
+                {
+                  "draw": 0,
+                  "opacity": 0
+                },
+                {
+                  "draw": 0.3,
+                  "opacity": 0.95
+                },
+                {
+                  "draw": 0.7,
+                  "opacity": 0.95
+                },
+                {
+                  "draw": 1,
+                  "opacity": 0
+                }
+              ],
+              "trail": 0.24
+            }
+          ]
+        },
+        "sdkApiVersion": "1.2.0",
+        "builtWithSdkVersion": "1.2.0"
+      },
+      "listing": {
+        "subtitle": "本地管理任务、时间与复盘，自动衔接 OmniFocus",
+        "description": "KSF 时间管理是一款运行于 KSF 的本地时间管理应用。\n\n通过待分配中的分步处理，把收集内容整理为行动、项目、日程、将来也许或参考资料。当前关注按有效可开始时间筛选；预测集中查看日期提醒与实际日程。支持项目与层级标签、参考清单、日复盘、匹配偏好及紧凑的作息日历。\n\n每周标准作息和日期例外表示推荐活动，支持跨日期时段；中国大陆节假日订阅包含放假和调休补班，日期调整保留已有安排。重复任务可在本地完成后立即生成下一次，支持日、周、月、年、固定周期与完成后起算，以及次数和结束日期。最近100步业务操作支持持久撤销／重做，界面和CLI共用历史。\n\n可选 OmniFocus 自动同步（仅 macOS）：收取收件箱、回传已整理的行动并跟踪完成状态，保留项目和标签结构；本地生成的重复实例与原生重复去重。\n\n要求 KSF Core 0.6.22及以上，使用宿主提供的 Node.js 运行环境，应用包不设置操作系统或芯片安装门槛。OmniFocus连接仅在macOS可用，须本机已安装该应用并授予自动化权限；其他系统禁用该连接及自动同步，本地任务管理仍可使用。节假日订阅需要联网。任务数据保存在当前KSF实例，应用不附带个人数据。\n\n已知限制：本地不支持小时／分钟周期；不支持的原生复杂规则保留原样并在本地完成时提示。重复任务组双端同时完成且对应不明时停止并要求核对。实际完整消费者验收已在Apple芯片Mac完成；其他系统和芯片尚未完成完整实机验收，平台门禁和非macOS功能分支已通过隔离验证。",
+        "releaseNotes": "1.0.2：修复深色主题下顶部工具栏图标和文字的颜色显示，采用宿主工具栏主题色，保持浅色主题正常显示。",
+        "icon": {
+          "url": "store/icon.png",
+          "sha256": "ecb58fa997dfc99f051d43a167abf783d8a4e5aa7107670eefe5403644dd3fd4",
+          "size": 194279,
+          "alt": "KSF时间管理：黑底紫色渐变勾"
+        }
+      },
+      "package": {
+        "url": "com.yinbaiyuan.time-management-1.0.5.ksfapp",
+        "sha256": "c634187d6ff42bcc4a08e6a9a222af3bc98df78f28cad7162ca7f8226079d9aa",
+        "size": 3005060
+      }
     }
   ]
 }
