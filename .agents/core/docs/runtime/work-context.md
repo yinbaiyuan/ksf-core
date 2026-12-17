@@ -73,7 +73,7 @@ Hook 安装并获宿主信任后才会自动投递。Hook 提供的是数据；�
 ├─ 项目路由（无前缀精确依赖，按需读取）
 ├─ 知识路由（显式数据包调用，按需读取）
 ├─ 人设维护（按需读取）
-├─ 收件箱分流（按需读取）
+├─ 收件箱维护（按需读取）
 └─ 档案维护（按需读取）
 ```
 
@@ -231,7 +231,7 @@ SessionStart 对 startup、resume、clear、compact、fork 事件换代。Hook �
 | 知识目录 | `partner.ksf.knowledge-manager` 组织记录与修订 |
 | 正式萃取 | `partner.ksf.knowledge-extraction` 组织书籍、课程、对比萃取 |
 | 正式资料原件、版本及调阅 | 总助理调用 `competency.ksf.archive-maintenance` |
-| 收件箱分流与承接 | 总助理调用 `competency.ksf.inbox-triage` |
+| 收件箱维护（接收、分流、核验和授权清理） | 总助理调用 `competency.ksf.inbox-maintenance` |
 | USER/BOT 维护及深层人设 | 总助理调用 `competency.ksf.persona-maintenance` |
 
 例如开发任务的测试回执、产物和报告保存到 `项目/示例项目/资料/<本次任务>/` 或任务约定的工程位置；持续任务的恢复信息保存在 `项目/示例项目/任务/<任务名>.md`。根卡保留入口，现行目标、阶段和承诺由已经采用的项目管理主件持有。

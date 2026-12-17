@@ -1,6 +1,6 @@
 # 知识、档案及其他管理职责说明
 
-六类管理职责分别由能力、项目、知识、档案、收件箱、人设搭档承担。能力对象生命周期由 ability-maintenance，知识组织由 knowledge-organize，档案主件与版本由 archive-maintenance，输入分流由 inbox-triage，人设长期维护与扩展由 persona-maintenance 持有。项目整体归档与恢复由 project-acceptance 持有，工程保持原位。
+总助理按需调用人设维护（`persona-maintenance`）、收件箱维护（`inbox-maintenance`）和档案维护（`archive-maintenance`）。收件箱维护负责接收、盘点、查重、分流和核验承接结果。目标领域决定正式归属，收到回执且获准清理后才移除副本。能力搭档通过 `ability-maintenance` 维护能力对象，知识搭档通过 `knowledge-organize` 管理知识目录。项目整体归档与恢复由 project-acceptance 持有，工程保持原位。
 
 这些基本功决定专业归属、条件和处理流程；程序提供确定性读写与校验。用户目录中的导航、分类、模板和已确认事实属于实例输入。本文是说明入口，不作为额外业务规则源。
 
