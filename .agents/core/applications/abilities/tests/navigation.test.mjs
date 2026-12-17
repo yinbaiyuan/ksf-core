@@ -48,13 +48,13 @@ test('浏览视图、来源、类型、详情与跨来源聚焦可以双向逐�
 });
 test('同一轮搜索合并，失焦后再编辑另记一步，返回后新跳转清除前进记录', () => {
   let state = startNavigation(initial);
-  for (const q of ['项', '项目', '项目搭档']) state = visit(state, { q }, true);
+  for (const q of ['项', '项目', '项目管理搭档']) state = visit(state, { q }, true);
   assert.equal(state.past.length, 1);
   state = navigation(state, { type: 'endSearch' });
   state = visit(state, { q: '项目' }, true);
   state = back(state);
-  assert.equal(state.view.q, '项目搭档');
-  assert.equal(visit(state, { q: '项目搭档' }), state);
+  assert.equal(state.view.q, '项目管理搭档');
+  assert.equal(visit(state, { q: '项目管理搭档' }), state);
   assert.equal(forward(state).view.q, '项目');
   state = visit(state, { list: true });
   assert.equal(forward(state), state);

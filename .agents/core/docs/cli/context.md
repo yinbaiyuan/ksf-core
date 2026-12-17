@@ -118,7 +118,7 @@ CLI 适配在 `runtime/src/commands/context.js`，组合服务在 `runtime/src/s
 
 `context entry --json` 保留原data.entry的所选入口、原文、版本与SHA-256。正常模式使用 `protocol=ksf-entry-context-v3`，items只包含runtime的contentRef，expanded可选。v3沿用v2的入口/items布局，增加文件展开项；不恢复v1的五个固定items。初始化/孵化仍只提供其所选入口。
 
-正常入口将总助理交公共对象读取服务，沿references标记深度优先展开。总助理直接声明`+/USER.md`、`+/BOT.md`，以无前缀精确引用保留能力、项目、知识路由及人设管理依赖。正常基础集合为总助理和USER/BOT三项；三路由正文使用前按需读取，知识路由只用于显式数据包定位。程序不维护专业路由或人设文件加载名单，无前缀引用继续校验依赖。
+正常入口将总助理交公共对象读取服务，沿references标记深度优先展开。总助理直接声明`+/USER.md`、`+/BOT.md`，以无前缀精确引用保留能力路由、项目路由、数据包路由及人设维护、收件箱维护、档案维护依赖。正常基础集合为总助理和USER/BOT三项；三路由正文使用前按需读取，数据包路由只用于显式数据包定位。程序不维护专业路由或人设文件加载名单，无前缀引用继续校验依赖。
 
 `data.context.expanded` 的能力项保持 `{reference,object}`；文件项为 `{reference,kind:"file",file}`，file提供source/path、可选source_root、state、sha256、content。JSON/文本均完整传递内容。missing是明确缺失结果，原文/摘要为null，不初始化文件；不可读、编码无效、超限和符号链接等错误保留部分结果并使complete=false。调用方必须逐项核对state，不能以complete替代业务资料齐备判断。
 

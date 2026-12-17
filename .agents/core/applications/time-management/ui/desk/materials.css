@@ -54,6 +54,19 @@
   --tm-face:linear-gradient(176deg,#46556c,#334156 51%,#293547);
   --tm-trough:linear-gradient(176deg,#101724,#233048);
 }
+/* SDK dialogs receive resolved theme tokens through followTheme, even outside the View. */
+.ksf-dialog-panel:is(.tm-app,:has(.tm-app)), .ksf-dialog-panel .tm-app {
+  --tm-bg:var(--ksf-color-background);
+  --tm-sheet:var(--ksf-color-surface);
+  --tm-panel:var(--ksf-color-surface-raised);
+  --tm-text:var(--ksf-color-foreground);
+  --tm-muted:var(--ksf-color-muted-foreground);
+  --tm-accent:var(--ksf-color-primary);
+  --tm-soft:var(--ksf-color-primary-surface);
+  --tm-success:var(--ksf-color-success);
+  --tm-line:var(--ksf-color-border);
+  --tm-border:var(--ksf-color-border);
+}
 .tm-app.omni-app {font-size:14px; line-height:1.5; --of-content-inset:6px}
 /* Native fallback. SDK fields and buttons own their focus geometry. */
 :where(.tm-app,.of-toolbar) :where(button,input,textarea,select):focus-visible {outline:2px solid var(--tm-accent);outline-offset:2px}

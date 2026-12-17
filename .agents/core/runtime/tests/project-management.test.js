@@ -21,3 +21,38 @@ test('旧上限仅保留原值，新计划默认无上限，多项同时推进�
  f.plan.wipLimit=1;f.plan.items=[f.item('a'),f.item('b'),f.item('c')];for(const item of f.plan.items)item.state='in_progress';
  const out=f.write();assert.deepEqual(out.errors,[]);assert.equal(out.data.projection.activeCount,3);assert.equal(out.data.plan.wipLimit,1);assert.equal('capacity' in out.data.projection,false);assert.equal('overCapacity' in out.data.projection,false);
 });
+
+test('项目入口、规划、执行、验收和模板引用同一上下文维护规则',()=>{
+  const base=new URL('../../abilities/',import.meta.url);
+  const rule=new URL('partners/project-manager/references/governance.md',base);
+  const anchor='主动维护项目上下文';
+  const section=readFileSync(rule,'utf8').split('## '+anchor+'\n')[1].split('\n## ')[0];
+  for(const term of ['持续授权','待确认','没有实质变化就不写','现有文档难以承载','中间稿','成果文件']) assert.ok(section.includes(term),term);
+  for(const file of [
+    'assistants/ksf-entry/assistant.md','partners/project-manager/partner.md',
+    'partners/project-manager/templates/README.md','competencies/project-control/references/document-context.md',
+    ...['planning','control','acceptance'].flatMap(step=>['competency.md','references/process.md'].map(path=>'competencies/project-'+step+'/'+path))
+  ]){
+    const url=new URL(file,base),source=readFileSync(url,'utf8');
+    const links=[...source.matchAll(/\]\(([^)]+)#主动维护项目上下文\)/g)];
+    assert.ok(links.some(([,ref])=>new URL(ref,url).href===rule.href),file);
+    assert.doesNotMatch(source,/人检查结果后|用户主动要求把材料留作上下文时|用户明确要求留存材料时/,file);
+  }
+});
+
+test('接续、写回和验收使用同一推进复核规则',()=>{
+  const base=new URL('../../abilities/',import.meta.url);
+  const rule=new URL('partners/project-manager/references/governance.md',base);
+  const section=readFileSync(rule,'utf8').split('## 推进复核\n')[1].split('\n## ')[0];
+  for(const term of ['恢复任务','完成条件','next_action','原样保留','清空','条件提交','读回','只读']) assert.ok(section.includes(term),term);
+  for(const file of ['assistants/ksf-entry/assistant.md','partners/project-manager/partner.md',
+    'competencies/project-control/references/document-context.md',
+    ...['control','acceptance'].flatMap(step=>['competency.md','references/process.md'].map(path=>'competencies/project-'+step+'/'+path))]){
+    const url=new URL(file,base),source=readFileSync(url,'utf8');
+    const links=[...source.matchAll(/\]\(([^)]+)#推进复核\)/g)];
+    assert.ok(links.length && links.every(([,ref])=>new URL(ref,url).href===rule.href),file);
+    if(file==='competencies/project-control/references/process.md'){
+      for(const step of ['restore','save'])assert.match(source.split('## '+step+'：')[1].split('\n## ')[0],/#推进复核/);
+    }
+  }
+});

@@ -6,7 +6,7 @@ import {contentIdentity} from '../ability-store/content.js';
 import {assertCurrentBindings} from '../ability-store/pins.js';
 import {abilityHTTP,inspectHTTP,prepareHTTP} from '../ability-store/http.js';
 import {localAbilityPackage,previewLocalAbilityPackage} from '../ability-store/local-package.js';
-import {decodeAbilityPackage,encodeAbilityPackage,validateAbilityPackage,MAX_ABILITY_PACKAGE} from '../ability-store/package.js';
+import {decodeAbilityPackage,encodeAbilityPackage,validateAbilityPackage,MAX_ABILITY_BASE64} from '../ability-store/package.js';
 import {DEFAULT_ABILITY_SOURCE} from '../ability-store/default-source.js';
 import {existsSync,readFileSync,mkdirSync,rmSync,renameSync,lstatSync,cpSync,writeFileSync} from 'node:fs';
 import {join,relative,resolve,dirname,isAbsolute,sep} from 'node:path';
@@ -180,7 +180,7 @@ async function batchUpdatePlan(root,state,input){
 }
 async function preparedPlan(root,state,input,sourceInspection){if(input.action==='update'&&!input.id&&!input.ids)return batchUpdatePlan(root,state,input);const prepared=await prepareHTTP(root,state,input);if(prepared._composite)return linkedHTTPPlan(root,state,input,prepared);const source=prepared.sources.find(s=>s.id===input.sourceId),temporary=prepared!==state&&source?.kind==='http'?source.path:null;try{const result=plan(root,prepared,input,sourceInspection);if(temporary){for(const object of result.objects){delete object.directory;delete object.path;delete object.source_root;}result.dispose=()=>rmSync(temporary,{recursive:true,force:true});}return result;}catch(e){if(temporary)rmSync(temporary,{recursive:true,force:true});throw e;}}
 function importPlan(root,state,input){
- if(typeof input.package!=='string'||input.package.length>Math.ceil(MAX_ABILITY_PACKAGE/3)*4)fail('ABILITY_PACKAGE_INVALID','请选择有效能力包（最大20MiB）。');
+ if(typeof input.package!=='string'||input.package.length>MAX_ABILITY_BASE64)fail('ABILITY_PACKAGE_INVALID','请选择有效能力包（最大50MiB）。');
  const bytes=Buffer.from(input.package,'base64'),packet=validateAbilityPackage(decodeAbilityPackage(bytes));return compositeImportPlan(root,state,packet,input);
 }
 export function previewAbilityStore(root,input){if(input.action==='pack')return previewLocalAbilityPackage(root,input);const record=readStore(root);if(input.action==='import'){const p=importPlan(root,record.state,input);try{return {version:record.version,...publicPlan(p)};}finally{p.dispose();}}

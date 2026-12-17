@@ -4,7 +4,7 @@
 
 文件项kind=file，file.content为完整原文，path/state/sha256用于核对来源和完整性。总助理分别核对并采用已提供内容，仍有效时复用；缺失按默认处理，读取失败与缺失分开。基础卡未提供、正文丢失或已知发生变化时，使用`config read collaboration.user --json`和`config read collaboration.bot --json`补读；data.values.text及etag对应同一根文件。维护的条件写入继续使用配置接口。
 
-需要基础卡之外的详情或明确长期修改时，总助理带目的、原件、缺口和有效授权交[人设管理搭档](../../abilities/partners/persona-manager/partner.md)与[人设维护](../../abilities/competencies/persona-maintenance/competency.md)。临时要求只用于当前任务，不自动保存画像或切换归属。
+需要基础卡之外的详情或明确长期修改时，总助理带目的、原件、缺口和有效授权直接采用[人设维护](../../abilities/competencies/persona-maintenance/competency.md)。临时要求只用于当前任务，不自动保存画像或切换归属。
 
 通用模板位于distribution/template。新实例从模板生成根文件；真实实例人设不进入发行，系统升级和回滚保留其内容。详情及业务资料保持原位，按明确入口读取。
 

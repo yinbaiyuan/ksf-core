@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="#快速开始"><strong>快速开始</strong></a> · <a href="#试一试">试一试</a> · <a href="https://ksfos.cn/">官网</a> · <a href=".agents/core/docs/README.md">文档</a> · <a href="https://github.com/yinbaiyuan/ksf-core/releases">下载</a>
+  <a href="#快速开始"><strong>快速开始</strong></a> · <a href="#试一试">试一试</a> · <a href="#工作台与能力">工作台与能力</a> · <a href="https://ksfos.cn/">官网</a> · <a href=".agents/core/docs/README.md">文档</a> · <a href="https://github.com/yinbaiyuan/ksf-core/releases">下载</a>
 </p>
 
 ![KSF 工作台，当前任务和工作统计位于左侧，常用应用位于右侧，底部是程序坞](.agents/core/docs/assets/readme/workbench.jpg)
@@ -88,11 +88,36 @@ yinbaiyuan/ksf-core 的发行说明
 
 ## 工作台与能力
 
-| [项目与任务](.agents/core/docs/handbook/task-execution.md) | [搭档与基本功](.agents/core/docs/handbook/abilities.md) |
-| :---: | :---: |
-| [![项目窗口，展示里程碑、当前任务、文件与下一步](.agents/core/docs/assets/readme/readme-task.png)](.agents/core/docs/assets/readme/readme-task.png) | [![能力窗口，展示项目搭档的职责、版本和四项基本功](.agents/core/docs/assets/readme/project-partner.png)](.agents/core/docs/assets/readme/project-partner.png) |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>KSF 时间管理</strong><br>
+      <sub>安排日程，查看到期任务</sub><br><br>
+      <a href=".agents/core/docs/assets/readme/time-management.jpg"><img src=".agents/core/docs/assets/readme/time-management.jpg" alt="KSF 时间管理，预测视图中的日程时间轴与比价任务截止提醒"></a>
+    </td>
+    <td width="50%" align="center">
+      <strong>KSF 项目</strong><br>
+      <sub>对照报价，跟进比价任务</sub><br><br>
+      <a href=".agents/core/docs/assets/readme/projects.jpg"><img src=".agents/core/docs/assets/readme/projects.jpg" alt="KSF 项目，API 选型的里程碑、相关文件、两档用量的费用和下一步"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>KSF 能力</strong><br>
+      <sub>查看搭档引用的基本功</sub><br><br>
+      <a href=".agents/core/docs/assets/readme/abilities.jpg"><img src=".agents/core/docs/assets/readme/abilities.jpg" alt="KSF 能力，系统内置能力的引用关系，项目管理搭档连接四项基本功"></a>
+    </td>
+    <td width="50%" align="center">
+      <strong>KSF 组件库</strong><br>
+      <sub>试用滑块、表格和日历</sub><br><br>
+      <a href=".agents/core/docs/assets/readme/components.jpg"><img src=".agents/core/docs/assets/readme/components.jpg" alt="KSF 组件库，组件总览中的交互示例，包括滑块、评分、表格和日历"></a>
+    </td>
+  </tr>
+</table>
 
-左边是项目进度，右边是 Agent 推进项目时采用的[项目搭档](.agents/core/abilities/partners/project-manager/partner.md)。它有四项基本功，分别用于[定方案](.agents/core/abilities/competencies/project-definition/competency.md)、[拆计划](.agents/core/abilities/competencies/project-planning/competency.md)、[推进执行](.agents/core/abilities/competencies/project-control/competency.md)和[核对验收证据](.agents/core/abilities/competencies/project-acceptance/competency.md)。
+<p align="center"><sub>实例实拍 · 示例数据 · 点击查看原图</sub></p>
+
+[项目窗口](.agents/core/docs/handbook/task-execution.md)里，比价表旁写着下一步要验算的临界点。在[能力图谱](.agents/core/docs/handbook/abilities.md)左上角，[项目管理搭档](.agents/core/abilities/partners/project-manager/partner.md)连着四项基本功，分别用来[定方案](.agents/core/abilities/competencies/project-definition/competency.md)、[拆计划](.agents/core/abilities/competencies/project-planning/competency.md)、[推进执行](.agents/core/abilities/competencies/project-control/competency.md)和[核对验收证据](.agents/core/abilities/competencies/project-acceptance/competency.md)。
 
 KSF 用[四类能力](.agents/core/docs/objects/overview.md)定义工作。这些定义保存在文件里，由你正在使用的 Agent 读取和执行。一个 Agent 可以承担多项职责。
 

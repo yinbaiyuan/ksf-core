@@ -1,6 +1,6 @@
 # 项目治理文件协议与接口
 
-项目治理使用[文档架构](document-architecture.md)组织方案、计划、执行和复盘。[正式模板](templates/README.md)可直接裁剪；阶段式引导由项目推进搭档及四个基本功负责。本文解释程序字段、读写、校验及兼容契约；定义由[能力原件](../../abilities/partners/project-manager/references/governance.md)、[程序模型](../../runtime/src/projects/governance/model.js)及[状态模型](../../runtime/src/projects/governance/states.js)持有，文档不参与业务定义或运行，不能用结构通过代替专业判断或真实用户验收。
+项目治理使用[文档架构](document-architecture.md)组织方案、计划、执行和复盘。[正式模板](templates/README.md)可直接裁剪；阶段式引导由项目管理搭档及四个基本功负责。本文解释程序字段、读写、校验及兼容契约；定义由[能力原件](../../abilities/partners/project-manager/references/governance.md)、[程序模型](../../runtime/src/projects/governance/model.js)及[状态模型](../../runtime/src/projects/governance/states.js)持有，文档不参与业务定义或运行，不能用结构通过代替专业判断或真实用户验收。
 
 ## 格式与原件
 
@@ -40,7 +40,7 @@ completed任务要求每项条件通过。completed里程碑/项目还要求复�
 
 blocker非空的未结束对象需要解阻负责人（owner）、下一步和恢复条件；暂停保存status_reason、resume_status和恢复条件，取消或重开说明原因。active/review任务计入在制，受阻保留原状态的统计口径，不限制其他任务。未开始任务的可开始由当前事实计算；直接进入active/review也要检查准入。父级review仅允许work_type=acceptance的试用验收和补证；实质交付需将父级恢复active。里程碑的必要前置同时约束其任务的新启动；父子项目归属不是硬依赖。依赖可显式跨项目引用任务或里程碑，循环检查包含里程碑收口所需任务，取消前置不能冒充完成前置。
 
-context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。用户主动要求留存上下文时，Agent 才创建相应的编号条目。新任务以00task.md承担顶层，其余材料用01背景、10调研等编号；不新增项目、里程碑编号上下文。既有P/M条目继续兼容读取。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
+context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。按[上下文维护](../../abilities/partners/project-manager/references/governance.md#主动维护项目上下文)在有效持续授权内主动提炼。未定方案须成形、有增量且后续需要，标明待确认。同题反复讨论就地修订，不逐轮追加。新任务以00task.md承担顶层，其余材料用01背景、10调研等编号；不新增项目、里程碑编号上下文。既有P/M条目继续兼容读取。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
 
 项目、里程碑和任务在各自主文的同级目录保存灵感闪现.md。公共建档同次生成手记，内容由用户自由记录，保存时使用该手记的文件摘要核对并发修改。
 
@@ -124,7 +124,7 @@ Agent和应用均先预览project archive/restore，再提交同一targets、rea
 
 ## 新任务自动编号说明
 
-业务方法见项目推进搭档能力包的公共自动取号与建档定义，字段和安全约束由runtime/src/projects/governance/create-task.js及store.js持有，本文只解释调用。
+业务方法见项目管理搭档能力包的公共自动取号与建档定义，字段和安全约束由runtime/src/projects/governance/create-task.js及store.js持有，本文只解释调用。
 
 CLI入口为project governance create-task，公共服务为projects.governanceCreateTask。传入operationId、milestone的id/path、name（默认不传stage）及必要任务业务字段；先dry-run，再携返回的ifMatch提交。预览不写文件、不占号，最终编号以提交回执为准。程序在项目锁内取下一个号、创建00task.md并维护milestone.tasks与task_counters，取消编号不复用；同一创建重试沿用operationId。schema2默认T00、T01顺排；显式stage参数保留旧字母格式兼容，不自动迁移旧项目。
 
@@ -136,9 +136,11 @@ Core在复盘生成user_confirmation及实际确认正文，同一事务更新�
 
 完成标准沿criteria写可观察结果、核对方法和责任。需要用户或外部结果而缺证时保持review，标准实质变化沿原摘要失效。任务允许多个聊天按编号文档分工，无聊天独占和执行令牌；保存继续核对整体及逐文件版本，冲突重读并合并。具体方法以能力治理定义为准。
 
-## 任务内文档上下文
+## 任务文档上下文机制
 
-完整机制以[项目管执行资源](../../abilities/competencies/project-control/references/document-context.md)及[命名词表](../../abilities/competencies/project-control/references/document-names.md)为准。任务主文固定00task.md；项目、里程碑主文保持project.md、milestone.md。新目录M01/T00，编号材料如01背景：范围与来源.md、10调研：全组汇总与导读.md，不在编号后加点号或空格。旧task.md及P/M上下文入口继续兼容，读取不触发迁移。
+接续、回答下一步或写回实质变化时，按[推进复核](../../abilities/partners/project-manager/references/governance.md#推进复核)判断旧行动是否仍指向未解决的任务缺口。结构检查通过不能证明行动仍有效。
+
+任务材料的组织以[任务文档上下文机制](../../abilities/competencies/project-control/references/document-context.md)及[命名词表](../../abilities/competencies/project-control/references/document-names.md)为准。任务主文固定00task.md；项目、里程碑主文保持project.md、milestone.md。新目录M01/T00，编号材料如01背景：范围与来源.md、10调研：全组汇总与导读.md，不在编号后加点号或空格。旧task.md及P/M上下文入口继续兼容，读取不触发迁移。
 
 create-task不会创建整套编号材料或成果文件。明确授权保存的材料通过现有条件写入和冲突检查维护；成果保存权限由能力定义及实际用户要求判断，程序不将完成状态解释为成果文件授权。renumber支持省略task_stages的T00映射，保持原主文文件名，不承担历史task.md或里程碑的批量改名。
 

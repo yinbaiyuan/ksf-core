@@ -48,16 +48,42 @@ export function mount(motionState) {
     turn = spring(0.63, 16, 0.7);
   save.addEventListener('pointermove', (e) => turn.to(nearest(pointerPhase(save, e, turn.t), turn.x)));
   save.addEventListener('pointerleave', () => turn.to(nearest(0.63, turn.x)));
-  function simulate() {
-    if (motionState.clock - saving < 2.65) return;
-    config.onAction?.();
+  if (config.type === 'submit') save.type = 'submit';
+  const controlled = config.value !== undefined || config.type === 'submit';
+  let phase = 'idle', extraRotation = 0;
+  function start() {
     saving = motionState.clock;
+    extraRotation = 0;
     stamp = saveX.x;
     setAttr(save, 'busy', true);
     feedback.textContent = '操作中';
     wake();
   }
-  save.onclick = simulate;
+  function write(next) {
+    if (next === 'saving') start();
+    else if (next === 'success') {
+      // Keep the ring moving until confirmed, then resume just before the first checkmark dot.
+      if (phase !== 'saving') start();
+      extraRotation = Math.max(0, motionState.clock - saving - 0.88);
+      saving += extraRotation;
+    } else {
+      saving = -10;
+      setAttr(save, 'busy', false);
+      feedback.textContent = '';
+    }
+    phase = next;
+    save.disabled = next === 'saving' || next === 'success';
+    lastSavePaint = '';
+    wake();
+  }
+  save.onclick = (event) => {
+    if (motionState.clock - saving < 2.65) {
+      event.preventDefault();
+      return;
+    }
+    config.onAction?.();
+    if (!controlled) start();
+  };
   // A single set of points changes from a down arrow, to a busy ring, to a check.
   const dotArrow = [
     [0, -4],
@@ -81,9 +107,12 @@ export function mount(motionState) {
     dotCheck.push([x, y], [x, y + 1]);
   }
   draw(() => {
-    const t = motionState.clock - saving,
+    const elapsed = motionState.clock - saving,
+      pending = phase === 'saving',
+      t = pending ? Math.min(elapsed, 0.88) : elapsed,
       busy = t < 1.2,
       ok = t >= 1.2 && t < 2.65;
+    if (phase === 'success' && !busy && !ok && save.disabled) save.disabled = false;
     // The wide key is the only animated label with three different states.
     // Keep its canvas entirely out of the path of unrelated gestures.
     if (t >= 2.95) {
@@ -191,7 +220,8 @@ export function mount(motionState) {
       const u = reduced.matches
         ? +ok
         : smooth(delay, 0.37 + delay, t) * (1 - smooth(2.48 + delay, 2.84 + delay, t));
-      const a = (i / 22) * TAU - PI / 2 + clamp(t, 0, 1.3) * TAU * 1.25;
+      const spin = pending ? elapsed : extraRotation + clamp(t, 0, 1.3);
+      const a = (i / 22) * TAU - PI / 2 + spin * TAU * 1.25;
       const [x, y] = dotArrow[i];
       const glow = 1 - (0.8 * i) / 22;
       const pulse = reduced.matches ? 0 : (i < 13 ? -1 : 1) * h * 0.82 - (i < 13 ? afterPress.x * 2.15 : 0);
@@ -207,6 +237,7 @@ export function mount(motionState) {
         mix(1, mix(glow, 1, done), u),
       );
     }
-    if (t < 2.95) motionState.continueMotion();
+    if (t < 2.95 && !(pending && reduced.matches)) motionState.continueMotion();
   });
+  if (controlled) return { read: () => phase, write };
 }

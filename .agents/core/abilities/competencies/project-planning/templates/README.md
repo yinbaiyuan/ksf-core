@@ -1,6 +1,6 @@
 # 文件模板
 
-正式模板归项目搭档能力包持有，复制后替换稳定ID、路径和实际内容。程序模型负责校验，说明文档不承担定义。
+正式模板归项目管理搭档能力包持有，复制后替换稳定ID、路径和实际内容。程序模型负责校验，说明文档不承担定义。
 
 - [project.md](../../../partners/project-manager/templates/project.md)
 - [milestone.md](../../../partners/project-manager/templates/milestone.md)

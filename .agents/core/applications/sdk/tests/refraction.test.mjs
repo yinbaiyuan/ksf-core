@@ -107,3 +107,71 @@ test('reduced motion keeps the result with no spring tail', () => {
   assert.deepEqual([s.x, s.v, frames.size], [1, 0, 0]);
   motion.destroy();
 });
+
+test('ACT-01 waits for confirmation and resets a failed submit without a checkmark', async () => {
+  const { mount } = await import('../src/refraction/button.js');
+  const noop = () => {};
+  const button = { style: {}, addEventListener: noop, querySelector: noop, getAttribute: noop };
+  const spring = (x = 0) => ({
+    x,
+    t: x,
+    to(next) {
+      this.t = this.x = next;
+    },
+  });
+  const motion = {
+    ...Object.fromEntries(['abs', 'sin', 'cos', 'sqrt'].map((k) => [k, Math[k]])),
+    PI: Math.PI,
+    TAU: 2 * Math.PI,
+    clock: 0,
+    config: { type: 'submit', label: '保存连接', value: 'idle' },
+    $: (selector) => (selector === '#save' ? button : { style: {} }),
+    feedback: {},
+    reduced: { matches: false },
+    stage: { dataset: {} },
+    surface: () => Array.from({ length: 4 }, () => spring()),
+    spring,
+    optic: () => noop,
+    detent: () => ({ arm: noop, step: noop }),
+    pixels: () => ({ start: noop, dot: noop }),
+    setAttr: (node, key, value) => {
+      node[key] = value;
+    },
+    wake: noop,
+    continueMotion: noop,
+    cue: noop,
+    motion: noop,
+    put: noop,
+    tilt: noop,
+    animate: noop,
+    clamp: (x) => x,
+    smooth: () => 0,
+    mix: (a) => a,
+  };
+  let paint;
+  motion.draw = (fn) => {
+    paint = fn;
+  };
+  const action = mount(motion);
+  const tick = (seconds) => {
+    motion.clock += seconds;
+    paint();
+    return button.label;
+  };
+  assert.equal(button.type, 'submit');
+  button.onclick();
+  assert.equal(tick(0.1), '保存连接'); // Native validation may reject the submit.
+  action.write('saving');
+  assert.equal(tick(4), '保存中');
+  assert.equal(button.disabled, true);
+  action.write('idle');
+  assert.equal(tick(0.1), '保存连接');
+  assert.equal(button.disabled, false);
+  assert.equal(motion.feedback.textContent, '');
+  action.write('saving');
+  assert.equal(tick(5), '保存中');
+  action.write('success');
+  assert.equal(tick(0.5), '已保存');
+  assert.equal(tick(2), '保存连接');
+  assert.equal(button.disabled, false);
+});

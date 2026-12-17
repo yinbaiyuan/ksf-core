@@ -188,3 +188,26 @@ test('a definition changed during whole-source planning is rejected before retur
   assert.equal(changed,true,'Mutation must target the exact canonical source path.');assert.equal(failure?.code,'ABILITY_STORE_SOURCE_CHANGED');assert.deepEqual(readStore(f.root),before);
  }finally{fs.openSync=open;fs.readFileSync=read;fs.closeSync=close;syncBuiltinESMExports();}
 });
+
+test('ability archive limits cover base64 and keep the standard catalog and app budgets separate',async t=>{
+ const {MAX_ABILITY_PACKAGE,MAX_ABILITY_BASE64,MAX_ABILITY_RESOURCES,MAX_ABILITY_JSON}=await import('../src/ability-store/package.js');
+ const {reference}=await import('../src/store-catalog/protocol.js');
+ const {packAbilityStore}=await import('../src/services/ability-store.js');
+ const mib=1024*1024;
+ assert.equal(MAX_ABILITY_PACKAGE,50*mib);
+ assert.equal(MAX_ABILITY_BASE64,4*Math.ceil(MAX_ABILITY_PACKAGE/3));
+ assert.equal(MAX_ABILITY_RESOURCES,60*mib);
+ assert.equal(MAX_ABILITY_JSON,80*mib);
+ const ref={url:'packages/large.ksfabi',size:50*mib,sha256:'0'.repeat(64)};
+ assert.throws(()=>reference(ref),{code:'STORE_REFERENCE_INVALID'});
+ assert.equal(reference(ref,MAX_ABILITY_PACKAGE),ref);
+ assert.throws(()=>reference({...ref,size:ref.size+1},MAX_ABILITY_PACKAGE),{code:'STORE_REFERENCE_INVALID'});
+ const f=fixture(t),source=f.source(),id='data-package.example.large',dir=f.add(source,id);
+ const file=join(dir,'resource.bin'),output=join(f.folder,'large.ksfabi');
+ writeFileSync(file,'');
+ fs.truncateSync(file,MAX_ABILITY_RESOURCES+1);
+ assert.throws(()=>packAbilityStore(f.root,{path:source,ids:[id],output}),{code:'ABILITY_PACKAGE_INVALID'});
+ assert.ok(!fs.existsSync(output));
+ const result=await runAbilityStoreCommand(['preview','--data',JSON.stringify({action:'import',packagePath:file}),'--json'],f.root);
+ assert.equal(JSON.parse(result.stdout).errors[0].code,'ABILITY_PACKAGE_INVALID');
+});

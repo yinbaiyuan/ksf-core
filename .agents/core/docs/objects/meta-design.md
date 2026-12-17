@@ -12,7 +12,7 @@
 
 ## 如何衔接
 
-[能力搭档](../../abilities/partners/ability-manager/partner.md)负责复用、完善、组合或新增的整体方案，并根据需要使用对应设计方法。三种设计不要求固定顺序或每次全部参与；给已有搭档增加一个方法不必再造助理。
+[能力管理搭档](../../abilities/partners/ability-manager/partner.md)负责复用、完善、组合或新增的整体方案，并根据需要使用对应设计方法。三种设计不要求固定顺序或每次全部参与；给已有搭档增加一个方法不必再造助理。
 
 [能力诊断](../../abilities/competencies/ability-diagnosis/competency.md)完整保留 better-skill v1.1.0 的创建、体检、重构和比较方法及原始资源。它处理通用工艺，三种设计处理各自专业问题。[能力维护](../../abilities/competencies/ability-maintenance/competency.md)处理来源、版本、资源、依赖和生命周期的实际变更。原能力验证已退出有效 Core 对象。
 

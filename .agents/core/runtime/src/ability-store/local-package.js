@@ -10,7 +10,7 @@ import {parseFrontmatter,encodeFrontmatter} from '../metadata/frontmatter.js';
 import {readSnapshot} from '../metadata/files.js';
 import {sha256} from '../shared/hash.js';
 import {contentFiles,contentIdentity} from './content.js';
-import {validateAbilityPackage,encodeAbilityPackage,MAX_ABILITY_PACKAGE} from './package.js';
+import {validateAbilityPackage,encodeAbilityPackage,MAX_ABILITY_RESOURCES} from './package.js';
 import {annotateDistribution,distributionOf,requireDistributionEntry} from '../sources/distribution.js';
 import {readDeclaration} from '../sources/storage.js';
 
@@ -62,7 +62,7 @@ export function localAbilityPackage(root,input={},options={}) {
   requested.forEach(add);
   const roots=[...explicit].sort(),origins=[...new Map(requested.map(r=>[r.source+':'+r.id,[r.id,r.source]])).values()].sort(),sourceId='bundle-'+sha256(JSON.stringify(origins)).slice(0,24);
   let inputBytes=0,inputFiles=0;
-  const reserve=stat=>{inputBytes+=stat.size;inputFiles++;if(inputBytes>24*1024*1024||inputFiles>5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过24MiB或5000个文件，请减少选择或整理能力资源。');};
+  const reserve=stat=>{inputBytes+=stat.size;inputFiles++;if(inputBytes>MAX_ABILITY_RESOURCES||inputFiles>5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过60MiB或5000个文件，请减少选择或整理能力资源。');};
   const inspectTree=(path,base)=>{const stat=lstatSync(path);if(stat.isSymbolicLink())fail('ABILITY_PACKAGE_RESOURCE_EXTERNAL','能力资源不能经过符号链接。');if(stat.isDirectory()){for(const name of readdirSync(path)){if(path===base&&['.upstream','.git'].includes(name))continue;inspectTree(join(path,name),base);}}else if(stat.isFile())reserve(stat);else fail('ABILITY_PACKAGE_INVALID','能力包只支持普通资源文件。');};
   const plans=[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(row=>{
     const directory=resolve(root,row.directory);
@@ -114,7 +114,7 @@ export function localAbilityPackage(root,input={},options={}) {
         if(changed)bytes=encodeFrontmatter(parsed);
       }
     }
-    total+=bytes.length;if(total>24*1024*1024||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过24MiB或5000个文件，请减少选择或整理能力资源。');
+    total+=bytes.length;if(total>MAX_ABILITY_RESOURCES||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过60MiB或5000个文件，请减少选择或整理能力资源。');
     const digest=sha256(bytes);files.push({path:portable(relative(root,newFile)),content:bytes.toString('base64'),size:bytes.length,sha256:digest,mode:f.mode&0o111?0o755:0o644});return digest;
   };
   const objects=plans.map(p=>{
@@ -127,7 +127,7 @@ export function localAbilityPackage(root,input={},options={}) {
     if(row.releaseObject){
       const tree=readTree(row.sourceRoot),snapshot={files:tree.files.map(f=>({path:f.path,content:f.bytes.toString('base64'),sha256:f.digest,size:f.bytes.length,mode:f.mode&0o111?0o755:0o644}))},stored=row.releaseObject;
       if(stored.contentDigest&&contentIdentity(snapshot,stored)!==stored.contentDigest)fail('ABILITY_PACKAGE_CHANGED','已安装内容发生变化，请先恢复安装副本。');
-      for(const file of contentFiles(snapshot,stored)){total+=file.size;if(total>24*1024*1024||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超限。');const prior=files.find(f=>f.path===file.path);if(prior&&prior.sha256!==file.sha256)fail('ABILITY_STORE_RESOURCE_CONFLICT','发布资源路径冲突。');if(!prior)files.push(file);}
+      for(const file of contentFiles(snapshot,stored)){total+=file.size;if(total>MAX_ABILITY_RESOURCES||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超限。');const prior=files.find(f=>f.path===file.path);if(prior&&prior.sha256!==file.sha256)fail('ABILITY_STORE_RESOURCE_CONFLICT','发布资源路径冲突。');if(!prior)files.push(file);}
       return {...stored,dependencies,publication:{...stored.publication,verified:false}};
     }
     let definitionDigest;
@@ -145,9 +145,7 @@ export function localAbilityPackage(root,input={},options={}) {
   for(const object of objects){const groupId=originById.get(object.id);if(!/^[a-z][a-z0-9-]{0,63}$/.test(groupId))fail('ABILITY_PACKAGE_PUBLISHER_REQUIRED','请使用有效 GitHub 开发者命名空间。');object.dependencies=object.dependencies.map(d=>({...d,source:originById.get(d.id)??d.source}));let group=grouped.get(groupId);if(!group){group={sourceId:groupId,sourceName:groupId,roots:[],objects:[],files:[]};grouped.set(groupId,group);}group.objects.push(object);group.roots.push(object.id);}
   const all={files};for(const group of grouped.values()){const included=new Map();for(const object of group.objects)for(const file of contentFiles(all,object))included.set(file.path,file);group.files=[...included.values()].sort((a,b)=>a.path.localeCompare(b.path));for(const object of group.objects){object.contentDigest=contentIdentity(group,object);object.contentManifest=contentFiles(group,object).map(f=>({path:f.path,sha256:f.sha256,mode:f.mode}));object.publication={publisher:object.id.split('.')[1],sourceId:group.sourceId,...object.publication,verified:false};}}
   const packet={protocol:'ksf-ability-package-v2',sourceId:grouped.size===1?[...grouped.keys()][0]:'file-bundle',sourceName:name,roots,groups:[...grouped.values()].sort((a,b)=>a.sourceId.localeCompare(b.sourceId))};
-  if(Buffer.byteLength(JSON.stringify(packet))>32*1024*1024)fail('ABILITY_PACKAGE_INVALID','能力包展开内容超过32MiB，请减少选择。');
   validateAbilityPackage(packet);const bytes=encodeAbilityPackage(packet),planDigest=sha256(bytes);
-  if(bytes.length>MAX_ABILITY_PACKAGE)fail('ABILITY_PACKAGE_INVALID','能力包超过20MiB，请减少选择。');
   if(input.planDigest&&input.planDigest!==planDigest)fail('ABILITY_PACKAGE_CHANGED','能力或资源已变化，请重新预览后下载。');
   return {bytes,planDigest,name:name+'.ksfabi',size:bytes.length,roots,objects:objects.map(o=>({id:o.id,name:o.name,type:o.type,version:o.version,dependency:!explicit.has(o.id)})),coreDependencies:[...external.values()].filter(d=>!selected.has(d.id))};
 }

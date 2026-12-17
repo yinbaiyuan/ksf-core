@@ -14043,15 +14043,40 @@
                 }
               ]
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "443e1f833dfd1eb47427f6ad19270d8d74a45deb038ead1c4c6f56027cabd814",
+              "reason": "Include the new book extraction competency in the exact count of shipped objects. Retain all protected entry, reference and orphan checks.",
+              "originalAssertions": [
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6",
+                "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
+                "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18",
+                "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
+                "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
+                "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
+                  "after": [
+                    "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3"
+                  ]
+                }
+              ]
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "443e1f833dfd1eb47427f6ad19270d8d74a45deb038ead1c4c6f56027cabd814",
-          "reason": "Include the new book extraction competency in the exact count of shipped objects. Retain all protected entry, reference and orphan checks.",
+          "hash": "a3baf441e70a95e07b27592480ba950e962eb207fb3f226db53ed17c2208f76b",
           "originalAssertions": [
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
             "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6",
-            "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
+            "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
             "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18",
             "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
             "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
@@ -14061,12 +14086,15 @@
           ],
           "assertionUpdates": [
             {
-              "before": "f29c04f91ddc971c8afd8ba9f49999581758ae519d3b3f890e04399f486891a2",
+              "before": "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
               "after": [
-                "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3"
+                "4c8c7341ed86cdd36282d14e06aef0f5b76de586d5cc667c5e8383e784c1a6b5",
+                "330a1a37959f334960936e31ab8c4d7fb346e4d586826398c5d4db9793d62805",
+                "a0a491471547ecaf2859a38d6eb27c9cf4c6e8c1f9bf6263dace120648d0c787"
               ]
             }
-          ]
+          ],
+          "reason": "The system now has one assistant, six specialist partners and thirty methods. The exact partner IDs and system namespace are checked alongside the counts. All three protected entries, dependency closure and the no-orphans assertion remain mandatory."
         }
       },
       {
@@ -14132,13 +14160,76 @@
           "darwin",
           "win32"
         ],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "78251e055b34dd08e7619e4440a4f70b55e87c21adc1d8fcd36dc5af141e96fc",
+              "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+              "originalAssertions": [
+                "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
+                "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
+                "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
+                "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
+                "3b59f385252de7f4a848ff04bd145b4ec8903d81bc6a5b85707d4e119cdbbf7e",
+                "39c4055f3c4bb1794b20b0aa60ffcd2f9a5bbafd2c6df325894b8bd78c721ac0",
+                "42659c8b9c43e83d39c8a7bcc9940d65c41826ee3ce795ea0a985000ac28aed2",
+                "825221b6aebd0807a79f2ccb56ea7a7c0ed7b2195c2c7f75f0bfc4d74bd5de49",
+                "9f0ecabdadd4b5523fd374c98a89b9d0f3aaf3db9ded9f9a787d60988e6edc41",
+                "b0cbf71ad4d15fa286b4baf91e5fd4bdc45b62c3eaba5d73dd18ebc2090b5408",
+                "9a05f90a96d0a22e3762720c3b8cfd9421bf75e8b3cfc1dd544c3e8f88c938fd",
+                "7d7f56355c6de647a7ea866891224236792b971a7f164259042a70ff220a2ee9",
+                "1639b716f2ea09df9a2c7c801f637b2915e029562a1295b812cd6ee16227fe1c",
+                "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
+                "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
+                "a016ec9a1b64b4df95ba2b31c28d703c7b3981744fdce469c04ec8b53f592fe7",
+                "06e60671d5a342c40506af4e60e1bf864473c24c321c9daff11c977eab59fd95",
+                "39119015ab9c9a103d508c5fe0af5444aa4b6e7302d47b3b0516926234889762",
+                "a3c4ca4f70e1ab5f407e6053879aad721829a46d0f2b35a1495a214b48e8d6d7",
+                "7e78ab4bafa68382af8a27b13abefa7fced9418cfa2f43cff05006cb6abd4a06",
+                "cc285147f95b3d4700ecc9233f7a51fae644d505a799d6a71ca7e869caaeeddd"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
+                  "after": [
+                    "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a"
+                  ]
+                },
+                {
+                  "before": "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
+                  "after": [
+                    "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e"
+                  ]
+                },
+                {
+                  "before": "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
+                  "after": [
+                    "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e"
+                  ]
+                },
+                {
+                  "before": "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
+                  "after": [
+                    "506660c12174ed28af2d03bca5aeb8543f8066b5d39a62c1631a303c56a9fba2"
+                  ]
+                },
+                {
+                  "before": "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
+                  "after": [
+                    "58299050e3996a1d64553f37ad6251979763dd9c8ed3fbac08d789d6d4e529c9"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "78251e055b34dd08e7619e4440a4f70b55e87c21adc1d8fcd36dc5af141e96fc",
-          "reason": "按M12确认的单一总助理、39项Core、3个固定入口和直接USER/BOT恢复更新；3项路由只保留精确依赖并按需展开，退出人设选择与专属游离匹配。保留错误、来源、版本、恢复和引用闭合检查，Core无游离项仍精确为空。",
+          "hash": "9d0d48c08f32ac81db2229aa19a692a7d46937804a77238864250f2d4c771ad2",
           "originalAssertions": [
-            "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
-            "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
-            "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
+            "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
+            "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e",
+            "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e",
             "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
             "3b59f385252de7f4a848ff04bd145b4ec8903d81bc6a5b85707d4e119cdbbf7e",
             "39c4055f3c4bb1794b20b0aa60ffcd2f9a5bbafd2c6df325894b8bd78c721ac0",
@@ -14149,8 +14240,8 @@
             "9a05f90a96d0a22e3762720c3b8cfd9421bf75e8b3cfc1dd544c3e8f88c938fd",
             "7d7f56355c6de647a7ea866891224236792b971a7f164259042a70ff220a2ee9",
             "1639b716f2ea09df9a2c7c801f637b2915e029562a1295b812cd6ee16227fe1c",
-            "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
-            "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
+            "506660c12174ed28af2d03bca5aeb8543f8066b5d39a62c1631a303c56a9fba2",
+            "58299050e3996a1d64553f37ad6251979763dd9c8ed3fbac08d789d6d4e529c9",
             "a016ec9a1b64b4df95ba2b31c28d703c7b3981744fdce469c04ec8b53f592fe7",
             "06e60671d5a342c40506af4e60e1bf864473c24c321c9daff11c977eab59fd95",
             "39119015ab9c9a103d508c5fe0af5444aa4b6e7302d47b3b0516926234889762",
@@ -14160,36 +14251,13 @@
           ],
           "assertionUpdates": [
             {
-              "before": "e896a0b5f1b15e3c371c61d92af83df7a958f09dcd3c1ddc7ac850984d0d196d",
+              "before": "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
               "after": [
-                "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a"
-              ]
-            },
-            {
-              "before": "5bb3bfbce3ec410f29a624588e9315da1a727ca62bdb627b706d21c18acdd18c",
-              "after": [
-                "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e"
-              ]
-            },
-            {
-              "before": "793038676a583be5da4608340059b3c6a851f6fd5fca7e5236457dd722d0a423",
-              "after": [
-                "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e"
-              ]
-            },
-            {
-              "before": "871c7844f98e4410ad84599514dee875fe466d41885321e87debc2a03919d099",
-              "after": [
-                "506660c12174ed28af2d03bca5aeb8543f8066b5d39a62c1631a303c56a9fba2"
-              ]
-            },
-            {
-              "before": "3e7cb85afcaee053a18be11cc149a25f30e268265b06fd8dabe1ae9f7ef98c77",
-              "after": [
-                "58299050e3996a1d64553f37ad6251979763dd9c8ed3fbac08d789d6d4e529c9"
+                "a95f413dcdb797957aef60392f5d09ce858f9fa31d657dae50807e1a38a2ab99"
               ]
             }
-          ]
+          ],
+          "reason": "The entry now has two profile files and six lazy methods. Persona maintenance, inbox triage and archive maintenance take the place of the persona wrapper. Preserve profile contents, lazy loading and exact version checks."
         }
       },
       {
@@ -14775,45 +14843,66 @@
               ],
               "reason": "Only the exact foundational system-object total changes from35 to40, consistent with the current shipped Core; manager expansion, protected ownership, retired identities, closed references and orphan checks remain."
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "f98626e9b9a42e13b998caaef297dc4ce0799b1d597ee79ae54a4b82c495e0cb",
+              "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+              "originalAssertions": [
+                "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
+                "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+                "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
+                "bbbaab5bd7a806282ae598aaf3f61a85a85733ee4c4a97c3cab97e1c70751a8b",
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
+                "66d6e9920d79436dcad1c4726880a1620ce3075e8c7d2cc7e38d61e2686d4b1a",
+                "eb73e99f1732c8c05280fe4b87a931d972840bc0f488172f90deccb7489df392",
+                "da60acebec107cfa316f86bac36ea6621c4cff9e0edb8b5d98377698068b4f49",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "b476ff6b866389cda4f3ee9d6cbe378c39567f25b14906b2a99cca2eda52162e"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
+                  "after": [
+                    "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b"
+                  ]
+                },
+                {
+                  "before": "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
+                  "after": [
+                    "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5"
+                  ]
+                },
+                {
+                  "before": "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
+                  "after": [
+                    "3034be01624beb1d149f575fe0d5b8072f104d875c5c1b460616ecb0154b1e65",
+                    "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9"
+                  ]
+                }
+              ]
+            }
           }
         ],
-        "contractUpdate": {
-          "hash": "f98626e9b9a42e13b998caaef297dc4ce0799b1d597ee79ae54a4b82c495e0cb",
-          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+        "amendment": {
+          "hash": "e69211f63709423a7ff46c1d72c1e8c5c5a437944baf541fe4c4de900f9ed0eb",
           "originalAssertions": [
             "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
-            "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
-            "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
+            "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b",
+            "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5",
+            "3034be01624beb1d149f575fe0d5b8072f104d875c5c1b460616ecb0154b1e65",
             "bbbaab5bd7a806282ae598aaf3f61a85a85733ee4c4a97c3cab97e1c70751a8b",
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
-            "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
+            "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9",
             "66d6e9920d79436dcad1c4726880a1620ce3075e8c7d2cc7e38d61e2686d4b1a",
             "eb73e99f1732c8c05280fe4b87a931d972840bc0f488172f90deccb7489df392",
             "da60acebec107cfa316f86bac36ea6621c4cff9e0edb8b5d98377698068b4f49",
             "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
             "b476ff6b866389cda4f3ee9d6cbe378c39567f25b14906b2a99cca2eda52162e"
           ],
-          "assertionUpdates": [
-            {
-              "before": "75360f6bd2f8d465f91e6b37237e15495f3fa9c1ad9aac51e34d21d504ce7ca0",
-              "after": [
-                "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b"
-              ]
-            },
-            {
-              "before": "6645c91cd47351760da4e454e9e6e9544334b070c6f826c67afff25ec8e93300",
-              "after": [
-                "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5"
-              ]
-            },
-            {
-              "before": "d73d5d1d211682aa307b50ec927e1b968cd9af8990ec183dda06ea65225f29e0",
-              "after": [
-                "3034be01624beb1d149f575fe0d5b8072f104d875c5c1b460616ecb0154b1e65",
-                "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9"
-              ]
-            }
-          ]
+          "reason": "Separate knowledge management from extraction and verify both handoffs, three built-in methods and retirement of legacy identities. Keep the manager and all prior diagnostic assertions."
         }
       },
       {

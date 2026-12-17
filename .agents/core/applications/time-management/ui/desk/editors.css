@@ -38,7 +38,7 @@
 
 .tm-app .capture-form .capture-writing .ksf-input-container {height:var(--tm-l);min-height:var(--tm-l);box-sizing:border-box}
 .tm-app .capture-writing .capture-title {
-  font-size:15px;letter-spacing:0;line-height:22px;height:var(--tm-l);min-height:0;padding:0 12px;color:var(--tm-text);
+  font-size:15px;letter-spacing:0;line-height:22px;height:var(--tm-l);min-height:0;padding:0 12px;
 }
 .tm-app .capture-form .ksf-textarea {padding:9px 12px;font-size:14px;line-height:22px}
 .tm-app .capture-form .capture-footer {padding-top:16px;margin:0;gap:10px}

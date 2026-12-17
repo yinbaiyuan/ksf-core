@@ -1,6 +1,6 @@
 {
   "protocol": "ksf-web-build-v1",
-  "sourceDigest": "e5c0cb11ad8c5234f200c1671b57dbd505846600748bb43dc6d69b24234d18b0",
+  "sourceDigest": "67b3500adb3a2b6bf5008b5661c79fe4995c7c96a12e17593321b39cee3f5c1e",
   "files": {
     "THIRD_PARTY_NOTICES.txt": "4a42e915ab23b36b35732966e76c16bcc7b51049842695a744480349070dbfaf",
     "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
@@ -62,10 +62,10 @@
     "assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
     "assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
     "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+    "assets/ability-store-CsPUJZtw.js": "ebf0b3106cce87c4a14b447c2e0832ca834603366271375f2c63d3369e9134ec",
     "assets/ability-store-bMvAXBYz.css": "92241902fa76e4c92a2877b590cbe797b32b1f98498689a7dff5650a4add43de",
-    "assets/ability-store-wmnaO7eV.js": "8673f319f1e8e4e4ca29eb9576e355e43aa83c73220bcc20b1ff4729f285427d",
     "assets/abnfDiagram-WEYOIA3C-C0MkZo7o.js": "289e99410cf22a4481d15de33ecdd686baf8721be583e69ed4e61a6c2ce9a31e",
-    "assets/app-store-D6eqL_uq.js": "d80e315c69b41ccf64002a14be08c9965d8a70b60d16a5b2461348b82f6f0395",
+    "assets/app-store-BCGoXpkO.js": "ba6dfaf6eacd6e0ebe245a372dcbaca64d67f463680972e7ea7f08033d30fb99",
     "assets/app-store-DIeN2EiM.css": "f44d3ea1fdb52fa2b67e9a572f265c2c0a7bcd074d15901407726250118f0905",
     "assets/app-store-EkBXdTMz.js": "8e40163894dc0b2cbc5dba0f65c8e777289000b2546a7e84352de288455588c3",
     "assets/arc-Y1ARJVZ4.js": "9687148ad8d8bb2ddb472484db3bc587c7a7ade22a23780f8dd608620297ab32",
@@ -120,11 +120,11 @@
     "assets/chunk-ZCHMQSOR-CIEq-XQH.js": "7a14cffee600d54746df8d3b8658390b03d9c0e6f3ac3a21fff1441ce347f3aa",
     "assets/chunk-ZO67DCNQ-DnpDWW4I.js": "482e23b7d153f3ad897435f44b80572a7a5d86e48aaac28a5a3fb44e68ae0da2",
     "assets/classDiagram-v2-4MYWR3UA-DtqJu7lt.js": "a992ffaf29ebbfab20b4bb2f665123cea17a51e9815346ecd42c51c03ff56922",
-    "assets/cli-document-dialog-CKVFzvS_.js": "d5e321497ecdbae780ee1a7fb86860e5ba931f340a74223110473479a75b4590",
     "assets/cli-document-dialog-Chfxf1Z-.css": "e8b5b00c294e150a5f578d0640aa3f42358d8851ece7399904b6616f0fe38870",
+    "assets/cli-document-dialog-DgocEunk.js": "a7346bcb88f14cd046bd57313ae917c5de984964ffa79cb21f4e5653ff7cbee8",
     "assets/client-PDXZKMoe.js": "0a91ed833fbe21f89984cf87c0acae99239d10578e9ce389f9b679062eb8ab57",
     "assets/clipboard-BhT9_hZ9.js": "b0bb3bb483f58d488d426a2e38558d2c5a482d213e4fddcb09f8b0a529b8f97c",
-    "assets/collaboration-editor-2TmZHyrp.js": "88af9abe704532c7f1c62d9e3454e92dc9ec182272436ce3c086664e61107822",
+    "assets/collaboration-editor-CH_0YWmt.js": "e072a9c1e5e96f4408400d1fc19d329889f5bdcc35d8d7d76ac0fef409af6b7f",
     "assets/collaboration-editor-TlQfVQYC.css": "5bbbbc67c8c651f49e79759e44aacecd4321b601cde66fb4be5eca5718ae1eb9",
     "assets/coral-D7bl93Ot.jpg": "dd4a3fe0e20ff69f0d76421166e56877c82cbb3372735df6d21dcbeb49869a9a",
     "assets/coral-small-DM2PTKqz.jpg": "33e580b56f5654296afb2779f623e588eb86f15f863637173443549fe63a27ee",
@@ -149,7 +149,7 @@
     "assets/dist-CumnGVmJ.js": "613323f3150ce1bafd1af6bf03801a04c764de51e38b100b6df097a4edd6b820",
     "assets/dist-DiPLam8q.js": "f76b7c642ae7f5ad87004e452334664419f005fe6c93f70eb97000403630db63",
     "assets/document-model-B2vmCxaY.js": "81c4b3fa21c1a6ab69aba85b472b7890dfdb305deb10abfad47c755f610039e0",
-    "assets/dropdown-menu-BsKMOFil.js": "b581dc8967ea01f1dcddc9d717d3bb0ffbc4c9464065f7c3804a256f640722e9",
+    "assets/dropdown-menu-BPnPKxr9.js": "7ff479fbfddb8b06ce4ce3255bbf0ce0a56adbc80317c1b1c8f223767d0cab83",
     "assets/dropdown-menu-JoxYiDS6.css": "f30fb365dc749079f4924917c58789bdf5d3fec0372cb2ad60f30f25ae863d21",
     "assets/ebnfDiagram-V4P3TTPT-Dx2NWazS.js": "1f820ec3f9710e7c6f5bceb6759adfd02400e96b2daa884bacf0433787c28ec9",
     "assets/echo-BF5OI1D-.jpg": "c2be23ecffa9dd2e76670eb7a51a4d3192a4deb0a299718621e9ebd0f0a899fb",
@@ -189,8 +189,8 @@
     "assets/loom-small-Drb3ttfT.jpg": "11d060013b508e22c7be8f8fb6e1f76c0b990313394d6fbeab64f0a58812f41e",
     "assets/lotus-DTV24aH5.jpg": "b03c13db469db31c5eac329154dcf0f4780ceb200be3ad45b579128e4adaa75a",
     "assets/lotus-small-DXbpAc3z.jpg": "15cb7d8831998f119d85c1062f16c2989440a2386ebe519b1b3f802816d59ac9",
+    "assets/main-Cjx3OgRe.js": "944daaa1715d8d869598d293b9aeafd3dedc6e49e57076c6ce8b0f3b3bb5ed14",
     "assets/main-e4lYqzcd.css": "4205f6aafafbe7ddcc9ed82b97abd4c9402017f1304c8dc8b99a7ad7c59ad664",
-    "assets/main-fcngplp_.js": "f0a396090aa98126a832a45effbd3e083c09412fe21ea8029b396fe517b1b448",
     "assets/mermaid-parser.core-BFL4D_5F.js": "4db58bf6c0ba51c520c770009021ee4c000bf11174d045ea2fef5ee87f79d8cf",
     "assets/mermaid.core-BkGi5sBv.js": "b9791aab024f0315cc15480f93af6c6227313336a1523b2b10fce4fae96df7e3",
     "assets/mindmap-definition-6OY57UG3-DzWXxXwI.js": "70f283f1d141b16e69ba4ec30b24505450aea54267fb052f9f5bfcab4f78663d",
@@ -218,7 +218,7 @@
     "assets/railroad-peg-JR7BVNR7-B90veE1n.js": "2dfe9ce888b24791fce485b64938251770aee1e8222a615b67f8aa02086e8d9d",
     "assets/railroadDiagram-Y72NRBL7-C7Il5k2s.js": "d56672f05ed57f5276eee2e6d191d022961a92fdbbb0ee54c36a07440e99556e",
     "assets/random-id-Dew5tT4T.js": "4bd116110ff62a16230c1fcd2526425105eaa41fec1ca8fc0eaebc6528a3ffcd",
-    "assets/registry-C0mGVkId.js": "7e66b1ca9e668d090fb9b406fa160dd76c1480b45814c205b551822a1522ea27",
+    "assets/registry-ClkEV4NC.js": "33de79f49cf51443a01ee861b67a4ed71fe5b5e53c0f4c8110516f248a7eb723",
     "assets/registry-DQ4Y1TbX.css": "7fb775393a92317d64dc1528372e37a0c9f61edeb62b7d1dc752ba9d1813f3cf",
     "assets/remark-math-CgGm1SPy.js": "5dde6aa5906448a3f477246edf5211d9729a56a7b845df2e805ce8580a5529a4",
     "assets/remark-math-rm-TGNe1.js": "3d9bf81f4880ed22295930362193136fb3d824c0fa35b392efd35758bcc1d6a9",
@@ -239,7 +239,7 @@
     "assets/surface-context-vU9QnaNe.js": "8e14ab119f8c231a4cb079a03c019ec225c1370768c41a23649b3f13af1ca381",
     "assets/swimlanes-B3ENRKFQ-Ce275wA6.js": "75b7ce564e117c83f926ac8ceac5178c8ab310e67a55778a80f4322456e6e886",
     "assets/swimlanesDiagram-AYQRV4AK-B4bSQKMH.js": "29d517e360bde3b5ee41584af2b7c28522b2a56f41be4b2d904e446ef2aa9014",
-    "assets/time-roam-BGdWM-2H.js": "5030dcb1e93ffd9b83783934bec77306cad0ee64a97ad4b2421ca23d6ef630c4",
+    "assets/time-roam-CuBCzXdp.js": "93cd232a2353dde647318c449a32c6f2bfcaa996a13bc5c20860f707f118bd8d",
     "assets/time-roam-CvomhJ-0.css": "df11645b846934f14ec3f62b8c87f4b4c64efbeb4708ac86e23bb649535e0735",
     "assets/timeline-definition-JXYKGLGB-BPly9sLA.js": "f3c7a4e9b5a3d6fa193130eb3301db2c88d88ad9172b988703a24a301f4dbcde",
     "assets/treeView-D4JQ5SDB-BR1FV1TU.js": "87db1d23db15bb60dc90b6f6bda06abbd28552f73724c38e16509829fff98b94",
@@ -254,11 +254,11 @@
     "assets/window-toolbar-BxI9OK7T.js": "be2882ee70cda55490831eaf52dc96db71900f2002024e691fb3bf0cb29cde82",
     "assets/x-DPWjnOYc.js": "d84043094328f7cf8193c72cd6c067cb96ae51813db081b9bcda0730704c06e5",
     "assets/xychartDiagram-4URNHDU4-BlnilVdk.js": "3f7ea2776957ef55260e58fc5a9d065e5f4239565374d81a8b4e89ef5849918d",
-    "index.html": "8fd7f0ae5dc596b2b2e42ce61403ae01cae9bc7cef545f2c23a194a75734d739"
+    "index.html": "c5989d6b04ccba5376a9d091738095ae6bc819632d79ffd7c150ff40f7d7855b"
   },
   "frontendRuntime": {
     "protocol": "ksf-frontend-runtime-v1",
-    "frontendReleaseId": "ba48419c9fb79d647b608a94b72f97f4fb6746c27d817b4bb1f15b80a80d31ed",
+    "frontendReleaseId": "7bd7da89ea8559e74babf786bc876b973bafcc6442eb933e114b32743cec5c01",
     "hostCompatibility": {
       "workbenchContract": "ksf-workbench-v1",
       "minimumCoreVersion": "0.6.0",
@@ -324,8 +324,7 @@
       "assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff": [],
       "assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2": [],
       "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf": [],
-      "assets/ability-store-bMvAXBYz.css": [],
-      "assets/ability-store-wmnaO7eV.js": [
+      "assets/ability-store-CsPUJZtw.js": [
         "assets/ability-store-bMvAXBYz.css",
         "assets/app-store-EkBXdTMz.js",
         "assets/client-PDXZKMoe.js",
@@ -337,6 +336,7 @@
         "assets/window-toolbar-BxI9OK7T.js",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/ability-store-bMvAXBYz.css": [],
       "assets/abnfDiagram-WEYOIA3C-C0MkZo7o.js": [
         "assets/chunk-2E7WHVMD-B8wKAOG1.js",
         "assets/chunk-DSNLSHJZ-CN_J1Pj8.js",
@@ -347,13 +347,13 @@
         "assets/mermaid-parser.core-BFL4D_5F.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/app-store-D6eqL_uq.js": [
+      "assets/app-store-BCGoXpkO.js": [
         "assets/app-store-EkBXdTMz.js",
-        "assets/cli-document-dialog-CKVFzvS_.js",
+        "assets/cli-document-dialog-DgocEunk.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/position-CrVK6njg.js",
-        "assets/registry-C0mGVkId.js",
+        "assets/registry-ClkEV4NC.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
@@ -657,20 +657,20 @@
         "assets/purify.es-B9ve_eFf.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/cli-document-dialog-CKVFzvS_.js": [
+      "assets/cli-document-dialog-Chfxf1Z-.css": [],
+      "assets/cli-document-dialog-DgocEunk.js": [
         "assets/app-store-EkBXdTMz.js",
         "assets/cli-document-dialog-Chfxf1Z-.css",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/lib-CEkDufcT.js",
         "assets/position-CrVK6njg.js",
-        "assets/registry-C0mGVkId.js",
+        "assets/registry-ClkEV4NC.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
-      "assets/cli-document-dialog-Chfxf1Z-.css": [],
       "assets/client-PDXZKMoe.js": [
         "assets/jsx-runtime-CldxteV5.js",
         "assets/rolldown-runtime-COiEfhsA.js",
@@ -681,14 +681,14 @@
         "assets/preload-helper-BLdHbfdN.js",
         "assets/purify.es-jCOl0DZA.js"
       ],
-      "assets/collaboration-editor-2TmZHyrp.js": [
+      "assets/collaboration-editor-CH_0YWmt.js": [
         "assets/clipboard-BhT9_hZ9.js",
         "assets/collaboration-editor-TlQfVQYC.css",
         "assets/dist-BFB_0bFk.js",
         "assets/dist-CYNV99eL.js",
         "assets/dist-DiPLam8q.js",
         "assets/document-model-B2vmCxaY.js",
-        "assets/dropdown-menu-BsKMOFil.js",
+        "assets/dropdown-menu-BPnPKxr9.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/model-Bl6bOg7u.js",
         "assets/preload-helper-BLdHbfdN.js",
@@ -829,7 +829,7 @@
       ],
       "assets/dist-DiPLam8q.js": [],
       "assets/document-model-B2vmCxaY.js": [],
-      "assets/dropdown-menu-BsKMOFil.js": [
+      "assets/dropdown-menu-BPnPKxr9.js": [
         "assets/dropdown-menu-JoxYiDS6.css",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/overlay-boundary-Dlmiqtbv.js",
@@ -1074,18 +1074,17 @@
       "assets/loom-small-Drb3ttfT.jpg": [],
       "assets/lotus-DTV24aH5.jpg": [],
       "assets/lotus-small-DXbpAc3z.jpg": [],
-      "assets/main-e4lYqzcd.css": [],
-      "assets/main-fcngplp_.js": [
+      "assets/main-Cjx3OgRe.js": [
         "assets/app-store-EkBXdTMz.js",
         "assets/arrow-right-BvsczFdM.js",
         "assets/ascent-CI3OUDce.jpg",
         "assets/ascent-small-B8ud_tXV.jpg",
-        "assets/cli-document-dialog-CKVFzvS_.js",
+        "assets/cli-document-dialog-DgocEunk.js",
         "assets/client-PDXZKMoe.js",
-        "assets/collaboration-editor-2TmZHyrp.js",
+        "assets/collaboration-editor-CH_0YWmt.js",
         "assets/coral-D7bl93Ot.jpg",
         "assets/coral-small-DM2PTKqz.jpg",
-        "assets/dropdown-menu-BsKMOFil.js",
+        "assets/dropdown-menu-BPnPKxr9.js",
         "assets/echo-BF5OI1D-.jpg",
         "assets/echo-small-3EbFW9Yj.jpg",
         "assets/eclipse-R8ler9e6.jpg",
@@ -1107,7 +1106,7 @@
         "assets/position-CrVK6njg.js",
         "assets/preload-helper-BLdHbfdN.js",
         "assets/random-id-Dew5tT4T.js",
-        "assets/registry-C0mGVkId.js",
+        "assets/registry-ClkEV4NC.js",
         "assets/rich-preview-B6A_qX3_.js",
         "assets/ridge-COk4DD6c.jpg",
         "assets/ridge-small-BvOkkqDE.jpg",
@@ -1115,12 +1114,13 @@
         "assets/summit-dawn-CjlLNYcC.jpg",
         "assets/summit-objects-BpzUzEyU.svg",
         "assets/surface-context-vU9QnaNe.js",
-        "assets/time-roam-BGdWM-2H.js",
+        "assets/time-roam-CuBCzXdp.js",
         "assets/voyage-CI92xDyd.jpg",
         "assets/voyage-small-BbKMQNGq.jpg",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/main-e4lYqzcd.css": [],
       "assets/mermaid-parser.core-BFL4D_5F.js": [
         "assets/architecture-WOLXFQ4H-tER6YKVA.js",
         "assets/chunk-24IY7LWP-DUl0BbtV.js",
@@ -1334,9 +1334,9 @@
         "assets/src-UsG7Ncy7.js"
       ],
       "assets/random-id-Dew5tT4T.js": [],
-      "assets/registry-C0mGVkId.js": [
-        "assets/ability-store-wmnaO7eV.js",
-        "assets/app-store-D6eqL_uq.js",
+      "assets/registry-ClkEV4NC.js": [
+        "assets/ability-store-CsPUJZtw.js",
+        "assets/app-store-BCGoXpkO.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/overlay-boundary-Dlmiqtbv.js",
@@ -1540,12 +1540,12 @@
         "assets/chunk-ZAUX2LTX-Cjoew9jN.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/time-roam-BGdWM-2H.js": [
+      "assets/time-roam-CuBCzXdp.js": [
         "assets/arrow-right-BvsczFdM.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/position-CrVK6njg.js",
-        "assets/registry-C0mGVkId.js",
+        "assets/registry-ClkEV4NC.js",
         "assets/ridge-COk4DD6c.jpg",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/time-roam-CvomhJ-0.css",
@@ -1640,7 +1640,7 @@
         "assets/src-UsG7Ncy7.js"
       ]
     },
-    "baseHtmlDigest": "62bbe566fcdf7ca331342811567b7bba57384fc24983d4476d906ca9cc497b77",
+    "baseHtmlDigest": "4f8268ae9d16dbf03dcb0af9c186142b64cc23c63773b7e4745b56fdbe833486",
     "features": [
       "document-boot"
     ]

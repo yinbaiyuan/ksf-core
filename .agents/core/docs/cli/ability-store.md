@@ -59,7 +59,7 @@ ksf ability-store pack --data '{"path":"/repo","ids":["partner.author.one","part
 ksf ability-store preview --data '{"action":"import","packagePath":"/share/team.ksfabi"}' --json
 ```
 
-再执行 `ability-store import`，同样传入 `packagePath`，并携带预览返回的 `planDigest`、`version`（作为 `ifMatch`）及唯一 `operationId`。API 的 `/api/ability-store/preview` 与 `/api/ability-store/import` 接收 base64 `package`，不读取浏览器提交的本机路径。单包压缩大小最多20MiB，展开JSON最多32MiB，资源总大小最多24MiB。
+再执行 `ability-store import`，同样传入 `packagePath`，并携带预览返回的 `planDigest`、`version`（作为 `ifMatch`）及唯一 `operationId`。API 的 `/api/ability-store/preview` 与 `/api/ability-store/import` 接收 base64 `package`，不读取浏览器提交的本机路径。单个能力包压缩后最多 50 MiB，展开 JSON 最多 80 MiB，资源合计最多 60 MiB，最多 5000 个文件。三项大小限制分别检查，资源转为 Base64 后还需为清单留出空间。旧版客户端可能拒绝超过原限制的包，分发前请核对接收端版本。
 
 HTTP分发与手动导入使用同一 `ksf-ability-package-v1`：`sourceId`、显式安装项`roots[]`、`objects[]` 和带路径、权限、大小、SHA-256及内容的 `files[]`。一项能力也使用数组；对象声明须与包内正文身份、版本和定义摘要一致。
 
