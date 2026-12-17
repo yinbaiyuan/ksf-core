@@ -11,7 +11,7 @@ const make = (source, name, type = 'partner') => ({
 });
 const personal = make('user', '个人搭档');
 const system = make('system', '系统搭档');
-const shared = make('team-a', '项目搭档');
+const shared = make('team-a', '项目管理搭档');
 const extra = make('external', '项目知识', 'data-package');
 const g = graph([
   personal,
@@ -48,7 +48,7 @@ test('来源边界同时约束邻接、引用、搜索与类型，不让过滤�
   assert.equal(rows.length, 2);
   assert.deepEqual(
     rows.filter((n) => n.type === 'partner').map((n) => n.name),
-    ['项目搭档'],
+    ['项目管理搭档'],
   );
   assert.equal(search([...subset.nodes.values()], '个人').length, 0);
   assert.equal(originGraph(g, 'user').nodes.get(identity(personal)).inc.length, 0);

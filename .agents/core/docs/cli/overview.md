@@ -15,7 +15,7 @@ updated: 2026-10-27
 
 KSF CLI 当前提供启动准备、运行检查、manifest 构建、JavaScript 测试、项目基础管理、独立工程仓库管理、能力源直接关联与分享、Markdown 元数据、四类能力对象管理与能力上下文组织能力。本文件作为 CLI 能力总入口，记录可执行命令、输入输出、文件影响和实现范围。新增命令或改变行为时，在这里同步更新，再链接到对应的实现说明。
 
-总助理组织当前目标与工作绑定，直接采用 USER/BOT，按需使用项目、能力、知识路由和人设维护、收件箱维护、档案维护。各项工作使用现有 CLI 和宿主文件工具，见[完整运行机制](../runtime/work-context.md)。项目CLI不代替Agent的归属判断，context bind保存Agent已确定的安排；程序不提供知识语义索引或通用跨文件事务。固定入口、Runtime及能力/项目路由受系统对象保护，固定保护不等于全文预载。
+总助理组织当前目标与工作绑定，直接采用 USER/BOT，按需使用项目路由、能力路由、数据包路由和人设维护、收件箱维护、档案维护。各项工作使用现有 CLI 和宿主文件工具，见[完整运行机制](../runtime/work-context.md)。项目CLI不代替Agent的归属判断，context bind保存Agent已确定的安排；程序不提供知识语义索引或通用跨文件事务。固定入口、Runtime及能力/项目路由受系统对象保护，固定保护不等于全文预载。
 
 KSF 系统版本以 [manifest.yaml](../../manifest.yaml) 为准，随包 Node.js 当前为 `24.21.0`。当前随包目标为 **macOS ARM64 与 Windows x64**，共用业务CLI，原生入口、进程与文件适配分别验证；其他架构与Linux没有完整发行验收结论。支持与实测范围见[平台边界](../runtime/platforms.md)。
 
@@ -208,7 +208,7 @@ bootstrap 是不依赖 Node 的启动准备层，整个过程由固定程序执�
 .agents/ksf project check --json
 ```
 
-项目目标是 `项目/` 下的单层目录名，根卡为普通 Markdown。list 返回浅层摘要，read 按 metadata/body/all 读取；write 以 metadata/body 信封创建或更新根卡，新建必须提供 body。元数据按顶层合并，提供 body 时整体替换正文，其他资料不动。remove 会删除整个指定项目目录，支持预览。可选 routing 保存四类能力偏好，独立知识路由已退役；write 校验结构，read 保留原始值，check 检查路径、编码、frontmatter 和逐项预设可用性，保留部分结果，不验证业务语义或扫描正文所有链接。完整参数、异常、锁和文件影响见 [project 命令说明](project.md)。
+项目目标是 `项目/` 下的单层目录名，根卡为普通 Markdown。list 返回浅层摘要，read 按 metadata/body/all 读取；write 以 metadata/body 信封创建或更新根卡，新建必须提供 body。元数据按顶层合并，提供 body 时整体替换正文，其他资料不动。remove 会删除整个指定项目目录，支持预览。可选 routing 保存四类能力偏好，数据包路由只负责定位显式指定的数据包；write 校验结构，read 保留原始值，check 检查路径、编码、frontmatter 和逐项预设可用性，保留部分结果，不验证业务语义或扫描正文所有链接。完整参数、异常、锁和文件影响见 [project 命令说明](project.md)。
 
 ## Markdown 元数据管理
 

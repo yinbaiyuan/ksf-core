@@ -52,7 +52,7 @@ export function taskProgressPrompt(document,record,projectName){
     action.intent+'。'+(action.reasons.length?'当前原因：'+action.reasons.join('；')+'。':''),
     '下一步：'+(m.next_action??'核对当前结果和未决缺口'),
     '用户发送这条指令后，在本任务的输入、依赖和授权边界内连续推进，维护同一稳定任务，不按讨论、测试或返工另建任务。不要自动暂停其他任务或扩大范围。',
-    '详细方法先读取正式的项目推进搭档及其引用的治理定义和项目管执行原件。同一结果的修改、测试、构建与安装接续原任务；扩大为多个独立结果时先重新安排。成果可以是代码或运行入口，按需交付文件，不为每轮另出报告或复制安装包。工作草稿持续维护；重要基线、交付、回退和验收依据固定版本，已固定原件不得覆盖。',
+    '详细方法先读取项目管理搭档、其治理定义和项目执行基本功。同一结果的修改、测试、构建与安装接续原任务；扩大为多个独立结果时先重新安排。成果可以是代码或运行入口，按需交付文件，不为每轮另出报告或复制安装包。工作草稿持续维护；重要基线、交付、回退和验收依据固定版本，已固定原件不得覆盖。',
     '本次执行单位是这个任务，不为具体工作新增里程碑，不顺次执行所属阶段的其他任务；无合适阶段时先给归属建议，等待用户确定。',
     '按完成条件读取实际产物和证据；充分则完成并清空本任务 next_action，需要用户体验、业务判断或未知外部结果则保留待验收。',
     '收尾后核对阶段缺口，在所属里程碑 next_action 给出一项下一任务建议及理由，等待用户选择，不启动下一任务。每个里程碑须用户明确确认后完成，局部成功或停止尝试不作为阶段确认。未知外部操作先对账。'].join('\n\n');
@@ -64,7 +64,7 @@ export function taskFollowUpPrompt(document,record,projectName,feedback=''){
   if(record.readOnly||record.valid===false||m.kind!=='task'||m.status!=='completed')return null;
   if(record.project&&!projectCardHierarchy(record).branches.some(b=>b.tasks.some(t=>t.path===document.path&&t.metadata.id===m.id)))return null;
   return ['请核对项目「'+projectName+'」已完成任务的后续工作：'+m.name+'（原任务稳定ID：'+m.id+'）。',
-    '原任务：'+document.path+'；所属里程碑：'+m.milestone.path+'；项目：'+record.path+'。先读取这些原件及正式项目推进搭档和治理定义，保留原验收结论。',
+    '原任务：'+document.path+'；所属里程碑：'+m.milestone.path+'；项目：'+record.path+'。先读取这些原件及项目管理搭档和治理定义，保留原验收结论。',
     '原完成条件：\n'+(m.criteria??[]).map(c=>'- '+c.text).join('\n'),
     '原当前结果：\n'+(resultSections(document.body).sections['当前结果']||'原任务没有简短摘要，请读取原文核对。'),
     '原结果引用：\n'+(m.result_refs??[]).map(r=>JSON.stringify(r)).join('\n'),

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,existsSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {spawn} from 'node:child_process';
+import {hash} from '../src/projects/governance/model.js';
 import {fixture} from './helpers/governance-fixture.js';
 import {projectGovernance} from '../src/services/project-governance.js';
 import {runProjectGovernanceCommand} from '../src/commands/project-governance.js';
@@ -164,4 +165,71 @@ test('a current task can progress, pause, resume and close with evidence while t
  assert.deepEqual(next.metadata,nextBefore.metadata);
  assert.equal(state.documents.find(d=>d.path===f.mp).metadata.status,'active');
  assert.equal(state.projection.activeCount,0);
+});
+
+test('task context: twenty conditional revisions keep one current proposal and preserve independent edits',t=>{
+  // The caller supplies editorial choices. This exercises storage and recovery, not model judgement.
+  const f=sequentialSetup(t);
+  const body='## 目标\n确定抽屉尺寸。\n## 阅读协议\n见 [方案](10方案.md)。\n## 当前结果\n方案待确认。\n## 未决与缺口\n宽度待定。\n';
+  const {path}=f.call('create-task',request(f,{stage:undefined,body}).data).data.task;
+  const dir=dirname(path), proposal=dir+'/10方案.md';
+  const read=p=>readFileSync(join(f.root,p),'utf8');
+  const snapshot=()=>[f.pp,f.mp,path,dir+'/灵感闪现.md'].map(read);
+  const original=snapshot();
+  const draft=n=>'# 方案\n\n待确认：宽度 '+n+' cm，需适配柜体。\n';
+  const save=(text,ifMatch)=>f.apply([{path:proposal,ifMatch,body:text}]);
+  const version=()=>hash(read(proposal));
+  const sizes=[];
+  for(let i=1;i<=20;i++){
+    const text=draft(String(i).padStart(2,'0'));
+    assert.deepEqual(save(text,i===1?'missing':version()).errors,[]);
+    const actual=read(proposal);
+    assert.equal(actual.trim(),text.trim());
+    sizes.push(Buffer.byteLength(actual));
+    assert.deepEqual(snapshot(),original);
+    assert.deepEqual(readdirSync(join(f.root,dir)).sort(),['00task.md','10方案.md','灵感闪现.md']);
+  }
+  assert.equal(new Set(sizes).size,1);
+  t.diagnostic('proposal bytes, revisions 1 and 20: '+sizes[0]+' / '+sizes.at(-1));
+  const stale=version(),color='颜色：白色。\n';
+  assert.deepEqual(save(draft(20)+color,stale).errors,[]);
+  assert.ok(save(draft(21),stale).errors.length);
+  const latest=read(proposal);
+  assert.match(latest,/白色/);
+  const confirmed=latest.replace('待确认：宽度 20','已确认：宽度 21');
+  assert.deepEqual(f.apply([{path:proposal,ifMatch:version(),body:confirmed},
+    f.change(path,{next_action:'复核安装间隙'},body.replace('方案待确认','尺寸已确认').replace('宽度待定','安装间隙待核'))]).errors,[]);
+  const reopened=f.read();
+  assert.equal(reopened.valid,true);
+  assert.equal(reopened.documents.find(d=>d.path===path).metadata.next_action,'复核安装间隙');
+  assert.doesNotMatch(read(path)+read(proposal),/待确认|宽度待定|宽度 20/);
+  assert.match(read(proposal),/已确认：宽度 21[\s\S]*白色/);
+  assert.deepEqual(snapshot().slice(0,2),original.slice(0,2));
+  assert.equal(snapshot()[3],original[3]);
+  const results=join(f.root,dirname(f.pp),'成果');
+  assert.ok(!existsSync(results)||readdirSync(results).length===0);
+});
+
+test('replacing an obsolete action and closing the original scope leave no stale handoff',t=>{
+  const f=sequentialSetup(t);
+  const {path}=f.call('create-task',request(f,{stage:undefined,commitment:'now',criteria:[{id:'flow',text:'确认分享时长和主持人'}],
+    next_action:'讨论每人2分钟'}).data).data.task;
+  const task=()=>f.read().documents.find(d=>d.path===path);
+  const evidence=dirname(path)+'/10方案：首场活动流程.md';
+  const files=()=>readdirSync(join(f.root,dirname(path))).sort();
+  const milestone=readFileSync(join(f.root,f.mp));
+  const flow='已定每人4分钟。';
+  assert.deepEqual(f.apply([{path:evidence,ifMatch:'missing',body:flow},
+    f.change(path,{status:'active',next_action:'确认主持人'},'## 当前结果\n'+flow+'\n## 未决与缺口\n主持人待定。')]).errors,[]);
+  const before=files();
+  assert.equal(task().metadata.next_action,'确认主持人');
+  const final=flow+'小林主持。';
+  const close=[{path:evidence,ifMatch:hash(readFileSync(join(f.root,evidence))),body:final},
+    f.change(path,{status:'completed',next_action:null,verification:f.proof(task().metadata,evidence,final)},'## 当前结果\n'+final+'\n## 未决与缺口\n无。')];
+  assert.deepEqual(f.apply(close).errors,[]);
+  assert.equal(task().metadata.next_action,null);
+  assert.equal(task().metadata.status,'completed');
+  assert.doesNotMatch(readFileSync(join(f.root,path),'utf8'),/2分钟|待定/);
+  assert.deepEqual(files(),before);
+  assert.deepEqual(readFileSync(join(f.root,f.mp)),milestone);
 });

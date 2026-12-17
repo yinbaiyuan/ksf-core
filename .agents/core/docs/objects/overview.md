@@ -62,7 +62,7 @@ KSF 用不同对象分别承载认知、具体工作和可复用能力。划分�
 
 这是一组分类判断，不是要求为每项需求建立整套对象。同一输入可以有多个归属，也可以仅更新一个既有对象；重要缺口会改变归属时，先澄清。
 
-设计时的承载判断由 [ksf 能力搭档](../../abilities/partners/ability-manager/partner.md)负责。运行时由 [ability-route](../../abilities/competencies/ability-route/competency.md)选择已有对象，两者不能互相替代。
+设计时的承载判断由 [能力管理搭档](../../abilities/partners/ability-manager/partner.md)负责。运行时由 [ability-route](../../abilities/competencies/ability-route/competency.md)选择已有对象，两者不能互相替代。
 
 助理、搭档和基本功分别具有完整的[元能力设计体系](meta-design.md)，专业方法、样例和题库由各能力包负责；能力诊断提供通用工艺，能力维护处理实际变更。
 
@@ -74,7 +74,7 @@ KSF 用不同对象分别承载认知、具体工作和可复用能力。划分�
 
 [根 AGENTS.md](../../../../AGENTS.md)仅负责宿主启动，context entry加载唯一总助理assistant.ksf.entry；总助理连接专业搭档与任务路由。这个入口约定不扩大普通业务助理的边界，也不要求把每个请求包装成业务助理。
 
-四类对象的列举、按部分读取、用户写入、完整目录派生、删除和本地引用检查已实现；context capabilities已组合助理与搭档的完整有效发现信息。项目基础管理已有[project CLI](../cli/project.md)。总助理组织目标和当前绑定，直接读取 USER/BOT，并按需调用项目、能力、知识路由及人设维护、收件箱维护、档案维护。项目、能力、系统管理、应用管理、知识和知识萃取由各自搭档承接。尚无专用知识管理命令。完整连接见[总助理与上下文机制](../runtime/work-context.md)，实际程序接口以[CLI说明](../cli/overview.md)为准。
+四类对象的列举、按部分读取、用户写入、完整目录派生、删除和本地引用检查已实现；context capabilities已组合助理与搭档的完整有效发现信息。项目基础管理已有[project CLI](../cli/project.md)。总助理组织目标和当前绑定，直接读取 USER/BOT，并按需调用项目路由、能力路由、数据包路由及人设维护、收件箱维护、档案维护。项目、能力管理、系统管理、应用管理、知识管理和知识萃取由各自搭档承接。尚无专用知识管理命令。完整连接见[总助理与上下文机制](../runtime/work-context.md)，实际程序接口以[CLI说明](../cli/overview.md)为准。
 
 ## 文档与实现的分工
 

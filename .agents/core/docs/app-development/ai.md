@@ -141,7 +141,7 @@ AI 请求可用 `executionGrant:{id,revision,taskId,contentDigest,phase}` 引用
 
 能力元数据 references 可使用 `+ID@version` 直接附带目标主文，或 `#ID@version` 按内部引用标记递归；同样支持 `./`、`../` 相对文件路径和以 `/` 开头的 KSF 根路径。`createCapabilitiesClient.read` 的定义结果以可选 `expanded` 保留已加载内容；`createAssetsClient.readObject` 则在 `data.expanded` 返回相同列表。SDK 的 `ExpandedDefinition` 是联合类型：能力项保留 `{reference,object}`，文件项为 `{reference,kind:'file',file}`，file 提供来源、path、state、sha256 和完整 content。消费方先判断 kind，再选择 file.content 或 object.body；missing/unavailable 不能当作已取得全文。组装上下文时完整传递展开项及来源和摘要，不能只取父 body，也不能把展开当作已登记采用。
 
-无标记引用和元数据读取保持原行为；不展开正文链接。总助理直接通过`+/USER.md`、`+/BOT.md`提供实例基础卡，能力、项目和知识路由按需读取。关联源相对文件随实际定义目录解析，`/` 路径始终使用消费方 KSF 根。必要时由总助理按定义进行配置补读，通用读取服务不执行业务步骤。读取不代表打包，能力导出不复制实例基础卡。
+无标记引用和元数据读取保持原行为；不展开正文链接。总助理直接通过`+/USER.md`、`+/BOT.md`提供实例基础卡，能力路由、项目路由和数据包路由按需读取。关联源相对文件随实际定义目录解析，`/` 路径始终使用消费方 KSF 根。必要时由总助理按定义进行配置补读，通用读取服务不执行业务步骤。读取不代表打包，能力导出不复制实例基础卡。
 
 KSF飞轮的新回顾请求冻结应用自有的工作回顾方法正文、版本和摘要，extract/reduce/synthesis及任务执行共同消费同一方法和输入身份。它不再解析已退役的Core飞轮基本功，也不伪造其能力采用。报告、建议、来源校验、缓存和恢复由应用持有；明确改进经总助理交实际领域。
 
