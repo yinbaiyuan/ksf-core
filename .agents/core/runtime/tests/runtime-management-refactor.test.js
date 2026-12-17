@@ -43,11 +43,18 @@ function fixture(t,{shipped=false}={}) {
 test('shipped Core contains valid objects, one total assistant and three protected entries and closed references',t=>{
   const f=fixture(t,{shipped:true}),c=catalog(f.root);
   assert.deepEqual(c.errors,[]);assert.equal(c.rows.filter(r=>r.id==='assistant.ksf.entry').length,1);
-  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}),{assistant:1,partner:8,competency:31});
+  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}), {assistant:1,partner:8,competency:30});
+  assert.deepEqual(c.rows.filter(row=>row.source==='system' && row.id.split('.')[1]!=='ksf').map(row=>row.id),[]);
   assert.equal(Object.keys(protectedPaths).length,3);
   for(const r of c.rows){assert.deepEqual(r.errors,[],r.path);assert.ok(referenceResults(c,r).every(x=>!x.error),JSON.stringify(referenceResults(c,r)));}
   assert.ok(!c.rows.some(r=>r.id==='competency.ksf.asset-maintenance'||r.id===oldManagerId));
-  const orphans=orphanCompetencies(f.root);assert.deepEqual(orphans.errors,[]);assert.deepEqual(orphans.data.objects,[]);
+  const orphans=orphanCompetencies(f.root);
+  assert.deepEqual(orphans.errors,[]);
+  // Retained standalone methods are available to existing callers. The
+  // directory manager no longer owns formal extraction.
+  assert.deepEqual(orphans.data.objects.map(o=>o.id).sort(),[
+    'competency.ksf.book-extraction','competency.ksf.course-extraction','competency.ksf.knowledge-extraction'
+  ]);
 });
 test('candidate validation supports legacy schema exports and uses the candidate expansion parser when present',async t=>{
   const schema=pathToFileURL(join(repo,'.agents/core/runtime/src/objects/schema.js')).href;
