@@ -8,8 +8,8 @@
 
 | 层次 | 必须落实 |
 | --- | --- |
-| 对象身份 | 类型为data-package，完整三段ID、名称、用途描述、精确x.y.z版本、状态及真实引用；经KSF对象接口保存 |
-| 标准位置 | 本地user对象入口位于`能力/数据包/<完整ID>/datapackage.md`；保存后按实际对象读取结果核对 |
+| 对象身份 | 类型为data-package，完整三段ID、名称、用途描述、精确x.y.z版本、状态及真实引用；按实际来源使用个人对象接口或共享源维护流程 |
+| 标准位置 | 共享对象取原生源清单及实际安装目录，本地user对象入口位于`能力/数据包/<完整ID>/datapackage.md`；保存后按实际对象读取结果核对 |
 | 知识与资源 | 完整主要知识体系，概念、方法、条件、关系、案例和必要图表足够使用 |
 | 入口 | 先完整、清晰、简洁地表达核心总纲，再逐项提供单元及资源的深入读取路径 |
 | 知识条件 | 保留改变判断和操作的适用条件、案例性质及必要未知；生产溯源保存在工作资料 |
@@ -30,19 +30,19 @@
 
 入口和子文件只表达知识及其使用所需的信息。来源身份、原件路径、行号或块号、映射、材料覆盖、制作和验证记录保存在工作资料；成品不设置这些说明。适用条件、模拟或实证性质、影响判断的未知就近写入相应知识，避免空泛免责。正式元数据遵循公共契约，包内知识及资源路径继续承担实际读取作用。
 
-表达尺度参考[完整微型课程样例](../examples/feedback-course/示范说明.md)，其中知识文件与生产记录分开，示范不构成真实课程已验收证据。模型先准备对象写入输入。以下仅为结构示例，必须替换为真实身份、课程及可达资源：
+知识文件与制作记录分开。模型先准备对象写入输入。以下仅为结构示例，必须替换为真实身份、课程及可达资源：
 
 ```json
 {
   "metadata": {
-    "id": "data-package.yinbaiyuan.course-topic",
+    "id": "data-package.example.course-topic",
     "name": "具体课程知识",
     "description": "说明提供哪些知识、何时用于解释判断或行动。",
     "version": "0.1.0",
     "status": "draft",
     "references": []
   },
-  "body": "# 具体主题知识\n\n## 核心总纲\n\n说明本主题解决的问题与核心结论。逐项解释核心模型的全部组成、各自含义及逻辑层次，讲清关键关系、运用逻辑和必要条件。这里须填写真实、完整而简洁的知识内容。\n\n## 深入读取\n\n- 针对具体问题：读[对应核心单元](./核心单元.md)，取得其详细方法、策略与小抄。\n- 还原应用过程：读[案例](./案例.md)的相应部分。\n"
+  "body": "# 具体主题知识\n\n## 核心总纲\n\n说明本主题解决的问题与核心结论。逐项解释核心模型的全部组成、各自含义及逻辑层次，讲清关键关系、运用逻辑和必要条件。这里须填写真实、完整而简洁的知识内容。\n\n## 深入读取\n\n- 针对具体问题：读对应核心单元（正式写入时填实际相对链接），取得其详细方法、策略与速查表。\n- 还原应用过程：读案例页（填实际相对链接）的相应部分。\n"
 }
 ```
 
@@ -50,17 +50,27 @@
 
 ## 2. 正式写入与资源落位
 
-在当前KSF根执行；用实际路径替换变量：
+先确定目标源。共享包在指定源仓库按能力源维护流程落位，已有正式版本按该源版本规则处理。制作映射指向仓库成员，安装副本只读。用源清单验证候选，已安装后复核同源、同ID、同版本、同状态和全部交付文件。源仓库通过只能证明候选可查，缺安装对象时报告未验证安装。发布、安装及更新沿实际授权办理。
 
 ```sh
+COURSE_SOURCE='<实际共享源ID>'
+SOURCE_ROOT='<实际共享源仓库绝对路径>'
+python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT" --ref "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE" --source-root "$SOURCE_ROOT" --allow-draft
+# 最终复核时执行同一命令并去掉 --allow-draft
+```
+
+以下写入示例仅用于个人对象。共享包跳过个人写入与激活命令，后续检查与选读指定真实源。用实际路径替换变量。
+
+```sh
+COURSE_SOURCE=user
 KSF_ROOT='<当前KSF根>'
 COURSE_WORK='<本次工作目录>'
 COURSE_TOOL='<课程萃取基本功目录>/scripts/course_extract.py'
-COURSE_PACKAGE_ID='data-package.yinbaiyuan.course-topic'
-COURSE_PACKAGE_REF='data-package.yinbaiyuan.course-topic@0.1.0'
+COURSE_PACKAGE_ID='data-package.example.course-topic'
+COURSE_PACKAGE_REF='data-package.example.course-topic@0.1.0'
 "$KSF_ROOT/.agents/ksf" data-package write "$COURSE_PACKAGE_ID" --from "$COURSE_WORK/数据包写入.json" --dry-run --json
 "$KSF_ROOT/.agents/ksf" data-package write "$COURSE_PACKAGE_ID" --from "$COURSE_WORK/数据包写入.json" --json
-"$KSF_ROOT/.agents/ksf" data-package read "$COURSE_PACKAGE_REF" --source user --part all --json
+"$KSF_ROOT/.agents/ksf" data-package read "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE" --part all --json
 ```
 
 只在预演成功、身份与内容核对后实际保存。已有包先读当前原件和版本，保留需要的历史依据，检查并合并并发变化，再修订；版本变化沿维护规则。未知写入结果先读回对账，不能盲目重建。
@@ -72,10 +82,10 @@ COURSE_PACKAGE_REF='data-package.yinbaiyuan.course-topic@0.1.0'
 ## 3. 候选检查与实际选读
 
 ```sh
-python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT" --ref "$COURSE_PACKAGE_REF" --allow-draft
+python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT" --ref "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE" --allow-draft
 ```
 
-该命令通过真实启动器调用`data-package check`和精确版本的user对象read，核对身份、目录与当前状态，再执行课程包文件、资源、图片记录和映射检查。候选模式允许draft，只用于准备阶段。
+该命令通过真实启动器调用`data-package check`和精确版本的个人对象read。共享候选沿上节使用源清单，核对身份、目录与当前状态，再执行课程包文件、资源、图片记录和映射检查。候选模式允许draft，只用于准备阶段。
 
 随后用新上下文从标准入口实际选读：
 
@@ -88,18 +98,18 @@ python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT
 
 ## 4. 激活与最终验收
 
-覆盖、语义、资源和选读检查达到声明要求后，更新同一对象写入输入的status为active，按同样的dry-run→write→read顺序保存。按覆盖与验收规范汇总各维度结果，阻断项未通过或未判定时保持制作/待验收阶段，提供阶段结果及影响；解释题通过或高总分不能抵消关键缺陷。非关键缺口保留须有影响判断与依据。
+覆盖、语义、资源和选读检查达到声明要求后，个人包更新同一对象写入输入的status为active，按同样的dry-run→write→read顺序保存。按覆盖与验收规范汇总各维度结果，阻断项未通过或未判定时保持制作/待验收阶段，提供阶段结果及影响；解释题通过或高总分不能抵消关键缺陷。非关键缺口保留须有影响判断与依据。
 
 激活会更新入口主件。重新核对并登记受影响的来源映射，按实际产物更新checkpoint中的摘要，再进行最终检查；已有摘要变化不能直接忽略。
 
 最终检查不带候选参数：
 
 ```sh
-"$KSF_ROOT/.agents/ksf" data-package check "$COURSE_PACKAGE_REF" --source user --json
-python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT" --ref "$COURSE_PACKAGE_REF"
+"$KSF_ROOT/.agents/ksf" data-package check "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE" --json
+python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT" --ref "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE"
 ```
 
-`package-check`要求实际user对象、精确版本和标准位置，最终模式要求active；来源映射必须指向当前这个包的正文。保存`标准数据包检查.md`。文件检查、身份检查与语义交付分开报告，程序输出`deliveryReady=false`表示程序不替模型作最终语义验收，不等同程序检查失败。
+`package-check`要求指定来源的实际对象、精确版本和标准位置，最终模式要求active；来源映射必须指向当前这个包的正文。保存`标准数据包检查.md`。文件检查、身份检查与语义交付分开报告，程序输出`deliveryReady=false`表示程序不替模型作最终语义验收，不等同程序检查失败。
 
 正式完成条件同时包括：
 
@@ -116,11 +126,11 @@ python3 "$COURSE_TOOL" package-check --work "$COURSE_WORK" --ksf-root "$KSF_ROOT
 
 ## 5. 交付与后续调用
 
-返回完整ID@精确版本、source=user、真实入口和必要使用限制。用户可通过以下原生入口发现和读取：
+返回完整ID@精确版本、实际来源ID（个人为`user`，共享包为指定能力源）、真实入口和必要使用限制。用户可通过以下原生入口发现和读取：
 
 ```sh
-"$KSF_ROOT/.agents/ksf" data-package list --source user --json
-"$KSF_ROOT/.agents/ksf" data-package read "$COURSE_PACKAGE_REF" --source user --part all --json
+"$KSF_ROOT/.agents/ksf" data-package list --source "$COURSE_SOURCE" --json
+"$KSF_ROOT/.agents/ksf" data-package read "$COURSE_PACKAGE_REF" --source "$COURSE_SOURCE" --part all --json
 ```
 
 列出包、读入口和读具体知识分别记录。能力依赖采用精确引用，普通正文链接不自动展开，按需读取并补足条件。重复测试固定该正式包的逐轮副本，保留每轮版本和失败，不以之后的改动覆盖先前结果。

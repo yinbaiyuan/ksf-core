@@ -14,7 +14,7 @@ const entryText = readFileSync(join(repository, '.agents/core/abilities/assistan
 const runtimeReference = 'assistant.ksf.entry@' + entryText.match(/^version: (\d+\.\d+\.\d+)$/m)[1];
 const runtimeNames = ['ability-route', 'project-route'];
 const startupNames = [];
-const dependencyIds = [...runtimeNames, 'knowledge-route'].map(name => 'competency.ksf.' + name).concat('partner.ksf.persona-manager');
+const dependencyIds = [...runtimeNames, 'knowledge-route', 'persona-maintenance', 'inbox-triage', 'archive-maintenance'].map(name => 'competency.ksf.' + name);
 const userFolders = ['项目', '知识', '@收件箱', '档案', ...Object.values(types).map(type => type.user)];
 
 function fixture(t) {

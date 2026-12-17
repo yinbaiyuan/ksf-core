@@ -89,7 +89,12 @@ test('manager keeps diagnosis on demand and retired identities are absent from t
   assert.deepEqual(knowledge.errors,[]);
   assert.deepEqual(knowledge.data.references.map(r=>[r.id,r.source]),[['competency.ksf.knowledge-organize','system']]);
   assert.ok(query.data.references.some(r=>r.id===knowledge.data.object.id&&r.version===knowledge.data.object.version));
-  assert.ok(!c.rows.some(r=>r.source==='system'&&r.id.endsWith('.pk-experience-extraction')));
+  const extraction=read(f.root,'partner.ksf.knowledge-extraction');
+  assert.deepEqual(extraction.errors,[]);
+  assert.ok(query.data.references.some(r=>r.id===extraction.data.object.id&&r.version===extraction.data.object.version));
+  assert.deepEqual(extraction.data.references.filter(r=>r.kind!=='file').map(r=>[r.id,r.source]),
+    ['book','course','comparison'].map(name=>['competency.ksf.'+name+'-extraction','system']));
+  assert.ok(!c.rows.some(r=>r.id.endsWith('.pk-experience-extraction')||r.id==='competency.ksf.knowledge-extraction'));
   for(const row of c.rows)assert.deepEqual(referenceResults(c,row).filter(r=>r.error),[],row.id);
   for(const id of ['competency.ksf.capability-validation','competency.yinbaiyuan.better-skill'])
     assert.ok(!c.rows.some(r=>r.id===id));
