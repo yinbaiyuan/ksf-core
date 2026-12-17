@@ -158,14 +158,39 @@ export function createWorkbenchHTTP(root, options = {}) {
           json(201,material);return true;
         }
         const input=await readJSON(request);
-        if(route==='/api/ai/inspect')json(200,{...await ai.inspect(),backgroundErrors:applications.getBackgroundErrors()});
+        if(route==='/api/ai/inspect')json(200,{...await ai.inspect(),backgroundErrors:applications.getBackgroundErrors().map(({appId})=>({appId,message:'应用后台异常，请查看应用诊断。'}))});
         else if(route==='/api/ai/desktop'){
           assert(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).length===0,'INVALID_ARGUMENTS','Desktop 状态检查不接受操作参数。');
           const state=await codexConversations.check({appId:'ksf.workbench'});
           json(200,{available:state.available,contractVersion:state.contractVersion,platform:state.platform,...(state.executable?{executable:state.executable}:{}),permissionProfile:state.permissions?.id??null,...(state.code?{code:state.code,message:state.message}:{}),checkedAt:new Date().toISOString()});
         }
         else if(route==='/api/ai/config')json(200,await ai.config(input.kind,input.config));
-        else if(route==='/api/ai/check')json(200,await ai.checkConnection(input.executorId));
+        else if(route==='/api/ai/check'||route==='/api/ai/models'){
+          assert(typeof input?.ifMatch==='string'&&/^[a-f0-9]{64}$/.test(input.ifMatch),'INVALID_ARGUMENTS','请刷新后重新选择连接。');
+          json(200,route==='/api/ai/models'
+            ? await ai.checkConnection(input.executorId,input.ifMatch,true)
+            : await ai.checkConnection(input.executorId,input.ifMatch));
+        }
+        else if(route==='/api/ai/storage'){
+          assert(input.operation==='estimate'||(input.operation==='clean'&&typeof input.version==='string'),'INVALID_ARGUMENTS','请先预估清理范围。');
+          json(200,await ai.storage(input.operation==='clean'?input.version:undefined));
+        }
+        else if(route==='/api/ai/probe'){
+          assert(input&&typeof input==='object'&&!Array.isArray(input),'INVALID_ARGUMENTS','请提供测试参数。');
+          const caller={appId:'ksf.ai-diagnostics'};
+          const task=input.aiTaskId?await ai.get(caller,input.aiTaskId):await (async()=>{
+            assert(input.confirm===true&&typeof input.operationId==='string'&&/^[a-f0-9-]{36}$/.test(input.operationId),'INVALID_ARGUMENTS','真实调用需要手动确认。');
+            assert(typeof input.profileId==='string'&&['profiles','connections'].every(k=>typeof input.versions?.[k]==='string'&&/^[a-f0-9]{64}$/.test(input.versions[k])),
+              'INVALID_ARGUMENTS','请刷新后重新确认模型和连接。');
+            return ai.submitProbe(caller,{contractVersion:'ai-task-v1',profileId:input.profileId,idempotencyKey:input.operationId,
+              instruction:'Reply only with OK.',inputs:[],outputSpec:{format:'text'},requirements:['text'],limits:{maxAttempts:1}},input.versions);
+          })();
+          // A cancelled turn can still hold its slot. Keep checking the same
+          // task until the worker exits, without submitting another probe.
+          const pending=task.status==='reconciling'||['pending','unknown'].includes(task.stopState);
+          json(200,{aiTaskId:task.aiTaskId,status:pending||task.error?.outcomeUnknown?'reconciling':task.status,
+            ...(pending?{pendingRecovery:true}:{})});
+        }
         else if(route==='/api/ai/task') {
           json(200,await ai.adminGet(input.aiTaskId));
         } else throw problem('WEB_NOT_FOUND','AI 管理接口不存在。',404);

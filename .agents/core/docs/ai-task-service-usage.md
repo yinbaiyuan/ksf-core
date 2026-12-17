@@ -5,12 +5,13 @@
 
 ## 配置与调用
 
-工作台「系统设置 → AI 任务服务」配置连接与执行配置。设置保存在当前实例的 `.agents/user-data/ai/`，与浏览器偏好分开。先保存连接，再检查连接，最后配置应用使用的 profile ID。
+工作台「系统设置 → AI 服务」配置连接与执行配置。设置保存在当前实例的 `.agents/user-data/ai/`，与浏览器偏好分开。先保存连接，再检查连接，最后配置应用使用的 profile ID。修改已有标识会另存为新项，原项及引用它的应用保持不变。切换执行方式时保留启用状态和并发上限，只有当前方式对应的字段会写入配置。
 
-- DeepSeek 连接使用 `kind: api`、`protocolId: deepseek-responses-v1`、`baseURL: https://api.deepseek.com`、`credentialRef: env:DEEPSEEK_API_KEY`、`concurrency: 1`，模型为 `deepseek-flash`。供应商、默认模型和变量名已由用户确认；仍需配置真实账户并验收。只保存凭据引用，后台服务需要实际具备对应环境变量；连接检查仅证明本地配置与引用存在，未发起模型请求。
-- 另保留 `openai-responses-v1` 和 `openai-transcription-v1`，对应 OpenAI 文本/专用文件转写，基础地址示例为 `https://api.openai.com/v1`、凭据引用 `env:OPENAI_API_KEY`。切换供应商使用明确协议，不能仅改地址推定兼容。
-- Codex 连接使用 `kind: codex`、可执行文件绝对路径、可选的 `codexHome`、并发额度。检查执行 `--version` 与 `login status`，不读取或复制认证文件。稳定0.163.x及已记录的Windows精确alpha范围见[平台兼容](runtime/platforms.md)，其他版本需先验证适配。
-- 执行配置声明 `id`、`executorId`、`enabled`、`model`（API 必填）、`timeoutMs`（1000—3600000）、`maxAttempts`（1—5）、`retryDelayMs`（0—60000）、`maxInputBytes`（最多 128 MiB）、`maxOutputBytes`（最多 512 KiB）；可选 `maxOutputTokens`、`reasoningEffort`。模型选项是否受供应商支持仍需真实调用核对。
+启用 API 连接及其执行配置时需要指定非空模型。检查、写入预览和实际保存都会核对连接与执行配置的兼容性。CLI 使用默认模型时，先指定模型或暂时停用相关配置，再切换到 API。应用可选列表会跳过缺少模型的已启用 API 配置及带有不支持选项的 Codex 配置。
+
+- API 连接支持 `openai-responses-v1` 和 `openai-transcription-v1`，对应 OpenAI 文本/专用文件转写，基础地址示例为 `https://api.openai.com/v1`、凭据引用 `env:OPENAI_API_KEY`。切换供应商使用明确协议，不能仅改地址推定兼容。
+- Codex 连接使用 `kind: codex`、可执行文件绝对路径、可选的 `codexHome` 和并发额度。受管生成仅支持 macOS 上的 `codex-cli 0.178.0` 和 ChatGPT 文件登录。连接检查运行 `--version` 和 `login status`。本地登录检查和实际执行都在独立临时配置目录中链接账号的 `auth.json`，详见[平台兼容](runtime/platforms.md)。
+- 执行配置声明 `id`、`executorId`、`enabled`、`model`（API 必填）、`timeoutMs`（1000—3600000）、`maxAttempts`（1—5）、`retryDelayMs`（0—60000）、`maxInputBytes`（最多 128 MiB）、`maxOutputBytes`（最多 512 KiB）。可选 `reasoningEffort`。支持输出 Token 限制的文本 API 可配置 `maxOutputTokens`。Codex 配置此字段会返回 `AI_CAPABILITY_UNSUPPORTED`。字节限制只约束接收的正文，无法限制模型消耗。
 
 SDK v1 应用后端可以直接调用公共服务，或打包使用 SDK 的 `createAIClient(context)`：
 
@@ -21,7 +22,7 @@ const ai = createAIClient(context);
 const accepted = await ai.submit({
   contractVersion: 'ai-task-v1',
   idempotencyKey: 'meeting-2026-10-27:minutes:v1',
-  profileId: 'text-deepseek',
+  profileId: 'text-openai',
   instruction: '整理纪要，区分决定与提议，缺少信息时明确保留未知。',
   inputs: [{ kind: 'text', name: 'transcript', text: '虚构会议材料' }],
   outputSpec: { format: 'text', mediaType: 'text/markdown' },
@@ -51,20 +52,22 @@ JSON 输出根类型为 object，所有对象显式 `additionalProperties:false`
 
 | 路径 | 请求 | 作用 |
 | --- | --- | --- |
-| /api/ai/inspect | {} | 最近 100 个任务、配置和应用后台启动错误 |
+| /api/ai/inspect | {} | 最近 100 个任务的运行摘要、连接与模型摘要和后台异常提示。排除正文、凭据引用、原始错误和本机路径 |
 | /api/ai/config | {kind:"connections" 或 "profiles"} | 读配置及全局 revision |
 | /api/ai/config | {kind,config:{revision,items}} | 乐观校验后更新整类配置 |
-| /api/ai/check | {executorId} | 本地连接及认证引用检查，明确返回检查范围 |
+| /api/ai/check | {executorId,ifMatch} | 使用 ai.connections 的 etag，本地检查前后核对连接版本，不调用模型 |
+| /api/ai/probe | {profileId,operationId,confirm:true,versions:{connections,profiles}} 或 {aiTaskId} | 主动确认后用两个配置域的 etag 提交一次固定短句，按任务编号查询进度。待核对期间只读取原任务，未确认停止时禁止在当前页重复测试 |
+| /api/ai/storage | {operation:"estimate"} 或 {operation:"clean",version} | 预估占用和保护原因，确认后按版本清理冗余临时文件。任务结束、执行退出和收稿以最晚时间为准，满 7 天后方可清理 |
 | /api/ai/desktop | {} | Desktop 会话连接状态；不创建线程或模型轮次，不接受执行操作参数 |
-| /api/ai/task | {aiTaskId} | 按编号读取历史任务，不限于最近列表 |
+| /api/ai/task | {aiTaskId} | 按编号读取历史任务的管理摘要，不含上下文和输出。原应用通过自身任务接口收稿 |
 
-任务重试只用于已知可安全重试的限流或输出修复，保留任务编号并创建新 attempt。API HTTP 5xx、发送后网络断线及未完整取得响应均保守进入 reconciling。OpenAI Responses 使用 store:false；DeepSeek Responses 按其官方无状态协议提交，不添加未声明的 store/strict 字段，默认 reasoning.effort 为 none，显式 minimal/medium 分别映射为 low/high。两路线均只取最终文本并统一校验，不保存推理过程；没有可查询的持久上游结果时，不具备自动 API 对账能力。取消仍未确认停止的执行后，原并发额度继续占用；不能通过改状态假装远端已停止。
+任务重试只用于已知可安全重试的限流或输出修复，保留任务编号并创建新 attempt。API HTTP 5xx、发送后网络断线及未完整取得响应均保守进入 reconciling。OpenAI Responses 使用 store:false，只取最终文本并校验，不保存推理过程；没有可查询的持久上游结果时，不具备自动 API 对账能力。取消后未确认停止的执行继续占用并发名额。取消或截止后收到可确认执行结果的回执，系统更新退出状态及用量，保留取消或超时结论，不再发布结果。等待重试时取消，上一轮的错误保留在该次尝试中。
 
-CLI 使用监督 worker、独立临时工作目录、只读沙箱、stdin 指令、JSONL 与最终消息文件。不继承桌面聊天身份；禁用用户配置、规则、插件、hooks、shell、浏览器和多 Agent 等额外工具入口，仅支持文本整理。进程停止使用当前 worker 持有的 child handle/process group；恢复时只核对带 task/attempt 身份的回执，不根据历史 PID 杀进程。原始事件、stderr、reasoning 与工具日志不持久保存。
+每次尝试由监督进程启动独立的 Codex App Server，通过 stdio 收发协议消息，在临时线程中生成文本或结构化结果。不回退到 Exec，不接受工具执行授权。增量仅用于预览，只有成功终态且通过校验的结果可采用。进程停止使用当前 worker 持有的 child handle/process group；恢复时只核对带 task/attempt 身份的回执，不根据历史 PID 杀进程。原始事件、stderr、reasoning 与工具日志不持久保存。
 
-每根由单写者持有 writer.lock。启动时验证任务版本、请求摘要、事件序列和成功结果；运行中任务先进入 reconciling，不批量重排队。CLI worker 在服务断开后停止其子进程并保存回执；恢复后按回执结束原 attempt。损坏记录、未知版本、归属不明的锁保留并报错。文件/目录同步与原子替换已经实现；真实断电、Windows 文件系统和长期运行尚未实测。
+每根由单写者持有 writer.lock。启动时验证任务版本、请求摘要、事件序列和成功结果；运行中任务先进入 reconciling，不批量重排队。CLI worker 在服务断开后停止其子进程并保存回执；恢复后按回执结束原 attempt。损坏记录、未知版本、归属不明的锁保留并报错。文件/目录同步与原子替换已经实现；真实断电、Windows 文件系统和长期运行尚未实测。 成功任务文件仅保存结果格式和引用。恢复时按任务、尝试、格式和摘要核对结果文件，所有查询以该文件为准。
 
-用量只返回本次成功执行能够取得的来源数据；费用未知为 null，不承诺覆盖所有失败或重试的账单。
+活动监视器按执行尝试汇总已知用量。即使文本 API 拒绝或未完成输出，也保留响应中有效的输入和输出 Token 数。缺失的数值保持未知，费用未知为 null。待核对期间仍保留并发占位。只靠事后回执确认退出的尝试无法还原准确执行时长，相关任务不计入平均执行时长，等待回执的时间也不计入峰值并发。同一次尝试的迟到回执按字段补齐已知用量，两个快照不累加。timedAttempts 表示可核实执行区间的尝试数。若只有部分尝试可核实，peak 是下界。有尝试但全部缺失时返回 null，没有尝试时返回 0。
 
 首版尚无 API 远端查询或人工结算回填入口。结果未知时，界面可读取诊断和取消，但取消不会释放未确认停止的执行额度；不要改动任务文件来绕过该约束。CLI 已实现监督回执对账，API 对账扩展仍需供应商可验证的依据。
 
@@ -76,6 +79,4 @@ CLI 使用监督 worker、独立临时工作目录、只读沙箱、stdin 指令
 
 ## 验证与交付边界
 
-已提供公共核心、适配器、进程故障、服务桥和后台生命周期测试；真实 Codex 及安装应用的真实调用单独运行显式脚本，使用虚构材料。真实 DeepSeek API 需要后台凭据，真实音频需要单独的转写供应商与配置。用户已确定早会当前只做本地核对导出，团队文档/发送后续接；早读来源、时间和定时启用由独立应用配置；后续真实业务验证由所在项目记录，不从公共 AI 服务推定配置已就绪。两个业务应用在独立工程中交付，不随 Core 自动安装；本轮没有公开发行。
-
-DeepSeek 协议和默认模型核对依据为 2026-10-27 实际读取的 [Responses 官方接口](https://api-docs.deepseek.com/api/create-response/)与[官方接入说明](https://api-docs.deepseek.com/quick_start/pricing)。8 项专项测试使用模拟响应，不能替代真实账户成功证据。
+已提供公共核心、适配器、进程故障、服务桥和后台生命周期测试；真实 Codex 及安装应用的真实调用单独运行显式脚本，使用虚构材料。真实文本 API 需要后台凭据，真实音频需要单独的转写供应商与配置。用户已确定早会当前只做本地核对导出，团队文档/发送后续接；早读来源、时间和定时启用由独立应用配置；后续真实业务验证由所在项目记录，不从公共 AI 服务推定配置已就绪。两个业务应用在独立工程中交付，不随 Core 自动安装；本轮没有公开发行。

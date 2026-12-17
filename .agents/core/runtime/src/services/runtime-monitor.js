@@ -6,7 +6,7 @@ import {assert,problem} from './workbench-common.js';
 
 const fingerprint=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const live=task=>!['succeeded','failed','cancelled','stopped','idle'].includes(task.status);
-const issue=(source,error)=>({source,code:error.code??'MONITOR_SOURCE_FAILED',message:error.message??'状态暂时无法读取。'});
+const issue=(source,error)=>source==='ai'?{source,code:'AI_SERVICE_FAILED',message:'AI 服务不可用，请检查磁盘空间与 AI 配置。'}:({source,code:error.code??'MONITOR_SOURCE_FAILED',message:error.message??'状态暂时无法读取。'});
 
 export function createRuntimeMonitor({applications,ai,conversations,service,metrics=createProcessMetrics(),now=Date.now,identity=processIdentity()}={}) {
   const sources=new Map(),operations=new Map(),serviceVersion=randomUUID();let closed=false;
@@ -36,23 +36,26 @@ export function createRuntimeMonitor({applications,ai,conversations,service,metr
   }
   function clearCaches(){for(const s of sources.values())s.at=0;}
   async function perform(input){
-    assert(input&&typeof input==='object'&&['snapshot','act','logs','doctor'].includes(input.operation),'MONITOR_ARGUMENT','监控操作无效。');
+    assert(input&&typeof input==='object'&&['snapshot','act','logs','doctor','aiActivity'].includes(input.operation),'MONITOR_ARGUMENT','监控操作无效。');
     await applications.authorizeMonitor(input.instanceId,input.operation==='act'?'runtime.manage':'runtime.read');
+    if(input.operation==='aiActivity')return ai.activity({hours:input.hours,appId:input.appId});
     if(input.operation==='snapshot')return snapshot();
     if(input.operation==='doctor'){assert(service?.doctor,'SERVICE_UNAVAILABLE','主服务诊断不可用。',503);return service.doctor();}
     if(input.operation==='logs'){if(input.kind==='service'){assert(service?.logs,'SERVICE_UNAVAILABLE','主服务日志不可用。',503);return {text:Object.entries(await service.logs()).map(([name,text])=>name+'\n'+text).join('\n')};}assert(typeof input.id==='string','MONITOR_ARGUMENT','请选择应用。');return applications.runtimeManage({action:'logs',appId:input.id});}
-    assert(['task','app','service'].includes(input.kind)&&typeof input.id==='string'&&typeof input.version==='string'&&['start','stop','restart'].includes(input.action)&&typeof input.operationId==='string'&&/^[a-zA-Z0-9_-]{8,128}$/.test(input.operationId),'MONITOR_ARGUMENT','操作需要目标、版本和操作编号。');
+    const dispatch=input.kind==='dispatch';
+    assert((dispatch?input.id==='ai'&&['pause','resume'].includes(input.action)&&!input.force:['task','app','service'].includes(input.kind)&&['start','stop','restart'].includes(input.action))&&typeof input.id==='string'&&typeof input.version==='string'&&typeof input.operationId==='string'&&/^[a-zA-Z0-9_-]{8,128}$/.test(input.operationId),'MONITOR_ARGUMENT','操作需要目标、版本和操作编号。');
     assert(input.force===undefined||typeof input.force==='boolean','MONITOR_ARGUMENT','强制操作标记无效。');
     const key=input.instanceId+':'+input.operationId,digest=fingerprint({kind:input.kind,id:input.id,version:input.version,action:input.action,force:input.force===true});
     const previous=operations.get(key);if(previous){assert(previous.digest===digest,'MONITOR_OPERATION_CONFLICT','操作编号已经用于其他请求。',409);return previous.promise;}
     if(operations.size>=500){const settled=[...operations].find(([,entry])=>entry.settled);assert(settled,'MONITOR_BUSY','监控操作过多，请等待当前操作完成。',429);operations.delete(settled[0]);}
     const promise=(async()=>{
+      if(dispatch)return ai.controlDispatch(input.action==='pause',input.version);
       if(input.kind==='app')return applications.runtimeManage({appId:input.id,action:input.action,force:input.force===true,expectedVersion:input.version});
       if(input.kind==='service'){assert(input.id==='service'&&input.version===serviceVersion&&['stop','restart'].includes(input.action),'MONITOR_STALE','主服务已经变化，请刷新。',409);assert(service?.[input.action],'SERVICE_UNAVAILABLE','主服务管理不可用。',503);return service[input.action]({force:input.force===true});}
       assert(input.action==='stop'&&!input.force,'MONITOR_ARGUMENT','任务只支持其声明的停止方式。');
+      if(input.id.startsWith('ai:'))return ai.monitorCancel(input.id.slice(3),input.version);
       const data=await snapshot(),task=data.tasks.find(t=>t.id===input.id);assert(task&&task.version===input.version&&task.actions.includes('stop'),'MONITOR_STALE','任务已结束或状态变化，请刷新。',409);
       if(task.kind==='background')return applications.monitorCancelTask(task.id,input.version);
-      if(task.kind==='ai')return ai.monitorCancel(task.nativeId,input.version);
       if(task.kind==='terminal')return applications.monitorCloseTerminal({monitorId:task.nativeId});
       return conversations.monitorInterrupt({threadId:task.nativeId,turnId:task.turnId,version:task.version,operationId:input.operationId});
     })().finally(()=>{clearCaches();const entry=operations.get(key);if(entry)entry.settled=true;});

@@ -51,11 +51,12 @@ test('distribution target and official Windows archive identity are deliberately
   assert.equal(runtimePackage('darwin-arm64','24.21.0').executable,'bin/node');
 });
 test('CLI compatibility includes only explicitly validated platform/version combinations',()=>{
-  assert.equal(supportedCodexVersion('codex-cli 0.163.0','darwin'),true);
-  assert.equal(supportedCodexVersion('codex-cli 0.165.0-alpha.1.2','win32'),true);
+  assert.equal(supportedCodexVersion('codex-cli 0.178.0','darwin'),true);
+  assert.equal(supportedCodexVersion('codex-cli 0.163.0','darwin'),false);
+  assert.equal(supportedCodexVersion('codex-cli 0.165.0-alpha.1.2','win32'),false);
   assert.equal(supportedCodexVersion('codex-cli 0.165.0-alpha.1.2','darwin'),false);
   assert.equal(supportedCodexVersion('codex-cli 0.165.0-alpha.1.3','win32'),false);
-  assert.equal(supportedCodexVersion('codex-cli 0.166.0-alpha.5.1','win32'),true);
+  assert.equal(supportedCodexVersion('codex-cli 0.166.0-alpha.5.1','win32'),false);
   assert.equal(supportedCodexVersion('codex-cli 0.166.0-alpha.5.1','darwin'),false);
   assert.equal(supportedCodexVersion('codex-cli 0.166.0-alpha.5.2','win32'),false);
   assert.equal(supportedCodexVersion('codex-cli 0.130.0','win32'),false);

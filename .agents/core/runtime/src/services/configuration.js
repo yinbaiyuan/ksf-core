@@ -6,7 +6,7 @@ import {validateValues} from '../user-data/schema.js';
 import {validateObjectValues} from '../user-data/records.js';
 import {configurationDomains,configurationDomain} from '../configuration/catalog.js';
 import {readConfigFile,expectConfig,valueVersion,canonical,publishConfigFile,withConfigLock,configError} from '../configuration/storage.js';
-import {connectionContract,profileContract} from '../ai-tasks/profiles.js';
+import {connectionContract,profileContract,checkProfileBindings,visibleItems,retainedItems} from '../ai-tasks/profiles.js';
 import {DEFAULTS as communicationDefaults,validateCommunicationConfiguration} from '../communication/contracts.js';
 import {deviceName} from '../communication/device-profile.js';
 import {readServicePolicy,configureAutostart} from './service-manager.js';
@@ -50,8 +50,12 @@ export function createConfigurationService(root,{ai,communication,service}={}){
     if(d.owner==='collaboration')values=raw.state==='missing'?{}:{text:document};
     else if(d.owner==='ai'){
       if(document && (document.schemaVersion!==1||!Number.isSafeInteger(document.revision)||document.revision<0||!Array.isArray(document.items)))throw configError('AI_STORAGE_VERSION','AI 配置损坏或格式未知，请保留原件。');
-      if(document)document.items.forEach(d.id==='ai.connections'?connectionContract:profileContract);
-      values=document?{items:document.items}:{};
+      if(document){
+        const routes=d.id==='ai.profiles'?readConfigFile(root,configurationDomain('ai.connections').path).document?.items:[];
+        const items=visibleItems(document.items,routes);
+        items.forEach(d.id==='ai.connections'?connectionContract:profileContract);
+        values={items};
+      }
     }else if(d.id==='communication'){
       if(document && (document.schemaVersion!==1||!Number.isSafeInteger(document.revision)))throw configError('COMM_STORAGE_INVALID','通信配置格式未知，请保留原件。');
       values=document?pick(document,d.fields.map(f=>f.name)):{};
@@ -88,6 +92,12 @@ export function createConfigurationService(root,{ai,communication,service}={}){
       if(!Array.isArray(values.items)||values.items.length>64)throw configError('AI_REQUEST_INVALID','配置列表最多 64 项。');
       values.items.forEach(d.id==='ai.connections'?connectionContract:profileContract);
       if(new Set(values.items.map(item=>item.id)).size!==values.items.length)throw configError('AI_REQUEST_INVALID','配置标识重复。');
+      const raw=readConfigFile(root,d.path).document?.items??[];
+      const routes=d.id==='ai.connections'?raw:readConfigFile(root,configurationDomain('ai.connections').path).document?.items??[];
+      retainedItems(raw,routes,values.items);
+      // Preview both halves together. The owner rechecks under its lock before publishing.
+      const items=id=>d.id===id?values.items:snapshot(configurationDomain(id)).values.items??[];
+      checkProfileBindings(items('ai.profiles'),items('ai.connections'));
     }else if(d.id==='communication')validateCommunicationConfiguration(values);
     else if(d.id==='device')deviceName(values.name);
     else if(d.id==='service'){if(values.autostart!==null&&typeof values.autostart!=='boolean')throw configError('CONFIG_INVALID','登录启动需要布尔值。');if(values.autostart===true)requirePlatformCapability('loginStartup');}

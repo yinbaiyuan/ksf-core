@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAIServiceClient} from '../src/ai-services.ts';
-import type {AIServiceDescription} from '../src/ai-tasks.ts';
+import {createAIClient,type AIServiceDescription} from '../src/ai-tasks.ts';
 
 const limits={maxInputBytes:1024,maxOutputBytes:1024,timeoutMs:1000,maxAttempts:1};
 const description:AIServiceDescription={contractVersion:'ai-task-v1',limits:{requestBytes:1024,textMaterialBytes:1024,uploadBytes:1024},profiles:[{id:'api-summary',executorId:'remote',kind:'api',protocolId:'openai-responses-v1',model:'synthetic',capabilities:['text','json'],limits},{id:'cli-summary',executorId:'local',kind:'codex',model:null,capabilities:['text','json'],limits}]};
@@ -34,4 +34,119 @@ test('selection sends exactly the chosen contract with stable IDs, raw text and 
 test('selected Desktop failure or unknown delivery never falls back to CLI/API or invents a new ID',async()=>{
  const f=fixture(()=>{throw Object.assign(Error('待核对原回执'),{code:'CODEX_OUTCOME_UNKNOWN'});});await assert.rejects(f.client.start({kind:'conversation',request:{operationId:'original-operation',project:{name:'虚构',scope:'current'},text:'input'}}),{code:'CODEX_OUTCOME_UNKNOWN'});assert.equal(f.calls.length,1);assert.equal(f.calls[0].service,'codex-conversations');
  await assert.rejects(f.client.start({kind:'desktop'} as any),{code:'AI_SERVICE_SELECTION_INVALID'});await assert.rejects(f.client.start(null as any),{code:'AI_SERVICE_SELECTION_INVALID'});assert.equal(f.calls.length,1);
+});
+
+
+test('generation carries per-field choices and drains the final page before completion',async()=>{
+ const client=createAIClient({services:{async call<T>(service:string,method:string,params:unknown[]=[]):Promise<T>{
+   assert.equal(service,'ai');
+   if(method==='submit'){
+     const request=JSON.parse(JSON.stringify(params[0]));
+     assert.deepEqual(request.generation,{defaults:{model:'a',reasoningEffort:'low'},model:'b'});
+     return {aiTaskId:'run'} as T;
+   }
+   assert.equal(method,'events');
+   const more=params[1]===0;
+   return {afterSeq:more?1:3,hasMore:more,events:more?[{type:'dispatched',attemptId:'try'}]:[{type:'text-delta',text:'x',attemptId:'try'},{type:'succeeded'}],snapshot:{status:'succeeded',revision:3}} as T;
+ }}},{model:'a',reasoningEffort:'low'});
+ const job=await client.generate({profileId:'base',model:'b',idempotencyKey:'key',instruction:'text',inputs:[],outputSpec:{format:'text'}});
+ const types=[];
+ for await(const event of client.generationEvents(job.aiTaskId))types.push(event.type);
+ assert.deepEqual(types,['started','text-delta','completed']);
+});
+
+test('unknown cancellation stays unknown and final-only output never produces fake deltas',async()=>{
+ for(const [snapshot,expected] of [[{status:'failed',error:{outcomeUnknown:true}},'unknown'],[{status:'cancelled',stopState:'unknown'},'unknown'],[{status:'cancelled',stopState:'confirmed',error:{outcomeUnknown:true}},'unknown'],[{status:'succeeded',output:{value:'final'}},'completed']] as const){
+   const client=createAIClient({services:{async call<T>():Promise<T>{return {afterSeq:1,hasMore:false,events:[],snapshot} as T;}}});
+   const types=[];
+   for await(const event of client.generationEvents('run'))types.push(event.type);
+   assert.deepEqual(types,[expected]);
+ }
+});
+
+test('abort stops in-flight, buffered and terminal events without cancelling the task',async()=>{
+  for(const stopAfter of [0,1,2]){
+    const controller=new AbortController(),methods:string[]=[],seen:string[]=[];
+    const client=createAIClient({services:{async call<T>(_service:string,method:string):Promise<T>{
+      methods.push(method);
+      if(stopAfter===0)controller.abort();
+      return {afterSeq:2,events:[{type:'dispatched',attemptId:'a'},{type:'text-delta',attemptId:'a',text:'x'}],
+        snapshot:{status:'succeeded',revision:2}} as T;
+    }}});
+    for await(const event of client.generationEvents('run',{signal:controller.signal})){
+      seen.push(event.type);
+      if(seen.length===stopAfter)controller.abort();
+    }
+    assert.deepEqual(seen,['started','text-delta'].slice(0,stopAfter));
+    assert.deepEqual(methods,['events']);
+  }
+});
+
+test('abort ends polling cleanly without a second request',async()=>{
+  const controller=new AbortController();
+  let calls=0;
+  const client=createAIClient({services:{async call<T>():Promise<T>{
+    calls++;
+    return {afterSeq:1,events:[],snapshot:{status:'running',revision:1}} as T;
+  }}});
+  const watch=client.watch('run',{signal:controller.signal});
+  await watch.next();
+  const next=watch.next();
+  setTimeout(()=>controller.abort(),5);
+  assert.equal((await next).done,true);
+  assert.equal(calls,1);
+});
+
+test('context draft export, version checks and restore are local and detached',async()=>{
+  const {createContextBuilder}=await import('../src/ai-tasks.ts');
+  const source={kind:'text' as const,role:'访谈摘录',source:'A',version:'2',range:'首段',text:'原文'};
+  const builder=createContextBuilder('重写').add(source);
+  source.text='不应回写';
+  const saved=builder.export();
+  assert.equal(saved.blocks[0].kind==='text'&&saved.blocks[0].text,'原文');
+  const restored=createContextBuilder(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(restored.changes({A:'3'}),[{index:0,source:'A',previous:'2',current:'3'}]);
+  restored.replace(0,{...source,version:'3'}).instruction('改写');
+  assert.deepEqual(restored.changes({A:'3'}),[]);
+  assert.deepEqual(builder.export(),saved);
+  assert.throws(()=>builder.replace(1,source),RangeError);
+});
+
+test('missing session on page restore never falls back to independent generation',async()=>{
+  let calls=0;
+  const ai=createAIClient({services:{async call<T>():Promise<T>{calls++;throw Error('unexpected');}}});
+  for(const id of [undefined,null,'',' ']){
+    await assert.rejects(ai.sessions.previewTurn(id as string,{instruction:'继续',blocks:[]},
+      {profileId:'p',idempotencyKey:'k',outputSpec:{format:'text'}}),{code:'AI_SESSION_NOT_FOUND'});
+  }
+  assert.equal(calls,0);
+});
+
+test('note rejects a conflicting session before crossing the bridge',async()=>{
+  const calls:unknown[]=[];
+  const ai=createAIClient({services:{async call<T>(_service:string,method:string,params:unknown[]):Promise<T>{
+    calls.push([method,params]);return {} as T;
+  }}});
+  for(const kind of ['summary','conclusion'] as const){
+    const note={kind,throughTurn:1,text:'记录'};
+    const foreign={...note,sessionId:'B'};
+    await assert.rejects(ai.sessions.note('A',foreign),{code:'AI_SESSION_CONFLICT'});
+    await ai.sessions.note('A',note);
+  }
+  assert.deepEqual(calls,['summary','conclusion'].map(kind=>['session',['note',{sessionId:'A',kind,throughTurn:1,text:'记录'}]]));
+});
+
+test('both preview paths freeze presentation and nested submission data without freezing the draft',async()=>{
+  const ai=createAIClient({services:{async call<T>():Promise<T>{
+    return {instruction:'原稿',blocks:[{text:'原文'}],prompt:'输入'} as T;
+  }}});
+  const draft={instruction:'原稿',blocks:[{kind:'text' as const,role:'base',source:'A',version:'2',text:'原文'}]};
+  const opts={profileId:'p',idempotencyKey:'k',outputSpec:{format:'text' as const}};
+  for(const p of [await ai.previewContext(draft,opts),await ai.sessions.previewTurn('A',draft,opts)]){
+    assert.throws(()=>Object.assign(p,{instruction:'新稿'}),TypeError);
+    assert.throws(()=>Object.assign(p.blocks[0],{text:'新文'}),TypeError);
+    assert.throws(()=>Object.assign(p.request.draft.blocks[0],{text:'新文'}),TypeError);
+    assert.ok(Object.isFrozen(p.request.options.outputSpec));
+  }
+  draft.blocks[0].text='新文';
 });

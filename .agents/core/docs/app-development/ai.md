@@ -80,7 +80,7 @@ const accepted=await ai.submit({
 
 ai.describe返回contractVersion、limits、profiles。每个profile含id、executorId、kind（api/codex）、可选protocolId、model、capabilities和输入/输出/时间/次数上限；不含凭据、基础地址或可执行文件路径。只展示启用、连接启用且适配器已安装的配置。描述不证明真实账户已连通。缺配置报AI_PROFILE_UNAVAILABLE，缺能力报AI_CAPABILITY_UNSUPPORTED；提示用户在系统设置配置，不从应用写管理接口。
 
-现有路线包括DeepSeek文本、OpenAI文本/专用转写、受管Codex CLI。当前可用协议与真实供应商验证分别确认，不把模型名写死到应用。Codex适配的版本限制、凭据环境和检查范围属于实例操作配置。
+现有路线包括OpenAI文本/专用转写、受管Codex CLI。当前可用协议与真实供应商验证分别确认，不把模型名写死到应用。Codex适配的版本限制、凭据环境和检查范围属于实例操作配置。
 
 ## 材料
 

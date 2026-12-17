@@ -10,7 +10,7 @@ export interface RunCapabilities {
   cancel:RunCapability;results:RunCapability;toolEvents:RunCapability;publicQuestions:RunCapability;nativeApprovals:RunCapability;privateInput:RunCapability;
 }
 export interface RunResult {
-  runId:string;source:RunIdentity['source'];version:string;format:'text'|'json';value:unknown;
+  runId:string;source:RunIdentity['source'];version:string;format:'text'|'json'|'image';value:unknown;
   persistence:'service-reported'|'service-verified'|'native-history';sha256?:string;truncated?:boolean;
 }
 export interface RunQuestion extends ConversationQuestion {version:string;answerFormat:'single-text'}

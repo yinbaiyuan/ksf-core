@@ -23,6 +23,7 @@ const sections: Record<string, [string, ...string[]][]> = {
     ['生成与调用', 'ACT-16 ACT-22 ACT-23'],
   ],
   ai: [
+    ['AI SDK · 模型调用', 'AI-05 AI-06', 'AI-07', 'AI-09', 'AI-10 AI-11', 'AI-13 AI-12', 'AI-08'],
     ['输入与模型', 'INP-31', 'INP-37 FDB-11', 'INP-33 INP-20', 'AI-03'],
     ['资料与记忆', 'DSP-23', 'DSP-43', 'DSP-44', 'DSP-45'],
     ['生成与改写', 'AI-01 FDB-10', 'DSP-42', 'AI-04', 'DSP-20'],

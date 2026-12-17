@@ -355,3 +355,23 @@ test('application titlebar glass strength preserves legacy preferences, independ
  assert.equal((await f.service.read('appearance')).effective.settings.windowTitlebarGlassIntensity,.5);
  for(const value of [-.01,2.01,'1',null])await assert.rejects(f.write('appearance',{settings:{...legacy,windowTitlebarGlassIntensity:value}}),{code:'PREFERENCES_INVALID'});
 });
+
+test('P5 fourth: AI check and preview enforce the same connection and profile constraints as save',async t=>{
+ const f=fixture(t),ai=createAITaskService(f.root,{executors:{}});
+ try{
+  const center=createConfigurationService(f.root,{ai});
+  const api={id:'demo',kind:'api',enabled:true,concurrency:1,protocolId:'openai-responses-v1',baseURL:'https://example.invalid/v1',credentialRef:'env:EXAMPLE_KEY'};
+  const cli={id:'demo',kind:'codex',enabled:true,executablePath:process.execPath};
+  const profile={id:'text',executorId:'demo',enabled:true,timeoutMs:5000,maxAttempts:1,retryDelayMs:0,maxInputBytes:4096,maxOutputBytes:4096};
+  const current=await center.perform('ai.connections','write',{ifMatch:'missing',values:{items:[api]}});
+  async function reject(domain,item,ifMatch,code){
+   const values={items:[item]};
+   await assert.rejects(center.check(domain,{values}),{code});
+   for(const dryRun of [true,false])await assert.rejects(center.perform(domain,'write',{values,ifMatch,dryRun}),{code});
+   assert.equal((await center.read(domain)).etag,ifMatch);
+  }
+  await reject('ai.profiles',profile,'missing','AI_REQUEST_INVALID');
+  await center.perform('ai.profiles','write',{ifMatch:'missing',values:{items:[{...profile,model:'demo',maxOutputTokens:128}]}});
+  await reject('ai.connections',cli,current.etag,'AI_CAPABILITY_UNSUPPORTED');
+ }finally{await ai.close()}
+});

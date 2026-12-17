@@ -953,6 +953,45 @@
       ]
     },
     {
+      "id": "sdk:ai-observe",
+      "path": ".agents/core/applications/sdk/tests/ai-observe.test.ts",
+      "owner": "sdk",
+      "covers": [
+        "sdk"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/applications/sdk",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/applications/protocol.js",
+        ".agents/core/runtime/src/applications/identities.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial scheduling estimate for the new test file. Keep the existing verification platform and timeout.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/applications/sdk/src/ai-observe.ts",
+        ".agents/core/applications/sdk/src/ai-tasks.ts"
+      ]
+    },
+    {
       "id": "sdk:application-menu",
       "path": ".agents/core/applications/sdk/tests/application-menu.test.ts",
       "owner": "sdk",
@@ -1550,6 +1589,146 @@
         ".agents/core/runtime/src/ai-tasks/executors/codex-run.js",
         ".agents/core/runtime/src/ai-tasks/executors/codex.js",
         ".agents/core/runtime/src/ai-tasks/service.js"
+      ]
+    },
+    {
+      "id": "core:ai-generation",
+      "path": ".agents/core/runtime/tests/ai-generation.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 12,
+        "win32": 1
+      },
+      "timingBasis": "Local macOS synthetic process suite plus headroom. Windows exercises only the platform matrix and schema checks.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/applications/sdk/src/ai-tasks.ts"
+      ]
+    },
+    {
+      "id": "core:ai-persistence",
+      "path": ".agents/core/runtime/tests/ai-persistence.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 6,
+        "win32": 6
+      },
+      "timingBasis": "Initial scheduling estimate for the new test file. Keep the existing verification platform and timeout.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/applications/sdk/src/ai-tasks.ts"
+      ]
+    },
+    {
+      "id": "core:ai-context",
+      "path": ".agents/core/runtime/tests/ai-context.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 6,
+        "win32": 6
+      },
+      "timingBasis": "Initial scheduling estimate for the new test file. Keep the existing verification platform and timeout.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks"
       ]
     },
     {
@@ -9262,6 +9441,44 @@
       "selectionInputs": [
         ".agents/core/applications/sdk/src",
         ".agents/core/applications/sdk/src/ai-tasks.ts"
+      ]
+    },
+    {
+      "id": "web:ai-connection",
+      "path": ".agents/core/runtime/web/tests/ai-connection.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 1,
+        "win32": 1,
+        "linux": 1
+      },
+      "timingBasis": "Initial scheduling estimate for the new test file. Keep the existing verification platform and timeout.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop/ai-connection.ts",
+        ".agents/core/runtime/web/src/desktop/ai-settings.tsx"
       ]
     },
     {

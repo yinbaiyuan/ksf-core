@@ -1,3 +1,4 @@
+import {codexSettings,type Connection} from './ai-connection.ts';
 import {useEffect,useState} from 'react';
 import {request} from '../apps/client';
 import type {SettingsTab} from './settings-window';
@@ -6,13 +7,15 @@ import {settingsError,SettingsGroup,SettingsLink,SettingsStatus,SettingsTechnica
 type HookSetup={applicable:boolean;state:string;configuration:{state:string};review:{cli:string;desktop:string[]}};
 type State={values:{status?:string;operation?:{steps?:{service?:{state:string;error?:{message:string}}}}};details:{root:string;hooks?:HookSetup}};
 type Startup={values:{autostart?:boolean};application:{state:string;error?:{message:string}}};
-type AIConfiguration={values:{items?:{enabled?:boolean}[]}};
+type AIConfiguration<T>={values:{items?:T[]}};
 export function QuickstartContent({select,onDocumentation}:{select:(tab:SettingsTab)=>void;onDocumentation?:()=>void}){
   const [state,setState]=useState<State|null>(null),[startup,setStartup]=useState<Startup|null>(null),[ai,setAI]=useState<string>('正在读取配置…'),[error,setError]=useState('');
   useEffect(()=>{
     let active=true;
-    Promise.all([request<State>('/api/config/incubation'),request<Startup>('/api/config/service'),request<AIConfiguration>('/api/config/ai.connections'),request<AIConfiguration>('/api/config/ai.profiles')]).then(([s,p,c,f])=>{
-      if(!active)return;setState(s);setStartup(p);setAI(`已配置 ${c.values.items?.filter(item=>item.enabled!==false).length??0} 个启用连接、${f.values.items?.filter(item=>item.enabled!==false).length??0} 个启用执行配置。`);
+    Promise.all([request<State>('/api/config/incubation'),request<Startup>('/api/config/service'),request<AIConfiguration<Connection>>('/api/config/ai.connections'),request<AIConfiguration<{executorId:string;enabled:boolean}>>('/api/config/ai.profiles')]).then(([s,p,c,f])=>{
+      if(!active)return;setState(s);setStartup(p);
+      const visible=codexSettings(c.values.items??[],f.values.items??[]);
+      setAI(`已配置 ${visible.connections.filter(item=>item.enabled).length} 个启用连接、${visible.profiles.filter(item=>item.enabled).length} 个启用调用方案。`);
     },e=>{if(active)setError(settingsError(e));});
     return()=>{active=false;};
   },[]);

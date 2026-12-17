@@ -1,3 +1,14 @@
+import example_ai_model_select from '@ksf/sdk/component-examples/ai-model-select';
+import example_ai_effort_select from '@ksf/sdk/component-examples/ai-effort-select';
+import example_ai_material_list from '@ksf/sdk/component-examples/ai-material-list';
+import example_ai_context_preview from '@ksf/sdk/component-examples/ai-context-preview';
+import example_ai_revise from '@ksf/sdk/component-examples/ai-revise';
+import example_ai_run_button from '@ksf/sdk/component-examples/ai-run-button';
+import example_ai_one_click from '@ksf/sdk/component-examples/ai-one-click';
+import example_ai_task_status from '@ksf/sdk/component-examples/ai-task-status';
+import example_ai_task_controls from '@ksf/sdk/component-examples/ai-task-controls';
+import example_ai_result_preview from '@ksf/sdk/component-examples/ai-result-preview';
+import example_ai_stream_output from '@ksf/sdk/component-examples/ai-stream-output';
 import {SliderRefractionExample} from '@ksf/sdk/component-examples/slider-refraction';
 import {SwitchRefractionExample} from '@ksf/sdk/component-examples/switch-refraction';
 import {CheckboxRefractionExample} from '@ksf/sdk/component-examples/checkbox-refraction';
@@ -953,6 +964,17 @@ const exampleRenderers: Record<string, ComponentType> = {
   'calendar.refraction': CalendarRefractionExample,
   'tree-view.refraction': TreeViewRefractionExample,
   'accordion.refraction': AccordionRefractionExample,
+  'task.ai-model-select': example_ai_model_select,
+  'task.ai-effort-select': example_ai_effort_select,
+  'task.ai-material-list': example_ai_material_list,
+  'task.ai-context-preview': example_ai_context_preview,
+  'task.ai-revise': example_ai_revise,
+  'task.ai-run-button': example_ai_run_button,
+  'task.ai-one-click': example_ai_one_click,
+  'task.ai-task-status': example_ai_task_status,
+  'task.ai-task-controls': example_ai_task_controls,
+  'task.ai-result-preview': example_ai_result_preview,
+  'task.ai-stream-output': example_ai_stream_output,
   'ai-prompt.refraction': AIPromptRefractionExample,
   'dialog.refraction': DialogRefractionExample,
   'drawer.refraction': DrawerRefractionExample,

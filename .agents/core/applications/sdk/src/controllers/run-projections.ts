@@ -14,7 +14,7 @@ export function projectAITask(task:AITask,identity:Extract<RunIdentity,{source:'
     publicQuestions:capability('unsupported','通用任务没有运行内公开问答契约。'),
     nativeApprovals:capability('unsupported','通用任务不代理原生审批。'),privateInput:capability('unsupported','通用任务不代理私密输入。'),
   };
-  const verified=!!result&&!!artifact&&result.resultId===artifact.resultId&&result.sha256===artifact.sha256;
+  const verified=!!result&&!!artifact&&result.format===task.output?.format&&result.resultId===artifact.resultId&&result.sha256===artifact.sha256;
   return {identity:{...identity,aiTaskId:task.aiTaskId},version:String(task.revision),rawStatus:task.status,executionStatus:attempt?.executionOutcome??'not-started',phase,stopConfirmed,cancelRequested:!!task.timestamps.cancelRequestedAt,capabilities,
     tools:{records:[],total:null,truncated:false,scope:'unsupported'},questions:[],native:{approvals:false,privateInput:false},error:task.error,
     result:result&&!verified?{state:'unknown',record:null,error:{code:'RUN_RESULT_MISMATCH',message:'成功结果与本次任务的持久摘要不一致，请先核对。',outcomeUnknown:true}}:verified?{state:'verified',record:{runId:task.aiTaskId,source:'ai-task-v1',version:String(task.revision),format:result.format,value:result.value,sha256:result.sha256,persistence:'service-verified'}}:

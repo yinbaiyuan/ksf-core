@@ -49,11 +49,19 @@ test('paused A flow accepts result without progressing; parallel manual tasks ca
  const paused=await until(()=>a.applications.invoke(PROVIDER,'run.get',{runId:run.runId}),r=>r.waits.every(w=>w.state==='received'));assert.equal(paused.status,'paused');assert.equal(paused.continuations,0);const resumed=await a.applications.invoke(PROVIDER,'run.resume',{runId:run.runId});assert.equal(resumed.status,'completed');assert.equal(resumed.continuations,2);
 });
 
-test('A workflow receives API and CLI adapter results through the same callback contract',async t=>{
+test('API results resume the original workflow and unsupported CLI grants are blocked at publication',async t=>{
  for(const provider of ['api','codex-cli']){let calls=0;const execute=async()=>{calls++;return {text:JSON.stringify({status:'completed',summary:'合成 Agent 成果',reason:''})};};const f=await fixture(t,{pollMs:10,executors:{'openai-responses-v1':{execute},codex:{execute}}});
   const connection=provider==='api'?{id:'worker',kind:'api',enabled:true,protocolId:'openai-responses-v1',baseURL:'https://example.invalid/v1',credentialRef:'env:SYNTHETIC_TEST_ONLY',concurrency:1}:{id:'worker',kind:'codex',enabled:true,executablePath:process.execPath,concurrency:1};
   await f.b.ai.config('connections',{revision:0,items:[connection]});await f.b.ai.config('profiles',{revision:0,items:[{id:'writer',executorId:'worker',enabled:true,model:'synthetic',timeoutMs:10000,maxAttempts:1,retryDelayMs:0,maxInputBytes:1048576,maxOutputBytes:4096}]});
-  const state=await f.b.applications.call(f.bWindow.id,'offer.list'),offerId=op();await f.b.applications.call(f.bWindow.id,'offer.save',{operationId:op(),ifRevision:state.revision,offerId,name:'Agent 示例',description:'由 Agent 处理',inputs:'目标',outputs:'成果',instructions:'',handling:'auto',delivery:'auto',scope:{capability:'draft',profileId:'writer',shell:false,network:false,writeBack:false},target:{provider},published:true});await until(()=>f.catalog(),c=>c.offers.some(o=>o.offerId===offerId));
+  const state=await f.b.applications.call(f.bWindow.id,'offer.list'),offerId=op();const publish=()=>f.b.applications.call(f.bWindow.id,'offer.save',{operationId:op(),ifRevision:state.revision,offerId,name:'Agent 示例',description:'由 Agent 处理',inputs:'目标',outputs:'成果',instructions:'',handling:'auto',delivery:'auto',scope:{capability:'draft',profileId:'writer',shell:false,network:false,writeBack:false},target:{provider},published:true});
+  if(provider==='codex-cli'){
+    await assert.rejects(publish(),/App Server|AI_CAPABILITY_UNSUPPORTED/);
+    const unchanged=await f.b.applications.call(f.bWindow.id,'offer.list');
+    assert.equal(unchanged.revision,state.revision);
+    assert.equal(calls,0);
+    continue;
+  }
+  await publish();await until(()=>f.catalog(),c=>c.offers.some(o=>o.offerId===offerId));
   const run=await f.a.applications.invoke(PROVIDER,'run.create',{runId:op()});await f.a.applications.invoke(PROVIDER,'run.request',{runId:run.runId,waitId:op(),taskId:op(),operationId:op(),peerId:f.peer,offerId,offerRevision:1,goal:'Agent 回调原流程'});const done=await until(()=>f.a.applications.invoke(PROVIDER,'run.get',{runId:run.runId}),r=>r.status==='completed');assert.equal(done.continuations,1);assert.equal(done.waits[0].delivery.summary,'合成 Agent 成果');assert.equal(calls,1);
  }
 });
