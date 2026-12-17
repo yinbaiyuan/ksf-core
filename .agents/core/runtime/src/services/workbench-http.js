@@ -17,14 +17,17 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {createTaskActivitySource} from './task-activity.js';
 import { createApplicationManager } from '../applications/manager.js';
+import { MAX_ABILITY_BASE64 } from '../ability-store/package.js';
 import { MAX_PACKAGE } from '../applications/protocol.js';
 import { createWorkbenchAI } from './ai-tasks.js';
 import { createCodexConversations, CONVERSATION_METHODS } from './codex-conversations.js';
 
-async function readJSON(request) {
+const DEFAULT_JSON_LIMIT = 30 * 1024 * 1024;
+const ABILITY_IMPORT_LIMIT = MAX_ABILITY_BASE64 + 1024 * 1024; // plan, roots and request metadata
+async function readJSON(request, limit = DEFAULT_JSON_LIMIT) {
   assert(request.headers['content-type']?.split(';')[0] === 'application/json', 'WEB_CONTENT_TYPE', '写请求需要 application/json。', 415);
   let size = 0; const chunks = [];
-  for await (const chunk of request) { size += chunk.length; assert(size <= 30 * 1024 * 1024, 'WEB_BODY_TOO_LARGE', '请求内容过大。', 413); chunks.push(chunk); }
+  for await (const chunk of request) { size += chunk.length; assert(size <= limit, 'WEB_BODY_TOO_LARGE', '请求内容过大。', 413); chunks.push(chunk); }
   try { const input = JSON.parse(Buffer.concat(chunks).toString('utf8')); assert(input && typeof input === 'object' && !Array.isArray(input), 'WEB_BODY_INVALID', '请求需要 JSON 对象。'); return input; }
   catch (error) { if (error.code) throw error; throw problem('WEB_BODY_INVALID', '请求不是有效 JSON。'); }
 }
@@ -83,7 +86,11 @@ export function createWorkbenchHTTP(root, options = {}) {
         if(operation==='catalog'){assert(!write,'WEB_METHOD_NOT_ALLOWED','目录仅支持读取。',405);json(200,await abilityStorePage(root,Object.fromEntries(url.searchParams)));}
         else if(operation==='versions'){assert(!write,'WEB_METHOD_NOT_ALLOWED','版本仅支持读取。',405);json(200,await abilityStoreVersions(root,Object.fromEntries(url.searchParams)));}
         else if(operation==='detail'){assert(!write,'WEB_METHOD_NOT_ALLOWED','详情仅支持读取。',405);const item=await abilityStoreDetail(root,Object.fromEntries(url.searchParams));assert(item,'ABILITY_STORE_NOT_FOUND','能力不存在。',404);json(200,item);}
-        else{assert(write,'WEB_METHOD_NOT_ALLOWED','管理操作需要POST。',405);const input=await readJSON(request);json(200,operation==='preview'?await previewAbilityStore(root,input):await mutateAbilityStore(root,operation,input));}
+        else{assert(write,'WEB_METHOD_NOT_ALLOWED','管理操作需要POST。',405);
+          const limit = operation === 'preview' || operation === 'import' ? ABILITY_IMPORT_LIMIT : DEFAULT_JSON_LIMIT;
+          const input = await readJSON(request, limit);
+          json(200,operation==='preview'?await previewAbilityStore(root,input):await mutateAbilityStore(root,operation,input));
+        }
         return true;
       }
       if(url.pathname==='/api/runtime/storage'){

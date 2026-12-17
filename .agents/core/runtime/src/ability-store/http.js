@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync,rmSync,cpSync} from 'node:fs';import {randomUUID
 import YAML from '../vendor/yaml/dist/index.js';
 import {createCatalogClient} from '../store-catalog/client.js';import {digest,fault} from '../store-catalog/protocol.js';
 import {groupsOf,packetObjects,contentIdentity,contentFiles} from './content.js';
-import {validateAbilityPackage,decodeAbilityPackage} from './package.js';
+import {validateAbilityPackage,decodeAbilityPackage,MAX_ABILITY_PACKAGE} from './package.js';
 import {catalog} from '../objects/catalog.js';
 import {packageRoot} from './storage.js';
 import {validId} from '../objects/schema.js';
@@ -34,7 +34,7 @@ export async function prepareHTTP(root,state,input){const source=state.sources.f
    }
    throw error;
   }
-  const value=decodeAbilityPackage(await client.binary(release.package));validateAbilityPackage(value,{sourceId:source.id,id,version:release.version});if(packetObjects(value).find(o=>o.id===id)?.distribution?.entry===false&&!(input.action==='update'&&value.roots.some(id=>installed?.objects.some(o=>o.id===id))))throw fault('ABILITY_STORE_BUNDLED_MEMBER','请选择所属搭档整体安装或更新。');selected.set(id,value);for(const object of packetObjects(value))if(!selected.has(object.id))selected.set(object.id,value);if(value.protocol==='ksf-ability-package-v2')return;
+  const value=decodeAbilityPackage(await client.binary(release.package,MAX_ABILITY_PACKAGE));validateAbilityPackage(value,{sourceId:source.id,id,version:release.version});if(packetObjects(value).find(o=>o.id===id)?.distribution?.entry===false&&!(input.action==='update'&&value.roots.some(id=>installed?.objects.some(o=>o.id===id))))throw fault('ABILITY_STORE_BUNDLED_MEMBER','请选择所属搭档整体安装或更新。');selected.set(id,value);for(const object of packetObjects(value))if(!selected.has(object.id))selected.set(object.id,value);if(value.protocol==='ksf-ability-package-v2')return;
   for(const d of value.objects.find(o=>o.id===id).dependencies){if(d.source===source.id)await visit(d.id,d.version);else if(d.source!=='system'||!runtime.rows.some(r=>r.source==='system'&&r.id===d.id&&r.metadata.version===d.version))throw fault('ABILITY_STORE_DEPENDENCY_MISSING','Core精确依赖不可用：'+d.id+'@'+d.version);}
   }finally{resolving.delete(id);}
  };
