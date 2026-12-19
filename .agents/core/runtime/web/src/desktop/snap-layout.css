@@ -1,0 +1,95 @@
+/* Window navigation should stay reachable when a layout runs below the
+   application's usual minimum width. Only scroll the overflowing strip. */
+.os-desktop .os-window.is-narrow-window .os-titlebar .window-toolbar-host .window-navigation{
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+.snap-ribbon,.snap-highlight,.snap-assist{
+  --summit-app-radius:10px;--snap-ink:#172b4a;--snap-quiet:#496080;--snap-blue:#1f54ce;--snap-tint:#e2edff;
+  --snap-line:#c5d3e7;--snap-paper:#f8fbff;--snap-surface:#fff;
+  box-sizing:border-box;color:var(--snap-ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+.snap-highlight,.snap-ribbon{position:fixed;z-index:2147483000;pointer-events:none;user-select:none}
+.snap-highlight{
+  border:3px solid #356de8;border-radius:15px;background:#659fff42;
+  box-shadow:inset 0 0 0 2px #fff9,inset 0 0 30px #2162de25;
+}
+.snap-ribbon{
+  z-index:2147483001;left:50%;transform:translateX(-50%);padding:10px 12px 8px;
+  background:var(--snap-paper);border-radius:16px;box-shadow:0 8px 35px #0c254e47,0 2px 6px #12295824;
+}
+.snap-patterns{display:flex;gap:8px;justify-content:center}
+.snap-pattern{display:grid;width:clamp(68px,7vw,88px);height:52px;padding:2px;box-sizing:border-box;border-radius:8px;overflow:hidden}
+.snap-pattern span{position:relative;min-width:0;min-height:0}
+.snap-pattern span:before{content:"";position:absolute;inset:1.5px;border-radius:4px;background:#ccdaef;box-shadow:inset 0 0 0 1px #7f99c4}
+.snap-pattern[data-active=true]{background:var(--snap-tint)}
+.snap-pattern span[data-selected=true]:before{background:linear-gradient(#497ff3,#1c50c8);box-shadow:inset 0 0 0 1px #144dc5}
+.snap-caption{font-size:12px;font-weight:530;line-height:17px;margin-top:6px;text-align:center;color:var(--snap-quiet);white-space:nowrap}
+.snap-ribbon:has([data-selected=true]) .snap-caption{color:var(--snap-blue)}
+.snap-assist[open]{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  border:0;margin:0;padding:0;background:transparent;overflow:hidden;
+}
+.snap-assist::backdrop{background:#07193938}
+.snap-assist :is(button,input){font:inherit;color:inherit;border:0;padding:0;background:none}
+.snap-assist button{cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snap-assist button:focus-visible,.snap-search:focus-within{outline:2px solid var(--snap-blue);outline-offset:2px}
+.snap-assist .snap-empty,.snap-choices{
+  box-sizing:border-box;position:absolute;display:flex;flex-direction:column;
+  border-radius:16px;box-shadow:0 7px 28px #0b23412e;
+}
+.snap-assist .snap-empty{
+  color:var(--snap-blue);gap:8px;background:color-mix(in srgb,var(--snap-paper) 92%,transparent);
+  border:2px dashed var(--snap-line);font-size:14px;font-weight:550;
+}
+.snap-assist .snap-empty:hover{background:var(--snap-tint);border-color:var(--snap-blue)}
+.snap-choices{background:var(--snap-paper);padding:16px clamp(14px,1.4vw,26px);gap:14px}
+.snap-choices header{display:flex;align-items:center;gap:10px}
+.snap-choices h2{margin:0;font-size:17px;line-height:1.3;font-weight:650;white-space:nowrap}
+.snap-choices small{font-size:12px;color:var(--snap-quiet)}
+.snap-assist header button{width:28px;height:28px;border-radius:7px;margin-left:auto;color:var(--snap-quiet)}
+.snap-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:34px;color:var(--snap-quiet);background:var(--snap-surface);border:1px solid var(--snap-line);border-radius:9px}
+.snap-search input{flex:1;min-width:0;color:var(--snap-ink);outline:0;box-shadow:none}
+.snap-search input::placeholder{color:var(--snap-quiet)}
+.snap-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));align-content:start;gap:6px;overflow:auto;overscroll-behavior:contain;padding:4px;min-height:0;scrollbar-width:thin}
+.snap-apps p{grid-column:1/-1;color:var(--snap-quiet);text-align:center}
+.snap-assist .snap-apps button{min-width:0;flex-direction:column;justify-content:flex-start;border-radius:12px;padding:10px 4px 8px;font-size:13px;font-weight:530}
+.snap-apps button:hover,.snap-apps button:focus-visible,.snap-assist header button:hover{background:var(--snap-tint);color:var(--snap-blue)}
+.snap-apps button:active{background:var(--snap-line)}
+.snap-choices .snap-apps .application-icon{width:40px;height:40px;margin-bottom:7px;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.snap-apps .application-icon img{width:100%;height:100%;object-fit:contain}
+.snap-apps button>span:not(.application-icon){display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snap-apps button small{margin-top:2px;font-weight:400}
+.snap-choices [role=alert]{color:#b02831}
+@media(prefers-color-scheme:dark){
+  .snap-ribbon,.snap-assist{--snap-ink:#edf4ff;--snap-quiet:#bacce5;--snap-blue:#9cc3ff;--snap-tint:#2a4573;--snap-line:#496187;--snap-surface:#142239;--snap-paper:#1b2d49}
+  .snap-pattern span:before{background:#3b5276}
+  .snap-choices [role=alert]{color:#ffbeba}
+}
+@media(prefers-reduced-motion:no-preference){
+  .snap-ribbon,.snap-choices,.snap-assist .snap-empty{animation:snap-arrive 135ms cubic-bezier(.16,1,.3,1)}
+  @keyframes snap-arrive{from{opacity:.72;translate:0 -4px}to{opacity:1;translate:0 0}}
+}
+
+/* Transparent extensions preserve the 12px pointer target in a 6px gutter. */
+.snap-intersection::after,.snap-divider::after{content:'';position:absolute;inset:-3px}
+.snap-divider[aria-orientation=vertical]::after{inset-block:0}
+.snap-divider[aria-orientation=horizontal]::after{inset-inline:0}
+.snap-intersection{
+  position:absolute;pointer-events:auto;touch-action:none;cursor:move;display:grid;place-items:center
+}
+.snap-intersection:before{content:'';width:4px;height:4px;border-radius:50%;background:#f0faffdf;box-shadow:0 0 3px #0a234c9c}
+.snap-intersection:is(:hover,:active):before{background:#a9fff1;box-shadow:0 0 0 1px #236560a0}
+.snap-divider{
+  position:absolute;display:flex;align-items:center;justify-content:space-around;
+  touch-action:none;pointer-events:auto;user-select:none;outline:none;border-radius:6px
+}
+.snap-divider[aria-orientation=vertical]{flex-direction:column;cursor:col-resize}
+.snap-divider[aria-orientation=horizontal]{cursor:row-resize}
+.snap-divider i{
+  width:2px;height:38px;border-radius:6px;pointer-events:none;
+  background:#f0faffcf;box-shadow:0 1px 4px #0a234c80,0 0 0 1px #142e4e33
+}
+.snap-divider[aria-orientation=horizontal] i{width:38px;height:2px}
+.snap-divider:is(:hover,:focus-visible,.is-dragging){background:#1e4c7080}
+.snap-divider:is(:hover,:focus-visible,.is-dragging) i{background:#a9fff1;box-shadow:0 0 0 1px #2365606b}
+.snap-divider:focus-visible{outline:2px solid #3174d9;outline-offset:-2px}

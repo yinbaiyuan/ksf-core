@@ -1,6 +1,6 @@
 import { credential } from '../profiles.js';
 import { readMaterial } from '../materials.js';
-import { requireAI, fail } from '../schema.js';
+import { requireAI, fail, reportedModel } from '../schema.js';
 
 export async function promptInputs(task, store) {
   const inputs = [];
@@ -40,12 +40,33 @@ export function createResponsesExecutor({ fetcher = fetch } = {}) {
     let result;
     try { result = await boundedResponse(response, 2 * 1024 * 1024); }
     catch (error) { throw fail(error.code ?? 'AI_EXECUTION_UNKNOWN', 'API 响应未完整取得，需核对原执行。', { outcomeUnknown: true }); }
-    if (typeof result.id === 'string') await record({ providerResponseId: result.id });
-    requireAI(Array.isArray(result.output), 'AI_PROTOCOL_INVALID', 'API 响应缺少 output，可能协议不兼容。');
-    if (result.output.some(item => item.content?.some(part => part.type === 'refusal'))) throw fail('AI_PROVIDER_REFUSED', '模型拒绝执行此请求。');
-    requireAI(result.status === 'completed', 'AI_OUTPUT_INCOMPLETE', '模型未完整完成输出。');
-    requireAI(result.output.every(item => ['message', 'reasoning'].includes(item.type)), 'AI_TOOL_UNSUPPORTED', 'API 返回未完成工具调用，首版未启用工具循环。');
-    const text = result.output.filter(item => item.type === 'message').flatMap(item => item.content ?? []).filter(part => part.type === 'output_text').map(part => part.text).join('');
-    return { text, usage: result.usage ? { inputTokens: result.usage.input_tokens ?? null, outputTokens: result.usage.output_tokens ?? null, source: 'provider', cost: null } : null, execution: { providerResponseId: result.id ?? null, actualModel: result.model ?? null } };
+    return readTextResponse(result,record,'provider');
   } };
+}
+
+// A refusal or truncated response may still carry billable usage. Preserve only
+// typed counters and adapter identity, independently of output acceptance.
+export async function readTextResponse(result,record,source) {
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+  const providerResponseId = typeof result?.id === 'string' ? result.id : null;
+  const execution = {providerResponseId, actualModel:reportedModel(result?.model)};
+  const usage = result?.usage ? {
+    inputTokens:count(result.usage.input_tokens), outputTokens:count(result.usage.output_tokens), source, cost:null,
+  } : null;
+  if (providerResponseId) await record({providerResponseId});
+  const metadata = {execution,usage};
+  const label = source === 'deepseek' ? 'DeepSeek' : 'API';
+  const output = result?.output;
+  requireAI(Array.isArray(output) && output.every(item => item &&
+    (item.content == null || Array.isArray(item.content))),
+    'AI_PROTOCOL_INVALID', label+' 响应的 output 格式无效。', metadata);
+  if (output.some(item => item.content?.some(part => part?.type === 'refusal')))
+    throw fail('AI_PROVIDER_REFUSED',label+' 拒绝执行此请求。',metadata);
+  requireAI(result.status === 'completed', 'AI_OUTPUT_INCOMPLETE', label+' 未完整完成输出。', metadata);
+  requireAI(output.every(item => ['message','reasoning'].includes(item.type)),
+    'AI_TOOL_UNSUPPORTED', label+' 返回未完成工具调用，首版未启用工具循环。', metadata);
+  const parts = output.filter(item => item.type === 'message').flatMap(item => item.content ?? [])
+    .filter(part => part?.type === 'output_text');
+  requireAI(parts.every(part => typeof part.text === 'string'), 'AI_PROTOCOL_INVALID', label+' 输出文本格式无效。', metadata);
+  return {text:parts.map(part => part.text).join(''), ...metadata};
 }

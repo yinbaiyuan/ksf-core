@@ -6,6 +6,14 @@ test('sequential tasks remain visible and numerically ordered alongside legacy s
  const groups=taskGroups(milestone,tasks);assert.deepEqual(groups.map(g=>g.tasks.map(t=>t.metadata.task_code)),[['T02','T10'],['B1']]);
  const sequential=taskGroups({metadata:{...milestone.metadata,task_stages:[]}},tasks.filter(t=>t.path.endsWith('/00task.md')));assert.deepEqual(sequential[0].tasks.map(t=>t.metadata.task_code),['T02','T10']);
 });
+test('task.md numbering stays independent from old T stages and 00task.md remains visible',async()=>{
+ const {taskGroups}=await import('../hierarchy-model.js');
+ const tasks=[['T1','task.md'],['T10','task.md','sequential'],['T02','00task.md'],['T0','task.md','sequential']].map(([code,file,numbering_mode])=>({
+  path:'项目/示例/M0-交付/'+code+'-工作/'+file,metadata:{id:code,task_code:code,numbering_mode,name:'工作',status:'planned'}
+ }));
+ const milestone={metadata:{task_stages:[{code:'T',name:'旧阶段'}],tasks:tasks.map(d=>({id:d.metadata.id,path:d.path}))}};
+ assert.deepEqual(taskGroups(milestone,tasks).map(g=>g.tasks.map(t=>t.metadata.task_code)),[['T0','T02','T10'],['T1']]);
+});
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';

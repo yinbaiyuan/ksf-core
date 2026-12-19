@@ -9843,6 +9843,78 @@
         "不内置业务提示词、上下文读取或模型结果监控；不把已提交表示为读完。",
         "不自动创建Codex项目容器，不绕过Core声明的项目、权限或连接边界。"
       ]
+    },
+    "AI-05": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-06": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-07": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-08": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-09": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-10": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-11": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-12": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
+    },
+    "AI-13": {
+      "target": [],
+      "adopted": [],
+      "differences": [
+        "KSF 原生任务控件，使用 SDK 任务与快照契约。"
+      ],
+      "notCovered": []
     }
   },
   "libraries": {

@@ -194,7 +194,16 @@
       "path": ".agents/core/applications/cooperation-center/tests/workflows.test.mjs",
       "hash": "b4857ba779e3d0c3cb30438e601ac53aefaaeaacf231e8e9de43dff06acd6e51",
       "title": "'A workflow receives API and CLI adapter results through the same callback contract'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "API 回调继续验证，App Server 不支持的 CLI 授权在发布时拒绝并核对无执行副作用。",
+        "hash": "f89a148a8cf522619ef0e9f82d920d1bf7da638f727fb2fcdd9927faf45f6df1",
+        "originalAssertions": [
+          "39fc1ace7356182ae72f98aba1ac42aa57c3c79a1360c771a8cf2cd8903b6398",
+          "66bcbeaeca40dd8c07f78da845141a2b8f3443a4d998fd19b354181b8a73e5ae",
+          "54411ee535d897746609f35e1a15b1c6e7eb907d8c45a79883d4d1a0be494a40"
+        ]
+      }
     },
     {
       "path": ".agents/core/applications/cooperation-center/tests/workflows.test.mjs",
@@ -816,7 +825,50 @@
       "path": ".agents/core/runtime/tests/ai-deepseek.test.js",
       "hash": "1ee686f4ddc37a2a49e181f580389247c692c98fdfc8e74082eccbb244ed65b7",
       "title": "'DeepSeek assembly uses its documented stateless request and saves only validated final output'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "reason": "暂停提供商注册，使用隔离注入和虚构地址、连接名及模型检查同一请求和鉴权约束。",
+        "hash": "d5c1936d84d1f1751a161463157b09e0b6c6ba13051bf14036f5742d527cccd9",
+        "originalAssertions": [
+          "1ed05887241d3bf55d08f49538b4a6470f894a47c616bb7d9231f35ecb0492af",
+          "ba0e9465744b3ad0eace8e739ac224e2ca11c3ddc4f7286c7a0c975b95dce3ca",
+          "aeb0bb4a2e66475f873257a00fae491886e93577d0d7007318bc1dc1c2e044d0",
+          "34ae06a56d5df5a73a97b44f9061cda3478712ad76b693b88d4e66bb6294e3c3",
+          "5b2b53b6d76601d76a41eafa8a1037c4643256e6e8160469ce3b42546f37be4c",
+          "d7d3b2832a8adc443a02e087edf2e8b9d375d71967acc4cbb91df8034fa37d06",
+          "712bda1e1c1475bbeb958a31210c0e9aa4b19f375de121434a68235237b65605",
+          "976c154014cc129456987b59681f3584982884316de03d7c9c3641777f4938b1",
+          "ce24a9cedda3d4f0acdc84ff55dbc7050f6cf0949441d8035249623a307dc665",
+          "eae466f1cdcd28f7ab500328f92cdb3bebdf4a35395723503cacac17ea2239b7",
+          "8eeea59b8a227e909e5f29d3da7064e0ea839b4e271dd330f1363aa0ccbeca66",
+          "7b85bca9749f63cc5429a346f9dc23de3fd69c1111b9f5385f6db9288ffc8ff5",
+          "821bd945cf2604e66369cb6833b267a5e65877ca51c35df997c77e08e2a03200",
+          "171a7bff91f10f401a11834b2d8af6bfd62f23ae67ad69774f2872988414d182",
+          "96d8d466a3a34845663e5fcf9e7c941e167a46ee853f52c2be0eccfe277df25e",
+          "a24755956de6a3da6ea81a8c0b1f6a11f2c4f07507deb2ff594a80212fbf7404",
+          "9373d43d9dec901dcb36ea3bc9967257bf40486d196992bed749c20f17ed6480"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "1ed05887241d3bf55d08f49538b4a6470f894a47c616bb7d9231f35ecb0492af",
+            "after": [
+              "cefb8976adccf16015bbcb751b361635065f975a5eae1e1774505ce462d053d1"
+            ]
+          },
+          {
+            "before": "34ae06a56d5df5a73a97b44f9061cda3478712ad76b693b88d4e66bb6294e3c3",
+            "after": [
+              "c667371c823d6a69ee30e6b30a9f0ab3e96a261b3dd63d43d1fbe2eab5bd2286"
+            ]
+          },
+          {
+            "before": "d7d3b2832a8adc443a02e087edf2e8b9d375d71967acc4cbb91df8034fa37d06",
+            "after": [
+              "2f38f58a460465d525c83c94e9e51cf74f7e425b3d150ef270a563a8755f23d0"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-deepseek.test.js",
@@ -834,7 +886,24 @@
       "path": ".agents/core/runtime/tests/ai-deepseek.test.js",
       "hash": "215a6e22dde4fb87bae15a1a0870c5a093df5c46073d7c5a4eebdf8af371b716",
       "title": "'DeepSeek missing server credential fails before dispatch and reveals no secret'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "reason": "暂停提供商注册，使用隔离注入和虚构地址、连接名及模型检查同一请求和鉴权约束。",
+        "hash": "6adde75ef0c88bf7e85d00f53a8022aa960cc76296207fb3aa8b5a76600ee67f",
+        "originalAssertions": [
+          "a842b03521235537a59f2bfc2711cabd712ff27f5d9bb281b381574238289888",
+          "628199634119942c3c57a01c5a1e5ef363bfa12bdd49563f84a5c0ccf391c71b",
+          "1140da2a0a7c06937e7d307fe6301cb113c27e45c8e39d685f7ec1889016b8f5"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a842b03521235537a59f2bfc2711cabd712ff27f5d9bb281b381574238289888",
+            "after": [
+              "aeb804366db1dc504f351cf94bac81b50d90f8c712ce0530e01b7faf97263008"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-deepseek.test.js",
@@ -990,7 +1059,26 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "contractUpdate": {
+        "reason": "使用 0.178.0 App Server 会话和版本回执，保留结果、取消及结算检查。",
+        "hash": "24d698e4a7d300e1aacc2530cfbe15ebf097f85f33c583c048e5aaee64fc425d",
+        "originalAssertions": [
+          "10b888f86d1c4e1acdea18cb961b163e7cd48edd03d58b6bf190d6e39cde474c",
+          "5cd0a2cf4467356d144f577fc66229b8875367c7164e9f1083c7e85c6667b25a",
+          "f320a03a7a9512383cc8c45a7a7bb4a97f5d67a7bea7e4ab57fd00bfc27d3fd2",
+          "b5680ea33ac05dfc5c24439706e27defe2dde0885e445e5e1fb814504ccbe959"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "f320a03a7a9512383cc8c45a7a7bb4a97f5d67a7bea7e4ab57fd00bfc27d3fd2",
+            "after": [
+              "09ee0ea52a293cea614eefaf95ae4267454d06593db46d81920ff44194aae5fa",
+              "e37da74d45885d2b040de790b09aa5df57089dfd825044596656433eddc14b22"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-executors.test.js",
@@ -999,7 +1087,19 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "reason": "使用 0.178.0 App Server 会话和版本回执，保留结果、取消及结算检查。",
+        "hash": "13dd18299496c90cefd1c44f2d1a7c0c478a0d855b8422e4b82117bc2e2202ff",
+        "originalAssertions": [
+          "3168e5fde50df67b694d752f2d26c56ab583f3c348dbbd4fa131be38ff9c5b12",
+          "886d037d42948148273d7b7203b7c65dc5b662ac785950ef079fea1cc359b352",
+          "a4f77e1817c34a51dae959b9c9822f49f77d119ea13974164d508537a815e82d",
+          "39049cc7b42472c3e46048144fc629aadb9737dc20dea18f87a3ad8553f12b63",
+          "01a09ca2c687bc51db0a2464838bdc064d3e34171aa02742fb4320819578be26",
+          "022a4108c0a0106b0050ca5434076d6b4a1a094481def40033bc0d7c995c25cf"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-executors.test.js",
@@ -1008,7 +1108,16 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "reason": "使用 0.178.0 App Server 会话和版本回执，保留结果、取消及结算检查。",
+        "hash": "2695cf5592a2fb4e1c18d1c954fe54ef163bd964e493e94bf9ec42bd5847ff68",
+        "originalAssertions": [
+          "041c66edb529b68bc921b347eabacf09687dbffdb96cb33b066fb4fd445cea91",
+          "2a534abf7ab2992d6889e455d8743a308c6ef21546ea3f44ad5a2e1177bef088",
+          "b4cfcf5c8cdc83ee69b56e4a3ad8b1a08b7a595f5c62e63e134f47f29b614104"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-recovery.test.js",
@@ -1017,7 +1126,19 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "reason": "恢复夹具按 App Server 协议启动，保留重启去重与回执检查。",
+        "hash": "810858a56d77c0bfae6dbd08631c9c59211bc2cbc446dcb3bfb4c91a0e989dda",
+        "originalAssertions": [
+          "0e5c35685c797957eaf0a0695348129b80a34789bcdf2ad3f1553bfd3eecda41",
+          "37737dc4d9aaf17005f7d8e27b0933f0534e7735f6eadeb754582f4014bf9e1a",
+          "2abea53bfdf49752c558c01b802079c39ce8be4b4f2b73f36c18965a3d2d2800",
+          "babe14020d711e45bda1d3639f082d43e8e7e506a96f4ca0f6211e82245eb70c",
+          "c72167cc65d6a877d496f4f803485b4c9b4bd91123563e4cbc0258d03d2cdec4",
+          "5f4321bca99deb36cb04a3b67690df6f81994caae0eaa74620443d9ab26301c4"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-services-http.test.js",
@@ -1167,7 +1288,20 @@
       "path": ".agents/core/runtime/tests/ai-workbench.test.js",
       "hash": "e0e66c8fcb0da5c1402d28ce9cee8113953c817d809740631020a3d22ae639fb",
       "title": "'C15/C16: installed v2 app binds its identity, submits asynchronously and recovers after closing its window'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "增加应用身份和生成任务恢复检查，保留原提交和关闭行为断言。",
+        "hash": "d2c50b4a6d6b8f7645a4d92afa709f1fd8daaefd7bec8e238b94b24ede05b334",
+        "originalAssertions": [
+          "2c6ae94f0165ea6a62ae412fa8c2c048262a51decba0af7bf2d7494bc728e73a",
+          "59f6e6928ad8fd176655085c63582cf1528aac7c21490b9ce6ec4261001df1f2",
+          "cb0c1587319b46f55863210e4df212edf412161b120b419085ec1b16486e05b6",
+          "08e336cdf54fcb3a3e2597102df68955c796c42ea16e34d5737298c96e4b58b2",
+          "c241f7066287c55ded9c79b564d17a2cf056bd1c292d7f944b3dc14843184054",
+          "9a655f59868d96f81c2facba98f4b31a72462b80a004c402dac9d9137f08d0a5",
+          "7dbc6822bbe200eb6714bac515203f1aae07eab35ba80410f1f8aa501e06e7cf"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-workbench.test.js",
@@ -8013,7 +8147,42 @@
         "darwin",
         "win32",
         "linux"
-      ]
+      ],
+      "contractUpdate": {
+        "reason": "按 App Server 验证范围接受 0.178.0 并明确拒绝旧版及预览版本。",
+        "hash": "98d41463e58bc8c33e6de501de07c336581e8b8fe66ee91a9882550e1217bfc1",
+        "originalAssertions": [
+          "3fadaa94c415afdc75c4e9cbe5965b2889ef53d3ab823d659d35a7c5dbc0f8e1",
+          "ef1c2e0aaf9aa50bf1d867cb50d0c2e33bd740bc05854b59825e30b103313f54",
+          "60501e9391e079e6689f6f75a422057ff3a0c1d978e5aeaaaf28e401da377f9c",
+          "12bd7c9d32114a189252af60d3a939b62a73eff299a5ce3b4df9ed42a5d9d96a",
+          "2cf206b6fbc1be4fc7f930efc909d82d7e5f35e2830f30cf94567f7c25563c42",
+          "dd40d9ef7e6b35fefa27fec2344eb4e5fba3fed8a66d9448fc9d38940c62ef08",
+          "e29d164bc8a98f4afdcdc74cfe32588e43c5a4255d7fa9dcb999acc3bb1d0ae8",
+          "0985d0b0bc2d8d95a96864dbdabee017b18f5161d584d977590ca69adfad8ef3"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "3fadaa94c415afdc75c4e9cbe5965b2889ef53d3ab823d659d35a7c5dbc0f8e1",
+            "after": [
+              "8a3df3a895c7701328624171f9f91712ea7a34de9850d41149bdf9d539f80cad",
+              "5613ea5252b14422ffa563148c8c1813d9eecdca6bd9dde8d025431919ff109e"
+            ]
+          },
+          {
+            "before": "ef1c2e0aaf9aa50bf1d867cb50d0c2e33bd740bc05854b59825e30b103313f54",
+            "after": [
+              "9ea1f4e142ac26eb01b788477d15e8eaf549b8b06e4d31c05f001e730015d6b2"
+            ]
+          },
+          {
+            "before": "2cf206b6fbc1be4fc7f930efc909d82d7e5f35e2830f30cf94567f7c25563c42",
+            "after": [
+              "436bea1f585182fbae818fe4db53bd85115439eeaf166f9741d655f404d52fee"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/platform.test.js",
@@ -9896,7 +10065,22 @@
       "path": ".agents/core/runtime/tests/runtime-monitor-http.test.js",
       "hash": "d97934cda42f6af4d97060f72e74d086887a5560457ed71a876156e1306fca47",
       "title": "'HTTP monitor requires session, live lease and explicit permissions without starting AI'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "扩充监视器验证，保留会话、租约、显式权限和无派发检查。",
+        "hash": "52542deac5e4ebe354d07f9164f07d9f8d506509e2fa2300ea2d309f6c2c2c9c",
+        "originalAssertions": [
+          "ab3381e7580f110efdaf56fd724bb8837d38964dd0769a153e02a7df370e39bd",
+          "823bb532e48821259874be862f4ed8955d3b01f782b5d7df1b9e6bede82ec7ae",
+          "ff6668d055894aa69286e13c826985aff6e001e8d633ebfb277b5bd2091556e9",
+          "5c9aefc4d3983301640d417662bd306dcb89dc92c8f594fb57493c1cf5cf353d",
+          "e2ba73e3d1ab8af01d966165cd742a1cc69cbf140aab5ee03dc5783514976325",
+          "d086c4e03476038d11c4a31b4aeec35e145ca37e21f59ffae02fbb8ba0feaef1",
+          "a4911705459154b8cd61cd4c58157a7384db119150d79fd1e0a1e32e31269c0d",
+          "8e045227a1995678f49e0313317f84c6ecdd10e84a4c813ca44a1b50fc99d31c",
+          "24da5c4adf168b68b4cc118fb92a239b52e6f7055acb1a42adc4514ccf413d7f"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/runtime-monitor.test.js",
@@ -11978,7 +12162,24 @@
       "path": ".agents/core/runtime/web/tests/ai-client.test.ts",
       "hash": "e0afc57e9928aa537ec368b77291319eabb0bc7d18e674c48bea81aca9b71342",
       "title": "'stopping a UI subscription does not issue an AI cancellation'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "reason": "终止订阅后迭代正常结束，验证结束前后 done 状态，仍禁止取消后端任务。",
+        "hash": "2c2b43cd81bf0636acbd0dfb51256fcf274cea637d402c5bb04c37755099f659",
+        "originalAssertions": [
+          "a6318a676dadcac7df7ff2d39c1beb5f5773c3811ab9bd3a3b8fc45d9263b2db",
+          "773487567c73fd23566c9cfeabf63620a047f7f3c9262e98f97b9ac56916ed52"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "a6318a676dadcac7df7ff2d39c1beb5f5773c3811ab9bd3a3b8fc45d9263b2db",
+            "after": [
+              "939e7b38da26edc08e2a7b8c020b2410a072a952d677c50386951618c3c2ad10",
+              "4ac4eefa387111f83a1e2077fe2561bafd97168671fd290db9a8536e32a80092"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/web/tests/application-bridge.test.ts",
@@ -14069,32 +14270,60 @@
                 }
               ]
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "a3baf441e70a95e07b27592480ba950e962eb207fb3f226db53ed17c2208f76b",
+              "originalAssertions": [
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6",
+                "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
+                "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18",
+                "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
+                "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
+                "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
+                  "after": [
+                    "4c8c7341ed86cdd36282d14e06aef0f5b76de586d5cc667c5e8383e784c1a6b5",
+                    "330a1a37959f334960936e31ab8c4d7fb346e4d586826398c5d4db9793d62805",
+                    "a0a491471547ecaf2859a38d6eb27c9cf4c6e8c1f9bf6263dace120648d0c787"
+                  ]
+                }
+              ],
+              "reason": "The system now has one assistant, six specialist partners and thirty methods. The exact partner IDs and system namespace are checked alongside the counts. All three protected entries, dependency closure and the no-orphans assertion remain mandatory."
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "a3baf441e70a95e07b27592480ba950e962eb207fb3f226db53ed17c2208f76b",
+          "hash": "a4cf849c42e8e9405591cda1bca8cd46f66193e5837e54f45a42b2443e231bab",
+          "reason": "入口新增项目上下文维护依赖，核对 31 个基本功和九条精确引用。仍验证两个人设文件、按需加载和全部引用的有效性。",
           "originalAssertions": [
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
             "87d4c580639e4076b6edd078baf3f742f236778f35743af2c7922a935e7195d6",
-            "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
+            "4c8c7341ed86cdd36282d14e06aef0f5b76de586d5cc667c5e8383e784c1a6b5",
+            "330a1a37959f334960936e31ab8c4d7fb346e4d586826398c5d4db9793d62805",
             "3a275a1ba827154e54df3dd17c2b57c55c5e8b64bff39a17733942edd90a9c18",
             "c447d5d2f2d952e9fc8f076fc60e370aa6df93661861d7168954cbd8e41a4b9a",
             "d71c669da8f4cbdc155d82ef6091b759db7ba6767cb0a78c30e343a45e693979",
             "f8cce529dc3cac62450e60b23dc5f05127542a26293924500b9a8df9b13ec26e",
             "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
-            "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf"
+            "add24cc477005989a35faa1473f2562b1f425c8c4d6214a59752fc06dc59f2cf",
+            "a0a491471547ecaf2859a38d6eb27c9cf4c6e8c1f9bf6263dace120648d0c787"
           ],
           "assertionUpdates": [
             {
-              "before": "d8fcc3dfed54c07c6c22d66f2aefb29d88c40a35d6ceccaf0cd2556dbeec5ef3",
+              "before": "4c8c7341ed86cdd36282d14e06aef0f5b76de586d5cc667c5e8383e784c1a6b5",
               "after": [
-                "4c8c7341ed86cdd36282d14e06aef0f5b76de586d5cc667c5e8383e784c1a6b5",
-                "330a1a37959f334960936e31ab8c4d7fb346e4d586826398c5d4db9793d62805",
-                "a0a491471547ecaf2859a38d6eb27c9cf4c6e8c1f9bf6263dace120648d0c787"
+                "64fedf260d288af63a29ddf0b6191d408bc6062cfb8eeea90cfa589d043fa872"
               ]
             }
-          ],
-          "reason": "The system now has one assistant, six specialist partners and thirty methods. The exact partner IDs and system namespace are checked alongside the counts. All three protected entries, dependency closure and the no-orphans assertion remain mandatory."
+          ]
         }
       },
       {
@@ -14222,12 +14451,51 @@
                 }
               ]
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "9d0d48c08f32ac81db2229aa19a692a7d46937804a77238864250f2d4c771ad2",
+              "originalAssertions": [
+                "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
+                "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e",
+                "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e",
+                "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
+                "3b59f385252de7f4a848ff04bd145b4ec8903d81bc6a5b85707d4e119cdbbf7e",
+                "39c4055f3c4bb1794b20b0aa60ffcd2f9a5bbafd2c6df325894b8bd78c721ac0",
+                "42659c8b9c43e83d39c8a7bcc9940d65c41826ee3ce795ea0a985000ac28aed2",
+                "825221b6aebd0807a79f2ccb56ea7a7c0ed7b2195c2c7f75f0bfc4d74bd5de49",
+                "9f0ecabdadd4b5523fd374c98a89b9d0f3aaf3db9ded9f9a787d60988e6edc41",
+                "b0cbf71ad4d15fa286b4baf91e5fd4bdc45b62c3eaba5d73dd18ebc2090b5408",
+                "9a05f90a96d0a22e3762720c3b8cfd9421bf75e8b3cfc1dd544c3e8f88c938fd",
+                "7d7f56355c6de647a7ea866891224236792b971a7f164259042a70ff220a2ee9",
+                "1639b716f2ea09df9a2c7c801f637b2915e029562a1295b812cd6ee16227fe1c",
+                "506660c12174ed28af2d03bca5aeb8543f8066b5d39a62c1631a303c56a9fba2",
+                "58299050e3996a1d64553f37ad6251979763dd9c8ed3fbac08d789d6d4e529c9",
+                "a016ec9a1b64b4df95ba2b31c28d703c7b3981744fdce469c04ec8b53f592fe7",
+                "06e60671d5a342c40506af4e60e1bf864473c24c321c9daff11c977eab59fd95",
+                "39119015ab9c9a103d508c5fe0af5444aa4b6e7302d47b3b0516926234889762",
+                "a3c4ca4f70e1ab5f407e6053879aad721829a46d0f2b35a1495a214b48e8d6d7",
+                "7e78ab4bafa68382af8a27b13abefa7fced9418cfa2f43cff05006cb6abd4a06",
+                "cc285147f95b3d4700ecc9233f7a51fae644d505a799d6a71ca7e869caaeeddd"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
+                  "after": [
+                    "a95f413dcdb797957aef60392f5d09ce858f9fa31d657dae50807e1a38a2ab99"
+                  ]
+                }
+              ],
+              "reason": "The entry now has two profile files and six lazy methods. Persona maintenance, inbox triage and archive maintenance take the place of the persona wrapper. Preserve profile contents, lazy loading and exact version checks."
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "9d0d48c08f32ac81db2229aa19a692a7d46937804a77238864250f2d4c771ad2",
+          "hash": "bf25768fd4026cff04ef70e22260697ba070a938d65475043fd0f0528ce0a709",
+          "reason": "入口新增项目上下文维护依赖，核对 31 个基本功和九条精确引用。仍验证两个人设文件、按需加载和全部引用的有效性。",
           "originalAssertions": [
-            "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
+            "a95f413dcdb797957aef60392f5d09ce858f9fa31d657dae50807e1a38a2ab99",
             "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e",
             "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e",
             "6a3ff1ac50f69ebc75adf3854bc5ac7770291dd7a1f721f8f1c7898471ce11c2",
@@ -14251,13 +14519,24 @@
           ],
           "assertionUpdates": [
             {
-              "before": "66227fb38657a3f39432f0db37607bb028b992e629d0a523a992a197fdb2aa8a",
+              "before": "a95f413dcdb797957aef60392f5d09ce858f9fa31d657dae50807e1a38a2ab99",
               "after": [
-                "a95f413dcdb797957aef60392f5d09ce858f9fa31d657dae50807e1a38a2ab99"
+                "3d4e90b19aec62b34be370263b108d78b920c72dad549d60ce008d01756f00ea"
+              ]
+            },
+            {
+              "before": "249386266f04d6b1ee66da46c1ef665064d3dc53c2c0bb4ea8e96672280e305e",
+              "after": [
+                "f9c339c4e4fd5aeb61821ec6134f14a3a26d2069c94847f2c30f04768517bf36"
+              ]
+            },
+            {
+              "before": "498340eb9cab146a7a013ccef69017b40fa9900250e3c9371c511e4aed66804e",
+              "after": [
+                "3c28656cd1b294e73077af98609409e92cbf022ed2af8593f19854c5a186f604"
               ]
             }
-          ],
-          "reason": "The entry now has two profile files and six lazy methods. Persona maintenance, inbox triage and archive maintenance take the place of the persona wrapper. Preserve profile contents, lazy loading and exact version checks."
+          ]
         }
       },
       {
@@ -15587,26 +15866,41 @@
               ],
               "reason": "Stage completion now uses the real confirmation helper rather than generic apply. Preserve the complete change set, result and evidence semantics while exercising the stricter same-transaction confirmation source."
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "e6f0dd9c3b82912c2be9ae91b5f0c115a56dcdd90e169f78373405dbe14c7fd8",
+              "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+              "originalAssertions": [
+                "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
+                "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
+                "68f3e3b7a415345fc508168d30058913f21db82897336a9b39a8c7d1c3e4bb12",
+                "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                "70a66aefdfaa49e91547046624e2799e274a310b3eb4a736bb62b2afeec340ea"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                  "after": [
+                    "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
+                  ]
+                }
+              ]
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "e6f0dd9c3b82912c2be9ae91b5f0c115a56dcdd90e169f78373405dbe14c7fd8",
-          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "hash": "1eaa4e7a4046242229baf2043e69362aa5ff045e0822ca693676a60d1117ced8",
           "originalAssertions": [
             "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
             "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
             "68f3e3b7a415345fc508168d30058913f21db82897336a9b39a8c7d1c3e4bb12",
-            "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+            "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f",
             "70a66aefdfaa49e91547046624e2799e274a310b3eb4a736bb62b2afeec340ea"
           ],
-          "assertionUpdates": [
-            {
-              "before": "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
-              "after": [
-                "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
-              ]
-            }
-          ]
+          "assertionUpdates": [],
+          "reason": "任务主文改用 task.md，上下文独立编号。更新正式模板清单中的文件名，保留全部原断言、链接检查和无 docs 环境的生命周期验证。"
         }
       },
       {

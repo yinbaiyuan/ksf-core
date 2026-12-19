@@ -8,5 +8,9 @@ test('AI SDK forwards arrays through the managed bridge and resumes polling from
 });
 test('stopping a UI subscription does not issue an AI cancellation',async()=>{
   const methods:string[]=[];const controller=new AbortController();const ai=createAIClient({services:{async call(_service,method){methods.push(method);return{events:[],afterSeq:1,snapshot:{status:'running'}} as any;}}});
-  const iterator=ai.watch('synthetic',{signal:controller.signal});await iterator.next();controller.abort(new Error('stop-view'));await assert.rejects(iterator.next(),/stop-view/);assert.deepEqual(methods,['events']);
+  const iterator=ai.watch('synthetic',{signal:controller.signal});
+  assert.equal((await iterator.next()).done,false);
+  controller.abort(new Error('stop-view'));
+  assert.equal((await iterator.next()).done,true);
+  assert.deepEqual(methods,['events']);
 });

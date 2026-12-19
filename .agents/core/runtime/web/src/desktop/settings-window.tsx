@@ -1,3 +1,4 @@
+import {createDOMRenderer,RendererProvider} from '@griffel/react';
 import {useHostTheme} from '../components/host-theme';
 import {DesktopMigration,AppearanceMigration} from './configuration-settings';
 import {useInstanceName} from '../instance-preferences';
@@ -157,11 +158,17 @@ export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagno
      {label:detail.parent??category.name,onClick:()=>navigate(detail.back)}]
   : [{label:'设置',onClick:()=>navigate(()=>setShowCategories(true))}];
  const writing=tab==='instance'&&(detail?.key==='user'||detail?.key==='bot');
+ // Fluent icons inject styles when diagnostics first opens. Use the document's
+ // original nonce even if Runtime has restarted since the page was loaded.
+ const [renderer]=useState(()=>{
+   const nonce=typeof document==='undefined'?undefined:document.querySelector<HTMLMetaElement>('meta[name="ksf-style-nonce"]')?.content;
+   return createDOMRenderer(undefined,nonce?{styleElementAttributes:{nonce}}:{});
+ });
  const navigation=<SettingsNavigation tab={tab} choose={choose} help={onDocumentation?()=>navigate(onDocumentation):undefined}/>;
  const title=<span className="settings-identity">
    <span>系统设置<small title={instanceName}>{instanceName}</small></span>
  </span>;
- return <WindowContext.Provider value={sdkWindow}><View theme={theme==='host-theme-dark'?'dark':'light'} style={{display:'contents'}}><SettingsContext.Provider value={context}>
+ return <RendererProvider renderer={renderer}><WindowContext.Provider value={sdkWindow}><View theme={theme==='host-theme-dark'?'dark':'light'} style={{display:'contents'}}><SettingsContext.Provider value={context}>
   <Dialog ref={panelRef} open={open} title={title} showClose={false} onClose={closeSettings} footer={false} centered width={writing?1220:1040} closeOnOutside={false} initialFocus={initialFocus} className="settings-window" data-ksf-theme={theme==='host-theme-dark'?'dark':'light'} data-category={tab} data-settings-theme={theme==='host-theme-dark'?'dark':'light'} data-layout={narrow?'narrow':'wide'} data-navigation={showCategories?'list':'detail'}>
    <View id={id+'-settings-page'} className="settings-frame" data-theme={theme==='host-theme-dark'?'dark':'light'}>
     <div className="ksf-window-heading settings-window-key">
@@ -185,7 +192,7 @@ export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagno
       {tab==='communication'&&<CommunicationSettingsContent/>}
       {tab==='privacy'&&<PrivacySettings/>}
       {tab==='runtime'&&<RuntimeSettingsContent/>}
-      {tab==='diagnostics'&&<div className="settings-diagnostics">{diagnostics}</div>}
+      {tab==='diagnostics'&&<div className="settings-diagnostics"><SettingsGroup title="AI 服务维护"><SettingsLink icon="connection" title="检查连接和默认模型" description="核对 CLI 版本、登录状态及并发上限" onClick={()=>choose('ai')}/><SettingsLink icon="data" title="通用 · 存储管理" description="在存储管理中预估 AI 服务可清理空间" onClick={()=>choose('instance')}/></SettingsGroup>{diagnostics}</div>}
      </div>}
     </ScrollArea></div>
    </AppLayout></View>
@@ -195,5 +202,5 @@ export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagno
    <Button tone="danger" disabled={saving||discarding||savingDrafts||unresolved} loading={discarding} onClick={()=>void discardChanges()}>放弃修改</Button>
    <Button variant="solid" tone="primary" loading={savingDrafts} disabled={saving||discarding||unresolved||!canSave} onClick={()=>void saveChanges()}>保存后继续</Button>
   </>}>{!canSave&&!unresolved&&<Text as="p">请先在当前设置页保存此修改，再继续。</Text>}{discardError&&<InlineAlert tone="error" heading="当前页面已保留">{discardError}</InlineAlert>}</Dialog>
- </SettingsContext.Provider></View></WindowContext.Provider>;
+ </SettingsContext.Provider></View></WindowContext.Provider></RendererProvider>;
 }

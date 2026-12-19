@@ -1,5 +1,9 @@
+import { profileIdError } from './profile-id.js';
 import { createHash } from 'node:crypto';
 
+// Upstream model metadata is optional. Never forward objects or multiline response payloads.
+export const reportedModel = value => typeof value === 'string' && /^[a-zA-Z0-9._:/@+-]{1,128}$/.test(value) ? value : null;
+export const reasoningEfforts = ['none','minimal','low','medium','high','xhigh','max','ultra','persistent'];
 export const terminal = status => ['succeeded', 'failed', 'cancelled'].includes(status);
 export const fail = (code, message, extra = {}) => Object.assign(new Error(message), { code, status: 400, ...extra });
 export function requireAI(condition, code, message, extra) { if (!condition) throw fail(code, message, extra); }
@@ -12,6 +16,11 @@ export function canonical(value) {
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 export const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
 export function exact(value, allowed) { requireAI(object(value) && Object.keys(value).every(key => allowed.includes(key)), 'AI_REQUEST_INVALID', '对象包含不支持的字段。'); }
+export function profileIdentifier(value) {
+  const message = profileIdError(value);
+  requireAI(!message, 'AI_REQUEST_INVALID', message);
+  return value;
+}
 export function identifier(value) { requireAI(typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(value), 'AI_REQUEST_INVALID', '标识格式无效。'); return value; }
 export function integer(value, min, max) { requireAI(Number.isSafeInteger(value) && value >= min && value <= max, 'AI_REQUEST_INVALID', '数值超出允许范围。'); return value; }
 const types = ['object', 'array', 'string', 'number', 'integer', 'boolean', 'null'];
@@ -55,11 +64,24 @@ export function strictSchema(schema) {
   if (schema.items) strictSchema(schema.items);
   schema.anyOf?.forEach(strictSchema);
 }
+export function checkIdempotencyKey(value) {
+  requireAI(typeof value === 'string' && value.length > 0 && value.length <= 256, 'AI_REQUEST_INVALID', '需要稳定的幂等键。');
+}
 export function requestContract(input) {
-  exact(input, ['contractVersion', 'idempotencyKey', 'profileId', 'instruction', 'inputs', 'outputSpec', 'context', 'requirements', 'deadlineAt', 'limits', 'methodRefs','executionGrant']);
+  exact(input, ['contractVersion', 'idempotencyKey', 'profileId', 'instruction', 'inputs', 'outputSpec', 'context', 'requirements', 'deadlineAt', 'limits', 'methodRefs','executionGrant','generation']);
   requireAI(input.contractVersion === 'ai-task-v1', 'AI_REQUEST_INVALID', '不支持的 AI 请求契约版本。');
-  requireAI(typeof input.idempotencyKey === 'string' && input.idempotencyKey.length > 0 && input.idempotencyKey.length <= 256, 'AI_REQUEST_INVALID', '需要稳定的幂等键。');
-  identifier(input.profileId);
+  checkIdempotencyKey(input.idempotencyKey);
+  profileIdentifier(input.profileId);
+  if (input.generation !== undefined) {
+    requireAI(input.executionGrant === undefined, 'AI_CAPABILITY_UNSUPPORTED', '纯模型请求不能携带执行授权。');
+    exact(input.generation, ['model','reasoningEffort','defaults']);
+    if (input.generation.defaults !== undefined) exact(input.generation.defaults, ['model','reasoningEffort']);
+    for (const selection of [input.generation, input.generation.defaults ?? {}]) {
+      if (selection.model !== undefined) requireAI(reportedModel(selection.model), 'AI_REQUEST_INVALID', '模型标识无效。');
+      if (selection.reasoningEffort !== undefined)
+        requireAI(reasoningEfforts.includes(selection.reasoningEffort), 'AI_REQUEST_INVALID', '推理强度无效。');
+    }
+  }
   requireAI(typeof input.instruction === 'string' && input.instruction.trim().length > 0 && input.instruction.length <= 65536, 'AI_REQUEST_INVALID', '任务指令为空或过长。');
   requireAI(Array.isArray(input.inputs) && input.inputs.length <= 64, 'AI_REQUEST_INVALID', 'inputs 必须是有界数组。');
   for (const item of input.inputs) {
@@ -68,9 +90,12 @@ export function requestContract(input) {
     if (item.kind === 'material') identifier(item.materialId);
     if (item.name !== undefined) requireAI(typeof item.name === 'string' && item.name.length <= 256, 'AI_REQUEST_INVALID', '材料名无效。');
   }
-  exact(input.outputSpec, ['format', 'mediaType', 'schema']);
-  requireAI(['text', 'json'].includes(input.outputSpec.format), 'AI_REQUEST_INVALID', '输出格式只支持 text/json。');
-  if (input.outputSpec.format === 'json') { checkSchema(input.outputSpec.schema);requireAI(input.outputSpec.schema.type==='object','AI_CAPABILITY_UNSUPPORTED','首版 JSON 输出根结构需要为 object。'); strictSchema(input.outputSpec.schema); }
+  exact(input.outputSpec, input.outputSpec?.format === 'image' ? ['format','referenceTaskId'] : ['format', 'mediaType', 'schema']);
+  requireAI(['text', 'json', 'image'].includes(input.outputSpec.format), 'AI_REQUEST_INVALID', '输出格式只支持 text/json/image。');
+  if (input.outputSpec.format === 'image') {
+    requireAI(!input.executionGrant,'AI_CAPABILITY_UNSUPPORTED','图片生成不接受执行授权。');
+    if (input.outputSpec.referenceTaskId !== undefined) identifier(input.outputSpec.referenceTaskId);
+  } else if (input.outputSpec.format === 'json') { checkSchema(input.outputSpec.schema);requireAI(input.outputSpec.schema.type==='object','AI_CAPABILITY_UNSUPPORTED','首版 JSON 输出根结构需要为 object。'); strictSchema(input.outputSpec.schema); }
   else requireAI(input.outputSpec.schema === undefined && [undefined, 'text/plain', 'text/markdown'].includes(input.outputSpec.mediaType), 'AI_REQUEST_INVALID', '文本输出约束无效。');
   if (input.deadlineAt !== undefined) requireAI(typeof input.deadlineAt === 'string' && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(input.deadlineAt) && Number.isFinite(Date.parse(input.deadlineAt)), 'AI_REQUEST_INVALID', '截止时间需要完整时区。');
   if (input.requirements !== undefined) requireAI(Array.isArray(input.requirements) && input.requirements.length <= 32 && input.requirements.every(v => typeof v === 'string' && v.length <= 80), 'AI_REQUEST_INVALID', '能力要求无效。');
@@ -83,10 +108,42 @@ export function requestContract(input) {
   if(input.executionGrant!==undefined){exact(input.executionGrant,['id','revision','taskId','contentDigest','phase']);requireAI(typeof input.executionGrant.id==='string'&&Number.isSafeInteger(input.executionGrant.revision),'AI_REQUEST_INVALID','执行授权无效。');}
   return clone(input);
 }
+// Compare decimal round trips without expanding exponents or rejecting 0.1.
+function decimalKey(token) {
+  const [mantissa, exp = '0'] = token.split(/e/i);
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = (whole + fraction).replace(/^-?0*/, '');
+  if (!digits) return '0';
+  let end = digits.length;
+  while (digits[end - 1] === '0') end--;
+  return digits.slice(0, end) + 'e' + (Number(exp) - fraction.length + digits.length - end);
+}
+
+// JSON.parse has already checked syntax. Check tokens before accepting its lossy conversions.
+function checkJSONTokens(text) {
+  const objects = [];
+  const tokens = /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  for (const [token, string, colon] of text.matchAll(tokens)) {
+    if (token === '{') objects.push(new Set());
+    else if (token === '}') objects.pop();
+    else if (colon) {
+      const keys = objects.at(-1), key = JSON.parse(string);
+      requireAI(!keys.has(key), 'AI_OUTPUT_DUPLICATE_KEY', 'JSON 对象含重复字段，请确保字段名唯一。');
+      keys.add(key);
+    } else if (!string) {
+      const number = Number(token);
+      requireAI(Number.isFinite(number) && (!Number.isInteger(number) || Number.isSafeInteger(number))
+        && decimalKey(token) === decimalKey(String(number)), 'AI_OUTPUT_NUMBER_PRECISION',
+        'JSON 数字超出安全精度，请将长编号或高精度数值声明为字符串。');
+    }
+  }
+}
+
 export function outputValue(text, spec, maxBytes) {
   requireAI(typeof text === 'string' && Buffer.byteLength(text) <= maxBytes, 'AI_OUTPUT_INVALID', '输出缺失或超过大小上限。');
   if (spec.format === 'text') { requireAI(text.trim().length > 0, 'AI_OUTPUT_INVALID', '输出为空。'); return text; }
-  let value; try { value = JSON.parse(text); } catch { throw fail('AI_OUTPUT_INVALID', '输出不是完整 JSON。', { retryable: true }); }
-  requireAI(matchesSchema(value, spec.schema), 'AI_OUTPUT_INVALID', '输出未满足约定结构。', { retryable: true });
+  let value; try { value = JSON.parse(text); } catch { throw fail('AI_OUTPUT_JSON_INVALID', '输出不是完整 JSON。', { retryable: true }); }
+  checkJSONTokens(text);
+  requireAI(matchesSchema(value, spec.schema), 'AI_OUTPUT_SCHEMA_MISMATCH', '输出未满足约定结构。', { retryable: true });
   return value;
 }

@@ -26,7 +26,7 @@ export function createCatalogClient({url,kind,sourceId,cacheDirectory,baselineDi
   const value=rootCatalog(JSON.parse(bytes),kind);if(sourceId&&value.source.id!==sourceId)throw fault('STORE_IDENTITY_CHANGED','能力源身份已变化。');
   if(origin==='live')await save('root.json',bytes);live=origin==='live';current={...value,freshness:{kind:origin,latestConfirmed:live,checkedAt:live?new Date().toISOString():null,error:rootError??null}};return current;
  }
- async function binary(ref){reference(ref);let bytes;
+ async function binary(ref,maxBytes){reference(ref,maxBytes);let bytes;
   if(!offlineOnly&&current?.freshness.latestConfirmed!==false)try{bytes=await http(new URL(ref.url,url).href,ref.size);}catch(e){if(!['STORE_UNAVAILABLE','TypeError','TimeoutError','AbortError'].includes(e.code??e.name))throw e;}
   if(!bytes&&cacheDirectory)try{bytes=await readFile(join(cacheDirectory,ref.sha256));}catch(e){if(e.code!=='ENOENT')throw e;}
   // Published resource URLs are opaque and retain their original names; newly

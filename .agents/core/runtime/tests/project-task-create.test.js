@@ -18,26 +18,75 @@ const dataFor=f=>({operationId:'create-task-test-'+(++count),milestone:{id:'m1',
 function request(f,patch={}){const data={...dataFor(f),...patch},preview=f.call('create-task',data,true);assert.deepEqual(preview.errors,[]);return {preview,data:{...data,ifMatch:preview.data.ifMatch}};}
 const preserved=entries=>entries.map(({ino,dev,...e})=>e);
 function sequentialSetup(t){
- const f=fixture(t);f.mp=f.mp.replace('/M1-','/M01-');f.p.milestones=[{id:'m1',path:f.mp}];f.p.focus_milestones=[{id:'m1',path:f.mp}];f.m.tasks=[];
+ const f=fixture(t);f.mp=f.mp.replace('/M1-','/M0-');f.p.milestones=[{id:'m1',path:f.mp}];f.p.focus_milestones=[{id:'m1',path:f.mp}];f.m.tasks=[];
  assert.deepEqual(f.apply([f.change(f.pp,f.p,'# 项目\n'),f.change(f.mp,f.m,'# 当前里程碑\n')]).errors,[]);return f;
 }
-test('sequential default starts T00 with 00task.md, creates no context or result files, and previews reserve nothing',t=>{
- const f=sequentialSetup(t),before=inventory(f.root),r=request(f,{stage:undefined});assert.deepEqual(inventory(f.root),before);assert.equal(r.preview.data.task.code,'T00');
+test('sequential default starts T0 with task.md, creates no context or result files, and previews reserve nothing',t=>{
+ const f=sequentialSetup(t),before=inventory(f.root),r=request(f,{stage:undefined});assert.deepEqual(inventory(f.root),before);assert.equal(r.preview.data.task.code,'T0');
  const out=f.call('create-task',r.data);assert.deepEqual(out.errors,[]);const task=out.data.task,d=out.data.documents.find(d=>d.path===task.path);
- assert.equal(task.path,`项目/${f.name}/M01-交付/T00-验证自动建档/00task.md`);assert.equal(d.metadata.task_code,'T00');assert.match(d.body,/## 阅读协议/);assert.deepEqual(readdirSync(join(f.root,dirname(task.path))).sort(),['00task.md','灵感闪现.md']);assert(!existsSync(join(f.root,dirname(f.pp),'成果'))||readdirSync(join(f.root,dirname(f.pp),'成果')).length===0);
- assert.equal(f.call('create-task',r.data).data.task.id,task.id);assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T01');assert(f.read().valid);
+ assert.equal(task.path,`项目/${f.name}/M0-交付/T0-验证自动建档/task.md`);assert.equal(d.metadata.task_code,'T0');assert.equal(out.data.taskCreation.documentName,'task.md');assert.equal(d.metadata.numbering_mode,'sequential');assert.match(d.body,/## 阅读协议/);assert.deepEqual(readdirSync(join(f.root,dirname(task.path))).sort(),['task.md','灵感闪现.md']);assert(!existsSync(join(f.root,dirname(f.pp),'成果'))||readdirSync(join(f.root,dirname(f.pp),'成果')).length===0);
+ assert.equal(f.call('create-task',r.data).data.task.id,task.id);assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T1');assert(f.read().valid);
+});
+test('padded paths keep their identity and reserve their numeric codes when appending',t=>{
+ const f=fixture(t),mp=f.mp.replace('/M1-','/M01-'),tp=dirname(mp)+'/T01-已有任务/00task.md';
+ const milestone={id:'m1',path:mp};
+ const p={...f.p,milestones:[milestone],focus_milestones:[milestone]},m={...f.m,tasks:[{id:'t1',path:tp}]};
+ assert.deepEqual(f.apply([f.change(f.pp,p),f.change(mp,m),f.change(tp,{...f.task,milestone,task_code:'T01'},'# 已有任务')]).errors,[]);
+ const original=readFileSync(join(f.root,tp)),r=request({...f,mp},{stage:undefined});
+ assert.equal(r.preview.data.task.code,'T2');
+ const saved=f.call('create-task',r.data);
+ assert.deepEqual(saved.errors,[]);
+ assert.equal(saved.data.task.path,dirname(mp)+'/T2-验证自动建档/task.md');
+ assert.deepEqual(readFileSync(join(f.root,tp)),original);
+ assert.deepEqual(f.read().documents.find(d=>d.path===mp).metadata.tasks[0],{id:'t1',path:tp});
+ const plan={id:'m1',tasks:[{id:'t1',code:'T01'},{id:saved.data.task.id,code:'T1'}]};
+ const out=f.call('renumber',{operationId:'duplicate-sequential',ifMatch:f.read().etag,actor:'测试',reason:'同号检测',milestones:[plan]},true);
+ assert.equal(out.errors[0]?.code,'PROJECT_NUMBERING_INPUT');
+});
+test('each milestone starts at T0 and appends unpadded numbers in numeric order through T10',t=>{
+ const f=sequentialSetup(t),mp=f.mp.replace('/M0-','/M1-');
+ assert.deepEqual(f.apply([f.change(f.pp,{milestones:[...f.p.milestones,{id:'m2',path:mp}]}),f.change(mp,{...f.m,id:'m2'})]).errors,[]);
+ const codes=Array.from({length:11},(_,i)=>'T'+i);
+ for(const code of codes){
+  const out=f.call('create-task',request(f,{stage:undefined}).data);
+  assert.deepEqual(out.errors,[]);
+  assert.equal(out.data.task.code,code);
+ }
+ const other=f.call('create-task',request(f,{stage:undefined,milestone:{id:'m2',path:mp}}).data);
+ assert.deepEqual(other.errors,[]);
+ assert.equal(other.data.task.code,'T0');
+ const index=f.read().documents.find(d=>d.path===f.mp).metadata.tasks;
+ assert.deepEqual(index.map(r=>r.path.split('/').at(-2).split('-')[0]),codes);
+});
+test('sequential task.md coexists with legacy letter stages including an explicit T stage',t=>{
+ const f=setup(t),stage={...stages[0],code:'T',name:'旧阶段'};
+ assert.deepEqual(f.apply([f.change(f.mp,{task_stages:[...stages,stage]})]).errors,[]);
+ const old=f.call('create-task',request(f,{stage:'T'}).data).data.task;
+ const next=f.call('create-task',request(f,{stage:undefined}).data).data.task;
+ assert.equal(old.code,'T1');
+ assert.equal(next.code,'T2');
+ const state=f.read(),byId=id=>state.documents.find(d=>d.metadata.id===id);
+ assert(state.valid);
+ assert.equal(byId(old.id).metadata.numbering_mode,undefined);
+ assert.equal(byId(next.id).metadata.numbering_mode,'sequential');
+ assert(f.apply([f.change(next.path,{numbering_mode:null})]).errors.length);
 });
 test('sequential cancellation, occupied numbers, two-digit rollover and parallel commits retain unique allocation',async t=>{
  const f=sequentialSetup(t),first=f.call('create-task',request(f,{stage:undefined}).data).data.task;
  assert.deepEqual(f.apply([f.change(first.path,{status:'cancelled',status_reason:'取消本项',next_action:null})]).errors,[]);
- assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T01');
+ assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T1');
  mkdirSync(join(f.root,dirname(f.mp),'T09-人工保留'));const a=request(f,{stage:undefined,name:'十号'}),b=request(f,{stage:undefined,name:'十一号'});assert.equal(a.preview.data.task.code,'T10');
  const results=await concurrent(f,[a.data,b.data]);assert.deepEqual(results.map(x=>x.data.task.code).sort(),['T10','T11']);assert.equal(f.read().documents.find(d=>d.path===f.mp).metadata.task_counters.T,11);assert(f.read().valid);
 });
-test('sequential task context is recognized without separators; formal 00task.md cannot be overwritten as opaque context',t=>{
+test('sequential task context is recognized without separators; formal task.md cannot be overwritten as opaque context',t=>{
  const f=sequentialSetup(t),task=f.call('create-task',request(f,{stage:undefined}).data).data.task,context=dirname(task.path)+'/10调研：汇总与导读.md';
  assert.deepEqual(f.apply([{path:context,ifMatch:'missing',body:'# 调研\n\n真实来源'}]).errors,[]);
  const state=f.read();assert(state.contextEntries.some(e=>e.path===context&&e.owner.path===task.path));assert(!state.contextEntries.some(e=>e.path===task.path));
+ const overview=dirname(task.path)+'/00索引：材料导读.md';
+ assert.deepEqual(f.apply([{path:overview,ifMatch:'missing',body:'# 材料导读'}]).errors,[]);
+ const entries=f.read().contextEntries.filter(e=>e.owner.path===task.path);
+ assert.deepEqual(entries.map(e=>e.code).sort(),['00','10']);
+ assert(!entries.some(e=>e.path===task.path));
  const original=readFileSync(join(f.root,task.path)),d=state.documents.find(d=>d.path===task.path);
  assert(f.apply([f.change(task.path,{task_code:null})]).errors.length);
  assert(f.apply([{path:task.path,ifMatch:d.etag,contentBase64:Buffer.from('覆盖主文').toString('base64')}]).errors.length);assert.deepEqual(readFileSync(join(f.root,task.path)),original);
@@ -45,7 +94,9 @@ test('sequential task context is recognized without separators; formal 00task.md
 test('sequential renumber retains task main name and identity, reserves prior codes, and protects later edits',t=>{
  const f=sequentialSetup(t),task=f.call('create-task',request(f,{stage:undefined}).data).data.task,original=readFileSync(join(f.root,task.path));
  const data={operationId:'sequential-renumber-rollback',ifMatch:f.read().etag,actor:'测试',reason:'用户明确调整编号',milestones:[{id:'m1',tasks:[{id:task.id,code:'T10'}]}]},p=f.call('renumber',data,true);assert.deepEqual(p.errors,[]);
- const out=f.call('renumber',{...data,ifMatch:p.data.ifMatch});assert.deepEqual(out.errors,[]);const moved=out.data.documents.find(d=>d.metadata.id===task.id);assert(moved.path.endsWith('/T10-验证自动建档/00task.md'));assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T11');
+ const padded={...data,milestones:[{id:'m1',tasks:[{id:task.id,code:'T01'}]}]};
+ assert.equal(f.call('renumber',padded,true).errors[0]?.code,'PROJECT_NUMBERING_INPUT');
+ const out=f.call('renumber',{...data,ifMatch:p.data.ifMatch});assert.deepEqual(out.errors,[]);const moved=out.data.documents.find(d=>d.metadata.id===task.id);assert(moved.path.endsWith('/T10-验证自动建档/task.md'));assert.equal(f.call('create-task',request(f,{stage:undefined}).data).data.task.code,'T11');
  // A later edit correctly blocks a complete rollback; it never removes the new task.
  assert(f.call('recover',{operationId:data.operationId}).errors.length);assert(f.read().valid);assert.notDeepEqual(readFileSync(join(f.root,moved.path)),original);
 });
@@ -187,7 +238,7 @@ test('task context: twenty conditional revisions keep one current proposal and p
     assert.equal(actual.trim(),text.trim());
     sizes.push(Buffer.byteLength(actual));
     assert.deepEqual(snapshot(),original);
-    assert.deepEqual(readdirSync(join(f.root,dir)).sort(),['00task.md','10方案.md','灵感闪现.md']);
+    assert.deepEqual(readdirSync(join(f.root,dir)).sort(),['10方案.md','task.md','灵感闪现.md']);
   }
   assert.equal(new Set(sizes).size,1);
   t.diagnostic('proposal bytes, revisions 1 and 20: '+sizes[0]+' / '+sizes.at(-1));

@@ -5,6 +5,7 @@ description: "通过阶段式引导识别真实问题、现状、目标、完成
 version: 0.3.3
 status: active
 references:
+  - competency.ksf.project-context-maintenance@0.1.0
   - ../../partners/project-manager/references/governance.md
 ---
 
@@ -17,6 +18,8 @@ references:
 输入：用户原始诉求、已确认项目或明确建档目标、当前事实与来源、有效授权。
 
 ## 执行方法
+
+用户改变目标、非目标、范围、成功条件或关键取舍时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。按[授权边界](../../partners/project-manager/references/governance.md#主动维护项目上下文)维护当前判断。
 
 先读[阶段引导](references/process.md)当前步骤及必要前后衔接。每步明确目的、输入、引导、动作、阶段产物和退出条件，按实际信息判断推进；已有决定复用，关键缺口再问一两个问题。默认逐阶段给分析与候选，允许用户修正；不将每条工具操作变成确认仪式。
 

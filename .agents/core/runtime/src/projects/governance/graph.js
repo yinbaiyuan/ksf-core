@@ -1,8 +1,9 @@
 import {readdirSync,lstatSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {confirmationValid} from './confirmation.js';
-import {taskCode,sequentialTaskCode,codeOf} from './task-codes.js';
+import {taskCode,sequentialTaskCode,isSequentialTask,codeOf,numberKey} from './task-codes.js';
 import {documentKind} from './layout.js';
+import {locateProjectResource} from './locations.js';
 import {MAIN_STATES,unified,activeStates,initialStates} from './states.js';
 import {snapshot,document,safePath,hash,digest,validateMetadata,verificationIssues,terminal,evidenceValid} from './model.js';
 
@@ -84,17 +85,37 @@ export function checkGraph(root,graph,{start,changedPaths=null}={}){
     if(m.kind==='milestone'){
       const p=resolve(d,m.project,'project');if(p){if(unified(m)&&p.metadata.governance_schema!==m.governance_schema)add(d,'里程碑和项目的治理格式不一致。');if(!contains(p.metadata.milestones,d))add(d,'项目没有反向列出里程碑。');if(documentKind(d.path)!=='milestone'||dirname(dirname(d.path))!==dirname(p.path))add(d,'请将 M编号-名称/milestone.md 直接放在项目根目录并更新引用。');}
       for(const r of m.tasks??[]){const t=resolve(d,r,'task');if(t&&(t.metadata.milestone?.id!==m.id||t.metadata.milestone?.path!==d.path||t.metadata.project?.id!==m.project?.id))add(d,'任务的里程碑/项目归属不一致。');}
-      const codes=new Set();for(const r of m.tasks??[]){const t=graph.docs.get(r.path);if(!t)continue;const code=codeOf(t);if(codes.has(code))add(d,'任务号重复：'+code,'tasks');codes.add(code);if(!t.path.endsWith('/00task.md')&&!(sequentialTaskCode(code)&&!m.task_stages?.length)&&(m.task_stages?.length||t.metadata.task_code||taskCode(code)&&code[0]!=='T')&&(!taskCode(t.metadata.task_code)||!m.task_stages?.some(s=>s.code===t.metadata.task_code[0])))add(t,'旧格式任务号必须属于本里程碑定义的字母阶段。','task_code');}
+      const codes=new Set();
+      for(const r of m.tasks??[]){
+        const t=graph.docs.get(r.path);if(!t)continue;
+        const code=codeOf(t),key=numberKey(code);
+        if(codes.has(key))add(d,'任务号重复：'+code,'tasks');
+        codes.add(key);
+        if(isSequentialTask(t)||sequentialTaskCode(code)&&!m.task_stages?.length)continue;
+        const declared=t.metadata.task_code;
+        if((m.task_stages?.length||declared||taskCode(code)&&code[0]!=='T')&&(!taskCode(declared)||!m.task_stages?.some(s=>s.code===declared[0])))
+          add(t,'旧格式任务号必须属于本里程碑定义的字母阶段。','task_code');
+      }
       for(const r of m.focus_tasks??[])if(!m.tasks?.some(x=>x.id===r.id&&x.path===r.path))add(d,'重点任务不在索引中。');
     }
     if(m.kind==='task'){
       const p=resolve(d,m.project,'project'),mstone=resolve(d,m.milestone,'milestone');
-      if(d.path.endsWith('/00task.md')&&!sequentialTaskCode(m.task_code))add(d,'00task.md须声明与目录一致的T00起顺序任务号。','task_code');
-      if(mstone){if(!contains(mstone.metadata.tasks,d))add(d,'里程碑没有反向列出任务。');if(documentKind(d.path)!=='task'||dirname(dirname(d.path))!==dirname(mstone.path))add(d,'请将T00-名称/00task.md直接放在里程碑目录并更新引用；旧格式任务保持兼容。');if(m.task_code&&d.path.split('/').at(-2).split('-')[0]!==m.task_code)add(d,'目录编号与task_code不一致。','task_code');if(mstone.metadata.project?.id!==p?.metadata.id)add(d,'任务与里程碑的项目不一致。');}
+      if(isSequentialTask(d)&&!sequentialTaskCode(m.task_code))add(d,'顺序任务须声明与目录一致的任务号，从 T0 起递增。','task_code');
+      if(mstone){if(!contains(mstone.metadata.tasks,d))add(d,'里程碑没有反向列出任务。');if(documentKind(d.path)!=='task'||dirname(dirname(d.path))!==dirname(mstone.path))add(d,'请将 T0-名称/task.md 直接放在里程碑目录并更新引用。旧格式任务保持兼容。');if(m.task_code&&d.path.split('/').at(-2).split('-')[0]!==m.task_code)add(d,'目录编号与task_code不一致。','task_code');if(mstone.metadata.project?.id!==p?.metadata.id)add(d,'任务与里程碑的项目不一致。');}
       for(const r of [...(m.context_refs??[]),...(m.result_refs??[])]){
         if(!r.path||graph.overlay.has(r.path))continue;
         try{const path=safePath(root,r.path,{missing:true,resource:true});if(!lstatSync(path).isFile())add(d,'引用须指向普通文件。','context_refs','PROJECT_GOVERNANCE_PATH');}
-        catch(e){if(e.code==='ENOENT')warnings.push({path:d.path,message:'上下文入口缺失：'+r.path});else add(d,e.message,'context_refs','PROJECT_GOVERNANCE_PATH');}
+        catch(e){
+          if(e.code!=='ENOENT'){add(d,e.message,'context_refs','PROJECT_GOVERNANCE_PATH');continue;}
+          // Archived records retain their authored paths when a live project is renumbered.
+          if(d.scope==='archived'&&r.path.startsWith('项目/')){
+            try{
+              const located=locateProjectResource(root,{path:r.path,metadataOnly:true});
+              if(located.relocated&&lstatSync(safePath(root,located.path,{resource:true})).isFile())continue;
+            }catch{ /* Missing and ambiguous locations still need review. */ }
+          }
+          warnings.push({path:d.path,message:'上下文入口缺失：'+r.path});
+        }
       }
       if((unified(m)?['active','review']:['ready','in_progress']).includes(m.status)&&m.commitment==='candidate')add(d,'可开始/在制任务必须纳入承诺。');
       if(unified(m)&&p&&p.metadata.governance_schema!==m.governance_schema)add(d,'任务和项目的治理格式不一致。');

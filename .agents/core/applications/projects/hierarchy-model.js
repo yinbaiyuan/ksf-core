@@ -40,18 +40,27 @@ export function dependenciesOf(doc,record){
 }
 
 export const taskLabel = d => (d.metadata.task_code ? d.metadata.task_code+' · ' : '')+d.metadata.name;
+export const isSequentialTask = d => d.metadata.numbering_mode==='sequential'||d.path.endsWith('/00task.md');
 export function taskGroups(milestone,documents,stale=[]){
  const all=stageProgress(milestone,documents,stale).tasks,stages=milestone.metadata.task_stages??[];
- const sequential=all.filter(t=>t.path.endsWith('/00task.md'));
+ const sequential=all.filter(isSequentialTask);
  if(!stages.length)return [{code:null,name:'任务',tasks:[...all].sort((a,b)=>Number((a.metadata.task_code??'T0').slice(1))-Number((b.metadata.task_code??'T0').slice(1)))}];
  return [...(sequential.length?[{code:null,name:'任务',tasks:sequential.sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)))}]:[]),...[...stages].sort((a,b)=>a.code.localeCompare(b.code)).map(s=>{
-  const tasks=all.filter(t=>!t.path.endsWith('/00task.md')&&t.metadata.task_code?.[0]===s.code).sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)));
+  const tasks=all.filter(t=>!isSequentialTask(t)&&t.metadata.task_code?.[0]===s.code).sort((a,b)=>Number(a.metadata.task_code.slice(1))-Number(b.metadata.task_code.slice(1)));
   return {...s,tasks,total:tasks.length,completed:tasks.filter(t=>t.metadata.status==='completed'&&!stale.includes(t.metadata.id)).length};
  })];
 }
 
 export function milestoneCode(doc) {
   return /^M\d+(?=-|$)/i.exec(doc.path.split('/').at(-2))?.[0] ?? null;
+}
+
+// Use one label for the tree, breadcrumbs and context panels. IDs and paths
+// remain the navigation keys, even when two milestones have the same name.
+export function objectLabel(doc) {
+  const {kind, name} = doc.metadata;
+  if (kind === 'task') return taskLabel(doc);
+  return kind === 'milestone' ? [milestoneCode(doc), name].filter(Boolean).join(' · ') : name;
 }
 
 /** Return only the indexed objects whose identity and ownership agree in both directions. */

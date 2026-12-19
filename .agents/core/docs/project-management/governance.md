@@ -40,7 +40,7 @@ completed任务要求每项条件通过。completed里程碑/项目还要求复�
 
 blocker非空的未结束对象需要解阻负责人（owner）、下一步和恢复条件；暂停保存status_reason、resume_status和恢复条件，取消或重开说明原因。active/review任务计入在制，受阻保留原状态的统计口径，不限制其他任务。未开始任务的可开始由当前事实计算；直接进入active/review也要检查准入。父级review仅允许work_type=acceptance的试用验收和补证；实质交付需将父级恢复active。里程碑的必要前置同时约束其任务的新启动；父子项目归属不是硬依赖。依赖可显式跨项目引用任务或里程碑，循环检查包含里程碑收口所需任务，取消前置不能冒充完成前置。
 
-context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。按[上下文维护](../../abilities/partners/project-manager/references/governance.md#主动维护项目上下文)在有效持续授权内主动提炼。未定方案须成形、有增量且后续需要，标明待确认。同题反复讨论就地修订，不逐轮追加。新任务以00task.md承担顶层，其余材料用01背景、10调研等编号；不新增项目、里程碑编号上下文。既有P/M条目继续兼容读取。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
+context_refs 和 result_refs 使用 path 或 url 及可选 role，分别指向当前需要的输入与有效结果。按[上下文维护](../../abilities/partners/project-manager/references/governance.md#主动维护项目上下文)在有效持续授权内主动提炼。未定方案须成形、有增量且后续需要，标明待确认。同题反复讨论就地修订，不逐轮追加。新任务主文为 task.md，独立的上下文按需使用 00索引、01背景、10调研等编号。不新增项目、里程碑编号上下文。既有P/M条目继续兼容读取。治理 read 的 contextEntries 返回入口，context-list 接收 {path} 并列出编号包的一层。跨层引用原件，验收指向具体文件。
 
 项目、里程碑和任务在各自主文的同级目录保存灵感闪现.md。公共建档同次生成手记，内容由用户自由记录，保存时使用该手记的文件摘要核对并发修改。
 
@@ -66,7 +66,7 @@ apply输入：
   "ifMatch": "read返回的项目etag",
   "changes": [
     {
-      "path": "项目/示例/M01-阶段结果/T00-具体工作/00task.md",
+      "path": "项目/示例/M0-阶段结果/T0-具体工作/task.md",
       "ifMatch": "该原件etag；新文件用missing",
       "metadata": {"next_action": "核对本次结果"}
     }
@@ -83,6 +83,21 @@ metadata合并顶层字段，body提供时替换完整正文；无关元数据�
 同操作ID与同请求可对账；内容不同、原件后续变化或并发冲突均不覆盖。recover先核对本次前后摘要，条件满足才回退本次差异；有后续修改时保留现场。正常完成的操作也可在原件未再变化时按明确回退要求恢复。
 
 应用通过公共projects服务的governanceRead、governanceCheck、governanceApply、governanceMigrate、governanceRecover调用同一实现。应用只保留显示偏好与窗口草稿，原文修改同样经过版本核对、重叠修改选择和公共提交。
+
+### 项目讨论与实际写入的关联
+
+```sh
+.agents/ksf project governance apply 示例 --from candidate.json --turn "$TURN" --json
+.agents/ksf project governance review-turn 示例 --turn "$TURN" --task "$TASK" --json
+```
+
+`TURN` 取当前宿主提供的原生轮次，`TASK` 取任务主文的稳定 ID。省去 `--task` 可看同一轮次在该项目的多项任务。命令只复核本聊天已允许采集的事实，不决定单轮项目归属。采集关闭、暂停、禁记、中断、任务未知或路径过期时，不得据空结果判断没有遗漏。
+
+旧调用不变。实际 apply 可选传 `--turn`，由当前会话身份、有效绑定、已采输入版本和实际任务文件交集建立关联。事务只留不可反推正文的校验摘要。完成后在原轮次保留操作号、输入摘要与任务入口，不复制消息。成功关联时 `writeReceipt` 含实际文件前后版本。未知或缺失只说明关联不足。失败、预演、无变化、重放都不新记。提交成功而回执缺失时按原操作号核实，不自动重做。
+
+`review-turn` 不写入。它按轮次查对应事务并复查文件当前版本。每任务的 `linked` 只表示找到关联写入，`review` 提供复核原因，`quiet` 表示没有命中已有规则。采集延迟、输入追加、其他窗口覆盖、仅改主文和下一步未更新需分别判断。任务改名后由原治理定位机制重新确定路径。程序不能代替原件语义核验。
+
+收尾采集只观察允许使用的用户输入及最终回复。下一次提交问题时，仅对紧邻、同一聊天、同一任务、已确认输入且上轮只有一个任务的缺口给 Agent 一次提示。未关联的暂缓或保存声明，以及正文和行动可能冲突的单一数量进入提示。其他情况保留观察。只读、不保存、归档时不据此补写。不会阻塞 Stop、调用模型、直接改项目或启动下一项。
 
 ## 迁移与归档
 
@@ -126,7 +141,7 @@ Agent和应用均先预览project archive/restore，再提交同一targets、rea
 
 业务方法见项目管理搭档能力包的公共自动取号与建档定义，字段和安全约束由runtime/src/projects/governance/create-task.js及store.js持有，本文只解释调用。
 
-CLI入口为project governance create-task，公共服务为projects.governanceCreateTask。传入operationId、milestone的id/path、name（默认不传stage）及必要任务业务字段；先dry-run，再携返回的ifMatch提交。预览不写文件、不占号，最终编号以提交回执为准。程序在项目锁内取下一个号、创建00task.md并维护milestone.tasks与task_counters，取消编号不复用；同一创建重试沿用operationId。schema2默认T00、T01顺排；显式stage参数保留旧字母格式兼容，不自动迁移旧项目。
+CLI入口为project governance create-task，公共服务为projects.governanceCreateTask。传入operationId、milestone的id/path、name（默认不传stage）及必要任务业务字段；先dry-run，再携返回的ifMatch提交。预览不写文件、不占号，最终编号以提交回执为准。程序在项目锁内取下一个号、创建task.md并维护milestone.tasks与task_counters，取消编号不复用；同一创建重试沿用operationId。schema2 在各里程碑内从 T0、T1 起顺排，不补零，续号时计入历史补零编号。新建顺序任务由程序写入 `numbering_mode: sequential`，使任务在旧字母阶段中也能独立展示。显式 stage 参数仍兼容旧字母格式，不自动迁移旧项目。
 
 ## 统一阶段确认与执行边界
 
@@ -140,8 +155,8 @@ Core在复盘生成user_confirmation及实际确认正文，同一事务更新�
 
 接续、回答下一步或写回实质变化时，按[推进复核](../../abilities/partners/project-manager/references/governance.md#推进复核)判断旧行动是否仍指向未解决的任务缺口。结构检查通过不能证明行动仍有效。
 
-任务材料的组织以[任务文档上下文机制](../../abilities/competencies/project-control/references/document-context.md)及[命名词表](../../abilities/competencies/project-control/references/document-names.md)为准。任务主文固定00task.md；项目、里程碑主文保持project.md、milestone.md。新目录M01/T00，编号材料如01背景：范围与来源.md、10调研：全组汇总与导读.md，不在编号后加点号或空格。旧task.md及P/M上下文入口继续兼容，读取不触发迁移。
+任务材料的组织以[任务文档上下文机制](../../abilities/competencies/project-control/references/document-context.md)及[命名词表](../../abilities/competencies/project-control/references/document-names.md)为准。任务主文固定task.md；项目、里程碑主文保持project.md、milestone.md。新目录从 M0/T0 起，编号材料如01背景：范围与来源.md、10调研：全组汇总与导读.md，不在编号后加点号或空格。旧 00task.md 及 P/M 上下文入口继续兼容，读取不触发迁移。
 
-create-task不会创建整套编号材料或成果文件。明确授权保存的材料通过现有条件写入和冲突检查维护；成果保存权限由能力定义及实际用户要求判断，程序不将完成状态解释为成果文件授权。renumber支持省略task_stages的T00映射，保持原主文文件名，不承担历史task.md或里程碑的批量改名。
+create-task不会创建整套编号材料或成果文件。明确授权保存的材料通过现有条件写入和冲突检查维护；成果保存权限由能力定义及实际用户要求判断，程序不将完成状态解释为成果文件授权。renumber支持省略task_stages的T0映射，保持原主文文件名，不承担历史task.md或里程碑的批量改名。
 
 项目任务数量不设上限，只保留实际在制及状态统计；旧上限字段不再参与可开始判断，界面不展示上限设置。

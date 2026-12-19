@@ -1,3 +1,4 @@
+import {AIStorage} from './ai-maintenance';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@ksf/sdk/button';
 import {Switch} from '@ksf/sdk/switch';
@@ -141,6 +142,7 @@ export function StorageSettings(){
   const summary=one?one.name+' · '+version(one,category)+' · '+time(date(one)):new Set(picked.map(r=>r.name)).size+' 个'+(category==='core'?'版本':'应用');
   return <>
     <WorkspaceStorage revision={revision}/>
+    <AIStorage/>
     <section className="space-home" aria-label="构建与备份">
       <div className="space-top"><strong>构建与备份</strong>
         <Button size="small" disabled={!!busy} onClick={()=>void run('browse')}><RefreshCw size={14}/>刷新构建与备份</Button>

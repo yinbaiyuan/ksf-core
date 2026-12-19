@@ -1,31 +1,105 @@
+import {deliveryClient,type DeliveryReceipt} from './ai-delivery.ts';
+export * from './ai-delivery.ts';
+import {contextClient} from './ai-context.ts';
+export * from './ai-context.ts';
 import type { ApplicationBackendContext } from './application-sdk';
 
 export type AIStatus='queued'|'running'|'retry_wait'|'reconciling'|'succeeded'|'failed'|'cancelled';
+export const aiEffortLabels = {
+  none:'关闭', minimal:'最低', low:'低', medium:'中', high:'高', xhigh:'超高（xhigh）',
+  max:'最大（max）', ultra:'极高（ultra）', persistent:'持续（persistent）',
+} as const;
+export type AIReasoningEffort = keyof typeof aiEffortLabels;
+export interface AISelection {model?:string; reasoningEffort?:AIReasoningEffort}
+export type AIImage = { mediaType:'image/png'; width:number; height:number; size:number; sha256:string };
+export type AIImageChunk = { offset:number; size:number; sha256:string; base64:string };
+export type AIImageSpec = { format:'image'; referenceTaskId?:string };
 export interface AIRequest {
+  generation?:AISelection & {defaults?:AISelection};
   contractVersion:'ai-task-v1'; idempotencyKey:string;profileId:string;instruction:string;
   inputs:({kind:'text';name?:string;text:string}|{kind:'material';materialId:string;sha256:string})[];
-  outputSpec:{format:'text';mediaType?:'text/plain'|'text/markdown'}|{format:'json';schema:Record<string,unknown>};
+  outputSpec:{format:'text';mediaType?:'text/plain'|'text/markdown'}|{format:'json';schema:Record<string,unknown>}|AIImageSpec;
   executionGrant?:{id:string;revision:number;taskId:string;contentDigest:string;phase:'plan'|'execute'};
   methodRefs?:[];context?:Record<string,unknown>;requirements?:string[];deadlineAt?:string;
   limits?:{maxAttempts?:number;timeoutMs?:number;maxOutputBytes?:number};
 }
+export type GenerationRequest = Omit<AIRequest,'contractVersion'|'executionGrant'|'generation'> & AISelection;
+export type ImageGenerationRequest = Omit<GenerationRequest,'outputSpec'> & {referenceTaskId?:string};
 export interface AIError {code:string;message:string;outcomeUnknown:boolean}
-export interface AIAttempt {attemptId:string;startedAt:string;finishedAt?:string;stopConfirmed:boolean;executionOutcome:'running'|'completed'|'failed'|'unknown';pid?:number;processStart?:string;threadId?:string;turnId?:string;responseId?:string;[key:string]:unknown}
-export interface AITimestamps {receivedAt:string;updatedAt:string;startedAt?:string;finishedAt?:string;cancelRequestedAt?:string}
-export interface AIResult<T=unknown> {resultId:string;format:'text'|'json';value:T;sha256:string;executionFiles?:{name:string;path:string;sha256:string;size:number;mediaType:string}[]}
-export interface AITask<T=unknown> {
-  aiTaskId:string;application:{appId:string;version?:string;releaseDigest?:string};status:AIStatus;revision:number;context:Record<string,unknown>;
-  output:{format:'text'|'json';value:T;artifacts:{resultId:string;sha256:string}[]}|null;
-  warnings:string[];timestamps:AITimestamps;usage:unknown;
-  error:AIError|null;
-  execution:{executorId:string;profileId:string;profileRevision:number;connectionRevision:number;model:string|null;attempts:AIAttempt[]};
+export interface AIUsage {
+  partial?:boolean;
+  inputTokens:number|null;
+  outputTokens:number|null;
+  source:string;
+  cost:number|null;
 }
-export interface AIEvents<T=unknown> {events:{seq:number;type:string;status:AIStatus;at:string}[];afterSeq:number;hasMore?:boolean;snapshot:AITask<T>}
-export interface AIServiceDescription {contractVersion:'ai-task-v1';features?:string[];limits:{requestBytes:number;textMaterialBytes:number;uploadBytes:number};profiles:{id:string;executorId:string;kind:'api'|'codex';protocolId?:string;model:string|null;capabilities:string[];limits:{maxInputBytes:number;maxOutputBytes:number;timeoutMs:number;maxAttempts:number}}[]}
+export interface AIAttempt {
+  imageStage?:'generating'|'validating'|'saved';
+  turnCompletedAt?:number|null;
+  completedInTime?:boolean;
+  modelReroutes?:{fromModel:string;toModel:string}[];
+  lastRequestUsage?:AIUsage|null;
+  usage?:AIUsage|null;actualModel?:string|null;actualReasoningEffort?:string|null;streamMode?:'delta'|'final-only';cliVersion?:string;nativeSessionId?:string|null;attemptId:string;startedAt:string;finishedAt?:string;stopConfirmed:boolean;executionOutcome:'running'|'completed'|'failed'|'unknown';pid?:number;processStart?:string;threadId?:string;turnId?:string;responseId?:string;[key:string]:unknown}
+export interface AITimestamps {receivedAt:string;updatedAt:string;startedAt?:string;finishedAt?:string;cancelRequestedAt?:string}
+export interface AIResult<T=unknown> {resultId:string;format:'text'|'json'|'image';value:T;sha256:string;executionFiles?:{name:string;path:string;sha256:string;size:number;mediaType:string}[]}
+export interface AITask<T=unknown> {
+  delivery?:DeliveryReceipt|null;
+  snapshotId?:string;sessionId?:string;turn?:number;
+  outputFormat?:AIRequest['outputSpec']['format'];
+  stopState?:'pending'|'confirmed'|'unknown'|null;
+  validation?:'passed'|'failed'|'unchecked';
+  aiTaskId:string;application:{appId:string;version?:string;releaseDigest?:string};status:AIStatus;revision:number;context:Record<string,unknown>;
+  output:{format:'text'|'json'|'image';value:T;artifacts:{resultId:string;sha256:string}[]}|null;
+  warnings:string[];timestamps:AITimestamps;usage:AIUsage|null;
+  error:AIError|null;
+  execution:{executorId:string;profileId:string;profileRevision:number;connectionRevision:number;model:string|null;reasoningEffort?:AIReasoningEffort|null;attempts:AIAttempt[]};
+}
+export interface AIEvents<T=unknown> {events:{text?:string;attemptId?:string;seq:number;type:string;status:AIStatus;at:string}[];afterSeq:number;hasMore?:boolean;snapshot:AITask<T>}
+export interface AIServiceDescription {contractVersion:'ai-task-v1';features?:string[];limits:{requestBytes:number;textMaterialBytes:number;uploadBytes:number};profiles:{id:string;executorId:string;kind:'api'|'codex';protocolId?:string;model:string|null;reasoningEffort?:AIReasoningEffort|null;capabilities:string[];limits:{imageTimeoutMs?:number;maxImageBytes?:number;maxPromptChars?:number;maxInputBytes:number;maxOutputBytes:number;timeoutMs:number;maxAttempts:number}}[]}
 export interface AIMaterial {materialId:string;version:number;sha256:string;size:number;mimeType:string;name:string}
-export function createAIClient(context:Pick<ApplicationBackendContext,'services'>) {
+export type GenerationEvent<T> =
+  | {type:'started';aiTaskId:string;attemptId?:string}
+  | {type:'text-delta';aiTaskId:string;attemptId:string;text:string}
+  | {type:'completed'|'failed'|'cancelled'|'unknown';aiTaskId:string;task:AITask<T>};
+
+// The app backend may expose just this bounded read operation to its own UI.
+export function createAIImageReader(readChunk:(id:string,offset:number,signal?:AbortSignal)=>Promise<AIImageChunk>){
+  return async function readImage(id:string,signal?:AbortSignal):Promise<Uint8Array<ArrayBuffer>> {
+      let data:Uint8Array<ArrayBuffer>|undefined, digest:string|undefined, offset=0;
+      do {
+        signal?.throwIfAborted();
+        const part=await readChunk(id,offset,signal);
+        signal?.throwIfAborted();
+        if (!Number.isSafeInteger(part.size)||part.size<1||part.size>12*1024*1024||
+            part.offset!==offset || !part.base64 || part.base64.length>512*1024) throw Error('图片分段无效。');
+        data??=new Uint8Array(part.size);
+        digest??=part.sha256;
+        const raw=atob(part.base64);
+        const chunk=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)chunk[i]=raw.charCodeAt(i);
+        if (data.length!==part.size||digest!==part.sha256||chunk.length!==Math.min(384*1024,data.length-offset))
+          throw Error('图片分段不一致。');
+        data.set(chunk,offset);
+        offset+=chunk.length;
+      } while (offset<data.length);
+      const hash=await globalThis.crypto.subtle.digest('SHA-256',data);
+      if (Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==digest)
+        throw Error('图片摘要不一致。');
+      signal?.throwIfAborted();
+      return data;
+  };
+}
+
+export function createAIClient(context:Pick<ApplicationBackendContext,'services'>, defaults:AISelection = {}) {
   function call<T>(method:string,...params:unknown[]):Promise<T>{if(!context.services)throw new Error('AI 服务需要 SDK v1 公共服务桥。');return context.services.call<T>('ai',method,params);}
-  return {
+  const readImageChunk=(id:string,offset=0)=>call<AIImageChunk>('readImageChunk',id,offset);
+  const client = {
+    generateImage:({model,reasoningEffort,referenceTaskId,...request}:ImageGenerationRequest) =>
+      call<AITask<AIImage>>('submit',{...request,contractVersion:'ai-task-v1',outputSpec:{format:'image',referenceTaskId},generation:{defaults,model,reasoningEffort}}),
+    readImageChunk,
+    readImage:createAIImageReader(readImageChunk),
+    generate:<T=unknown>({model,reasoningEffort,...request}:GenerationRequest) =>
+      call<AITask<T>>('submit',{...request,contractVersion:'ai-task-v1',generation:{defaults,model,reasoningEffort}}),
     describe:()=>call<AIServiceDescription>('describe'),
     submit:<T=unknown>(request:AIRequest)=>call<AITask<T>>('submit',request),
     get:<T=unknown>(id:string)=>call<AITask<T>>('get',id),
@@ -36,8 +110,49 @@ export function createAIClient(context:Pick<ApplicationBackendContext,'services'
     register:(metadata:{name:string;mimeType:string},text:string)=>call<AIMaterial>('register',metadata,text),
     async *watch<T=unknown>(id:string,{afterSeq=0,signal,intervalMs=1000}:{afterSeq?:number;signal?:AbortSignal;intervalMs?:number}={}) {
       let cursor=afterSeq;
-      while(!signal?.aborted){const batch=await call<AIEvents<T>>('events',id,cursor);cursor=batch.afterSeq;yield batch;const more=batch.hasMore??batch.afterSeq<batch.snapshot.revision;if(more)continue;if(['succeeded','failed','cancelled','reconciling'].includes(batch.snapshot.status))return;
-        await new Promise<void>((resolve,reject)=>{const stop=()=>{clearTimeout(timer);signal?.removeEventListener('abort',stop);reject(signal?.reason??new Error('已停止订阅。'));};const timer=setTimeout(()=>{signal?.removeEventListener('abort',stop);resolve();},Math.max(250,intervalMs));signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();});
+      while (!signal?.aborted) {
+        let batch:AIEvents<T>;
+        try { batch = await call<AIEvents<T>>('events',id,cursor); }
+        catch (error) { if (signal?.aborted) return; throw error; }
+        if (signal?.aborted) return;
+        cursor = batch.afterSeq;
+        yield batch;
+        if (signal?.aborted) return;
+        if (batch.hasMore ?? cursor < batch.snapshot.revision) continue;
+        if (batch.snapshot.stopState !== 'pending' && ['succeeded','failed','cancelled','reconciling'].includes(batch.snapshot.status)) return;
+        await new Promise<void>(resolve => {
+          const finish = () => {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort',finish);
+            resolve();
+          };
+          const timer = setTimeout(finish,Math.max(250,intervalMs));
+          signal?.addEventListener('abort',finish,{once:true});
+        });
+      }
+    },
+  };
+  return {
+    ...client,
+    ...contextClient(call,defaults),
+    deliveries:deliveryClient(call),
+    // Each event retains the task identity. A final-only CLI produces no deltas.
+    async *generationEvents<T=unknown>(id:string, options?:Parameters<typeof client.watch>[1]):AsyncGenerator<GenerationEvent<T>> {
+      for await (const batch of client.watch<T>(id, options)) {
+        for (const event of batch.events) {
+          if (options?.signal?.aborted) return;
+          if (event.type === 'dispatched') yield {type:'started',aiTaskId:id,attemptId:event.attemptId};
+          if (event.type === 'text-delta' && event.attemptId && event.text)
+            yield {type:'text-delta',aiTaskId:id,attemptId:event.attemptId,text:event.text};
+        }
+        if (options?.signal?.aborted) return;
+        if (batch.hasMore ?? batch.afterSeq < batch.snapshot.revision) continue;
+        const task = batch.snapshot;
+        if (task.stopState === 'pending') continue;
+        if (task.stopState === 'unknown' || task.status === 'reconciling' || task.error?.outcomeUnknown)
+          yield {type:'unknown',aiTaskId:id,task};
+        else if (task.status === 'succeeded') yield {type:'completed',aiTaskId:id,task};
+        else if (task.status === 'cancelled' || task.status === 'failed') yield {type:task.status,aiTaskId:id,task};
       }
     },
   };

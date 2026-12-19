@@ -7,6 +7,7 @@ import {Form} from '@ksf/sdk/form';
 import {Fields,Fold,Status,fieldLabels,labels,ProjectName} from './project-components';
 import {ReferenceLink} from './references-view';
 import {objectMetadata,objectMetadataEdit} from './object-file-model.js';
+import {objectLabel} from './hierarchy-model.js';
 
 const captions:Record<string,string>={...fieldLabels,updated:'更新时间',created:'创建时间',governance_schema:'数据格式',kind:'对象类型',project:'所属项目',milestone:'所属里程碑',subject:'复盘对象',review_ref:'复盘原件',verification:'复核记录',criterion_results:'逐项复核记录',milestones:'里程碑索引',tasks:'任务索引',task_code:'任务编号'};
 export function ObjectMetadata({document,model,onOpen,onObject,editing,readOnly}:{document:any;model:any;onOpen:(reference:any)=>void;onObject:(path:string)=>void;editing:boolean;readOnly:boolean}){
@@ -20,10 +21,10 @@ export function ObjectMetadata({document,model,onOpen,onObject,editing,readOnly}
   }
   if(key==='status')return <Status value={String(item)}/>;
   if(typeof item==='boolean')return item?'是':'否';
-  if(typeof item!=='object')return <span className="project-property-text">{['kind','commitment','priority','work_type','mode','phase','outcome','result','state','resume_status'].includes(key)?labels[String(item)]??String(item):String(item)}</span>;
+  if(typeof item!=='object')return <span className="project-property-text">{['kind','commitment','priority','numbering_mode','work_type','mode','phase','outcome','result','state','resume_status'].includes(key)?labels[String(item)]??String(item):String(item)}</span>;
   if(Array.isArray(item))return item.length?<Fold lazy title={'展开 '+item.length+' 项'}>{()=><ol className="project-property-list">{item.map((entry:any,index:number)=><li key={index}>{value(entry,key)}</li>)}</ol>}</Fold>:<span className="project-muted">空列表</span>;
   const target=item.id&&[record.project,...record.documents].find((d:any)=>d.path===item.path&&d.metadata.id===item.id);
-  if(target)return <><Button size="small" variant="text" onClick={()=>onObject(target.path)}>{target.metadata.name}</Button><Fold lazy title="引用属性">{()=>properties(Object.entries(item).map(([key,value])=>({key,value})))}</Fold></>;
+  if(target)return <><Button size="small" variant="text" onClick={()=>onObject(target.path)}>{objectLabel(target)}</Button><Fold lazy title="引用属性">{()=>properties(Object.entries(item).map(([key,value])=>({key,value})))}</Fold></>;
   if(item.path||item.url)return <><ReferenceLink reference={item} onOpen={onOpen}/>{Object.keys(item).length>1&&<Fold lazy title="引用属性">{()=>properties(Object.entries(item).map(([key,value])=>({key,value})))}</Fold>}</>;
   return properties(Object.entries(item).map(([key,value])=>({key,value})));
  };

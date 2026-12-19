@@ -8,6 +8,21 @@ import {defaultMetadata,hash,criteriaDigest,encodeDocument,document,validateMeta
 import {projectGovernance} from '../src/services/project-governance.js';
 import {projectManagement,emptyProjectPlan} from '../src/services/project-management.js';
 import {runProjectCommand} from '../src/commands/projects.js';
+import {loadGraph,checkGraph} from '../src/projects/governance/graph.js';
+
+test('archived context links follow recorded moves and still warn for missing originals',t=>{
+  const f=fixture(t);assert.deepEqual(f.initialize().errors,[]);
+  const old=f.tp.replace('T1-验证/task.md','T01-验证/00task.md');
+  const history=[{operation_id:'fixture-renumber',at:new Date().toISOString(),moves:[{id:'t1',from:old,to:f.tp}]}];
+  const card=join(f.root,f.pp);
+  writeFileSync(card,encodeDocument(readFileSync(card),{path:f.pp,metadata:{task_numbering_history:history}}));
+  const graph=loadGraph(f.root),task=graph.docs.get(f.tp),missing=old+'.missing';
+  task.scope='archived';
+  task.metadata.context_refs=[{path:old},{path:missing}];
+  const warnings=checkGraph(f.root,graph,{}).warnings.map(w=>w.message);
+  assert(!warnings.includes('上下文入口缺失：'+old));
+  assert(warnings.includes('上下文入口缺失：'+missing));
+});
 
 test('repeated evidence checks share a read but never hide subsequent evidence changes',t=>{
   const f=fixture(t);assert.deepEqual(f.initialize().errors,[]);
@@ -281,7 +296,7 @@ test('business definitions and templates are owned outside docs, and the lifecyc
   const dirs=['partners/project-manager','competencies/project-definition','competencies/project-planning','competencies/project-control','competencies/project-acceptance'];
   const walk=dir=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())walk(p);else if(p.endsWith('.md')){const text=readFileSync(p,'utf8').replace(/```[\s\S]*?```/g,'').replace(/`[^`\n]+`/g,'');for(const match of text.matchAll(/\]\(([^)]+)\)/g)){const target=match[1].replace(/^<|>$/g,'').split('#')[0];if(!target||/^https?:/.test(target))continue;assert(!target.includes('/docs/'),'Business definition links to explanatory docs: '+p);assert(existsSync(join(dirname(p),target)),'Missing capability-owned resource: '+target);}}}};
   for(const dir of dirs)walk(join(abilities,dir));
-  const templates=join(abilities,'partners/project-manager/templates');for(const name of ['project','milestone','00task','milestone-review','project-review'])assert.deepEqual(validateMetadata(document('',name+'.md',readFileSync(join(templates,name+'.md')))),[]);
+  const templates=join(abilities,'partners/project-manager/templates');for(const name of ['project','milestone','task','milestone-review','project-review'])assert.deepEqual(validateMetadata(document('',name+'.md',readFileSync(join(templates,name+'.md')))),[]);
   const f=fixture(t);assert(!existsSync(join(f.root,'.agents/core/docs')));assert.deepEqual(f.initialize().errors,[]);
   const ev=dirname(f.tp)+'/10-结果.txt',text='独立于说明文档的真实程序样例';
   assert.deepEqual(f.apply([{path:ev,ifMatch:'missing',body:text},f.change(f.tp,{status:'completed',next_action:null,verification:f.proof(f.task,ev,text)})]).errors,[]);

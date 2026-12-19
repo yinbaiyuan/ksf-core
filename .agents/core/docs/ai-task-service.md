@@ -110,7 +110,7 @@ flowchart LR
 
 ### 5.1 文本 API
 
-首版文本适配器已支持 `deepseek-responses-v1` 与 `openai-responses-v1`。用户已选 DeepSeek，确认默认 `deepseek-flash`、`env:DEEPSEEK_API_KEY`；真实账户凭据及调用仍待验收。DeepSeek 按自己的无状态 Responses 协议映射，不添加 OpenAI 专有字段。不同协议通过独立 protocolId 接入，不能仅更换 baseURL 就宣称完全兼容。
+文本 API 使用 `openai-responses-v1`。暂时停用的协议不参与配置展示、调度或活动统计，保留历史记录及原有配置。不同协议通过独立 protocolId 接入，不能仅更换 baseURL 就宣称完全兼容。
 
 适配器负责：
 
@@ -300,9 +300,8 @@ Core 发行携带源码与虚构示例，保留实例数据。未知存储版本
 | 异步任务、输入/配置快照、统一结果、任务/尝试分离 | 按已讨论方案实现首版，已有契约与故障测试 | 需继续维护持久状态和兼容，并用真实业务核对质量 |
 | 单根后台协调、文件聚合与可重建索引 | 首版已实现单写者与原子保存，故障测试已运行 | 多写者、长事件历史或查询规模使文件方式不适用时重评存储 |
 | 原配置内技术重试，替代执行端由应用明确提交 | 首版已实现；未知执行暂停重派 | 牺牲自动切换便利；未来增加切换需明确费用、能力和结果未知语义 |
-| 文本 API 首选 DeepSeek Responses，保留 OpenAI 协议适配器 | 用户已确认 DeepSeek、默认模型与凭据变量名；不表示账户密钥已具备 | 实际供应商协议和模型兼容性需真实调用验收 |
 
-尚需在对应实施阶段配置：DeepSeek 后台凭据、转写能力及认证来源、真实早读时间/来源清单及部署。用户已明确早会当前仅本地导出，团队渠道后续接；早读来源与时间由用户提供。业务应用已在项目关联的独立工程中实现首版；这些未决项不被伪造为已配置。
+尚需在对应实施阶段配置：文本 API 后台凭据、转写能力及认证来源、真实早读时间/来源清单及部署。用户已明确早会当前仅本地导出，团队渠道后续接；早读来源与时间由用户提供。业务应用已在项目关联的独立工程中实现首版；这些未决项不被伪造为已配置。
 
 ## 14. 来源与本轮验证边界
 
@@ -313,6 +312,5 @@ Core 发行携带源码与虚构示例，保留实例数据。未知存储版本
 - [Codex 非交互执行](https://learn.chatgpt.com/docs/non-interactive-mode)：exec、JSONL、最终输出与自动化认证边界。
 - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)：Responses 输出约束、支持的 Schema 范围及未完整输出的处理。
 - [录音文件转写](https://developers.openai.com/api/docs/guides/speech-to-text)：文件转写入口、能力差异及模型生命周期需当前核实。
-- [DeepSeek Responses](https://api-docs.deepseek.com/api/create-response/)及[官方接入说明](https://api-docs.deepseek.com/quick_start/pricing)：无状态协议、结构化输出、推理选项和当前模型名。已实现独立适配，真实账户验收尚待后台凭据。
 
 最初的文档轮次仅完成设计。用户随后授权实施，已新增公共服务、API/转写与 Codex 适配器、工作台/SDK、后台入口和独立业务应用；程序、浏览器及真实 Codex 的证据分别留存。未配置定时采集、向团队发送、提交 Git 或发行；真实 API、真实录音与实际出刊仍须单独验收。

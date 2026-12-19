@@ -2,7 +2,7 @@ import {taskFolder} from './task-codes.js';
 import {dirname} from 'node:path';
 
 export const milestoneDirectory = /^M\d+-[^/]+$/;
-export const taskDirectory = /^(?:T\d{2,9}|[A-Z][1-9]\d{0,8})-[^/]+$/;
+export const taskDirectory = /^(?:T\d{1,9}|[A-Z][1-9]\d{0,8})-[^/]+$/;
 const inspirationName = '灵感闪现.md';
 
 export function inspirationPath(ownerPath) {
@@ -41,7 +41,7 @@ const contextPatterns = {
 };
 
 export function contextCode(kind, name) {
-  if(name === '00task.md')return null;
+  if(name === 'task.md' || name === '00task.md')return null;
   return contextPatterns[kind]?.exec(name)?.[1] ?? null;
 }
 
@@ -60,7 +60,7 @@ export function resourceOwner(path, hasTask) {
   if (parts.length === 3 && ['task.md','00task.md'].includes(third)) return null;
   if (taskDirectory.test(second) && third) {
     const base = milestone + '/' + second;
-    const task = [base+'/00task.md',base+'/task.md'].find(hasTask);
+    const task = [base+'/task.md',base+'/00task.md'].find(hasTask);
     if (task) return contextCode('task', third) || (parts.length === 3 && third === inspirationName) ? task : null;
   }
   return contextCode('milestone', second) ? milestone + '/milestone.md' : null;

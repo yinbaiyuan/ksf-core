@@ -59,7 +59,7 @@ export const namespaces = Object.freeze({
     keys(values,['name'],'instance');
     if(values.name!==undefined && (typeof values.name!=='string'||!values.name.trim()||[...values.name].length>64||/[\p{Cc}\p{Cf}]/u.test(values.name))) fail('USER_DATA_INVALID','实例名称需要 1–64 个可见字符。');
   }}),
-  desktop: Object.freeze({schemaVersion:2,kind:'desktop',description:'Instance-wide desktop groups, application shortcuts, cards and default window bounds.',validate(values){keys(values,['preferences'],'desktop');if(values.preferences!==undefined)validateDesktop(values.preferences);}}),
+  desktop: Object.freeze({schemaVersion:3,kind:'desktop',description:'Instance-wide desktop groups, application shortcuts, cards and default window bounds.',validate(values){keys(values,['preferences'],'desktop');if(values.preferences!==undefined)validateDesktop(values.preferences);}}),
   appearance: Object.freeze({schemaVersion:1,kind:'appearance',description:'Instance-wide workbench appearance.',validate(values){keys(values,['settings'],'appearance');if(values.settings!==undefined)validateAppearance(values.settings);}}),
   sources: Object.freeze({ schemaVersion: 1, kind: 'sources', description: 'Direct local ability-source repository associations; no capability copies.', validate(values) {
     keys(values, ['entries'], 'sources');
@@ -83,7 +83,7 @@ export function validateValues(namespace, values) { definition(namespace).valida
 export function validateDocument(namespace, document) {
   const schema = definition(namespace);
   keys(document, ['schema_version', 'namespace', 'revision', 'values'], namespace);
-  if (document.schema_version !== schema.schemaVersion && !(namespace === 'desktop' && document.schema_version === 1)) fail('USER_DATA_VERSION_UNSUPPORTED', 'The namespace format is not supported by this Core; preserve the original file.', { namespace, schemaVersion: document.schema_version });
+  if (document.schema_version !== schema.schemaVersion && !(namespace === 'desktop' && [1,2].includes(document.schema_version))) fail('USER_DATA_VERSION_UNSUPPORTED', 'The namespace format is not supported by this Core; preserve the original file.', { namespace, schemaVersion: document.schema_version });
   if (document.namespace !== namespace || !Number.isSafeInteger(document.revision) || document.revision < 1) fail('USER_DATA_INVALID', 'Invalid namespace or revision.', { namespace });
   validateValues(namespace, document.values);
   return document;

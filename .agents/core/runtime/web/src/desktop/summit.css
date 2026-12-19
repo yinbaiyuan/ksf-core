@@ -67,6 +67,18 @@
 .summit-desktop .background-apps:empty+.summit-keys::before{display:none}
 .summit-desktop .status-right time{font-size:15px;display:flex;max-width:none;align-items:baseline;gap:7px;font-weight:560;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;color:#fff;letter-spacing:normal}
 .summit-desktop .status-right .status-time{margin:0;text-align:right}
+.os-desktop.summit-desktop .os-statusbar:has(.summit-show-desktop){padding-inline-end:0}
+.summit-time-tools{display:flex;align-items:center;height:100%;flex:none}
+/* A square hit target keeps the very last pixel of the viewport clickable. */
+.summit-desktop .os-statusbar .summit-show-desktop{display:flex;justify-content:flex-end;width:24px;height:100%;padding:0;border:0;border-radius:0;background:none;cursor:pointer;color:white}
+.summit-show-desktop::before{
+  content:"";width:9px;height:100%;box-sizing:border-box;border-inline-start:1px solid #e0efff50;background:#eff7ff0d
+}
+.summit-show-desktop[aria-pressed=true]::before{background:#eff7ff1a}
+.summit-show-desktop:is(:hover,:focus-visible)::before{border-color:#e0efff88;background:#eff7ff38}
+.summit-show-desktop:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.summit-show-desktop:active::before{background:#eff7ff55}
+@media(forced-colors:active){.summit-show-desktop::before{border-color:ButtonText}}
 .summit-desktop .status-right .status-date{display:inline;color:#f2f7ff;font-weight:480;word-spacing:2px}
 .summit-desktop .summit-keys button,.summit-desktop .background-app-menu summary{
   display:flex;align-items:center;justify-content:center;color:inherit;border:0;background:none;min-height:24px;height:24px;padding:0 9px;border-radius:5px; font-size:14px; font-weight:480; white-space:nowrap;
@@ -129,6 +141,19 @@
 .summit-micro i{position:absolute;inset:1px;border-radius:3px;background:linear-gradient(var(--summit-accent),var(--summit-accent)) 4px 4px / 39% 2px no-repeat,repeating-linear-gradient(var(--summit-fine) 0 1px,transparent 1px 5px) 4px 10px / 75% calc(100% - 12px) no-repeat,var(--summit-paper);box-shadow:0 1px 2px #081e4959}
 .summit-micro time{color:white;text-shadow:0 1px 3px #12244f;font-size:clamp(8px,.7vw,11px);font-weight:350;font-variant-numeric:tabular-nums}
 .summit-micro .status-date{display:none}.summit-micro .status-time{margin:0}
+.summit-label small{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:450;padding-right:3px;opacity:.8}
+.summit-window-layer{position:absolute;inset:6% 4% 12%;pointer-events:none}
+.summit-window-outline{
+  position:absolute;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;
+  border:1px solid #ffffffed;border-radius:4px;background:#e3edff8c;
+  box-shadow:0 0 0 1px #10295388,0 2px 5px #051b4266;
+}
+.summit-window-outline:last-child{background:#eef5ffdb}
+.summit-window-outline::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#7186a6}
+.summit-window-outline:last-child::before{background:#2863cc}
+.summit-window-outline::after{content:"";position:absolute;top:1px;left:3px;width:2px;height:2px;border-radius:100%;background:#fff;box-shadow:3px 0 #fff,6px 0 #fff}
+.summit-window-outline:not(:last-child) .application-icon{opacity:.7}
+.summit-window-outline .application-icon[data-app-icon]{width:clamp(12px,1vw,17px);height:auto;margin-top:3px}
 .micro-dock{position:absolute;bottom:3%;left:35%;height:6%;width:30%;background:var(--summit-paper);border-radius:2px;border:1px solid #eaf6ff52}
 .summit-actions{gap:6px;padding-top:12px;border-top:var(--summit-line);margin-top:13px}
 .summit-actions button{flex:1;height:32px;background:var(--summit-key);box-shadow:var(--summit-key-shadow);white-space:nowrap;padding-inline:2px}
@@ -362,8 +387,9 @@ body .application-launcher.host-surface .launcher-application:hover{background:c
   position:absolute;inset-block:0;display:grid;place-items:center;cursor:col-resize;touch-action:none;
   pointer-events:auto;user-select:none;outline:none
 }
-.summit-divider:before{content:'';height:52px;width:4px;border-radius:6px;background:#f0faffb8;box-shadow:0 1px 4px #0a234c59}
-.summit-divider:is(:hover,:focus-visible,.is-dragging):before{height:82px;background:#a9fff1;box-shadow:0 0 0 2px #2365606b}
+.summit-divider:after{content:'';position:absolute;inset:0 -3px}
+.summit-divider:before{content:'';height:38px;width:2px;border-radius:6px;background:#f0faffb8;box-shadow:0 1px 4px #0a234c59}
+.summit-divider:is(:hover,:focus-visible,.is-dragging):before{height:54px;background:#a9fff1;box-shadow:0 0 0 1px #2365606b}
 .summit-divider span{position:absolute;pointer-events:none}
 .summit-divider.is-dragging span{top:calc(50% - 79px);font-size:12px;font-variant-numeric:tabular-nums;
   background:#0e2b49eb;border-radius:10px;padding:5px 9px;color:#fff}

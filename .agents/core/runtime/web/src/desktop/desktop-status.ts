@@ -23,10 +23,26 @@ async function update(){
   }finally{pending=false;}
 }
 
+let watch:AbortController|undefined;
+function subscribeChanges(){
+  watch?.abort();
+  if(document.hidden||!listeners.size)return;
+  const {signal}=watch=new AbortController();
+  void (async()=>{
+    let since=-1;
+    while(!signal.aborted){
+      const {generation}=await request<{generation:number}>('/api/runtime/desktop-watch',{since},signal);
+      if(!Number.isSafeInteger(generation))return;
+      if(generation!==since&&since>=0)void update();
+      since=generation;
+    }
+  })().catch(()=>{/* Previous hosts and offline clients retain status polling. */});
+}
 export function watchDesktopStatus(receive:Listener){
   listeners.add(receive);
   if(!timer){
     timer=setInterval(update,3000);
+    subscribeChanges();document.addEventListener('visibilitychange',subscribeChanges);
     document.addEventListener('visibilitychange',update);
     void update();
   }
@@ -34,6 +50,7 @@ export function watchDesktopStatus(receive:Listener){
     listeners.delete(receive);
     if(!listeners.size){
       clearInterval(timer);timer=undefined;
+      watch?.abort();document.removeEventListener('visibilitychange',subscribeChanges);
       document.removeEventListener('visibilitychange',update);
     }
   };

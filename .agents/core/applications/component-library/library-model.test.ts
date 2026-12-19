@@ -81,3 +81,23 @@ test('unlisted entries remain browsable and an empty filter leaves no jump targe
   assert.deepEqual(gallerySections('overlays',[]),[]);
   assert.deepEqual(gallerySections('new',entries)[0].rows,entries.map(item=>[item]));
 });
+
+import {searchComponentRecords,componentContracts} from '../sdk/src/component-catalog.js';
+test('AI SDK search finds all nine controls by their shared group and common names',()=>{
+ const ids=Array.from({length:9},(_,i)=>'AI-'+String(i+5).padStart(2,'0'));
+ for(const query of ['AI SDK','aisdk','模型调用','CLI 调用','API 调用']){
+   const found=searchComponentRecords(query).map(item=>item.id);
+   for(const id of ids)assert.ok(found.includes(id),query+' '+id);
+   if(query==='AI SDK')assert.deepEqual(found,ids);
+ }
+ assert.equal(searchComponentRecords('流式输出')[0].id,'AI-13');
+});
+test('AI shortcuts open the matching runnable example in preview',()=>{
+ for(const [query,example] of [['一键生成','task.ai-one-click'],['多轮修改','task.ai-revise']]){
+   const item=searchComponentRecords(query)[0];
+   const route=readLibraryRoute(new URLSearchParams({section:item.available!.section,example}),items,groups);
+   assert.equal(route.group?.id,'ai');
+   assert.equal(route.tab,'preview');
+   assert.ok(componentContracts.find(c=>c.id===route.item?.id)?.examples.some(e=>e.id===route.exampleId));
+ }
+});

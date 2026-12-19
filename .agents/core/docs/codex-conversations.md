@@ -1,6 +1,6 @@
 # Codex Desktop 项目对话
 
-`codex-conversations-v1` 是工作台的原生会话服务，当前已接入macOS和Windows，精确客户端版本与原生验收范围见[平台说明](runtime/platforms.md)。项目应用通过 SDK v1 公共服务桥调用；Desktop 执行并保存线程，Core 保存关联与操作回执。DeepSeek/API 和隔离的 Codex CLI AI 任务服务继续使用原有契约。
+`codex-conversations-v1` 是工作台的原生会话服务，当前已接入macOS和Windows，精确客户端版本与原生验收范围见[平台说明](runtime/platforms.md)。项目应用通过 SDK v1 公共服务桥调用；Desktop 执行并保存线程，Core 保存关联与操作回执。文本 API 和隔离的 Codex CLI AI 任务服务继续使用原有契约。
 
 系统设置“AI 任务服务”提供 Desktop 连接状态、详情及项目入口。其他业务可使用 `@ksf/sdk/ai-services` 的 `createAIServiceClient` 统一发现/选择任务或会话路径，再通过其 conversations 客户端接续；仍需声明 codex-conversations 权限，不会自动拓宽权限。调用示例见[统一AI接入](app-development/ai.md#按业务选择执行路径)。
 
