@@ -12396,6 +12396,61 @@
       }
     },
     {
+      "id": "core:project-turn-review",
+      "path": ".agents/core/runtime/tests/project-turn-review.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tests/project-turn-review.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "timingBasis": "Conservative estimates for isolated governance transactions, task capture, file timestamps and host hooks. Not a CI timing sample.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Project journal, conditional writes, capture locks and host file timestamps require native fixture coverage."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/task-capture",
+        ".agents/core/runtime/src/services/tasks.js",
+        ".agents/core/runtime/src/services/work-context.js",
+        ".agents/core/runtime/src/chat-state/storage.js",
+        ".agents/core/runtime/src/commands/project-governance.js",
+        ".agents/core/runtime/src/projects/governance",
+        ".agents/core/runtime/src/services/project-governance.js",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/runtime/tests/project-turn-review.test.js"
+      ],
+      "seconds": {
+        "darwin": 9,
+        "win32": 18
+      }
+    },
+    {
       "id": "core:task-route-compatibility",
       "path": ".agents/core/runtime/tests/task-route-compatibility.test.js",
       "owner": "core",

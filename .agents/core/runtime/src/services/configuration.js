@@ -127,6 +127,11 @@ export function createConfigurationService(root,{ai,communication,service}={}){
     }
     const retained=operation==='reset'&&(d.namespace||d.objectId)?Object.fromEntries(Object.entries(before.values).filter(([key])=>input.fields?.length&&!input.fields.includes(key))):before.values;
     const candidate=resolved(d,before.defaults,{...retained,...patch});validate(d,candidate);
+    if(d.namespace==='desktop' && before.values.preferences?.version===4){
+      const previous=before.values.preferences, next=candidate.preferences;
+      if(next?.version!==4 || !next.groups.some(g=>g.id===previous.defaultDesktopId))
+        throw configError('CONFIG_CONFLICT','请刷新工作台，删除默认桌面前须先另行指定默认桌面。',409);
+    }
     const changed=operation==='reset'?(input.fields?.length?input.fields.some(key=>own(before.values,key)):before.state==='present'):canonical(candidate)!==canonical(resolved(d,before.defaults,before.values));
     if(input.dryRun){
       if(d.namespace||d.objectId){

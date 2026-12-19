@@ -13,6 +13,7 @@ import { CAPTURE, ARCHIVE, PROTOCOL, config, locked, readJSON, writeJSON, taskPa
 import { definitionContext, decorateRecord, verifyTargetSnapshot } from '../routing/definitions.js';
 import { turnProjects, ownedProjects, turnRelation, projectContext, historyText } from '../task-capture/projects.js';
 import { capturePolicy } from '../task-capture/policy.js';
+import { observeTurn, previousProjectTurn, handoffHint } from '../task-capture/project-review.js';
 import { scopeMatches } from '../task-capture/input-scope.js';
 import { physicalTargetKey } from '../routing/target-identity.js';
 import { targetRegistry, withTargetLock, acceptTargetChanges } from '../routing/target-registry.js';
@@ -330,6 +331,9 @@ function mergeTurnUnlocked(root, taskId, source, paused, held, captureAllowed=tr
       const incoming = routingAllowed ? source.routeFacts : null;
       const startingProject = old?.routeFacts?.startingProject ?? incoming?.startingProject;
       if (startingProject) routeFacts.startingProject = startingProject;
+      const startingTask = old?.routeFacts?.startingTask ?? incoming?.startingTask;
+      if (startingTask && startingProject) routeFacts.startingTask = startingTask;
+      if (old?.routeFacts?.writes) routeFacts.writes = old.routeFacts.writes;
       const startingArrangementRevision = old?.routeFacts?.startingArrangementRevision ?? incoming?.startingArrangementRevision;
       if (startingArrangementRevision !== undefined) routeFacts.startingArrangementRevision = startingArrangementRevision;
       const changes = new Map();
@@ -359,6 +363,16 @@ function mergeTurnUnlocked(root, taskId, source, paused, held, captureAllowed=tr
     declarations: policy !== 'capture' ? declarations.map(d => ({ eventId: d.eventId, policy: d.policy, at: d.at, fingerprint: d.fingerprint ?? sha256(encode({ ...d, at: null })) })) : declarations,
     ...(targetFacts.length || old?.targetFacts ? { targetFacts } : {}), ...(routeFacts ? { routeFacts } : {}),
     routes, messages, issues: [...new Map(issues.map(i => [encode(i), i])).values()] };
+  if (routeFacts && policy === 'capture' && routingAllowed && status === 'completed' &&
+      (routeFacts.startingTask || routeFacts.writes?.length || routeFacts.workChanges.some(c => c.task))) {
+    // Avoid scanning old journals on routine sync. Review fresh or changed input only.
+    const same = old?.status === 'completed' && encode(old.policyEvidence) === encode(policyEvidence) &&
+      encode(old.messages) === encode(messages) && encode(old.routeFacts?.workChanges) === encode(routeFacts.workChanges);
+    try {
+      const review = same ? old.routeFacts?.review : observeTurn(root,next);
+      if (review?.length) routeFacts.review = review;
+    } catch { /* Evidence failure cannot stall dialogue capture. */ }
+  }
   if (encode({ ...old, revision: 0, updatedAt: null }) !== encode({ ...next, revision: 0, updatedAt: null })) {
     next.revision++; next.updatedAt = now(); writeJSON(root, turnPath(taskId, source.turnId), next);
   }
@@ -507,6 +521,8 @@ export async function taskHook({ root, input, env = process.env }) {
     return context && input.hook_event_name === 'UserPromptSubmit' ? { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: context } } : captureError ? { systemMessage: captureError } : {};
   }
   const taskId = sessionKey(root, { host: 'codex', sessionId: input.session_id });
+  const previous = input.hook_event_name === 'UserPromptSubmit' && chatSourceValid
+    ? previousProjectTurn(root,taskId,input.turn_id) : null;
   let result = input.transcript_path ? await syncTasks({ root, env, transcriptPath: input.transcript_path, hook: input, force: true }) : { errors: [{ code: 'TASK_TRANSCRIPT_MISSING' }] };
   // Stop can precede the final transcript flush. Retry briefly; Web/CLI can recover later.
   if (input.hook_event_name === 'Stop' && input.transcript_path) for (let attempt = 0; attempt < 3; attempt++) {
@@ -518,11 +534,12 @@ export async function taskHook({ root, input, env = process.env }) {
   if (input.hook_event_name === 'UserPromptSubmit') return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext:
     [
       chatContext,
+      previous && !result.errors.length ? handoffHint(root,taskId,previous,input.turn_id) : '',
       `KSF task capture: native turnId=${input.turn_id}; taskId=${taskId}. Ordinary dialogue is captured automatically. Reuse work binding changes and actual capability participation; ordinary turns require no declaration.`,
       `For explicit single-turn ownership or a recording restriction only, use the read-only ksf task declare --from - --json with turnId, eventId, policy and reason. Include report only for explicit single-turn ownership.`,
       `inputScope=${JSON.stringify(result.inputScope ?? null)}. Pass the verified scope unchanged. If absent or further input arrives, use ksf task input --turn ${input.turn_id} --json before resolving a restriction; an earlier scope does not cover later input.`,
       'Policies: capture to clarify a quoted restriction or declare explicit ownership, exclude for this turn, pause for this chat, resume to restore capture. 不记录对话 means pause; 本轮不记录 means exclude. Unresolved restrictions suspend capture; an inherited hold requires resume.',
-      `When starting or exiting work, or changing its project, explicit related projects, executor or methods, pass --turn ${input.turn_id} on the existing context bind command. Use the project actually being worked on. A work arrangement does not assign any ordinary turn to a project. Do not infer ownership or participation.`,
+      `When starting or exiting work, or changing its project, taskRef, explicit related projects, executor or methods, pass --turn ${input.turn_id} on the existing context bind command. Use the same --turn for project governance apply when updating a bound task. Use the project actually being worked on. A work arrangement does not assign any ordinary turn to a project. Do not infer ownership or participation.`,
       `Capture errors: ${result.errors.map(e => e.code).join(', ') || 'none'}.`,
     ].filter(Boolean).join('\n') } };
   return result.errors.length ? { systemMessage: `KSF 对话待补采：${result.errors.map(e => e.code).join(', ')}。采集失败不阻断任务。` } : {};

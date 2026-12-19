@@ -6,6 +6,7 @@ import { useWindowContext } from '../window-context';
 import { windowSessions, readingPositions } from '../window-session';
 import { useMaterial } from '../components/material-provider';
 import { overlays } from '../overlay-coordinator';
+import {mountedWindows} from '../desktop/window-lifecycle';
 import { closeGuards, applicationPageId } from './app-services';
 import {validateCardConfiguration} from '../../../../applications/sdk/src/configuration';
 import { flushDocuments, registerResourcePreparation } from '../../../../applications/sdk/src/resources';
@@ -70,11 +71,14 @@ export function ExternalApplication({release,card,search,navigate,onDiagnostics,
     const guards=new Set<()=>boolean|Promise<boolean>>(),structuredGuards=new Set<CloseGuard>(),activeCloseRequests=new Set<CloseRequest>(),controller=new AbortController(),retained:ReturnType<typeof retainStyle>[]=[];
     const container=document.createElement('div');container.className='external-application-mount '+applicationScope(release.manifest.id,release.manifest.version);root.current!.append(container);
     const guard=async(request:CloseRequest={requestId:randomId(),reason:'close'})=>{const checks:(()=>boolean)[]=[];for(const callback of [...structuredGuards]){const result=await callback(request);if(result?.status==='cancelled')return false;if(result?.status!=='ready')throw Error(result?.status==='failed'?result.message:'应用关闭响应无效。');if(result.validate!==undefined){if(typeof result.validate!=='function')throw Error('应用关闭校验无效。');checks.push(result.validate);}}for(const callback of [...guards])if(!await callback())return false;if(checks.some(validate=>validate()!==true))throw Error('准备后又有新内容，窗口已保留。');return true;};
-    if(kind==='window')closeGuards.set(identity,guard);
+    if(kind==='window'){
+      mountedWindows.set(identity,'starting');
+      closeGuards.set(identity,guard);
+    }
     const releaseReload=reloadParticipants.register(createReloadParticipant({id:identity,kind,name:release.manifest.name+(kind==='card'?'（桌面部件）':''),isAlive:()=>started&&!disposed&&!failed,guards:()=>[...structuredGuards],legacyCount:()=>guards.size}));
     const assetBase=`/app-assets/${release.manifest.id}/${release.digest}/`;
     const releaseInstance=()=>{unlease?.();unlease=undefined;if(instanceId){void request('/api/apps/release',{instanceId}).catch(()=>{});instanceId=undefined;}};
-    const fail=(error:unknown)=>{if(disposed||failed)return;failed=true;cancelSessionCloseChoices(identity);clearSettings();capabilities?.dispose();commandRegistry.removeOwner(identity);overlays.removeOwner(identity);controller.abort();setFailure(error instanceof Error?error.message:'应用运行失败。');setLoading(false);const active=mounted;mounted=undefined;disposal=Promise.resolve().then(()=>active?.dispose?.()).catch(()=>{}).finally(releaseInstance);};
+    const fail=(error:unknown)=>{if(disposed||failed)return;failed=true;if(kind==='window')mountedWindows.set(identity,'failed');cancelSessionCloseChoices(identity);clearSettings();capabilities?.dispose();commandRegistry.removeOwner(identity);overlays.removeOwner(identity);controller.abort();setFailure(error instanceof Error?error.message:'应用运行失败。');setLoading(false);const active=mounted;mounted=undefined;disposal=Promise.resolve().then(()=>active?.dispose?.()).catch(()=>{}).finally(releaseInstance);};
     const stopped=(event:Event)=>{const issue=(event as CustomEvent<{id:string;error:string}>).detail;if(issue.id===instanceId)fail(Error(issue.error));};window.addEventListener('ksf:app-instance-failed',stopped);
     setFailure(null);setLoading(true);
     // Immutable styles can transfer while the host verifies the release.
@@ -113,14 +117,14 @@ export function ExternalApplication({release,card,search,navigate,onDiagnostics,
           session,durableSession,overlays:capabilities.overlays,getSession,request:(url,input,signal)=>{const target=new URL(url,location.origin);if(target.origin!==location.origin||!target.pathname.startsWith('/api/'))throw Error('公共请求只支持当前工作台 API。');if(target.pathname.startsWith('/api/ui-runtime/')&&(input!==undefined||!['/api/ui-runtime/status','/api/ui-runtime/operation'].includes(target.pathname)))throw Error('SDK只读前端版本状态；全局快照维护由宿主管理。');return request(target.pathname+target.search,input,signal);},reportError:fail,navigate:(changes,replace)=>current.current.navigate?.(changes,replace),openApp:(app,query,fresh)=>current.current.openApp?.(app,query,fresh),showDiagnostics:()=>current.current.onDiagnostics?.(),
           configuration:{get:()=>store.current.snapshot.config,set:value=>{if(!disposed){validateCardConfiguration(value);current.current.card?.onConfigChange(JSON.parse(JSON.stringify(value)));}}},resources:{prepare:flushDocuments,register:registerResourcePreparation}};sdk=surfaceSDK;
       }
-      mounted=await module.mount(container,sdk);if(disposed||failed){await mounted?.dispose?.();mounted=undefined;releaseInstance();}else {started=true;setLoading(false);}
+      mounted=await module.mount(container,sdk);if(disposed||failed){await mounted?.dispose?.();mounted=undefined;releaseInstance();}else {started=true;if(kind==='window')mountedWindows.set(identity,'ready');setLoading(false);}
     }catch(error){
       if(!disposed&&!instanceId&&kind==='window'&&(error as {code?:string}).code==='APP_RELEASE_CHANGED'&&current.current.onReleaseChanged){
         try{const snapshot=await request<ApplicationSnapshot>('/api/apps/installed'),next=replacementRelease(snapshot,release.manifest.id,release.digest,kind);if(next&&!disposed){await current.current.onReleaseChanged(next.digest);return;}}catch(recoveryError){error=recoveryError;}
       }
       releaseInstance();fail(error);}finally{clearHints();}}
 
-    const startup=start();return()=>{disposed=true;clearHints();releaseReload();cancelSessionCloseChoices(identity);activeCloseRequests.clear();clearSettings();capabilities?.dispose();controller.abort();overlays.removeOwner(identity);commandRegistry.removeOwner(identity);window.removeEventListener('ksf:app-instance-failed',stopped);if(closeGuards.get(identity)===guard)closeGuards.delete(identity);const cleanup=Promise.resolve(startup).then(()=>disposal).then(()=>mounted?.dispose?.()).catch(()=>{}).finally(()=>{releaseInstance();retained.forEach(value=>value.release());container.remove();if(cleanups.get(identity)===cleanup)cleanups.delete(identity);});cleanups.set(identity,cleanup);};
+    const startup=start();return()=>{disposed=true;clearHints();releaseReload();cancelSessionCloseChoices(identity);activeCloseRequests.clear();clearSettings();capabilities?.dispose();controller.abort();overlays.removeOwner(identity);commandRegistry.removeOwner(identity);window.removeEventListener('ksf:app-instance-failed',stopped);if(closeGuards.get(identity)===guard){closeGuards.delete(identity);mountedWindows.delete(identity);}const cleanup=Promise.resolve(startup).then(()=>disposal).then(()=>mounted?.dispose?.()).catch(()=>{}).finally(()=>{releaseInstance();retained.forEach(value=>value.release());container.remove();if(cleanups.get(identity)===cleanup)cleanups.delete(identity);});cleanups.set(identity,cleanup);};
   },[release,identity,retry,entry,kind]);
   const activateCard=()=>{if(card?.visible&&!failure){card.onActivate?.();overlays.setActiveOwner(identity);}};
   return <div ref={surfaceRoot} className={card?'external-card':'external-application'} data-surface-owner={card?identity:undefined} data-surface-kind={card?'card':undefined} data-surface-active={card?String(surface.active):undefined} tabIndex={card?-1:undefined} onPointerDownCapture={card?activateCard:undefined} onFocusCapture={card?activateCard:undefined}>{loading&&<div className="app-loading">正在启动{card?card.entry.name:release.manifest.name}…</div>}{failure&&<div className="app-platform-error" role="alert"><p>{failure}</p><button onClick={()=>setRetry(value=>value+1)}>重新启动{card?'卡片':'应用'}</button></div>}<div ref={root} className="external-application-content" hidden={!!failure}/>{card&&<div ref={setCardOverlay} className="external-card-overlays" data-app-overlay-root={identity}/>}</div>;

@@ -15587,26 +15587,41 @@
               ],
               "reason": "Stage completion now uses the real confirmation helper rather than generic apply. Preserve the complete change set, result and evidence semantics while exercising the stricter same-transaction confirmation source."
             }
+          },
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "e6f0dd9c3b82912c2be9ae91b5f0c115a56dcdd90e169f78373405dbe14c7fd8",
+              "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+              "originalAssertions": [
+                "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
+                "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
+                "68f3e3b7a415345fc508168d30058913f21db82897336a9b39a8c7d1c3e4bb12",
+                "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                "70a66aefdfaa49e91547046624e2799e274a310b3eb4a736bb62b2afeec340ea"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+                  "after": [
+                    "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
+                  ]
+                }
+              ]
+            }
           }
         ],
         "contractUpdate": {
-          "hash": "e6f0dd9c3b82912c2be9ae91b5f0c115a56dcdd90e169f78373405dbe14c7fd8",
-          "reason": "接续已确认的项目治理与平铺上下文：在制数量只作统计，不再按任务数量阻止启动；依赖、阻塞、暂停、验收及并发保护继续有效，项目/里程碑/任务标签使用正式编号。",
+          "hash": "1eaa4e7a4046242229baf2043e69362aa5ff045e0822ca693676a60d1117ced8",
           "originalAssertions": [
             "f911103c2d31ad1956fae81f4b5cd1c9bbc205a8c18c16b7f94a329457f79f15",
             "3a2cb9dae7fd35a591c832543ccbfda4b4746423dcaf71b838401db2c826ed88",
             "68f3e3b7a415345fc508168d30058913f21db82897336a9b39a8c7d1c3e4bb12",
-            "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
+            "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f",
             "70a66aefdfaa49e91547046624e2799e274a310b3eb4a736bb62b2afeec340ea"
           ],
-          "assertionUpdates": [
-            {
-              "before": "22ecd341fad3977bd472fc37d4bb89cac431a4ed1ac11672344ca013518235ca",
-              "after": [
-                "cf8fb4ca2af030f65fd9b5e3e138d75ede5dca51fe5f0918157c8a12b422e43f"
-              ]
-            }
-          ]
+          "assertionUpdates": [],
+          "reason": "任务主文改用 task.md，上下文独立编号。更新正式模板清单中的文件名，保留全部原断言、链接检查和无 docs 环境的生命周期验证。"
         }
       },
       {

@@ -1,3 +1,4 @@
+import {prepareWriteLink,finishWriteLink} from '../../task-capture/project-write.js';
 import {mkdirSync,readdirSync,rmdirSync,unlinkSync,linkSync,renameSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -34,7 +35,7 @@ function readGovernanceSnapshot(root,name,scope,{overlay,changedPaths,allowPendi
   const documents=[...paths].map(p=>graph.docs.get(p)).filter(Boolean);
   return {format:graph.legacy.has(path)?'legacy':'documents',state:'present',path,etag:graph.etag,readOnly:scope==='archived'||rootDoc.metadata.governance_schema===1,project:rootDoc,stateModel:{version:2,unified:unified(rootDoc.metadata),states:unified(rootDoc.metadata)?STATES:LEGACY_STATES},documents,valid:checked.valid,errors:checked.errors,warnings:checked.warnings,stale:checked.stale,projection:projection(graph,path,checked),graph};
 }
-export function publicState(state){const {graph,...data}=state;const confirmationScopes=Object.fromEntries(data.documents.filter(d=>d.metadata.kind==='milestone'&&graph.docs.has(d.metadata.review_ref?.path)).map(d=>[d.metadata.id,confirmationScope(d,graph.docs.get(d.metadata.review_ref.path),graph)]));return {...data,confirmationScopes,executionClaims:{},contextEntries:contextEntries(graph.root,state),taskCreation:{version:2,supported:state.project?.metadata.governance_schema===2,operation:'create-task',defaultMode:'sequential',documentName:'00task.md'},taskNumbering:{version:1,supported:state.project?.metadata.governance_schema===2},lifecycle:{version:1,supported:state.project?.metadata.governance_schema===2,operations:['archive','restore'],states:ARCHIVE_STATES}};}
+export function publicState(state){const {graph,...data}=state;const confirmationScopes=Object.fromEntries(data.documents.filter(d=>d.metadata.kind==='milestone'&&graph.docs.has(d.metadata.review_ref?.path)).map(d=>[d.metadata.id,confirmationScope(d,graph.docs.get(d.metadata.review_ref.path),graph)]));return {...data,confirmationScopes,executionClaims:{},contextEntries:contextEntries(graph.root,state),taskCreation:{version:2,supported:state.project?.metadata.governance_schema===2,operation:'create-task',defaultMode:'sequential',documentName:'task.md'},taskNumbering:{version:1,supported:state.project?.metadata.governance_schema===2},lifecycle:{version:1,supported:state.project?.metadata.governance_schema===2,operations:['archive','restore'],states:ARCHIVE_STATES}};}
 export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTaskCounters=false,caller,chatId}={}){
   if(!object(data)||!operationId(data.operationId)||typeof data.ifMatch!=='string'||!Array.isArray(data.changes)||data.changes.length>maxRequestedChanges)fail('PROJECT_GOVERNANCE_INPUT','需要operationId、ifMatch及不超过128项changes。');
   const before=readGovernance(root,name,scope);
@@ -91,6 +92,7 @@ export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTa
       const old=typed&&bytes?document(root,c.path,bytes).metadata:null;
       if(c.metadata?.task_counters!==undefined&&digest(old?.task_counters??{})!==digest(c.metadata.task_counters)&&!allowTaskCounters)fail('PROJECT_TASK_COUNTERS','任务编号计数由公共创建或改号程序维护。');
       if(c.metadata?.user_confirmation!==undefined&&digest(c.metadata.user_confirmation)!==digest(old?.user_confirmation??null))fail('PROJECT_CONFIRMATION_OWNED','阶段确认记录只能由核验后的公共事务维护。');
+      if(old?.kind==='task'&&c.metadata?.numbering_mode!==undefined&&c.metadata.numbering_mode!==old.numbering_mode)fail('PROJECT_TASK_NUMBERING','任务编号方式由建档程序维护。');
       if(old?.id&&c.metadata?.id!==undefined&&c.metadata.id!==old.id)fail('PROJECT_GOVERNANCE_ID','对象稳定ID不可修改。');
       if(old?.kind==='project'&&c.metadata?.task_numbering_history!==undefined&&digest(old.task_numbering_history??[])!==digest(c.metadata.task_numbering_history))fail('PROJECT_NUMBERING_HISTORY','改号历史只能由显式改号事务维护。');
       if(old?.kind==='project'&&c.metadata?.project_merge_history!==undefined&&digest(old.project_merge_history??[])!==digest(c.metadata.project_merge_history))fail('PROJECT_MERGE_HISTORY','合并历史只能由显式合并事务维护。');
@@ -123,8 +125,11 @@ export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTa
     if(visible.has(owner)||newNotes.has(path)&&after.graph.docs.has(owner))continue;
     fail('PROJECT_GOVERNANCE_ORPHAN','材料缺少当前项目可达的正式归属。',{target:path,owner});
   }
+  // Resolve moved evidence once per validation pass, including its version journals.
+  // Keep each pass isolated from the next read, write and conflict check.
+  const checkAffected=options=>withGovernanceRead(()=>checkGraph(root,after.graph,options));
   for(const c of changes)if(after.graph.docs.has(c.path)){
-    const other=checkGraph(root,after.graph,{start:c.path,changedPaths:new Set(changes.map(x=>x.path))});
+    const other=checkAffected({start:c.path,changedPaths:new Set(changes.map(x=>x.path))});
     for(const e of other.errors)if(!after.errors.some(x=>digest(x)===digest(e)))after.errors.push(e);
   }
   after.valid=after.errors.length===0;
@@ -133,7 +138,7 @@ export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTa
     const problem=transitionProblem(old,m);if(problem)fail('PROJECT_GOVERNANCE_TRANSITION',problem,{target:d.path});
     if(m.kind!=='task')continue;
     const previous=old?.status,starting=unified(m)?activeStates(m).includes(m.status)&&(!old||initialStates(old).includes(previous)||previous==='paused'||previous==='cancelled'||previous==='completed'&&m.status!==previous):m.status==='in_progress'&&previous!=='in_progress';
-    const p=projection(after.graph,m.project.path,checkGraph(root,after.graph,{start:m.project.path}),{startingTaskId:starting?m.id:null}),ready=p.readiness.find(x=>x.id===m.id);
+    const p=projection(after.graph,m.project.path,checkAffected({start:m.project.path}),{startingTaskId:starting?m.id:null}),ready=p.readiness.find(x=>x.id===m.id);
     if((!unified(m)&&m.status==='ready'&&previous!=='ready'||starting)&&ready&&!ready.ready)fail('PROJECT_GOVERNANCE_NOT_READY','任务不具备启动条件：'+ready.reasons.join('；'),{target:d.path});
   }
   const artifacts=scope==='current'?files.filter(f=>f.before===null&&documentKind(f.path)==='project').map(f=>planArtifacts(root,f.path)):[];
@@ -166,7 +171,8 @@ export function applyGovernanceUnderLock(root,name,scope,data,{hooks={},allowTas
     if(!p.files.length)return {...publicState(p.before),changed:false,operationId:data.operationId};
     ensureInternal(root);
     const createdDirectories=new Set();for(const f of p.files){let path=dirname(f.path);while(path!=='.'&&!stat(join(root,path))){createdDirectories.add(path);path=dirname(path);}}
-    const r={schemaVersion:1,kind:'governance',operationId:data.operationId,name,scope,phase:'prepared',requestDigest:digest(data),files:p.files,createdDirectories:[...createdDirectories].sort((a,b)=>b.length-a.length),artifactDirectories:p.artifacts.map(a=>({path:a.path,created:false})),at:new Date().toISOString(),...(taskCreation?{taskCreation}:{})};
+    const link=hooks.turnId ? prepareWriteLink(root,name,hooks.turnId,data.operationId,p.files,hooks.env) : null;
+    const r={schemaVersion:1,kind:'governance',...(link?{turnProof:link.key}:{}),operationId:data.operationId,name,scope,phase:'prepared',requestDigest:digest(data),files:p.files,createdDirectories:[...createdDirectories].sort((a,b)=>b.length-a.length),artifactDirectories:p.artifacts.map(a=>({path:a.path,created:false})),at:new Date().toISOString(),...(taskCreation?{taskCreation}:{})};
     saveJSON(journal(root,r.operationId),r);saveJSON(pendingPath(root),{operationId:r.operationId,kind:'governance'});
     try{
       hooks.fault?.('prepared',r);
@@ -190,7 +196,7 @@ export function applyGovernanceUnderLock(root,name,scope,data,{hooks={},allowTas
       const published=readGovernance(root,name,scope,{allowPending:true,changedPaths:new Set(r.files.map(f=>f.path))});
       if(!published.valid)fail('PROJECT_GOVERNANCE_CONFLICT','提交后原件或验收依据发生变化，先按操作ID恢复。',{issues:published.errors});
       r.phase='completed';saveJSON(journal(root,r.operationId),r);hooks.fault?.('completed',r);unlinkSync(pendingPath(root));
-      return {...publicState(readGovernance(root,name,scope)),changed:true,operationId:r.operationId,recoveryId:r.operationId,directoryChanges:r.artifactDirectories.filter(a=>a.created).map(a=>({path:a.path,action:'create'}))};
+      return {...publicState(readGovernance(root,name,scope)),changed:true,operationId:r.operationId,recoveryId:r.operationId,...(hooks.turnId?{writeReceipt:finishWriteLink(root,link,r.files)}:{}),directoryChanges:r.artifactDirectories.filter(a=>a.created).map(a=>({path:a.path,action:'create'}))};
     }catch(e){if(!e.code)e.code='PROJECT_GOVERNANCE_WRITE_FAILED';e.details={...e.details,operationId:r.operationId,recoveryId:r.operationId};throw e;}
 
 }

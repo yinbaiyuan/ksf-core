@@ -6,7 +6,7 @@ import {publishFile} from '../../metadata/files.js';
 import {readGovernance,publicState,governanceJournal as journal} from './store.js';
 import {loadGraph,checkGraph} from './graph.js';
 import {hash,digest,fail,object,snapshot,safePath,encodeDocument} from './model.js';
-import {taskCode,sequentialTaskCode,codeOf,compareCodes,stageIssues} from './task-codes.js';
+import {taskCode,sequentialTaskCode,isSequentialTask,codeOf,numberKey,compareCodes,stageIssues} from './task-codes.js';
 
 import {documentKind} from './layout.js';
 import {usedTaskCounters} from './create-task.js';
@@ -30,7 +30,13 @@ function prepare(root,name,scope,data){
   const refs=m.metadata.tasks??[];if(plan.tasks.length!==refs.length||new Set(plan.tasks.map(x=>x?.id)).size!==refs.length)fail('PROJECT_NUMBERING_INPUT','须明确列出本里程碑每个任务，不能遗漏或重复。');
   const used=new Set();
   for(const item of plan.tasks){
-   const d=before.graph.byId.get(item?.id);if(!d||!refs.some(r=>r.id===item.id)||!taskCode(item.code)||used.has(item.code)||(sequential?!sequentialTaskCode(item.code):!taskStages.some(s=>s.code===item.code[0]))||d.path.endsWith('/00task.md')&&!sequentialTaskCode(item.code))fail('PROJECT_NUMBERING_INPUT','顺序任务使用唯一T00起的编号；旧字母格式须属于已定义阶段。');used.add(item.code);codes.set(item.id,item.code);
+   const d=before.graph.byId.get(item?.id),key=numberKey(item?.code);
+   if(!d||!refs.some(r=>r.id===item.id)||!taskCode(item.code)||used.has(key)||
+      (sequential?!sequentialTaskCode(item.code):!taskStages.some(s=>s.code===item.code[0]))||
+      (isSequentialTask(d)&&!sequentialTaskCode(item.code))||
+      (key!==item.code&&codeOf(d)!==item.code))
+     fail('PROJECT_NUMBERING_INPUT','顺序任务从 T0 起，数字不能重复，新编号不补零。旧字母格式须属于已定义阶段。');
+   used.add(key);codes.set(item.id,item.code);
    const from=dirname(d.path),to=dirname(from)+'/'+item.code+'-'+from.split('/').at(-1).split('-').slice(1).join('-');safePath(root,to+'/'+d.path.split('/').at(-1),{missing:true});
    if(from!==to){if(stat(join(root,to)))fail('PROJECT_NUMBERING_COLLISION','目标任务目录已经存在，不能覆盖。',{target:to});moves.push({id:item.id,from,to});}
   }

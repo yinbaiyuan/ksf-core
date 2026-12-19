@@ -1,10 +1,13 @@
-import {useEffect,useSyncExternalStore} from 'react';
+import {useEffect,useState,useSyncExternalStore} from 'react';
 import {defaultWallpaper as initial,wallpapers} from './wallpaper-catalog';
 
-const database='ksf-workbench-wallpaper-v1';
+import {desktopPreferences} from '../instance-preferences';
+import {currentGroup} from '../desktop-model';
+import {bindWallpaperStore,database,type Choices,finishJob,readWallpaper,saveChoice,removeEntry,type Entry,type Job} from './wallpaper-store';
+import {generateBackground} from './wallpaper-ai';
 export type Wallpaper={id:string;label:string;url:string;thumbnail:string};
-type State={current:Wallpaper;ready:boolean;pending:string;error:string};
-let state:State={current:initial,ready:false,pending:'',error:''};
+type State={deskId?:string;choices:Choices;gallery:Entry[];progress:string;job?:Job;current:Wallpaper;ready:boolean;pending:string;error:string};
+let state:State={choices:new Map(),gallery:[],progress:'',current:initial,ready:false,pending:'',error:''};
 const listeners=new Set<()=>void>();
 const getSnapshot=()=>state;
 function publish(update:Partial<State>){
@@ -13,53 +16,67 @@ function publish(update:Partial<State>){
 }
 const subscribe=(notify:()=>void)=>{listeners.add(notify);return()=>{listeners.delete(notify);};};
 
-// Store only the current selection. A personal image stays on this browser
-// and is released when replaced. No image data goes into instance configuration.
-function preference(value?:string|Blob):Promise<unknown>{
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(database,1);
-  req.onupgradeneeded=()=>req.result.createObjectStore('wallpaper');
-  req.onerror=()=>reject(req.error);
-  req.onblocked=()=>reject(new Error('无法打开壁纸存储'));
-  req.onsuccess=()=>{
-   const db=req.result;
-   try{
-    const tx=db.transaction('wallpaper',value===undefined?'readonly':'readwrite');
-    const store=tx.objectStore('wallpaper');
-    const result=value===undefined?store.get('active'):store.put(value,'active');
-    tx.oncomplete=()=>resolve(result.result);
-    tx.onabort=()=>reject(tx.error);
-   }catch(e){reject(e);}finally{db.close();}
-  };
- });
-}
-
 let version=0;
 let channel:BroadcastChannel|undefined;
-function release(image:Wallpaper){if(image.id==='local')URL.revokeObjectURL(image.url);}
-async function display(value:unknown,ticket:number){
+function release(image:Wallpaper){if(image.url.startsWith('blob:'))URL.revokeObjectURL(image.url);}
+function displayFallback(error:string){
+ const previous=state.current;
+ publish({current:initial,ready:true,pending:'',error});
+ requestAnimationFrame(()=>release(previous));
+}
+async function display(value:unknown,ticket:number,entry?:Entry){
  if(ticket!==version)return;
  const url=value instanceof Blob?URL.createObjectURL(value):'';
- const next=url?{id:'local',label:'本地图片',url,thumbnail:url}:wallpapers.find(item=>item.id===value)??initial;
+ const next=entry&&url?{...entry,url}:url?{id:'local',label:'本地图片',url,thumbnail:url}:wallpapers.find(item=>item.id===value)??initial;
  if(next===state.current&&state.ready){publish({ready:true,pending:'',error:''});return true;}
  const image=new Image();
  image.src=next.url;
  try{await image.decode();}catch{
   release(next);
-  if(ticket===version)publish({ready:true,pending:'',error:'图片加载失败，请重新选择。'});
+  if(ticket===version)displayFallback('图片加载失败，请重新选择。');
   return false;
  }
  if(ticket!==version){release(next);return false;}
  const previous=state.current;
  publish({current:next,ready:true,pending:'',error:''});
- if(previous.id==='local')requestAnimationFrame(()=>release(previous));
+ requestAnimationFrame(()=>release(previous));
  return true;
 }
-async function restore(){
- const ticket=++version;
- try{await display(await preference(),ticket);}catch{
-  if(ticket===version)publish({ready:true,pending:'',error:'无法读取浏览器中的背景，请检查网站存储权限。'});
+let groupId='',selectedDesk='';
+export function selectWallpaperDesk(id:string,instance:string,legacy:boolean){
+ if(!selectedDesk){
+  bindWallpaperStore(instance,legacy);
+  try{channel=new BroadcastChannel(database);channel.onmessage=()=>void restore();}catch{/* Single-tab use. */}
  }
+ selectedDesk=id;syncDesktop();
+}
+let confirmed='';
+async function restore(resume=true,ids?:string[]){
+ if(!groupId)return;
+ const ticket=++version;
+ try{
+  const {active,choices,gallery,entry,photo,job}=await readWallpaper(groupId,ids);
+  if(ticket!==version)return;
+  publish({choices,gallery,job});
+  await display(photo?.result??active,ticket,entry);
+  if(resume&&job&&ticket===version&&!state.progress)void generateWallpaper();
+ }catch{
+  if(ids)confirmed='';
+  if(ticket===version)displayFallback('无法读取浏览器中的背景，请检查网站存储权限。');
+ }
+}
+function syncDesktop(){
+ const {ready,value,status,dirty}=desktopPreferences.getSnapshot();
+ if(!ready||!selectedDesk)return;
+ const next=value.groups.some(g=>g.id===selectedDesk)?selectedDesk:currentGroup(value).id;
+ const ids=value.groups.map(group=>group.id);
+ const key=JSON.stringify(ids);
+ const reconcile=!dirty&&(status==='saved'||status==='default')&&key!==confirmed;
+ if(next===groupId&&!reconcile)return;
+ groupId=next;
+ if(state.deskId!==next)publish({deskId:next,ready:false,pending:'',error:''});
+ if(reconcile)confirmed=key;
+ void restore(true,reconcile?ids:undefined);
 }
 let started=false;
 export function useWallpaper(){
@@ -67,10 +84,24 @@ export function useWallpaper(){
  useEffect(()=>{
   if(started)return;
   started=true;
-  try{channel=new BroadcastChannel(database);channel.onmessage=()=>void restore();}catch{/* Single-tab use. */}
-  void restore();
+  desktopPreferences.subscribe(syncDesktop);
+  syncDesktop();
  },[]);
  return snapshot;
+}
+export function useWallpaperThumbnail(id:string){
+ const {choices,gallery}=useSyncExternalStore(subscribe,getSnapshot);
+ const choice=choices.get(id);
+ const [url,setUrl]=useState('');
+ useEffect(()=>{
+  if(!(choice instanceof Blob))return;
+  const src=URL.createObjectURL(choice);
+  setUrl(src);
+  return ()=>URL.revokeObjectURL(src);
+ },[choice]);
+ if(choice instanceof Blob)return url;
+ return gallery.find(entry=>entry.id===choice)?.thumbnail??
+  wallpapers.find(entry=>entry.id===choice)?.thumbnail??initial.thumbnail;
 }
 async function localPhoto(file:File){
  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>32*1024*1024)
@@ -86,16 +117,57 @@ async function localPhoto(file:File){
   return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(), 'image/webp',.94));
  }finally{photo.close();}
 }
+// File conversion can outlive a desktop switch. Only supersede earlier
+// requests for the same desktop, independently of the display decode ticket.
+const choosing=new Map<string,symbol>();
 export async function chooseWallpaper(choice:string|File){
- const ticket=++version;
+ if(!groupId||!state.ready)return;
+ const target=groupId,token=Symbol();
+ choosing.set(target,token);
+ ++version;
  publish({pending:typeof choice==='string'?choice:'local',error:''});
- let value:string|Blob;
- try{value=typeof choice==='string'?choice:await localPhoto(choice);}
- catch(error){
-  if(ticket===version)publish({ready:true,pending:'',error:error instanceof Error&&error.message.startsWith('请选择')?error.message:'无法读取这张图片，请换一张试试。'});
-  return;
+ try{
+  const value=typeof choice==='string'?choice:await localPhoto(choice);
+  if(choosing.get(target)!==token)return;
+  if(!desktopPreferences.getSnapshot().value.groups.some(g=>g.id===target))return;
+  if(await saveChoice(target,value))channel?.postMessage('changed');
+  await restore();
+ }catch(error){
+  if(target===groupId&&choosing.get(target)===token)publish({pending:'',error:
+   error instanceof Error&&error.message.startsWith('请选择')?error.message:
+   typeof choice==='string'?'无法保存背景，请检查浏览器存储权限。':'无法导入图片，请检查图片格式和浏览器可用空间。'});
+ }finally{
+  if(choosing.get(target)===token)choosing.delete(target);
  }
- if(!await display(value,ticket)||ticket!==version)return;
- try{await preference(value);channel?.postMessage('changed');}
- catch{if(ticket===version)publish({error:'背景已切换，但浏览器未能保存。请检查可用空间和网站存储权限。'});}
+}
+
+export async function generateWallpaper(instruction?:string){
+ if(!groupId||state.progress||state.pending||!state.ready||(!state.job&&!instruction?.trim()))return;
+ publish({progress:'正在连接 AI 服务…',error:''});
+ let error='';
+ try{
+  await generateBackground(groupId,state.job,instruction,progress=>publish({progress}),()=>channel?.postMessage('changed'));
+ }catch(e){
+  error=e instanceof Error&&/^(请先|生成|未找到)/.test(e.message)?e.message:
+    '暂时无法生成或保存背景，请检查连接和浏览器存储空间。';
+ }
+ await restore(false);
+ publish({progress:'',...(error?{error}:{})});
+}
+
+export async function dismissWallpaperJob(){
+ const job=state.job;
+ if(!job||state.progress)return;
+ try{
+  if(await finishJob(job.key))channel?.postMessage('changed');
+  await restore(false);
+ }catch{publish({error:'未能清除等待记录，请检查浏览器存储权限。'});}
+}
+
+export async function deleteWallpaper(id:string){
+ if(state.current.id===id||state.pending)return;
+ try{
+  if(await removeEntry(id))channel?.postMessage('changed');
+  await restore(false);
+ }catch{publish({error:'无法删除背景，请检查浏览器存储权限。'});}
 }

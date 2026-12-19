@@ -1,9 +1,9 @@
 import {publishAbilitySource,verifyAbilitySource} from '../ability-store/publication.js';
 import {readFileSync,statSync} from 'node:fs';
-import {MAX_ABILITY_PACKAGE} from '../ability-store/package.js';
+import {MAX_ABILITY_PACKAGE,ABILITY_PACKAGE_LABEL} from '../ability-store/package.js';
 
 function readAbilityArchive(path){
- if(statSync(path).size>MAX_ABILITY_PACKAGE)throw Object.assign(Error('能力包超过50MiB。'),{code:'ABILITY_PACKAGE_INVALID'});
+ if(statSync(path).size>MAX_ABILITY_PACKAGE)throw Object.assign(Error('能力包超过'+ABILITY_PACKAGE_LABEL+'。'),{code:'ABILITY_PACKAGE_INVALID'});
  return readFileSync(path);
 }
 import {abilityStorePage,abilityStoreDetail,abilityStoreVersions,packAbilityStore,previewAbilityStore,mutateAbilityStore} from '../services/ability-store.js';

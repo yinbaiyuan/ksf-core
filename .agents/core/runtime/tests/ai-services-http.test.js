@@ -75,3 +75,32 @@ test('P5 third: diagnostics follow the original task through recovery and pendin
    assert.deepEqual(result.data,{aiTaskId:'probe',status,...(pending?{pendingRecovery:true}:{})});
  }
 });
+
+test('wallpaper only permits confirmed image generation with default or edited instructions',async()=>{
+ const {wallpaperSpec:instruction}=await import('../src/services/wallpaper-prompts.js');
+ assert.doesNotMatch(instruction,/蓝|白瓷|瓷白|织物|针线|纤维|书布|纸张|40%/);
+ assert.match(instruction,/16:9.*2560 × 1440/);
+ assert.doesNotMatch(instruction,/书山初照|风起书页|一页行舟|釉白玉兰|游墨|织光|星仪|青瓷回响|绯色折光|月下星轨/);
+ const calls=[],f=fixture(true,{submit:(caller,task)=>{calls.push({caller,task});return {status:'queued'};}});
+ const path='/api/ai/wallpaper',session=await f.request('/api/workbench/session');
+ const headers={origin:'http://127.0.0.1:9999','x-ksf-token':session.data.token};
+ const arg={profileId:'test',idempotencyKey:crypto.randomUUID(),instruction:'custom',inputs:['private'],executionGrant:{}};
+ const post=body=>f.request(path,'POST',body,headers);
+ assert.equal((await f.request(path)).status,405);
+ assert.equal((await f.request(path,'POST',{},{})).status,403);
+ assert.equal((await post({method:'submit',params:[arg]})).status,400);
+ for(const invalid of [undefined,123,'   ','x'.repeat(65537)]){
+  assert.equal((await post({method:'submit',confirm:true,params:[{...arg,instruction:invalid}]})).status,400);
+ }
+ assert.equal((await post({method:'adminGet',params:[]})).status,400);
+ assert.equal(calls.length,0);
+ assert.equal((await post({method:'submit',confirm:true,params:[{...arg,instruction}]})).status,200);
+ assert.equal(calls.at(-1).task.instruction,instruction);
+ const edited='改为暖色调。\n保留上方的留白。';
+ assert.equal((await post({method:'submit',confirm:true,params:[{...arg,instruction:edited}]})).status,200);
+ const {caller,task}=calls.at(-1);
+ assert.equal(caller.appId,'ksf.workbench.wallpaper');
+ assert.deepEqual(task.inputs,[]);assert.equal(task.executionGrant,undefined);
+ assert.equal(task.outputSpec.format,'image');assert.equal(task.instruction,edited);
+ assert.equal(task.limits.maxAttempts,1);
+});

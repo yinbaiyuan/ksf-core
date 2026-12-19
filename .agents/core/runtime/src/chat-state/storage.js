@@ -1,3 +1,4 @@
+import { validProjectTask } from '../task-capture/project-task.js';
 import { replaceFileSync as renameSync } from '../platform/index.js';
 import { lstatSync, opendirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -33,7 +34,7 @@ function validWorkPointer(value) {
   return fields(value, ['turnId', 'revision', 'at']) && isToken(value.turnId) && validWorkRevision(value.revision) && date(value.at);
 }
 export function validWorkChange(change) {
-  if (!fields(change, ['turnId', 'revision', 'at', 'project', 'projectChanged', 'arrangement', 'previousArrangementRevision']) ||
+  if (!fields(change, ['turnId', 'revision', 'at', 'project', 'projectChanged', 'arrangement', 'previousArrangementRevision', 'task']) ||
       !validWorkPointer({ turnId: change.turnId, revision: change.revision, at: change.at })) return false;
   const { project, projectChanged, arrangement, previousArrangementRevision } = change;
   const stored = (target, kind) => {
@@ -43,6 +44,7 @@ export function validWorkChange(change) {
   };
   try {
     if (project !== null && !stored(project, 'project')) return false;
+    if (change.task !== undefined && (!project || !arrangement || !validProjectTask(change.task))) return false;
     if (arrangement === undefined) return projectChanged === undefined && previousArrangementRevision === undefined;
     if (typeof projectChanged !== 'boolean') return false;
     if (previousArrangementRevision !== undefined && (!validWorkRevision(previousArrangementRevision) || previousArrangementRevision >= change.revision)) return false;

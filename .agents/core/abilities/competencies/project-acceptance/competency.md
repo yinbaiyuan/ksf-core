@@ -5,6 +5,7 @@ description: "引导回看目标、逐项核验证据、判断达成与差距、
 version: 0.4.3
 status: active
 references:
+  - competency.ksf.project-context-maintenance@0.1.0
   - ../project-control/references/document-context.md
   - ../../partners/project-manager/references/governance.md
 ---
@@ -18,6 +19,8 @@ references:
 输入：当前约定的完成条件、对应版本产物、验证范围、执行事实及用户修正。
 
 ## 执行方法
+
+某版本通过、失败、待体验或旧证据失效时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
 
 任务满足已约定条件时可由 Agent 完成；每个里程碑必须取得用户针对该阶段的明确通过确认。Agent 负责预检、证据与复盘草稿，阶段确认前保持待验收，不把局部成功或停止尝试当作整体验收。
 
@@ -35,7 +38,7 @@ references:
 
 ## 文档组织的衔接
 
-按[推进复核](../../partners/project-manager/references/governance.md#推进复核)核对剩余事项是否属于原完成条件，已满足时及时收尾，后续建议归所属里程碑。任务完成前及里程碑验收前按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)检查受影响范围的接续质量，合并冗余、复核未决与证据，不为检查另建报告。涉及编号材料或成果组时，读取[任务文档上下文机制](../project-control/references/document-context.md)，沿00task.md、相关统领和证据原件核对事实与汇总是否一致，检查依赖收口及引用可用性。9组复盘职责优先引用已有正式复盘原件，不为编号另生成一份；验收本身不授权新增或更新成果文件。
+按[推进复核](../../partners/project-manager/references/governance.md#推进复核)核对剩余事项是否属于原完成条件，已满足时及时收尾，后续建议归所属里程碑。任务完成前及里程碑验收前按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)检查受影响范围的接续质量，合并冗余、复核未决与证据，不为检查另建报告。涉及编号材料或成果组时，读取[任务文档上下文机制](../project-control/references/document-context.md)，沿任务索引所指的主文（新建为 task.md）、已有上下文导读、相关统领和证据原件核对事实与汇总是否一致，检查依赖收口及引用可用性。9组复盘职责优先引用已有正式复盘原件，不为编号另生成一份；验收本身不授权新增或更新成果文件。
 
 ## 保存、恢复与边界
 

@@ -5,6 +5,7 @@ description: "沿已确认方案分解子项目、里程碑和任务，通过阶
 version: 0.3.4
 status: active
 references:
+  - competency.ksf.project-context-maintenance@0.1.0
   - ../project-control/references/document-context.md
   - ../../partners/project-manager/references/governance.md
 ---
@@ -18,6 +19,8 @@ references:
 输入：有效方案、完成条件、现实资源、期限和当前安排。
 
 ## 执行方法
+
+任务边界、承诺、依赖、取消或延期变化时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
 
 日常交付以具体任务为单位，里程碑保持为可独立验收的阶段结果。先复用已确认阶段，新增阶段须说明成果、标准及独立管理的必要性并取得用户对安排的确认；没有合适阶段时提出建议，不为承接新指令自动创建里程碑。
 
@@ -37,7 +40,7 @@ references:
 
 ## 文档组织的衔接
 
-涉及任务材料组织时，读取[任务文档上下文机制](../project-control/references/document-context.md)的组谱、命名与双生成模式。按当前任务明确0x背景边界、1—8业务组及9组复盘，组号表达推导顺序，X0统领与X1—X9展开互为汇总；组谱和依赖链写入00task.md。规划组谱不创建材料占位，不把文档组依赖自动扩大成任务硬依赖。
+涉及任务材料组织时，读取[任务文档上下文机制](../project-control/references/document-context.md)的组谱、命名与双生成模式。按当前任务明确0x背景边界、1—8业务组及9组复盘，组号表达推导顺序，X0统领与X1—X9展开互为汇总；组谱和依赖链写在独立的上下文导读或相关统领中，task.md 只引用入口。规划组谱不创建材料占位，不把文档组依赖自动扩大成任务硬依赖。
 
 ## 保存、恢复与边界
 
@@ -45,7 +48,9 @@ references:
 
 本步骤的进度记录、个人设置读取、条件写入和证据区分沿[进度记录与条件写入](../../partners/project-manager/references/governance.md#进度记录与条件写入)执行。
 
-新增任务先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度，再按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
+按[里程碑与任务编号](../../partners/project-manager/references/governance.md#里程碑与任务编号)安排里程碑。每个项目从 M0 起，按 M1、M2 递增，不补零。已有里程碑按最大已用序号续排。
+
+新增任务先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度，再按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，每个里程碑从 T0、T1 起顺排，不补零，生成 task.md 及索引。已有任务按最大已用序号续排，原路径不变。
 
 ## 项目成果
 

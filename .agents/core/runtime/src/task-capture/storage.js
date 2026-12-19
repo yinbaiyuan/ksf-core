@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { managedPath } from '../routing/storage.js';
 import { withExclusiveLock, withTemporaryFile, readFileSnapshot, sameIdentity } from '../shared/files.js';
 import { encode, fail, isKey, isToken, validateProject, validateStoredTargets, validateTargetFacts } from '../routing/schema.js';
-import { validatePolicyEvidence } from './input-scope.js';
+import { validateInputScope, validatePolicyEvidence } from './input-scope.js';
+import { validProjectTask } from './project-task.js';
 import { validWorkChange } from '../chat-state/storage.js';
 import { validId } from '../objects/schema.js';
 
@@ -69,12 +70,23 @@ export function readTurn(root, taskId, turnId) {
   if (value?.routeFacts !== undefined) {
     const facts = value.routeFacts;
     if (!facts || !Array.isArray(facts.workChanges) || !Array.isArray(facts.abilityIds) ||
+        (facts.startingTask !== undefined && (!facts.startingProject || !validProjectTask(facts.startingTask))) ||
+        (facts.writes !== undefined && (!Array.isArray(facts.writes) || facts.writes.length > 256 ||
+          facts.writes.some(w => !validProjectTask(w?.task) || typeof w.operationId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/.test(w.operationId)))) ||
         facts.workChanges.some(change => !validWorkChange(change) || change.turnId !== turnId) ||
         facts.abilityIds.some(id => !validId(id)) ||
         (facts.startingArrangementRevision !== undefined && (!Number.isSafeInteger(facts.startingArrangementRevision) || facts.startingArrangementRevision < 1)) ||
-        value.policy !== 'capture' && (facts.workChanges.length || facts.abilityIds.length || facts.startingProject !== undefined || facts.startingArrangementRevision !== undefined)) {
+        value.policy !== 'capture' && (facts.writes !== undefined || facts.review !== undefined || facts.workChanges.length || facts.abilityIds.length || facts.startingProject !== undefined || facts.startingArrangementRevision !== undefined)) {
       fail('TASK_DATA_INVALID', 'Invalid route facts; preserve the original.');
     }
+    try {
+      for (const w of facts.writes ?? []) validateInputScope(w.scope);
+      if (facts.review !== undefined && (!Array.isArray(facts.review) ||
+          facts.review.some(r => !r || typeof r.taskId !== 'string' || typeof r.projectId !== 'string' ||
+            !['quiet','review','linked','unknown'].includes(r.state) ||
+            !Array.isArray(r.reasons) || !Array.isArray(r.signals) ||
+            ![...r.reasons,...r.signals].every(isToken)))) throw Error('invalid review');
+    } catch { fail('TASK_DATA_INVALID', 'Invalid project review evidence.'); }
     if (facts.startingProject !== undefined) {
       try { validateProject(facts.startingProject); }
       catch { fail('TASK_DATA_INVALID', 'Invalid starting project; preserve the original.'); }

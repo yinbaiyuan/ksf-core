@@ -1,3 +1,4 @@
+import { wallpaperRequest } from './wallpaper-request.js';
 import {gzip} from 'node:zlib';
 import {promisify} from 'node:util';
 import {abilityStorePage,abilityStoreDetail,abilityStoreVersions,previewAbilityStore,mutateAbilityStore} from './ability-store.js';
@@ -35,6 +36,9 @@ const compressAsset=promisify(gzip);
 export function createWorkbenchHTTP(root, options = {}) {
   const host=options.host??createCoreHost(root,options);
   const {files,fileService,activity,applications,ai,codexConversations,communication:communicationReady,control,configuration,git}=host;
+  // Wake authenticated visible pages. No configuration or window contents on this channel.
+  const desktopWaiters=new Set();
+  let desktopGeneration=0;
   const sessions=createApplicationSessions(root,{instanceId:files.instanceId});
   const token = randomBytes(32).toString('hex'), nonce = randomBytes(24).toString('base64');
   const secureEqual = value => typeof value === 'string' && value.length === token.length && timingSafeEqual(Buffer.from(value), Buffer.from(token));
@@ -78,7 +82,15 @@ export function createWorkbenchHTTP(root, options = {}) {
         const input=write?await readJSON(request):{};
         if(url.pathname==='/api/config'){assert(!write,'WEB_METHOD_NOT_ALLOWED','目录仅支持读取。',405);json(200,await configuration.list());}
         else if(url.pathname==='/api/config/export'){assert(write,'WEB_METHOD_NOT_ALLOWED','配置导出需要 POST。',405);json(200,await configuration.export(input));}
-        else{const domain=decodeURIComponent(url.pathname.slice('/api/config/'.length));json(200,write?await configuration.perform(domain,input.operation??'write',input):await configuration.read(domain));}
+        else{
+          const domain=decodeURIComponent(url.pathname.slice('/api/config/'.length));
+          const result=write?await configuration.perform(domain,input.operation??'write',input):await configuration.read(domain);
+          if(domain==='desktop'&&write&&!input.dryRun&&['write','reset'].includes(input.operation??'write')){
+            desktopGeneration++;
+            for(const finish of desktopWaiters)finish();
+          }
+          json(200,result);
+        }
         return true;
       }
       if(url.pathname.startsWith('/api/ability-store/')){
@@ -101,6 +113,20 @@ export function createWorkbenchHTTP(root, options = {}) {
         return true;
       }
       if(url.pathname==='/api/runtime/monitor'){assert(write,'WEB_METHOD_NOT_ALLOWED','监控接口需要会话保护的 POST。',405);json(200,await host.monitor.perform(await readJSON(request)));return true;}
+      if(url.pathname==='/api/runtime/desktop-watch'){
+        assert(write,'WEB_METHOD_NOT_ALLOWED','请使用会话保护的 POST。',405);
+        const {since}=await readJSON(request);
+        assert(desktopWaiters.size<100,'DESKTOP_WATCH_LIMIT','桌面更新订阅已满。',429);
+        if(since===desktopGeneration&&response&&!response.destroyed&&!host.draining()){
+          await new Promise(resolve=>{
+            const finish=()=>{clearTimeout(timer);desktopWaiters.delete(finish);response.off('close',finish);resolve();};
+            const timer=setTimeout(finish,16000);
+            desktopWaiters.add(finish);response.once('close',finish);
+          });
+        }
+        if(!response?.destroyed)json(200,{generation:desktopGeneration});
+        return true;
+      }
       if(url.pathname==='/api/runtime/desktop'){
         assert(!write,'WEB_METHOD_NOT_ALLOWED','桌面状态只支持读取。',405);
         const domains=['desktop','appearance','instance'];
@@ -175,6 +201,7 @@ export function createWorkbenchHTTP(root, options = {}) {
           assert(input.operation==='estimate'||(input.operation==='clean'&&typeof input.version==='string'),'INVALID_ARGUMENTS','请先预估清理范围。');
           json(200,await ai.storage(input.operation==='clean'?input.version:undefined));
         }
+        else if(route==='/api/ai/wallpaper')json(200,await wallpaperRequest(ai,input));
         else if(route==='/api/ai/probe'){
           assert(input&&typeof input==='object'&&!Array.isArray(input),'INVALID_ARGUMENTS','请提供测试参数。');
           const caller={appId:'ksf.ai-diagnostics'};
@@ -307,5 +334,5 @@ export function createWorkbenchHTTP(root, options = {}) {
     }
     return true;
   }
-  return {start:host.start,resume:host.resume,quiesce:host.quiesce,draining:host.draining,handle, nonce, files, git, applications, ai, codexConversations, communication:communicationReady,publishControl:control.publish, close:()=>host.close() };
+  return {start:host.start,resume:host.resume,quiesce:(...args)=>{for(const finish of desktopWaiters)finish();return host.quiesce(...args);},draining:host.draining,handle, nonce, files, git, applications, ai, codexConversations, communication:communicationReady,publishControl:control.publish, close:()=>{for(const finish of desktopWaiters)finish();return host.close();} };
 }

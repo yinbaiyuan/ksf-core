@@ -4,7 +4,7 @@
 
 - [project.md](../../../partners/project-manager/templates/project.md)
 - [milestone.md](../../../partners/project-manager/templates/milestone.md)
-- [00task.md](../../../partners/project-manager/templates/00task.md)
+- [task.md](../../../partners/project-manager/templates/task.md)
 - [milestone-review.md](../../../partners/project-manager/templates/milestone-review.md)
 - [project-review.md](../../../partners/project-manager/templates/project-review.md)
 - [inspiration.md](../../../partners/project-manager/templates/inspiration.md)

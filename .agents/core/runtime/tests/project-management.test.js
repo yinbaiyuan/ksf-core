@@ -27,7 +27,16 @@ test('项目入口、规划、执行、验收和模板引用同一上下文维�
   const rule=new URL('partners/project-manager/references/governance.md',base);
   const anchor='主动维护项目上下文';
   const section=readFileSync(rule,'utf8').split('## '+anchor+'\n')[1].split('\n## ')[0];
-  for(const term of ['持续授权','待确认','没有实质变化就不写','现有文档难以承载','中间稿','成果文件']) assert.ok(section.includes(term),term);
+  const method='competencies/project-context-maintenance/competency.md';
+  const core=readFileSync(new URL(method,base),'utf8');
+  for(const term of ['持续授权','成果文件','project-context-maintenance/competency.md']) assert.ok(section.includes(term),term);
+  for(const term of ['待确认','没有实质变化就不写','现有文档难以承载','中间稿','当次限制','已覆盖','读回']) assert.ok(core.includes(term),term);
+  for(const file of ['assistants/ksf-entry/assistant.md','partners/project-manager/partner.md',
+    ...['definition','planning','control','acceptance'].map(step=>'competencies/project-'+step+'/competency.md')]){
+    const url=new URL(file,base),source=readFileSync(url,'utf8');
+    assert.ok(source.split('---')[1].includes('competency.ksf.project-context-maintenance@0.1.0'),file);
+    assert.ok([...source.matchAll(/\]\(([^)]+project-context-maintenance\/competency.md)\)/g)].some(([,ref])=>new URL(ref,url).href===new URL(method,base).href),file);
+  }
   for(const file of [
     'assistants/ksf-entry/assistant.md','partners/project-manager/partner.md',
     'partners/project-manager/templates/README.md','competencies/project-control/references/document-context.md',
@@ -43,7 +52,9 @@ test('项目入口、规划、执行、验收和模板引用同一上下文维�
 test('接续、写回和验收使用同一推进复核规则',()=>{
   const base=new URL('../../abilities/',import.meta.url);
   const rule=new URL('partners/project-manager/references/governance.md',base);
-  const section=readFileSync(rule,'utf8').split('## 推进复核\n')[1].split('\n## ')[0];
+  const shared=new URL('competencies/project-context-maintenance/competency.md',base);
+  assert.ok(readFileSync(rule,'utf8').includes('project-context-maintenance/competency.md#推进复核'));
+  const section=readFileSync(shared,'utf8').split('## 推进复核\n')[1].split('\n## ')[0];
   for(const term of ['恢复任务','完成条件','next_action','原样保留','清空','条件提交','读回','只读']) assert.ok(section.includes(term),term);
   for(const file of ['assistants/ksf-entry/assistant.md','partners/project-manager/partner.md',
     'competencies/project-control/references/document-context.md',

@@ -27,9 +27,9 @@ export function publishSource(input,{kind='applications',describe}={}){
  }finally{if(fd!==undefined){closeSync(fd);rmSync(lock,{force:true});}}
 }
 export const publishApplicationSource=input=>publishSource(input);
-export async function verifyPublishedSource({url,kind='applications',ids,validatePackage}){
+export async function verifyPublishedSource({url,kind='applications',ids,validatePackage},abilityPackageLimit){
  const address=new URL(url);if(!['http:','https:'].includes(address.protocol)||address.username||address.password||address.hash||!Array.isArray(ids)||!ids.length)fail('PUBLICATION_VERIFY_INVALID','请提供 HTTP(S) 消费者入口和待核验对象。');const {createCatalogClient}=await import('./catalog/client.js'),client=createCatalogClient({url:address.href,kind}),root=await client.open({refresh:true}),releases=[];
  if(!root.freshness.latestConfirmed)fail('PUBLICATION_UNCONFIRMED','消费者入口未能确认最新目录。');
- for(const id of ids){let cursor,release;do{const page=await client.versions(id,{cursor});if(!page)break;release=page.items.find(v=>!v.withdrawn);cursor=page.nextCursor;}while(!release&&cursor);if(!release)fail('PUBLICATION_RELEASE_MISSING','消费者入口没有可获取的版本：'+id);const bytes=await client.binary(release.package);if(validatePackage)validatePackage(bytes,id,release);else{const value=decodePackage(bytes);if(value.manifest.id!==id||value.manifest.version!==release.manifest.version)fail('PUBLICATION_INTEGRITY','消费者包与发布目录不一致。');}releases.push({id,version:release.version??release.manifest.version,sha256:release.package.sha256});}
+ for(const id of ids){let cursor,release;do{const page=await client.versions(id,{cursor});if(!page)break;release=page.items.find(v=>!v.withdrawn);cursor=page.nextCursor;}while(!release&&cursor);if(!release)fail('PUBLICATION_RELEASE_MISSING','消费者入口没有可获取的版本：'+id);const bytes=await client.binary(release.package,kind==='abilities'?abilityPackageLimit:undefined);if(validatePackage)validatePackage(bytes,id,release);else{const value=decodePackage(bytes);if(value.manifest.id!==id||value.manifest.version!==release.manifest.version)fail('PUBLICATION_INTEGRITY','消费者包与发布目录不一致。');}releases.push({id,version:release.version??release.manifest.version,sha256:release.package.sha256});}
  return{verified:true,scope:'consumer-content',publisherVerified:false,revision:root.revision,sourceId:root.source.id,releases};
 }

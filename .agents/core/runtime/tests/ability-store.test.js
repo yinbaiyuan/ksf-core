@@ -190,20 +190,35 @@ test('a definition changed during whole-source planning is rejected before retur
 });
 
 test('ability archive limits cover base64 and keep the standard catalog and app budgets separate',async t=>{
- const {MAX_ABILITY_PACKAGE,MAX_ABILITY_BASE64,MAX_ABILITY_RESOURCES,MAX_ABILITY_JSON}=await import('../src/ability-store/package.js');
+ const {MAX_ABILITY_PACKAGE,MAX_ABILITY_BASE64,MAX_ABILITY_RESOURCES,MAX_ABILITY_JSON,MAX_ABILITY_FILES,validateAbilityPackage,decodeAbilityPackage}=await import('../src/ability-store/package.js');
  const {reference}=await import('../src/store-catalog/protocol.js');
  const {packAbilityStore}=await import('../src/services/ability-store.js');
  const mib=1024*1024;
- assert.equal(MAX_ABILITY_PACKAGE,50*mib);
+ assert.equal(MAX_ABILITY_PACKAGE,100*mib);
  assert.equal(MAX_ABILITY_BASE64,4*Math.ceil(MAX_ABILITY_PACKAGE/3));
- assert.equal(MAX_ABILITY_RESOURCES,60*mib);
- assert.equal(MAX_ABILITY_JSON,80*mib);
- const ref={url:'packages/large.ksfabi',size:50*mib,sha256:'0'.repeat(64)};
+ assert.equal(MAX_ABILITY_RESOURCES,120*mib);
+ assert.equal(MAX_ABILITY_JSON,160*mib);
+ assert.equal(MAX_ABILITY_FILES,10_000);
+ const {reference:sdkReference}=await import('../../applications/sdk/server/catalog/protocol.js');
+ const ref={url:'packages/large.ksfabi',size:100*mib,sha256:'0'.repeat(64)};
+ assert.throws(()=>sdkReference(ref),{code:'STORE_REFERENCE_INVALID'});
+ assert.equal(sdkReference(ref,MAX_ABILITY_PACKAGE),ref);
+ assert.throws(()=>sdkReference({...ref,size:ref.size+1},MAX_ABILITY_PACKAGE),{code:'STORE_REFERENCE_INVALID'});
  assert.throws(()=>reference(ref),{code:'STORE_REFERENCE_INVALID'});
  assert.equal(reference(ref,MAX_ABILITY_PACKAGE),ref);
  assert.throws(()=>reference({...ref,size:ref.size+1},MAX_ABILITY_PACKAGE),{code:'STORE_REFERENCE_INVALID'});
  const f=fixture(t),source=f.source(),id='data-package.example.large',dir=f.add(source,id);
  const file=join(dir,'resource.bin'),output=join(f.folder,'large.ksfabi');
+ const small=join(f.folder,'small.ksfabi');
+ packAbilityStore(f.root,{path:source,ids:[id],output:small});
+ const packet=decodeAbilityPackage(readFileSync(small));
+ const empty={mode:0o644,size:0,content:'',sha256:'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'};
+ // Exercise the per-source declaration boundary without allocating a large archive.
+ const files=[...packet.files];
+ while(files.length<MAX_ABILITY_FILES)files.push({...empty,path:packet.objects[0].relative+'/r'+files.length});
+ const single={...packet,files};
+ assert.throws(()=>validateAbilityPackage({...single,files:[...files,empty]}),/能力包声明无效/);
+ assert.equal(validateAbilityPackage(single),single);
  writeFileSync(file,'');
  fs.truncateSync(file,MAX_ABILITY_RESOURCES+1);
  assert.throws(()=>packAbilityStore(f.root,{path:source,ids:[id],output}),{code:'ABILITY_PACKAGE_INVALID'});

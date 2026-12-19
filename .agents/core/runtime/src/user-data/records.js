@@ -38,6 +38,6 @@ export function recordDefinition(namespace, objectId) {
     identity: { namespace }, schemaVersion: schema.schemaVersion, path: `${userDataRoot}/${namespace}.json`, lockName: namespace,
     validateValues: values => validateValues(namespace, values),
     validateDocument: document => validateDocument(namespace, document),
-    document: (values, revision) => ({ schema_version: schema.schemaVersion, namespace, revision, values }),
+    document: (values, revision) => ({ schema_version: namespace==='desktop'&&values.preferences?.version===3?2:schema.schemaVersion, namespace, revision, values }),
   };
 }

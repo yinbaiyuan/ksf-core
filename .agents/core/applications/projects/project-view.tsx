@@ -18,7 +18,7 @@ import {Drawer} from '@ksf/sdk/drawer';
 import {Checkbox} from '@ksf/sdk/checkbox';
 import {DropdownMenu} from '@ksf/sdk/dropdown-menu';
 import {createGovernanceManagement} from './governance.js';
-import {milestoneCode,projectCardHierarchy,taskLabel} from './hierarchy-model.js';
+import {milestoneCode,projectCardHierarchy,objectLabel} from './hierarchy-model.js';
 import {Block,Fold,CachedMarkdown,labels,objectStatusTones,ProjectName} from './project-components';
 import {HeaderSaveStatus} from './header-save-status';
 import {readingHeadings} from './object-file-model.js';
@@ -36,9 +36,9 @@ const BackIcon=()=> <MotionIcon name="back" size={16}/>;
 const ForwardIcon=()=> <MotionIcon name="forward" size={16}/>;
 export function ProjectView({layout,sdk,project,detail,register,location,onLocation,stale=false,onProject,navigationHost,historyHost}:{layout:any;sdk:any;project:any;detail:any;register:(model:any)=>()=>void;location:any;onLocation:(patch:any)=>void;stale?:boolean;navigationHost?:HTMLElement|null;historyHost?:HTMLElement|null;onProject:(path:string)=>void}){
  const objectPanelId=useId(),objectSizing=useProjectPanelWidth(layout,'objectsWidth');
- const [selected,setSelected]=useState(location.objectPath??detail.governance.project.path),[editing,setEditing]=useState<'metadata'|'body'|null>(null),[reference,setReference]=useState<Reference|null>(workspaceFileReference(location,detail.governance.project.path)),[issue,setIssue]=useState(''),[freshness,setFreshness]=useState<any>({changed:false,checkedAt:'',error:''});
- const [query,setQuery]=useState(''),[showObjects,setShowObjects]=useState(()=>layout.getSnapshot().value.objectsCollapsed===false),[narrow,setNarrow]=useState(false),[wideCollapsed,setWideCollapsed]=useState<string[]>(()=>layout.getSnapshot().value.objectsCollapsed?['objects']:[]),[expanded,setExpanded]=useState<string[]>(()=>objectAncestors(detail.governance,location.objectPath??detail.governance.project.path));
- const [navigationRevision,setNavigationRevision]=useState(0),[contextPath,setContextPath]=useState(location.objectPath??detail.governance.project.path);
+ const [selected,setSelected]=useState<string>(()=>contextObjectReference(detail.governance,{path:location.objectPath})?.path??location.objectPath??detail.governance.project.path),[editing,setEditing]=useState<'metadata'|'body'|null>(null),[reference,setReference]=useState<Reference|null>(workspaceFileReference(location,detail.governance.project.path)),[issue,setIssue]=useState(''),[freshness,setFreshness]=useState<any>({changed:false,checkedAt:'',error:''});
+ const [query,setQuery]=useState(''),[showObjects,setShowObjects]=useState(()=>layout.getSnapshot().value.objectsCollapsed===false),[narrow,setNarrow]=useState(false),[wideCollapsed,setWideCollapsed]=useState<string[]>(()=>layout.getSnapshot().value.objectsCollapsed?['objects']:[]),[expanded,setExpanded]=useState<string[]>(()=>objectAncestors(detail.governance,selected));
+ const [navigationRevision,setNavigationRevision]=useState(0),[contextPath,setContextPath]=useState(selected);
  const [history,setHistory]=useState<string[]>([selected]),[historyIndex,setHistoryIndex]=useState(0);
  const returnEditFocus=useRef<string|null>(null),objectToggle=useRef<HTMLButtonElement>(null),frame=useRef<HTMLDivElement>(null),navigation=useRef<HTMLDivElement>(null),reader=useRef<HTMLDivElement>(null),positions=useRef(new Map<string,number>()),restoring=useRef(true),embeddedGuard=useRef<any>(null),navigationBusy=useRef(false),restorePosition=useRef<number|null>(location.objectScroll??0);
  const registerEmbedded=useCallback((guard:any)=>{embeddedGuard.current=guard;const off=register(guard);return()=>{if(embeddedGuard.current===guard)embeddedGuard.current=null;off();};},[register]);
@@ -76,7 +76,7 @@ export function ProjectView({layout,sdk,project,detail,register,location,onLocat
  async function openInspiration(owner:any){if(!await state.notes.flush()||!await settle())return;const current=model.getSnapshot().record,latest=[current.project,...current.documents].find((d:any)=>d.path===owner.path&&d.metadata.id===owner.metadata.id);if(latest)await state.notes.open(latest);}
  const code=m.kind==='task'?m.task_code:m.kind==='milestone'?milestoneCode(doc):null;
  const title=editing?m.name:[m.kind==='review'?'复盘':labels[m.kind]??'原件',code??'详情'].join(code?' · ':'');
- const headings=editing?null:readingHeadings(doc.body,m.kind==='task'?[m.name,taskLabel(doc)]:[m.name]);
+ const headings=editing?null:readingHeadings(doc.body,[m.name,objectLabel(doc)]);
  const objectSaveStatus=<HeaderSaveStatus status={state.error?'error':state.busy?'saving':state.dirty?'editing':'saved'} message={state.pending?'保存回执待核对':readOnly?'只读':state.notice} onRetry={()=>void model.retry()}/>;
  const objectActions=editing?<Button size="small" variant="solid" tone="primary" onClick={()=>void finishEdit()}>完成编辑</Button>:readOnly?undefined:<>
   <Button size="small" data-edit-part="metadata" icon={<SlidersHorizontal size={14}/>} onClick={()=>void edit('metadata')}>编辑属性</Button>
@@ -86,7 +86,7 @@ export function ProjectView({layout,sdk,project,detail,register,location,onLocat
  const content=<>{(state.error||issue)&&<InlineAlert tone="error" heading="修改需要核对" actions={<><Button onClick={()=>void model.compare()}>核对并合并</Button><Button onClick={()=>void model.retry()}>核对原保存</Button></>}>{state.error||issue}</InlineAlert>}{state.conflict&&<Block title="合并重叠修改">{state.conflict.items?.map((c:any)=><section key={c.key}><p>{c.document} · {c.path.join('.')}</p><TextArea label="我的修改" value={typeof c.mine==='string'?c.mine:JSON.stringify(c.mine)} readOnly/><TextArea label="最新修改" value={typeof c.theirs==='string'?c.theirs:JSON.stringify(c.theirs)} readOnly/><Button onClick={()=>model.resolve(c.key,'mine')}>保留我的修改</Button><Button onClick={()=>model.resolve(c.key,'theirs')}>采用最新修改</Button></section>)}</Block>}
  <section className="project-simple-section" hidden={editing==='body'} data-editing={editing==='metadata'||undefined}>{editing==='metadata'&&<header className="project-section-heading"><h3>编辑属性</h3></header>}<ObjectMetadata key={doc.path} document={doc} model={model} onOpen={r=>void open(r)} onObject={path=>void navigate(path)} editing={editing==='metadata'} readOnly={readOnly||!!state.conflict}/></section>
  <section className="project-simple-section project-document-body" aria-label="正文" data-repeat-title={headings?.repeated||undefined} data-numbered={headings?.numbered||undefined} hidden={editing==='metadata'} data-editing={editing==='body'||undefined}>{editing==='body'&&<header className="project-section-heading"><h3>编辑正文</h3></header>}{editing==='body'?<Form disabled={readOnly||!!state.conflict} onCommit={async()=>{await model.save();}} onKeyDown={event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'&&!event.nativeEvent.isComposing){event.preventDefault();void model.save();}}} onCompositionStart={()=>model.composition(true)} onCompositionEnd={()=>model.composition(false)}><TextArea aria-label="Markdown 正文" value={doc.body} minRows={18} onValueChange={body=>model.edit(doc.path,(d:any)=>{d.body=body;})}/></Form>:<CachedMarkdown text={doc.body} path={doc.path} open={path=>void open({path})}/>}</section></>;
- const tree=[{id:record.project.path,label:record.project.metadata.name,children:[...hierarchy.branches.map((b:any)=>({id:b.milestone.path,label:(b.milestone.path.split('/').at(-2)?.match(/^M\d+/)?.[0]??'里程碑')+' · '+b.milestone.metadata.name,children:[...b.tasks.map((t:any)=>({id:t.path,label:taskLabel(t)})),...(b.milestone.metadata.review_ref?[{id:b.milestone.metadata.review_ref.path,label:'阶段复盘'}]:[])]})),...(record.project.metadata.review_ref?[{id:record.project.metadata.review_ref.path,label:'项目复盘'}]:[])]}];
+ const tree=[{id:record.project.path,label:record.project.metadata.name,children:[...hierarchy.branches.map((b:any)=>({id:b.milestone.path,label:objectLabel(b.milestone),children:[...b.tasks.map((t:any)=>({id:t.path,label:objectLabel(t)})),...(b.milestone.metadata.review_ref?[{id:b.milestone.metadata.review_ref.path,label:'阶段复盘'}]:[])]})),...(record.project.metadata.review_ref?[{id:record.project.metadata.review_ref.path,label:'项目复盘'}]:[])]}];
  const objectsCollapsed=narrow?!showObjects:wideCollapsed.includes('objects');
  const changeObjects=(ids:string[])=>{setWideCollapsed(ids);setShowObjects(!ids.includes('objects'));layout.update({objectsCollapsed:ids.includes('objects')});};
  const toggleObjects=()=>{if(narrow)changeObjects(showObjects?['objects']:[]);else changeObjects(wideCollapsed.includes('objects')?wideCollapsed.filter(id=>id!=='objects'):[...wideCollapsed.filter(id=>id!=='detail'),'objects']);requestAnimationFrame(()=>objectToggle.current?.focus());};
@@ -102,10 +102,9 @@ export function ProjectView({layout,sdk,project,detail,register,location,onLocat
 function DetailTitleNavigation({trail,navigate}:{trail:any[];navigate:(path:string)=>Promise<any>}){
  const host=useRef<HTMLDivElement>(null),[compact,setCompact]=useState(false);
  useLayoutEffect(()=>{if(!host.current)return;const observer=new ResizeObserver(()=>setCompact((host.current?.clientWidth??500)<300));observer.observe(host.current);return()=>observer.disconnect();},[]);
- const label=(d:any)=>d.metadata.kind==='task'?[d.metadata.task_code,d.metadata.name].filter(Boolean).join(' · '):d.metadata.name;
- const items=trail.map((d:any,i:number)=>({label:<span title={d.metadata.name}><ProjectName toolbar name={label(d)} shortName={d.metadata.kind==='project'?d.metadata.short_name:undefined}/></span>,...(i<trail.length-1?{onClick:()=>void navigate(d.path)}:{})}));
+ const items=trail.map((d:any,i:number)=>({label:<span title={objectLabel(d)}><ProjectName toolbar name={objectLabel(d)} shortName={d.metadata.kind==='project'?d.metadata.short_name:undefined}/></span>,...(i<trail.length-1?{onClick:()=>void navigate(d.path)}:{})}));
  return <div ref={host} className="project-title-navigation" data-compact={compact}>
-  <Breadcrumb className="project-title-breadcrumb" label="对象位置" title={trail.map(label).join(' / ')} items={compact?items.slice(-1):items}/>
+  <Breadcrumb className="project-title-breadcrumb" label="对象位置" title={trail.map(objectLabel).join(' / ')} items={compact?items.slice(-1):items}/>
  </div>;
 }
 

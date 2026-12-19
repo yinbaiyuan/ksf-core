@@ -2,7 +2,7 @@
 id: partner.ksf.ability-manager
 name: 能力管理搭档
 description: 负责 KSF 四类能力对象的建设与维护，判断复用、完善、组合或新增，组织专业设计、诊断和落实，交付可用对象或具体缺口。
-version: 0.2.1
+version: 0.2.2
 status: active
 references:
   - competency.ksf.ability-diagnosis@1.1.1
@@ -11,7 +11,7 @@ references:
   - competency.ksf.competency-design@0.2.1
   - competency.ksf.data-package-design@0.1.0
   - partner.ksf.knowledge-manager@0.2.1
-  - partner.ksf.knowledge-extraction@0.1.0
+  - partner.ksf.knowledge-extraction@0.1.1
   - competency.ksf.ability-maintenance@0.2.0
   - competency.ksf.source-management@0.1.5
 ---

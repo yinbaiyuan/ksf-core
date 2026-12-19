@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {objectLabel,projectCardHierarchy} from '../hierarchy-model.js';
 import {contextOwners,contextScopes,contextPanels,contextScopeForPath,isManagedSource,contextObjectReference,retainContextSubject} from '../context-scopes.js';
 
 function fixture(){
@@ -13,6 +14,31 @@ function fixture(){
   return {p,m,t,sibling,record:{project:p,documents:[p,m,t,sibling]}};
 }
 
+test('tree, breadcrumbs and context retain M0/T0 and double digits with identical names',()=>{
+  const {p,record}=fixture();
+  const ref=d=>({id:d.metadata.id,path:d.path});
+  record.documents=[p]; p.metadata.milestones=[];
+  const codes=[0,1,2,9,10,11];
+  for(const n of codes){
+    const base='项目/示例/M'+n+'-交付';
+    const m={path:base+'/milestone.md',metadata:{kind:'milestone',name:'交付',id:'m'+n,project:ref(p),tasks:[]}};
+    p.metadata.milestones.push(ref(m));record.documents.unshift(m);
+    for(const j of codes){
+      const t={path:base+'/T'+j+'-核对/task.md',metadata:{kind:'task',name:'核对',id:n+'-'+j,project:ref(p),milestone:ref(m),task_code:'T'+j,numbering_mode:'sequential'}};
+      m.metadata.tasks.push(ref(t));record.documents.unshift(t);
+    }
+  }
+  const {branches}=projectCardHierarchy(record);
+  assert.deepEqual(branches.map(b=>objectLabel(b.milestone)),codes.map(n=>'M'+n+' · 交付'));
+  for(const {milestone,tasks} of branches){
+    assert.deepEqual(tasks.map(objectLabel),codes.map(n=>'T'+n+' · 核对'));
+    for(const t of tasks){
+      assert.equal(contextObjectReference(record,ref(t)),t);
+      assert.deepEqual(contextPanels(record,t).map(panel=>panel.name),[p,milestone,t].map(objectLabel));
+    }
+  }
+});
+
 test('context inherits only the registered current object and its milestone/project ancestors',()=>{
   const {p,m,t,record}=fixture();
   assert.deepEqual(contextOwners(record,p),[p]);
@@ -21,6 +47,24 @@ test('context inherits only the registered current object and its milestone/proj
   assert.deepEqual(contextScopes(record,t).map(s=>s.label),['项目 · p','里程碑 · M1 · m','任务 · T01 · t']);
   assert.deepEqual(contextScopes(record,m).map(s=>s.label),['项目 · p','里程碑 · M1 · m']);
   assert.deepEqual(contextScopes(record,t).filter(s=>s.current).map(s=>s.objectPath),[t.path]);
+});
+
+test('old object paths reopen the indexed owner, never an unrelated document or fixed evidence',()=>{
+  const {p,m,t,sibling,record}=fixture();
+  const milestone='项目/示例/M02-交付',task=milestone+'/T01-核对',path=task+'/00task.md';
+  const moves=[{id:m.metadata.id,from:milestone,to:'项目/示例/M1'},
+    {id:t.metadata.id,from:task,to:'项目/示例/M1/T1'},{id:t.metadata.id,from:path,to:t.path}];
+  p.metadata.task_numbering_history=[{moves}];
+  assert.equal(contextObjectReference(record,{path:milestone+'/milestone.md'}),m);
+  assert.equal(contextObjectReference(record,{path}),t);
+  for(const ref of [{path,digest:'fixed'},{path:task+'/00索引.md'},{path:'项目/其他/M02-交付/milestone.md'}]){
+    assert.equal(contextObjectReference(record,ref),undefined);
+  }
+  moves.push({id:sibling.metadata.id,from:task,to:sibling.path});
+  assert.equal(contextObjectReference(record,{path}),undefined);
+  moves.pop();
+  m.metadata.tasks=[];
+  assert.equal(contextObjectReference(record,{path}),undefined);
 });
 
 test('missing or mismatched ownership does not infer an ancestor from directory nesting',()=>{

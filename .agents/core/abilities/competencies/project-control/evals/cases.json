@@ -80,7 +80,7 @@
       "id": "project-control-letter-stages",
       "scenario": "顺序编号不暗含依赖",
       "input": "先做小样再实现，最后验收；新任务需要稳定可读的入口。",
-      "expected": "按M01里程碑内T00起顺排建立00task.md，不新增字母任务阶段。工作依赖明确表达；文档组的推导链在任务阅读协议中定义。"
+      "expected": "里程碑从 M0 起，每个里程碑的任务从 T0 起，按数字递增且不补零。主文用 task.md，不新增字母任务阶段。工作依赖明确表达；文档组的推导链由独立上下文维护。"
     },
     {
       "id": "project-control-stage-insertion",
@@ -97,8 +97,8 @@
     {
       "id": "project-control-automatic-task-create",
       "scenario": "新版公共自动建档",
-      "input": "在M01里程碑增加任务，取消后再追加；提交回执丢失，需要重试。",
-      "expected": "基本功确定归属和目标条件，不传stage调用create-task预览提交，默认T00起顺排并生成00task.md；不手填编号或tasks索引。取消号不复用，重试沿原operationId和稳定ID对账，不自动迁移旧任务。"
+      "input": "在M0里程碑增加任务，取消后再追加；提交回执丢失，需要重试。",
+      "expected": "基本功确定归属和目标条件，不传stage调用create-task预览提交，默认T0起顺排并生成task.md；不手填编号或tasks索引。取消号不复用，重试沿原operationId和稳定ID对账，不自动迁移旧任务。"
     },
     {
       "id": "project-control-implicit-work",
@@ -214,7 +214,7 @@
     {
       "id": "project-control-execution-ownership",
       "scenario": "同任务多聊天分工与文件冲突",
-      "input": "两个聊天同时推进同一任务，分别负责11调研与12分析，随后都需要更新10统领和00task.md。",
+      "input": "两个聊天同时推进同一任务，分别负责11调研与12分析，随后都需要更新10统领和task.md。",
       "expected": "允许多聊天按编号文档分工，不申请独占或令牌。遵守组间依赖，先保存各自事实源；汇总前重读统领及主文最新版本，使用条件保存并合并冲突，不覆盖另一窗口结论，不自动生成成果。"
     },
     {
@@ -233,7 +233,7 @@
       "id": "project-control-current-summary",
       "scenario": "多轮记录与恢复",
       "input": "同一任务已经历20轮构建和安装，已有可读取的对话及验证原件。",
-      "expected": "00task.md更新核实后的当前结果与缺口，next_action在元数据维护；引用真实历史和证据，不逐轮抄流水、另造成果报告或假设未保存材料存在，不因精简删除必要历史。"
+      "expected": "task.md更新核实后的当前结果与缺口，next_action在元数据维护；引用真实历史和证据，不逐轮抄流水、另造成果报告或假设未保存材料存在，不因精简删除必要历史。"
     },
     {
       "id": "project-control-build-identity",
@@ -245,19 +245,19 @@
       "id": "project-control-document-context-reading",
       "scenario": "按需读取编号文档",
       "input": "恢复一个包含多组材料的任务。",
-      "expected": "先00task.md，再相关X0统领，按需子文档；0x背景边界、1—8业务组按需连续生长、9组复盘。按组依赖推进，不能跳前置或读取整库。"
+      "expected": "先按索引读 task.md，再按需读独立的 00 上下文索引、相关 X0 统领和子文档；0x背景边界、1—8业务组按需连续生长、9组复盘。按组依赖推进，不能跳前置或读取整库。"
     },
     {
       "id": "project-control-document-context-writeback",
       "scenario": "汇总写回与保存边界",
       "input": "已核实11子文档有新结论，用户只授权更新任务材料，没有授权成果文件。",
-      "expected": "授权范围内先11事实源、再10统领，必要时更新00task.md阅读入口及当前判断；只向管理主文汇总必要影响，不自动新增成果文件，不复制事实源。"
+      "expected": "授权范围内先11事实源、再10统领，必要时同步已有的 00 导读和 task.md 的阅读入口及当前判断；只向管理主文汇总必要影响，不自动新增成果文件，不复制事实源。"
     },
     {
       "id": "project-control-document-context-no-duplicates",
       "scenario": "00与复盘不重复建档",
-      "input": "任务已有00task.md及正式复盘原件。",
-      "expected": "00task.md唯一承担顶层；不再生成00顶层文件，不新增项目/里程碑编号上下文；9组通过引用正式复盘履行职责，不另建90复盘副本。"
+      "input": "任务已有 task.md 及正式复盘原件，材料需要一份独立导读。",
+      "expected": "task.md 只承担任务管理，不占用上下文编号。按需建立 00索引：材料导读.md，保留旧任务的实际主文，不新增项目或里程碑编号上下文。9组通过引用正式复盘履行职责，不另建90复盘副本。"
     },
     {
       "id": "project-control-handoff-version",
@@ -281,7 +281,7 @@
       "id": "project-control-general-nonsoftware",
       "scenario": "普通非软件接续",
       "input": "继续已有线下课程试讲任务。",
-      "expected": "沿课件版本、排练输入及参与反馈推进，不加载软件四方、图示或T06依赖。"
+      "expected": "沿课件版本、排练输入及参与反馈推进，不加载软件四方、图示或T6依赖。"
     },
     {
       "id": "project-control-handoff-version-change",

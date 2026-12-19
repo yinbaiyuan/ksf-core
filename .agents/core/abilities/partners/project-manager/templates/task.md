@@ -10,13 +10,14 @@ next_action: null
 status_reason: null
 resume_status: null
 work_type: delivery
-task_code: T00 # 由create-task实际分配，此处仅示例
+numbering_mode: sequential
+task_code: T0 # 由create-task实际分配，此处仅示例
 project:
   id: PROJECT_ID
   path: 项目/项目名称/project.md
 milestone:
   id: MILESTONE_ID
-  path: 项目/项目名称/M01-阶段结果/milestone.md
+  path: 项目/项目名称/M0-阶段结果/milestone.md
 goal_ids:
   - GOAL_ID
 commitment: candidate
@@ -37,7 +38,7 @@ verification: null
 要拿到什么具体结果及本次边界；可以直接引用代码能力、运行入口或方案。用户主动明确要求保存或更新成果文件后，才在授权范围内确定所属项目的成果路径及用途并写入；任务推进、完成或标准中的成果描述不替代明确保存要求，固定版本按治理定义办理，通过result_refs关联。
 
 ## 阅读协议
-先读本00顶层的目标、范围及当前判断，再读与当前问题相关的X0统领，按需展开子文档；无材料时不预建。材料按有效授权实际保存后，在这里列出实际组谱、相对链接、展开或汇总模式及工序依赖链。0x背景边界，1—8业务组按需连续生长，9组复盘引用现有正式原件。
+先读本主文的目标、范围和当前判断。按需链接已有的上下文导读、相关组统领及必要依据。上下文独立编号，00 可用于索引或总纲。组谱、生成模式和依赖链由相关材料维护，不预建文件。
 
 ## 当前结果
 已实际取得什么结果、当前采用什么；按需引用原件和检查证据，保持当前摘要，不逐轮追加过程流水或另造成果报告。涉及专业交接时，仅说明实际原件与版本、可接手范围或退回缺口、返回责任和变化影响；沿context_refs/result_refs及已有授权原件引用，不复制专业定义或新增交接状态表。

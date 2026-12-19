@@ -1,9 +1,8 @@
-import {milestoneCode,taskLabel} from './hierarchy-model.js';
+import {objectLabel} from './hierarchy-model.js';
 
 const parent=path=>path.slice(0,path.lastIndexOf('/'));
 const labels={project:'项目',milestone:'里程碑',task:'任务'};
 const matches=(doc,ref)=>!!ref&&doc?.path===ref.path&&doc.metadata.id===ref.id;
-const ownerName=doc=>doc.metadata.kind==='task'?taskLabel(doc):[doc.metadata.kind==='milestone'?milestoneCode(doc):null,doc.metadata.name].filter(Boolean).join(' · ');
 
 // Follow registered ownership only; never infer ancestors from directory names.
 export function contextOwners(record,current){
@@ -29,7 +28,7 @@ export function retainContextSubject(record,previousPath,current){
 
 export function contextScopes(record,current){
   return contextOwners(record,current).map((doc,index)=>({
-    objectPath:doc.path,root:parent(doc.path),label:labels[doc.metadata.kind]+' · '+ownerName(doc),
+    objectPath:doc.path,root:parent(doc.path),label:labels[doc.metadata.kind]+' · '+objectLabel(doc),
     current:index===0,
   })).reverse();
 }
@@ -38,7 +37,7 @@ export function contextScopes(record,current){
 export function contextPanels(record,current){
   return contextOwners(record,current).map((doc,index)=>({
     owner:doc,objectPath:doc.path,root:parent(doc.path),kind:labels[doc.metadata.kind]??'记录',
-    name:ownerName(doc),label:labels[doc.metadata.kind]+' · '+ownerName(doc),
+    name:objectLabel(doc),label:labels[doc.metadata.kind]+' · '+objectLabel(doc),
     notePath:parent(doc.path)+'/灵感闪现.md',current:index===0,
   })).reverse();
 }
@@ -50,8 +49,28 @@ export function isManagedSource(record,path){
 // Current object links use object navigation; a fixed version remains evidence.
 export function contextObjectReference(record,reference){
   if(!reference?.path||reference.digest)return undefined;
-  return [record.project,...(record.documents??[])].find(doc=>doc?.path===reference.path&&
-    (doc===record.project||['milestone','task'].includes(doc.metadata.kind)&&matches(record.project,doc.metadata.project)));
+  const docs=[record.project,...(record.documents??[])];
+  const owned=doc=>doc===record.project||(['milestone','task'].includes(doc.metadata.kind)&&matches(record.project,doc.metadata.project));
+  const direct=docs.find(doc=>doc?.path===reference.path);
+  if(direct)return owned(direct)?direct:undefined;
+
+  // An old main document can still be present in a saved window or a link.
+  // Resolve only registered identities. Leave file and version lookup to Core.
+  const path=reference.path, history=record.project.metadata.task_numbering_history;
+  if(!Array.isArray(history)||typeof path!=='string'||!path.startsWith(parent(record.project.path)+'/'))return undefined;
+  const file=path.split('/').at(-1);
+  const kind=file==='milestone.md'?'milestone':['task.md','00task.md'].includes(file)?'task':null;
+  if(!kind)return undefined;
+  const folder=parent(path),ids=new Set();
+  for(const entry of history){
+    if(!Array.isArray(entry?.moves))continue;
+    for(const move of entry.moves){
+      if(move?.id&&(move.from===path||move.from===folder))ids.add(move.id);
+    }
+  }
+  if(ids.size!==1)return undefined;
+  const target=docs.find(doc=>doc.metadata.kind===kind&&ids.has(doc.metadata.id)&&owned(doc));
+  return target&&contextOwners(record,target).includes(record.project)?target:undefined;
 }
 
 export function contextScopeForPath(scopes,path){

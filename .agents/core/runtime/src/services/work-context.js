@@ -7,6 +7,7 @@ import { isToken, validateOwnership, validateTarget } from '../routing/schema.js
 import { definitionContext, resolveExistingTarget, targetLocator } from '../routing/definitions.js';
 import { targetRegistry } from '../routing/target-registry.js';
 import { physicalTargetKey, targetKey } from '../routing/target-identity.js';
+import { projectTask } from '../task-capture/project-task.js';
 import { canRecordWorkChange, pendingWorkChanges } from '../task-capture/route-facts.js';
 import { CURRENT_WORK_KEY, location, snapshot, expect, publish, locked, encode, plain, invalid, fail } from '../chat-state/storage.js';
 import { safePath } from '../user-data/storage.js';
@@ -120,6 +121,7 @@ function routeArrangement(current) {
   const ordered = items => [...new Set(items.map(encode))].sort().map(value => JSON.parse(value));
   return {
     project: target?.kind === 'project' ? target : null,
+    taskRef: target?.kind === 'project' ? current.taskRef : null,
     relatedProjects: ordered(current.relatedTargets.filter(item => item.kind === 'project')),
     executor: current.executor,
     methods: ordered(current.methods),
@@ -154,7 +156,8 @@ function snapshotArrangement(root, arrangement, c) {
     relatedProjects.push(related);
   }
   const ability = ref => resolveExistingTarget({ root, catalog: () => c }, { kind: 'ability', ...ref });
-  return { project, arrangement: { relatedProjects, executor: arrangement.executor ? ability(arrangement.executor) : null,
+  const task = projectTask(root, project, arrangement.taskRef);
+  return { project, ...(task ? { task } : {}), arrangement: { relatedProjects, executor: arrangement.executor ? ability(arrangement.executor) : null,
     methods: arrangement.methods.map(ability) } };
 }
 
