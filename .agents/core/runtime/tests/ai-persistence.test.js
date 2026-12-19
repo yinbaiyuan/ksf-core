@@ -892,16 +892,20 @@ test('P5 second: local checks reject a changed executable before starting or rep
   await f.ai.close();
   let calls=0,finish;
   const ai=createAITaskService(f.root,{executors:{codex:{check(){calls++;return new Promise(r=>{finish=r})}}}});
-  t.after(()=>ai.close());
-  const version=()=>readConfigFile(f.root,'.agents/user-data/ai/connections.json').etag;
-  const before=version();
-  const job=ai.checkConnection('main',before);
-  await until(()=>finish);
-  await ai.config('connections',{revision:1,items:[{...conn,executablePath:'/alternate'}]});
-  finish({ready:true,message:'OK'});
-  await assert.rejects(job,{code:'CONFIG_CONFLICT'});
-  await assert.rejects(ai.checkConnection('main',before),{code:'CONFIG_CONFLICT'});
-  assert.equal(calls,1);
+  // Release the second SQLite handle before setup removes its directory on Windows.
+  try {
+    const version=()=>readConfigFile(f.root,'.agents/user-data/ai/connections.json').etag;
+    const before=version();
+    const job=ai.checkConnection('main',before);
+    await until(()=>finish);
+    await ai.config('connections',{revision:1,items:[{...conn,executablePath:'/alternate'}]});
+    finish({ready:true,message:'OK'});
+    await assert.rejects(job,{code:'CONFIG_CONFLICT'});
+    await assert.rejects(ai.checkConnection('main',before),{code:'CONFIG_CONFLICT'});
+    assert.equal(calls,1);
+  } finally {
+    await ai.close();
+  }
 });
 
 test('P5 third: local CLI login check uses the same isolated file login as execution',{skip:process.platform!=='darwin'},async t=>{
