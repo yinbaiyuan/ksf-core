@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "fingerprint": "1957e7b1684276efcaf233d314c00836ff3497a58078cef37a64b57e44e453fa",
+  "fingerprint": "b4f9c8d29066693ca4002fead444adf322cefb62e27daf50b3b6e189fc9c279b",
   "files": {
     "DESIGN.md": "9117fab321a8908f01725495aebce9e1371e50cc731d00f85ba975faa5343228",
     "THIRD_PARTY_NOTICES.txt": "b44a7d069ec4c1fda360da60e9ff24b114558f69a292e65a89e902b45f020e6d",
@@ -1734,7 +1734,7 @@
     "src/overlay-coordinator.ts": "27ee92565dbd018fe4644c3d49fb1531805425e745da1089d3c75e2e00fa97a3",
     "src/overlays/drawer-grip.tsx": "75f7b94d495b90a9e1a8b0d18b7dee6200b204d178a4c41d66ea18af14cbc29c",
     "src/overlays/modal-controls.tsx": "2fff65b87d1f5c3b5f1cda49aa6c622bf7cc2d906bc896da7f66614991be4a7a",
-    "src/overlays/overlays.css": "065c33908e9330970d1576f7466787b3a210dec1d902d12c5a14517aeaa086df",
+    "src/overlays/overlays.css": "928226c175f5499911860220952a3591e92c4b6b82f04a7b6ebbc3fbace81be5",
     "src/overlays/popover-controls.tsx": "cf6e2446c6289bfec5cbdc7a2fcd3733b4f0f1750757a8c614d6389aea6b11d3",
     "src/overlays/tour-control.tsx": "a20b991c0c7b070e2089270e5367a2f83b3aab4cdc5963600d075464f02ec521",
     "src/overlays/tour.css": "3f4bbb0b27aa889aeba2cde0258c13482c52992060928a1d4803109b1cd76570",

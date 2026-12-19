@@ -15163,10 +15163,32 @@
                 }
               ]
             }
+          },
+          {
+            "kind": "amendment",
+            "value": {
+              "hash": "e69211f63709423a7ff46c1d72c1e8c5c5a437944baf541fe4c4de900f9ed0eb",
+              "originalAssertions": [
+                "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
+                "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b",
+                "c59ae1db7f2054531eb2a3fcd2ea93870c0476aba6cd422869872ce6c5bc92a5",
+                "3034be01624beb1d149f575fe0d5b8072f104d875c5c1b460616ecb0154b1e65",
+                "bbbaab5bd7a806282ae598aaf3f61a85a85733ee4c4a97c3cab97e1c70751a8b",
+                "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
+                "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9",
+                "66d6e9920d79436dcad1c4726880a1620ce3075e8c7d2cc7e38d61e2686d4b1a",
+                "eb73e99f1732c8c05280fe4b87a931d972840bc0f488172f90deccb7489df392",
+                "da60acebec107cfa316f86bac36ea6621c4cff9e0edb8b5d98377698068b4f49",
+                "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
+                "b476ff6b866389cda4f3ee9d6cbe378c39567f25b14906b2a99cca2eda52162e"
+              ],
+              "reason": "Separate knowledge management from extraction and verify both handoffs, three built-in methods and retirement of legacy identities. Keep the manager and all prior diagnostic assertions."
+            }
           }
         ],
-        "amendment": {
-          "hash": "e69211f63709423a7ff46c1d72c1e8c5c5a437944baf541fe4c4de900f9ed0eb",
+        "contractUpdate": {
+          "hash": "660812ed895b56ff79386e4ea64ca395705420f86a3bc1439c6fa31d02c05aca",
+          "reason": "能力管理搭档已升级为 0.2.2，核对精确版本与绑定恢复，设计基本功仍为 0.2.1。",
           "originalAssertions": [
             "cc8337b35d0ebf841c1f791093af59422f5027ea5df590826c9c270448d01576",
             "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b",
@@ -15176,12 +15198,26 @@
             "93022a4cf88ad2a791e86af416646307fbbefb4d79b9783d9a897dcb4f92543c",
             "02c1d948c2ea1fcb15fd92d6332056298cc9f25eb2baa95372742128786483a9",
             "66d6e9920d79436dcad1c4726880a1620ce3075e8c7d2cc7e38d61e2686d4b1a",
+            "c22419603648e5b4fd42a43999fe08dc05fc5e7332d1f6b66b517a1685844e68",
+            "bd83fae485783ad794cd7f8f7d451172c680cfa478562c62434bc995327c9b23",
+            "5de7286080845588f0f2d6216e7eb43d52275724fd7aae18a090ee5445e869a1",
+            "36d8dfea853e4740ff2956304b85e81b23da31dead0217537b460ecf9d61e827",
+            "881fd45786550c208a77454c421c55bb4c36998a330aaf8912e190e313986292",
+            "53d41846e6824484fe35ea8f7e04dc41a12a9c5d5dcf41548f47c5e68164ad2e",
+            "1948d653c7183eabbb3cbd3ae6808817c6406e88cc5c599f289ee843adda6612",
             "eb73e99f1732c8c05280fe4b87a931d972840bc0f488172f90deccb7489df392",
             "da60acebec107cfa316f86bac36ea6621c4cff9e0edb8b5d98377698068b4f49",
             "6d4adf805669bbbcd1b3e93edd24cf68dde1f327953e1917c8590c51bb7930ac",
             "b476ff6b866389cda4f3ee9d6cbe378c39567f25b14906b2a99cca2eda52162e"
           ],
-          "reason": "Separate knowledge management from extraction and verify both handoffs, three built-in methods and retirement of legacy identities. Keep the manager and all prior diagnostic assertions."
+          "assertionUpdates": [
+            {
+              "before": "6cbb4cd3ab31bf8090873b9467fe36c8f221436178d7f11298939640792c838b",
+              "after": [
+                "5b541106f25cfba272fa15ca6df7d07f1695d3c3cfd61be8e0789ea7fb00b4b2"
+              ]
+            }
+          ]
         }
       },
       {
@@ -15195,13 +15231,67 @@
         "hash": "0bfd84c7c9e2e08ae264f356283e04335f40423b86f7ff9571a84d8eeea2ff9d",
         "title": "'selected manager, design and method resource switch incrementally and restore after compact'",
         "nativePlatforms": [],
+        "priorContractReviews": [
+          {
+            "kind": "contractUpdate",
+            "value": {
+              "hash": "b0707d629064a620a53c2d4f8d7fc53dbbcd672a0d66a477145e3e7d2a0a17cc",
+              "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+              "originalAssertions": [
+                "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+                "a2505c80a33b8c6c76faf76044f6bac2f55460d63184b809099c5be773e8e7ad",
+                "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
+                "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+                "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+                "c3520541a58c740f7a8604dd7d7e18a1685cb6b1119bfd08215b8a4e9162e6fb",
+                "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+                "cb5bf8a28c2630533f20c5deab7f4866d070b74bde1f1124c946e5b2b0ca73f5",
+                "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
+                "c30be3e83af04d421b9474e3f715fe5625b83cf2c830733ed2b9761b4d2a9273",
+                "d08011d0f7110f5bf8de369653b47b97a417c73e05a78ebde393de1d148d7244",
+                "bd6807a81416e7febfdc965eda96d9270e5d698ce39b240d83232096c89a791f",
+                "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+                "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
+                "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
+                "158cebadcda4e91289157c1218d3ba1a7a6da34d6c483e9e902bb53454a1d625",
+                "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb"
+              ],
+              "assertionUpdates": [
+                {
+                  "before": "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+                  "after": [
+                    "d2e91936a26db217361697e400a5589de98b2848fd2b484359a06b53bea2115a"
+                  ]
+                },
+                {
+                  "before": "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
+                  "after": [
+                    "7adde636cd5c3a01bd8179e37b63737070984de41607ce372f5c736f6d25767d"
+                  ]
+                },
+                {
+                  "before": "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
+                  "after": [
+                    "6b0bf274cf00c371f1d94d0e8898996bf339916de37ff1637ecfc84b005ff3bb"
+                  ]
+                },
+                {
+                  "before": "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb",
+                  "after": [
+                    "2cd3675f58bde9cf0133d58291031ce521681d9f707b98503eeca27f2c090a33"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
         "contractUpdate": {
-          "hash": "b0707d629064a620a53c2d4f8d7fc53dbbcd672a0d66a477145e3e7d2a0a17cc",
-          "reason": "按M12确认的元能力边界调整精确版本和按需读取：诊断不默认展开；上游原件固定不变，本地主文明确未校准，禁止把上游等级视为本地效果。设计包、原生派生、增量恢复及示例独立闭合的检查保留。",
+          "hash": "ee6cc2afdedd784ee408786fac94bc98b40251a6031f79f53371a9ebbb1e17eb",
+          "reason": "能力管理搭档已升级为 0.2.2，核对精确版本与绑定恢复，设计基本功仍为 0.2.1。",
           "originalAssertions": [
-            "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
+            "d2e91936a26db217361697e400a5589de98b2848fd2b484359a06b53bea2115a",
             "a2505c80a33b8c6c76faf76044f6bac2f55460d63184b809099c5be773e8e7ad",
-            "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
+            "7adde636cd5c3a01bd8179e37b63737070984de41607ce372f5c736f6d25767d",
             "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
             "555e009c28f8d0bc5eebbf2aa174984923d23c4f5fea33da6dcbda16b8d5c581",
             "c3520541a58c740f7a8604dd7d7e18a1685cb6b1119bfd08215b8a4e9162e6fb",
@@ -15212,37 +15302,12 @@
             "d08011d0f7110f5bf8de369653b47b97a417c73e05a78ebde393de1d148d7244",
             "bd6807a81416e7febfdc965eda96d9270e5d698ce39b240d83232096c89a791f",
             "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
-            "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
+            "6b0bf274cf00c371f1d94d0e8898996bf339916de37ff1637ecfc84b005ff3bb",
             "730c3e6634c5ab6732ad0e2f306d44f6e61e20654f30af285f68df2113a5e48e",
             "158cebadcda4e91289157c1218d3ba1a7a6da34d6c483e9e902bb53454a1d625",
-            "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb"
+            "2cd3675f58bde9cf0133d58291031ce521681d9f707b98503eeca27f2c090a33"
           ],
-          "assertionUpdates": [
-            {
-              "before": "a81c358a00f8490ed5b9c52741aa440d0915cf8dc8dfd2c49b82c76299459fab",
-              "after": [
-                "d2e91936a26db217361697e400a5589de98b2848fd2b484359a06b53bea2115a"
-              ]
-            },
-            {
-              "before": "04f53151d25a9a6869153ed7498bf05ae892582fca7a2f69a71662c588cb8169",
-              "after": [
-                "7adde636cd5c3a01bd8179e37b63737070984de41607ce372f5c736f6d25767d"
-              ]
-            },
-            {
-              "before": "60d509c5e53756d726c84fe028fcec7e9ba5fdd063ddfdca815838a5b7806550",
-              "after": [
-                "6b0bf274cf00c371f1d94d0e8898996bf339916de37ff1637ecfc84b005ff3bb"
-              ]
-            },
-            {
-              "before": "db23093a973b2ddd268f447df6ceeb67f8449d05ef1d252510fde9208729adeb",
-              "after": [
-                "2cd3675f58bde9cf0133d58291031ce521681d9f707b98503eeca27f2c090a33"
-              ]
-            }
-          ]
+          "assertionUpdates": []
         }
       },
       {
