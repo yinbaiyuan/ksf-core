@@ -261,3 +261,10 @@
 .library-directory-nav.ksf-navigation-list .ksf-nav-branch[aria-hidden='true'] {
   display: none;
 }
+
+.component-library .library-ai-shortcuts {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-block:4px 16px;padding-block:10px;
+  border-block:1px solid var(--hairline);font-size:14px;
+}
+.library-ai-shortcuts strong {margin-inline-end:auto;color:var(--inlay)}

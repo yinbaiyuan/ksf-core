@@ -91,7 +91,8 @@ export function validateMetadata(d){
   }
   if(m.kind==='milestone'&&m.task_counters!==undefined&&(!object(m.task_counters)||Object.entries(m.task_counters).some(([k,v])=>!/^[A-Z]$/.test(k)||!Number.isSafeInteger(v)||v<0||v>999999999)))add('task_counters','编号计数应为T或旧阶段字母到已用最大号的映射。');
   if(m.kind==='milestone'&&m.task_stages!==undefined)for(const message of stageIssues(m.task_stages))add('task_stages',message);
-  if(m.kind==='task'&&m.task_code!==undefined&&m.task_code!==null&&!taskCode(m.task_code))add('task_code','新任务号使用T00起的两位补零编号；兼容旧字母任务号。');
+  if(m.kind==='task'&&m.numbering_mode!==undefined&&m.numbering_mode!=='sequential')add('numbering_mode','顺序任务的编号方式应为 sequential。');
+  if(m.kind==='task'&&m.task_code!==undefined&&m.task_code!==null&&!taskCode(m.task_code))add('task_code','新任务从 T0 起顺排，不补零。兼容旧补零编号和字母任务号。');
   if(m.kind==='milestone'){ref(m.project,'project');refs(m.tasks,'tasks');refs(m.focus_tasks,'focus_tasks');refs(m.depends_on,'depends_on');ref(m.review_ref,'review_ref',true);criteria();}
   if(m.kind==='task'){
     ref(m.project,'project');ref(m.milestone,'milestone');refs(m.depends_on,'depends_on');criteria();

@@ -1,3 +1,4 @@
+import { projectTask } from './project-task.js';
 import { CURRENT_WORK_KEY, abilitySnapshots, location, locked, publish, snapshot, turnsPath } from '../chat-state/storage.js';
 import { validateOwnership, validateProject } from '../routing/schema.js';
 import { targetRegistry } from '../routing/target-registry.js';
@@ -55,7 +56,12 @@ export function readRouteSources(root, chatId, turnIds, observedTurn) {
     for (const change of shared.document?.workChanges ?? []) if (requested.has(change.turnId)) fact(change.turnId).workChanges.push(change);
     if (observedTurn && requested.has(observedTurn.turnId)) {
       const project = readBoundProject(root, chatId, observedTurn.startedAt, shared);
-      if (project) fact(observedTurn.turnId).startingProject = project;
+      if (project) {
+        const opening = fact(observedTurn.turnId);
+        opening.startingProject = project;
+        const task = projectTask(root, project, shared.document?.values[CURRENT_WORK_KEY]?.taskRef);
+        if (task) opening.startingTask = task;
+      }
       const pointer = shared.document?.workArrangement;
       if (pointer && pointer.turnId !== observedTurn.turnId && Date.parse(pointer.at) <= Date.parse(observedTurn.startedAt)) {
         const origin = readTurn(root, chatId, pointer.turnId);

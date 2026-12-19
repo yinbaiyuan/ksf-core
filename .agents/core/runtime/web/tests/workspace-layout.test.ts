@@ -2,12 +2,22 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultDesktop, type DesktopPreferences, type WidgetLayout} from '../src/desktop-model.ts';
 import {clockCard} from '../src/desktop/summit-model.ts';
-import {splitGeometry, snapEdge, transferTile, changedLayouts, undoLayouts, dropConflict} from '../src/desktop/workspace-model.ts';
+import {desktopStripRange, dockDesktops, dockPreviewColumns, dockPreviewLeft, splitGeometry, snapEdge, transferTile, changedLayouts, undoLayouts, dropConflict} from '../src/desktop/workspace-model.ts';
 
+test('the strip stays bounded and the active desktop keeps its catalog number',()=>{
+  for(const [width,limit] of [[1440,4],[950,3],[740,2],[390,1]]) {
+    for(const count of [1,2,5,24])for(let current=0;current<count;current++){
+      const {start,end}=desktopStripRange(count,current,width);
+      assert(start>=0 && end<=count && end-start<=limit);
+      assert(start<=current && current<end);
+      for(let i=start;i<end;i++)assert.deepEqual(desktopStripRange(count,i,width),{start,end});
+    }
+  }
+});
 test('resize keeps the shared gap, two positive widths and the full area even after shrinking',()=>{
   for(const width of [1512,1237,650,375,147])for(const ratio of [.5,.32,.71,-2,3]){
     const {left,right,gap,minimum}=splitGeometry({width,height:820},ratio);
-    assert.equal(right.x+right.width,width);assert.equal(right.x-left.width,gap);
+    assert.equal(gap,6);assert.equal(right.x+right.width,width);assert.equal(right.x-left.width,gap);
     assert(left.width>=minimum && right.width>=minimum);assert.equal(left.height,right.height);
     if(ratio===.5)assert(Math.abs(left.width-right.width)<=1);
   }
@@ -46,4 +56,38 @@ test('blocked moves keep source intact and cannot overflow destination',()=>{
   for(const [id,to] of [['app-one','two'],['clock-a','two'],['missing','two'],['card','missing'],['card','home']])
     assert.equal(transferTile(value,id,to),value);
   assert.equal(dropConflict(Array(200).fill(icon),clockCard('clock-a')),'桌面已满');
+});
+
+test('Dock groups live windows once per desktop in catalog order regardless of window order',()=>{
+  const groups=['a','b','c','d'].map(id=>({id}));
+  const frames=[
+    {groupId:'c',minimized:true,z:8},
+    {groupId:'d',minimized:true,z:4},
+    {groupId:'a',minimized:false,z:5},
+    {groupId:'c',minimized:false,z:2},
+    {groupId:'c',minimized:false,z:7},
+    {groupId:'deleted',minimized:false,z:6},
+  ];
+  const tiles=dockDesktops(groups,frames);
+  assert.deepEqual(tiles.map(t=>t.group.id),['a','c','d']);
+  assert.deepEqual(tiles[1].local.map(w=>w.z),[8,7,2]);
+  assert.equal(tiles[1].target,frames[4]);
+  assert.equal(tiles[2].target,frames[1]);
+  assert.equal(frames[2].groupId,'a');
+  assert.deepEqual(dockDesktops(groups,[]),[]);
+  assert.deepEqual(dockDesktops([...groups].reverse(),frames).map(t=>t.group.id),['d','c','a']);
+});
+
+test('Dock wraps only when the aligned row would cross the viewport',()=>{
+  assert.equal(dockPreviewColumns(3,2,660,1440,192),3);
+  assert.equal(dockPreviewColumns(3,2,312,740,192),2);
+  assert.equal(dockPreviewColumns(3,0,428,740,192),2);
+  assert.equal(dockPreviewColumns(2,1,200,480,192),1);
+});
+test('Dock aligns the local tile over the icon and keeps the picker on screen',()=>{
+  assert.equal(dockPreviewLeft(600,406,1200,107),493);
+  assert.equal(dockPreviewLeft(600,406,1200,299),301);
+  assert.equal(dockPreviewLeft(600,406,1200),397);
+  assert.equal(dockPreviewLeft(120,406,1200,299),8);
+  assert.equal(dockPreviewLeft(1150,406,1200,107),786);
 });

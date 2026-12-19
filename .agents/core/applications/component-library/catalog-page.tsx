@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { searchComponentRecords } from '@ksf/sdk/component-catalog';
 import { Button } from '@ksf/sdk/button';
 import { ChevronRight } from 'lucide-react';
 
@@ -9,6 +10,10 @@ import { Skeleton } from '@ksf/sdk/skeleton';
 import { DirectoryFilters } from './directory-filters';
 import type { LibraryController } from './library-controller';
 import { CategoryCard } from './category-card';
+const aiComponents = searchComponentRecords('AI SDK');
+const generate = aiComponents.find((item) => item.id === 'AI-09');
+const revise = aiComponents.find((item) => item.id === 'AI-08');
+
 type PageProps = { controller: LibraryController };
 
 // Resolve on the module's own clock. Keep the component type (never the
@@ -102,6 +107,17 @@ export function CatalogPage({
           )}
         </header>
         {inlineSearch && <DirectoryFilters controller={c} />}
+        {!c.filtering && aiComponents.length > 0 && (
+          <nav className="library-ai-shortcuts" aria-label="AI SDK 模型调用">
+            <strong>AI SDK · 模型调用</strong>
+            <Button size="small" onClick={() => {
+              c.updateFilter('query', 'AI SDK');
+              c.selectGroup('ai');
+            }}>查看 {aiComponents.length} 个组件</Button>
+            {generate && <Button size="small" onClick={() => c.selectItem(generate, 'task.ai-one-click')}>一键生成</Button>}
+            {revise && <Button size="small" onClick={() => c.selectItem(revise, 'task.ai-revise')}>A 稿多轮修改</Button>}
+          </nav>
+        )}
         {!c.filtering && <ControlBench controller={c} />}
         <section className="category-index" aria-label="分类分组">
           {!c.filtering && (

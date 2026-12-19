@@ -22,7 +22,9 @@ Core 的业务协议、对象/项目、能力路由、聊天状态、任务归�
 
 三方文本合并使用随包 MIT `node-diff3` 3.2.1，来源、摘要和许可在 `runtime/src/vendor/node-diff3/`，保持 local/base/release 冲突格式。升级不依赖系统安装的 diff3。
 
-Windows Desktop CLI 已实测 `0.165.0-alpha.1.2` 的本地认证、App Server、IPC 和真实托管 AI 执行；`0.166.0-alpha.5.1` 在 Windows 原生首次初始化、会话接续、后台账号认证及飞轮托管 AI 的事件流与最终输出验收通过。兼容表按 Windows 精确版本登记，后者的 Desktop IPC 验收仍单独记录。稳定 0.163.x 原有范围保持。新版本应先做实际协议与执行验收，不能直接放宽到全部 alpha。
+受管 AI 生成当前仅支持 macOS 的 `codex-cli 0.178.0`，通过 App Server stdio 调用，使用 ChatGPT 文件登录。下列历史记录不作为当前受管生成的兼容依据。
+
+Windows Desktop CLI 曾实测 `0.165.0-alpha.1.2` 的本地认证、App Server、IPC 和真实托管 AI 执行；`0.166.0-alpha.5.1` 在 Windows 原生首次初始化、会话接续、后台账号认证及飞轮托管 AI 的事件流与最终输出验收通过。兼容表按 Windows 精确版本登记，后者的 Desktop IPC 验收仍单独记录。稳定版 0.163.x 的记录同属历史验证。新版本应先做实际协议与执行验收，不能直接放宽到全部 alpha。
 
 Desktop URI 操作需要 当前用户的交互会话；SSH 会话可访问命名管道及 CLI，但系统可能拒绝启动桌面 URI。工作台入口以当前用户 Interactive Token 启动；启用自启动后添加当前用户登录触发器。发现会话持有者时只对暂时无客户端和超时进行有界只读重试；发送结果未知时保留回执并对账，不自动重发。
 

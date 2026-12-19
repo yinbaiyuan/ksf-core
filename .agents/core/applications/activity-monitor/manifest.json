@@ -4,7 +4,7 @@
   "id": "com.ksf.activity-monitor",
   "name": "活动监视器",
   "description": "查看 KSF 正在执行的任务、后台应用和资源占用，并管理它们的运行。",
-  "version": "0.1.7",
+  "version": "0.1.12",
   "author": "KSF",
   "icon": "activity",
   "minCoreVersion": "0.6.0",

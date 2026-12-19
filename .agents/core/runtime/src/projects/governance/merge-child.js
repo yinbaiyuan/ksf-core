@@ -4,6 +4,7 @@ import {readSnapshot,publishFile} from '../../metadata/files.js';
 import {withProjectLock,assertNoPending,stat,validateName} from '../storage.js';
 import {hash,digest,fail,safePath,encodeDocument} from './model.js';
 import {readGovernance,governanceJournal as journal} from './store.js';
+import {numberKey} from './task-codes.js';
 import {materialInventory} from './reorganize.js';
 import {confirmationScope,confirmationValid} from './confirmation.js';
 
@@ -76,14 +77,14 @@ function prepare(root,name,scope,data){
   const moves=[],milestones=[];
   for(const m of child.metadata.milestones){
     const mapping=data.milestones.find(x=>x.id===m.id),folder=mapping?.directory;
-    if(typeof folder!=='string'||!/^M[1-9]\d*-[^/]+$/.test(folder))fail('PROJECT_MERGE_INPUT','阶段目标须为直接M编号目录。');
+    if(typeof folder!=='string'||!/^M(?:0|[1-9]\d*)-[^/]+$/.test(folder))fail('PROJECT_MERGE_INPUT','阶段目标须为 M0-名称、M1-名称等不补零的直接目录。');
     validateName(folder);const destination=to+'/'+folder;
     if(stat(join(root,destination)))fail('PROJECT_MERGE_COLLISION','父项目阶段目录已占用。',{target:destination});
     moves.push({from:dirname(m.path),to:destination});milestones.push({id:m.id,from:m.path,to:destination+'/milestone.md',status:state.graph.docs.get(m.path)?.metadata.status});
   }
   if(new Set(moves.map(m=>m.to)).size!==moves.length||new Set(moves.map(m=>m.to.split('/').at(-1).split('-')[0])).size!==moves.length)fail('PROJECT_MERGE_COLLISION','阶段目标目录或编号重复。');
-  const used=new Set(parent.metadata.milestones.map(m=>dirname(m.path).split('/').at(-1).split('-')[0]));
-  for(const folder of readdirSync(join(root,to)))if(/^M[1-9]\d*-/.test(folder))used.add(folder.split('-')[0]);
+  const used=new Set(parent.metadata.milestones.map(m=>numberKey(dirname(m.path).split('/').at(-1).split('-')[0])));
+  for(const folder of readdirSync(join(root,to)))if(/^M\d+-/.test(folder))used.add(numberKey(folder.split('-')[0]));
   if(moves.some(m=>used.has(m.to.split('/').at(-1).split('-')[0])))fail('PROJECT_MERGE_COLLISION','阶段编号已占用。');
   const notes=data.materialDirectory??('资料/'+data.source);
   if(typeof notes!=='string'||!notes.startsWith('资料/')||notes.split('/').length!==2)fail('PROJECT_MERGE_INPUT','零散资料须归入父项目资料下的单独目录。');

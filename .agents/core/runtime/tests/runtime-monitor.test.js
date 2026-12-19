@@ -63,3 +63,22 @@ test('terminal monitoring lists only existing scopes and closes only the matched
   let exit;let kills=0;const terminal=createWorkbenchTerminal(tmpdir(),{loadPTY:async()=>({spawn(){return {pid:99999999,onData(){},onExit(cb){exit=cb;},kill(){kills++;exit({exitCode:0});},write(){},resize(){}};}})}),caller={appId:'terminal',runtimeId:'r',instanceId:'w'};
   assert.deepEqual(await terminal.monitorSnapshot(),[]);await terminal.create(caller,{cols:80,rows:24});const [row]=await terminal.monitorSnapshot();assert.equal(row.appId,'terminal');await assert.rejects(terminal.monitorClose({monitorId:'wrong'}),{code:'MONITOR_STALE'});await terminal.monitorClose({monitorId:row.monitorId});assert.equal(kills,1);const ended=(await terminal.monitorSnapshot())[0];assert.equal(ended.stopped,true);assert.ok(ended.finishedAt);await assert.rejects(terminal.monitorClose({monitorId:row.monitorId}),{code:'MONITOR_STALE'});await terminal.dispose();
 });
+
+test('P5: AI dispatch controls are versioned, idempotent and independent of host shutdown',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'ksf-p5-monitor-'));
+  const ai=createAITaskService(root);
+  const permissions=[];
+  const monitor=createRuntimeMonitor({ai,applications:{authorizeMonitor:async(_,p)=>permissions.push(p)}});
+  t.after(async()=>{monitor.close();await ai.close();await rm(root,{recursive:true,force:true})});
+  const read=()=>monitor.perform({instanceId:'lease',operation:'aiActivity',hours:24});
+  const action={instanceId:'lease',operation:'act',operationId:'pause-001',kind:'dispatch',id:'ai',action:'pause',version:(await read()).dispatchVersion};
+  assert.deepEqual(await monitor.perform(action),{held:true});
+  assert.deepEqual(await monitor.perform(action),{held:true});
+  assert.deepEqual(permissions,['runtime.read','runtime.manage','runtime.manage']);
+  await assert.rejects(monitor.perform({...action,action:'resume'}),{code:'MONITOR_OPERATION_CONFLICT'});
+  await ai.pauseDispatch();ai.resumeDispatch();
+  const held=await read();
+  assert.equal(held.held,true);
+  assert.deepEqual(await monitor.perform({...action,action:'resume',version:held.dispatchVersion,operationId:'resume-001'}),{held:false});
+  assert.deepEqual(await readdir(root),[]);
+});

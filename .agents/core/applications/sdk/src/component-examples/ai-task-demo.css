@@ -1,0 +1,159 @@
+.ksf-ai-demo.ksf-ai-block {
+  container-type: inline-size;
+  gap: 18px;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.ksf-ai-demo header,
+.ksf-ai-demo .ksf-ai-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ksf-ai-demo header strong {
+  font-size: 18px;
+  letter-spacing: .01em;
+}
+.ksf-ai-demo .ksf-ai-options,
+.ksf-ai-demo .ksf-ai-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 14px;
+}
+.ksf-ai-demo .ksf-ai-draft,
+.ksf-ai-demo .ksf-ai-candidate {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 14px 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  font-size: 15px;
+  border: 1px solid var(--ksf-color-border);
+}
+.ksf-ai-demo .ksf-ai-candidate {
+  background: var(--ksf-color-primary-surface);
+  border-color: color-mix(in srgb, var(--ksf-color-primary) 30%, transparent);
+}
+.ksf-ai-demo .ksf-ai-candidate > strong { color: var(--ksf-color-primary) }
+.ksf-ai-demo .ksf-ai-candidate .ksf-ai-body {
+  grid-row: 1;
+  font-size: 15px;
+  padding: 0;
+  border: 0;
+  background: none;
+  scrollbar-gutter: auto;
+}
+.ksf-ai-demo .ksf-ai-candidate .ksf-ai-result .ksf-ai-line {
+  color: var(--ksf-color-muted-foreground);
+  font-size: 12px;
+}
+.ksf-ai-demo .ksf-ai-directions {
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+.ksf-ai-demo .ksf-ai-directions legend {
+  padding: 0 0 8px;
+  font-weight: 600;
+}
+.ksf-ai-demo .ksf-ai-directions > div {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+.ksf-ai-demo .ksf-ai-directions label {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+.ksf-ai-demo .ksf-ai-directions input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ksf-ai-demo .ksf-ai-directions span {
+  display: grid;
+  place-content: center;
+  min-height: 40px;
+  border: 1px solid var(--ksf-color-border-strong);
+  transition: background-color .14s ease-out, border-color .14s ease-out;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+  padding: 4px 6px;
+}
+.ksf-ai-demo .ksf-ai-directions label:hover input:enabled:not(:checked) + span {
+  border-color: var(--ksf-color-primary);
+}
+.ksf-ai-demo .ksf-ai-directions input:checked + span {
+  color: var(--ksf-color-primary);
+  background: var(--ksf-color-primary-surface);
+  border-color: currentColor;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.ksf-ai-demo .ksf-ai-directions input:focus-visible + span {
+  outline: 2px solid var(--ksf-color-primary);
+  outline-offset: 2px;
+}
+.ksf-ai-demo .ksf-ai-directions input:disabled + span { cursor: default }
+.ksf-ai-demo .ksf-ai-directions input:disabled:not(:checked) + span {
+  color: var(--ksf-color-muted-foreground);
+  background: var(--ksf-color-surface);
+  border-color: var(--ksf-color-border);
+}
+.ksf-ai-demo .ksf-ai-progress > .ksf-ai-block { flex: 1 1 205px }
+.ksf-ai-demo .ksf-ai-progress .ksf-ai-line { justify-content: flex-start }
+.ksf-ai-demo .ksf-ai-progress > strong { color: var(--ksf-color-success); font-size: 13px }
+.ksf-ai-demo .ksf-ai-fold {
+  border-top: 1px solid var(--ksf-color-border);
+  padding-top: 6px;
+}
+.ksf-ai-demo .ksf-ai-fold[open] summary { margin-bottom: 6px }
+.ksf-ai-demo .ksf-ai-fold ol { margin: 0; padding: 0; list-style: none }
+.ksf-ai-demo .ksf-ai-fold li {
+  display: grid;
+  grid-template-columns: minmax(80px, 7em) 1fr;
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 8px;
+}
+.ksf-ai-demo .ksf-ai-fold li span { color: var(--ksf-color-muted-foreground); font-size: 13px }
+.ksf-ai-demo .ksf-ai-fold li:first-child span { color: var(--ksf-color-primary); font-weight: 600 }
+.ksf-ai-demo .ksf-ai-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--ksf-color-surface);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.ksf-ai-demo .ksf-ai-reset span:first-child { flex: 1 1 200px }
+.ksf-ai-demo .ksf-ai-candidate .ksf-ai-result {gap: 8px}
+.ksf-ai-demo .ksf-ai-candidate .ksf-ai-result > .ksf-ai-line {gap: 6px; justify-content: flex-start}
+.ksf-ai-demo .ksf-ai-candidate .ksf-ai-result > .ksf-ai-line strong {font-weight: 400}
+@media (prefers-reduced-motion: reduce) {
+  .ksf-ai-demo .ksf-ai-directions span { transition: none }
+}
+@container (max-width: 535px) {
+  .ksf-ai-demo .ksf-ai-directions > div { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .ksf-ai-demo .ksf-ai-progress > .ksf-ai-action { margin-inline-start: auto }
+}
+
+@container (max-width: 350px) {
+  .ksf-ai-demo .ksf-ai-fold li {grid-template-columns: 1fr; gap: 2px}
+  .ksf-ai-demo .ksf-ai-progress {justify-content: flex-start}
+  .ksf-ai-demo .ksf-ai-progress > .ksf-ai-action,
+  .ksf-ai-demo .ksf-ai-result > .ksf-ai-action,
+  .ksf-ai-demo .ksf-ai-progress > button,
+  .ksf-ai-demo .ksf-ai-action button {width: 100%}
+}

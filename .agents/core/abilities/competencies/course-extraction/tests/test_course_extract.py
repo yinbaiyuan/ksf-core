@@ -789,4 +789,33 @@ class ExtractionTests(unittest.TestCase):
         r=m.eval_report(a);self.assertFalse(r['integrityErrors'])
         self.assertEqual(r['counts']['未通过'],1);self.assertEqual(r['originalCounts']['通过'],2)
 
+    def plan_inputs(self):
+        self.inv=self.root/'inventory.md'
+        self.inv.write_text(m.table(list('abcdefgh'),[['method','src-0001','1','4','方法','条件','保留','示范']]))
+        self.q=self.root/'q.md'
+        self.q.write_text(''.join(f'## Q{i} [{kind}]\n题目：如何选{i}？\n依据：method\n判据：条件和动作\n' for i,kind in enumerate(['理解','应用','迁移'],1))+'差异：原条件=不限时；新约束=限时；改选依据=工序时长\n')
+        return A(work=self.w,inventory=self.inv,questions=self.q,plan='p',run='r',package=self.p,audit=self.root/'audit')
+    def test_missing_source_span(self):
+        a=self.plan_inputs();a.inventory.write_text(a.inventory.read_text().replace('1 | 4','1 | 3'))
+        with self.assertRaisesRegex(ValueError,'Unaccounted'):m.review_freeze(a)
+    def test_cannot_drop_method(self):
+        a=self.plan_inputs();a.inventory.write_text(a.inventory.read_text().replace('保留','精简'))
+        with self.assertRaisesRegex(ValueError,'destination'):m.review_freeze(a)
+    def test_transfer_requires_change(self):
+        a=self.plan_inputs();a.questions.write_text(a.questions.read_text().replace('新约束=限时','新约束=不限时'))
+        with self.assertRaisesRegex(ValueError,'Unchanged'):m.review_freeze(a)
+    def test_missing_basis(self):
+        a=self.plan_inputs();a.questions.write_text(a.questions.read_text().replace('method','absent'))
+        with self.assertRaisesRegex(ValueError,'cite retained'):m.review_freeze(a)
+    def test_full_review_blocks_missing_grades_audit_and_drift(self):
+        a=self.plan_inputs();self.reviewed();self.mapped()
+        m.review_freeze(a);m.eval_init(a)
+        a.audit.write_text('阻断项：有')
+        self.assertFalse(m.review_check(a)['passed'])
+        for i in range(1,4):m.eval_record(A(work=self.w,run='r',case='Q'+str(i),answer=self.target,verdict='通过',reason='条件',evidence='样例',reviewer='fixture'))
+        a.audit.write_text(''.join(k+'：样例\n' for k in ('原件反查','案例与工具','图片取舍','组合路径','增量与退化','独立性与限制'))+'阻断项：无\n')
+        result=m.review_check(a);self.assertTrue(result['passed'],result)
+        self.target.write_text('altered')
+        with self.assertRaisesRegex(ValueError,'tested package'):m.review_check(a)
+
 if __name__=='__main__':unittest.main()

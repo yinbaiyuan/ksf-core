@@ -1,3 +1,4 @@
+import {reviewProjectTurn} from '../task-capture/project-review.js';
 import {MetadataError} from '../metadata/errors.js';
 import {errorItem} from './projects.js';
 import {readGovernance,publicState,applyGovernance,recoverGovernance,prepareChanges,governanceJournal} from '../projects/governance/store.js';
@@ -13,6 +14,10 @@ import {contextEntries,listContextDirectory} from '../projects/governance/contex
 
 export function projectGovernance({root,name,scope='current',operation='read',data,dryRun=false},hooks={}){
   try{
+    if(operation==='review-turn'){
+      if(scope!=='current'||dryRun)throw new MetadataError('INVALID_ARGUMENTS','仅支持当前项目的只读复核。');
+      return {data:reviewProjectTurn(root,name,hooks.turnId,hooks.taskId,hooks.env),errors:[]};
+    }
     if(operation==='read')return {data:publicState(readGovernance(root,name,scope)),errors:[]};
     if(operation==='context-list'){
       const state=readGovernance(root,name,scope);

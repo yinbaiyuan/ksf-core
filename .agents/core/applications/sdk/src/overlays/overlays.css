@@ -122,17 +122,14 @@ from{transform:translate(var(--ksf-layer-slide-x,0),var(--ksf-layer-slide-y,0))}
 }
 
 .ksf-dialog-panel.ksf-window-panel {box-shadow:var(--ksf-shadow-float),0 22px 54px -18px light-dark(#11234733,#000b)}
-.ksf-dialog-panel .ksf-dialog-footer {
-  background-image:linear-gradient(transparent,light-dark(#21458806,#0001));
-  box-shadow:inset 0 1px var(--ksf-edge)
-}
 .ksf-dialog-header .ksf-dialog-close {border-radius:var(--ksf-radius-inset)}
 
 /* Bookcloth / porcelain · V2 */
 .ksf-dialog-panel.ksf-window-panel,.ksf-popover-panel.ksf-floating-panel{background:var(--ksf-page);border-color:var(--ksf-contact)}
-.ksf-dialog-panel .ksf-dialog-header{background:var(--ksf-deck);box-shadow:inset 0 -1px var(--ksf-color-border)}
-.ksf-dialog-panel .ksf-dialog-body{background:var(--ksf-color-background)}
-.ksf-dialog-panel .ksf-dialog-footer{background:var(--ksf-page);box-shadow:inset 0 1px var(--ksf-edge)}
+/* Only drawers have full-bleed sections. Padded dialogs share the panel surface. */
+:where(.ksf-window-layer[data-presentation=drawer])>.ksf-dialog-panel>.ksf-dialog-header{background:var(--ksf-deck);box-shadow:inset 0 -1px var(--ksf-color-border)}
+:where(.ksf-window-layer[data-presentation=drawer])>.ksf-dialog-panel>.ksf-dialog-body{background:var(--ksf-color-background)}
+:where(.ksf-window-layer[data-presentation=drawer])>.ksf-dialog-panel>.ksf-dialog-footer{background:var(--ksf-page);box-shadow:inset 0 1px var(--ksf-edge)}
 .ksf-dialog-panel .ksf-drawer-grip{box-shadow:var(--ksf-shadow-well)}
 .ksf-dialog-panel .ksf-dialog-close:hover:enabled{box-shadow:var(--ksf-shadow-key);background:var(--ksf-face);color:var(--ksf-color-danger)}
 .ksf-tooltip-panel .ksf-tooltip-content{letter-spacing:.005em}

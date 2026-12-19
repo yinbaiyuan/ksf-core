@@ -44,3 +44,16 @@ test('replayed grant operations return the original receipt before revalidating 
 });
 
 test('v2 statement migration preserves every grant revision and receipt while backing up the original',async t=>{const f=await fixture(t),state=await f.grants.configure(caller,f.input),path=join(f.root,'.agents/runtime-data/ai/execution-grants/rules.json'),original={...JSON.parse(await readFile(path)),schemaVersion:2};await writeFile(path,JSON.stringify(original));const next=await f.grants.read(caller);assert.equal(next.schemaVersion,3);assert.deepEqual(next.rules,state.rules);assert.equal(next.revision,state.revision);const {readdir}=await import('node:fs/promises'),home=join(f.root,'.agents/runtime-data/ai/execution-grants'),backup=(await readdir(home)).find(n=>n.startsWith('rules.v2.')&&n.includes(sha256(canonical(original))));assert.deepEqual(JSON.parse(await readFile(join(home,backup))),original);assert.deepEqual(await f.grants.configure(caller,f.input),state);});
+test('cooperation cannot publish tool grants for App Server, directly or via a profile',async t=>{
+  const {createAITaskService}=await import('../src/ai-tasks/service.js');
+  const f=await fixture(t),service=createAITaskService(f.root);
+  try{
+    await service.config('connections',{revision:0,items:[{id:'cli',kind:'codex',executablePath:process.execPath,enabled:true,concurrency:1}]});
+    await service.config('profiles',{revision:0,items:[{id:'writer',executorId:'cli',enabled:true,timeoutMs:2000,maxAttempts:1,retryDelayMs:0,maxInputBytes:4096,maxOutputBytes:4096}]});
+    for(const provider of ['codex-cli','profile']){
+      await assert.rejects(service.configureExecution(caller,{...f.input,operationId:randomUUID(),target:{provider}}),{code:'AI_CAPABILITY_UNSUPPORTED'});
+    }
+    const saved=await service.configureExecution(caller,{...f.input,target:{provider:'codex-desktop',project:{scope:'current',name:'Example'}}});
+    assert.equal(saved.rules.find(r=>r.offerId===f.input.offerId).published,true);
+  }finally{await service.close();}
+});

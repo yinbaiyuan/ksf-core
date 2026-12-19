@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-VERSION = '0.1.2'
+VERSION = '0.1.3'
 IMAGE_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tiff'}
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -881,12 +881,110 @@ def eval_amend(a):
     return {'case':case,'amendmentId':aid,'supersedes':a.supersedes,'verdictDeclaration':a.verdict,
             'originalAnswerUnchanged':True,'semanticGradesAutomaticallyVerified':False}
 
+def knowledge_plan(w, inventory, questions):
+    """Check source intervals and freeze source-led tests before drafting."""
+    lengths={}
+    for raw in rows(w/'材料清单.md'):
+        r=source(w,raw[0]); path=check_source(r)
+        lengths[r[0]]=1 if path.suffix.lower() in IMAGE_EXT else len(path.read_text().splitlines())
+    spans=defaultdict(list); entries={}
+    for item in rows(inventory,(8,)):
+        key,sid,start,end,kind,claim,decision,rationale=item
+        valid_id(key)
+        if key in entries or sid not in lengths or not 1<=int(start)<=int(end)<=lengths[sid]:
+            raise ValueError('Invalid or duplicate inventory item: '+key)
+        if decision not in ('保留','合并','精简') or any(v in ('','-','待定') for v in (kind,claim,rationale)):
+            raise ValueError('Unresolved inventory: '+key)
+        if decision=='精简' and kind not in ('串场','重复','非教学'):
+            raise ValueError('Substantive knowledge needs a destination: '+key)
+        spans[sid].append((int(start),int(end)))
+        if decision!='精简': entries[key]=item
+        else: entries[key]=None
+    for sid,length in lengths.items():
+        edge=0
+        for lo,hi in sorted(spans[sid]):
+            if lo>edge+1: break
+            edge=max(edge,hi)
+        if edge<length: raise ValueError(f'Unaccounted source: {sid} L{edge+1}')
+    kept={k:v for k,v in entries.items() if v}
+    if not kept: raise ValueError('No knowledge retained')
+    typed=typed_questions(questions); diffs=set()
+    blocks=re.split(r'(?m)^## (Q[0-9A-Za-z_-]+)\b',questions)
+    if not typed or len(typed)!=len(blocks[1::2]): raise ValueError('Need unique typed questions')
+    for key,block in zip(blocks[1::2],blocks[2::2]):
+        ids=re.findall(r'(?m)^依据：(.+)$',block)
+        if len(ids)!=1 or not ids[0].split() or not set(ids[0].split())<=kept.keys():
+            raise ValueError('Question must cite retained inventory: '+key)
+        if typed[key][0]=='迁移':
+            difference=re.search(r'(?m)^差异：(.+)$',block)[1].strip()
+            if difference in diffs or not re.fullmatch(r'原条件=.+；新约束=.+；改选依据=.+',difference):
+                raise ValueError('Specify changed decision constraint: '+key)
+            old,new,_=[s.split('=',1)[1].strip() for s in difference.split('；',2)]
+            if not old or not new or old==new: raise ValueError('Unchanged transfer: '+key)
+            diffs.add(difference)
+    if not {'理解','应用','迁移'}<={v[0] for v in typed.values()}: raise ValueError('Missing assessment dimension')
+    return kept
+
+def review_freeze(a):
+    w=work(a); inv=Path(a.inventory); q=Path(a.questions)
+    kept=knowledge_plan(w,inv,q.read_text())
+    target=contained(w,Path('验收设计')/valid_id(a.plan))
+    if target.exists(): raise ValueError('Use a new plan ID')
+    target.mkdir(parents=True)
+    for name,path in [('盘点.md',inv),('题目.md',q)]: atomic(target/name,path.read_text(),True)
+    lock={p.name:digest(p) for p in target.iterdir()}
+    lock['材料清单.md']=digest(w/'材料清单.md')
+    atomic(target/'依据.json',json.dumps(lock,ensure_ascii=False),True)
+    return {'items':len(kept),'plan':a.plan,'digest':digest(target/'依据.json')}
+
+def review_check(a):
+    w=work(a); target=contained(w,Path('验收设计')/valid_id(a.plan))
+    run=w/'测试'/valid_id(a.run); pkg=Path(a.package).resolve(strict=True)
+    lock=json.loads((target/'依据.json').read_text())
+    for p in [target/'盘点.md',target/'题目.md',w/'材料清单.md']:
+        if lock.get(p.name)!=digest(p): raise ValueError('Plan drift: '+p.name)
+    if digest(run/'题目与判据.md')!=lock['题目.md'] or delivery_files(run/'数据包')!=delivery_files(pkg):
+        raise ValueError('Review requires tested package and source-led questions')
+    kept=knowledge_plan(w,target/'盘点.md',(target/'题目.md').read_text())
+    report=eval_report(a); errors=list(report['integrityErrors'])
+    if report['counts']['通过']!=report['cases']: errors.append('Unpassed tasks')
+    mappings={r[0]:r for r in map_rows(w)}
+    for key,item in kept.items():
+        row=mappings.get(key)
+        if not row or row[1:4]!=item[1:4] or not Path(row[5]).resolve().is_relative_to(pkg) or digest(Path(row[5]))!=row[7]:
+            errors.append('Missing or stale destination: '+key)
+    # Links are read from actual pages. Standalone small topics need no artificial links.
+    entry=pkg/'datapackage.md'; todo=[entry]; seen=set()
+    while todo:
+        p=todo.pop()
+        if p in seen: continue
+        seen.add(p)
+        for url in re.findall(r'(?<!!)\[[^\]]*\]\(<?([^)>]+)>?\)',strip_code(p.read_text())):
+            q=(p.parent/unquote(urlsplit(url).path)).resolve()
+            if q.is_relative_to(pkg) and q.is_file() and q.suffix=='.md': todo.append(q)
+    for p in pkg.rglob('*.md'):
+        if p not in seen: errors.append('Unreachable: '+str(p.relative_to(pkg)))
+    audit=Path(a.audit).read_text()
+    for label in ('原件反查','案例与工具','图片取舍','组合路径','增量与退化','独立性与限制'):
+        if not re.search('(?m)^'+label+'：\\S',audit): errors.append('Missing review: '+label)
+    if not re.search('(?m)^阻断项：无$',audit): errors.append('Outstanding or unreviewed blockers')
+    result=check(argparse.Namespace(work=str(w),package=str(pkg),report_dir=None))
+    errors.extend(result['errors'])
+    return {'passed':not errors,'errors':errors,'items':len(kept),'reachable':len(seen),
+            'questions':report['dimensions'],'planDigest':digest(target/'依据.json'),
+            'auditDigest':digest(Path(a.audit)),'packageDigest':row_digest(delivery_files(pkg)),
+            'semanticVerifiedAutomatically':False}
+
 def parser():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--version',action='version',version=VERSION)
     sub=p.add_subparsers(dest='command',required=True)
     def cmd(n,fn):
         s=sub.add_parser(n);s.set_defaults(fn=fn);return s
     def workspace(s):s.add_argument('--work',required=True)
+    s=cmd('review-freeze',review_freeze);workspace(s)
+    for arg in ('plan','inventory','questions'): s.add_argument('--'+arg,required=True)
+    s=cmd('review-check',review_check);workspace(s)
+    for arg in ('plan','run','package','audit'): s.add_argument('--'+arg,required=True)
     s=cmd('prepare',prepare);s.add_argument('--course',required=True);s.add_argument('--source',action='append',required=True);s.add_argument('--work');s.add_argument('--refresh',action='store_true')
     s=cmd('read',read_source);workspace(s);s.add_argument('--source',required=True);s.add_argument('--start',type=int,default=1);s.add_argument('--end',type=int)
     s=cmd('image-prompt',image_prompt);workspace(s);s.add_argument('--id',required=True)
@@ -909,7 +1007,7 @@ def main():
     a=parser().parse_args()
     try:
         out=a.fn(a);print(json.dumps(out,ensure_ascii=False,indent=2))
-        if a.command in ['check','package-check'] and not out['passed']: return 1
+        if a.command in ['check','package-check','review-check'] and not out['passed']: return 1
         if a.command=='eval-report' and out['integrityErrors']: return 1
         return 0
     except (ValueError,OSError,UnicodeError) as e:

@@ -10,10 +10,11 @@ import {parseFrontmatter,encodeFrontmatter} from '../metadata/frontmatter.js';
 import {readSnapshot} from '../metadata/files.js';
 import {sha256} from '../shared/hash.js';
 import {contentFiles,contentIdentity} from './content.js';
-import {validateAbilityPackage,encodeAbilityPackage,MAX_ABILITY_RESOURCES} from './package.js';
+import {validateAbilityPackage,encodeAbilityPackage,MAX_ABILITY_RESOURCES,MAX_ABILITY_FILES} from './package.js';
 import {annotateDistribution,distributionOf,requireDistributionEntry} from '../sources/distribution.js';
 import {readDeclaration} from '../sources/storage.js';
 
+const resourceLimitMessage='能力包资源超过'+(MAX_ABILITY_RESOURCES/1024/1024)+'MiB或'+MAX_ABILITY_FILES+'个文件，请减少选择或整理能力资源。';
 const portable=p=>p.split(sep).join('/');
 const inside=(base,path)=>{const p=relative(base,path);return !p||(!isAbsolute(p)&&!p.startsWith('..'+sep)&&p!=='..');};
 
@@ -62,7 +63,7 @@ export function localAbilityPackage(root,input={},options={}) {
   requested.forEach(add);
   const roots=[...explicit].sort(),origins=[...new Map(requested.map(r=>[r.source+':'+r.id,[r.id,r.source]])).values()].sort(),sourceId='bundle-'+sha256(JSON.stringify(origins)).slice(0,24);
   let inputBytes=0,inputFiles=0;
-  const reserve=stat=>{inputBytes+=stat.size;inputFiles++;if(inputBytes>MAX_ABILITY_RESOURCES||inputFiles>5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过60MiB或5000个文件，请减少选择或整理能力资源。');};
+  const reserve=stat=>{inputBytes+=stat.size;inputFiles++;if(inputBytes>MAX_ABILITY_RESOURCES||inputFiles>MAX_ABILITY_FILES)fail('ABILITY_PACKAGE_INVALID',resourceLimitMessage);};
   const inspectTree=(path,base)=>{const stat=lstatSync(path);if(stat.isSymbolicLink())fail('ABILITY_PACKAGE_RESOURCE_EXTERNAL','能力资源不能经过符号链接。');if(stat.isDirectory()){for(const name of readdirSync(path)){if(path===base&&['.upstream','.git'].includes(name))continue;inspectTree(join(path,name),base);}}else if(stat.isFile())reserve(stat);else fail('ABILITY_PACKAGE_INVALID','能力包只支持普通资源文件。');};
   const plans=[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(row=>{
     const directory=resolve(root,row.directory);
@@ -114,7 +115,7 @@ export function localAbilityPackage(root,input={},options={}) {
         if(changed)bytes=encodeFrontmatter(parsed);
       }
     }
-    total+=bytes.length;if(total>MAX_ABILITY_RESOURCES||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超过60MiB或5000个文件，请减少选择或整理能力资源。');
+    total+=bytes.length;if(total>MAX_ABILITY_RESOURCES||files.length>=MAX_ABILITY_FILES)fail('ABILITY_PACKAGE_INVALID',resourceLimitMessage);
     const digest=sha256(bytes);files.push({path:portable(relative(root,newFile)),content:bytes.toString('base64'),size:bytes.length,sha256:digest,mode:f.mode&0o111?0o755:0o644});return digest;
   };
   const objects=plans.map(p=>{
@@ -127,7 +128,7 @@ export function localAbilityPackage(root,input={},options={}) {
     if(row.releaseObject){
       const tree=readTree(row.sourceRoot),snapshot={files:tree.files.map(f=>({path:f.path,content:f.bytes.toString('base64'),sha256:f.digest,size:f.bytes.length,mode:f.mode&0o111?0o755:0o644}))},stored=row.releaseObject;
       if(stored.contentDigest&&contentIdentity(snapshot,stored)!==stored.contentDigest)fail('ABILITY_PACKAGE_CHANGED','已安装内容发生变化，请先恢复安装副本。');
-      for(const file of contentFiles(snapshot,stored)){total+=file.size;if(total>MAX_ABILITY_RESOURCES||files.length>=5000)fail('ABILITY_PACKAGE_INVALID','能力包资源超限。');const prior=files.find(f=>f.path===file.path);if(prior&&prior.sha256!==file.sha256)fail('ABILITY_STORE_RESOURCE_CONFLICT','发布资源路径冲突。');if(!prior)files.push(file);}
+      for(const file of contentFiles(snapshot,stored)){total+=file.size;if(total>MAX_ABILITY_RESOURCES||files.length>=MAX_ABILITY_FILES)fail('ABILITY_PACKAGE_INVALID',resourceLimitMessage);const prior=files.find(f=>f.path===file.path);if(prior&&prior.sha256!==file.sha256)fail('ABILITY_STORE_RESOURCE_CONFLICT','发布资源路径冲突。');if(!prior)files.push(file);}
       return {...stored,dependencies,publication:{...stored.publication,verified:false}};
     }
     let definitionDigest;

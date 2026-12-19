@@ -221,3 +221,241 @@ const contextKey='document:'+documentId;
 每个窗口复用一个控制器，`storageKey` 保持实例内窗口/对象隔离；窗口关闭保护调用 `flush()`，卸载调用 `dispose()`。`beforeActivate` 可先保存草稿，异步前置检查也受重复点击保护。恢复时先核对原 `operationId`，只有后端明确返回操作缺失才重送相同原请求，不重新调用 `prepare`。成功只代表已打开并投递，不代表 AI 已读完；再次主动点击仍为新建，原聊天通过独立链接打开。
 
 `size` 为 `xxs/xs/s/m/l`；XXS主体16px、星芒12px、点击区域24px，用于行内紧凑入口；原XS/S/M/L按钮24/28/32/40px，图形14/16/20/24px；`presentation="label"` 显示图标和文字，`touchTarget` 将点击区域扩到至少44px。组件库及 Agent 查询使用同源契约 `ACT-23`。示例均为内存模拟，不创建真实聊天。采用 Framer AI Button 的三颗星芒、黑底与紫色点亮。真实创建等待期间星芒交错闪烁，按钮禁止重复点击；结束后停止等待动效。悬停只点亮，中央星芒仅在真实等待时闪烁。等待在可见但失焦的窗口继续，离屏、窗口隐藏时暂停，减少动态效果设置下保持静态。源版本与改动见 `components/references.json` 的 ACT-23，完整 MIT 许可见 `THIRD_PARTY_NOTICES.txt`。
+
+## 受管 Codex 单次生成
+
+当前由 macOS Codex CLI 0.178.0 的 App Server 执行。每次尝试独占 stdio 进程和临时线程，不接受执行授权，不回退到其他通道。
+
+从应用后端使用 `@ksf/sdk/ai-tasks`。先通过 `describe()` 核对服务是否提供 `codex-generation-v1` 及启用的 Codex 配置。该标识仅说明服务认识契约，实际可执行性还取决于本机版本、登录和模型。下例中的 context、profileId 和 operationId 由应用提供。每个业务操作保存稳定的请求标识，恢复时按原标识 lookup，输入变更时换新标识。
+
+```ts
+import {createAIClient} from '@ksf/sdk/ai-tasks';
+
+const ai = createAIClient(context, {reasoningEffort:'low'});
+const inputs = [{kind:'text' as const, text:'夜里走近，灯光渐亮。'}];
+const job = await ai.generate<string>({
+  profileId, idempotencyKey:operationId + '.title', inputs,
+  instruction:'给材料拟一个简短标题。', outputSpec:{format:'text'},
+});
+for await (const event of ai.generationEvents<string>(job.aiTaskId)) {
+  if (event.type === 'text-delta') console.log(event.text);
+  if (event.type === 'completed') console.log(event.task.output?.value);
+  if (event.type === 'failed' || event.type === 'unknown') console.error(event.task.error?.code);
+}
+```
+
+结构化输出由 Runtime 核验。根对象应声明所有必填字段并禁用额外属性，允许空值的字段显式包含 null。
+
+```ts
+const structured = await ai.generate<{title:string|null}>({
+  profileId, idempotencyKey:operationId + '.json', inputs, reasoningEffort:'medium',
+  instruction:'提取标题。没有标题时返回 null。',
+  outputSpec:{format:'json',schema:{
+    type:'object',additionalProperties:false,required:['title'],
+    properties:{title:{type:['string','null']}},
+  }},
+});
+for await (const event of ai.generationEvents<{title:string|null}>(structured.aiTaskId)) {
+  if (event.type === 'completed') console.log(event.task.output?.value.title);
+}
+```
+
+- model 与 reasoningEffort 分别按本次、客户端默认、系统 profile 取值。显式模型须来自同连接的已启用配置。服务不接受此入口携带执行授权。输入材料通过 inputs 提供，context 仅用于业务关联。
+- execution.model 与 reasoningEffort 记录解析值。CLI 未回报实际模型或强度时，尝试记录中的 actualModel、actualReasoningEffort 为 null。线程报告的模型或强度与所选配置冲突时，在发送指令前失败。执行中改派时，尝试的 modelReroutes 保存来源与去向，actualModel 更新为最后报告的模型，warnings 包含 AI_MODEL_REROUTED。改派与已选模型冲突时返回 AI_MODEL_CONFLICT，不采用结果、不自动重发。
+- lastRequestUsage 表示最近一次模型请求。每次尝试的 usage 取临时线程最新累计快照。任务 usage 汇总各次尝试（含失败、取消及重试）。仅有最近一次用量或部分尝试缺少用量时，已知小计标记 partial 为 true。完全未回报时为 null。
+- 事件顺序为 started、零到多个 text-delta、completed 或 failed / cancelled / unknown。重试按 attemptId 区分。排队时取消可直接结束。App Server 的正文增量用于预览，streamMode 为 delta。未收到增量时记为 final-only。明确为 final_answer 的增量可即时预览。阶段不明时等消息完成并核对正文再展示，可能一次收到全部增量。过程说明不进入正文。以通过校验的最终消息为准。
+- 取消订阅只停止观察。停止执行用 cancel(id)，按 stopState 区分 pending、confirmed、unknown。中断后进程已退出但轮次终态缺失时，主动取消保留 cancelled 和 confirmed，超时为 failed。两种情况的 error.outcomeUnknown 均为 true，订阅给出 unknown。此时释放本地并发名额，保留原编号核对，不能直接重发。最终结果通过 get 或 readResult 获取。
+
+
+### 单张图片生成与改图
+
+在设置 → AI 服务 → 编辑调用方案中开启“允许图片生成”并保存。新旧方案默认关闭。开启时 `imageTimeoutMs` 默认 300000，可以设置 1 到 3600 秒。仅本机 Codex 方案支持。使用 `describe()` 确认服务提供 `codex-image-v1` 且所选方案的 `capabilities` 含 `image`。这表示允许尝试，实际可用性受账号、模型和额度影响。本地检查、文本测试和普通文本或 JSON 请求均不会启用生图。
+
+应用后端示例。提交前持久保存业务操作 ID，关页后可用同一个 ID 调用 `lookup`，也可以用已保存的任务 ID 恢复观察。
+
+```ts
+import {createAIClient, type AIImage} from '@ksf/sdk/ai-tasks';
+
+const ai = createAIClient(context);
+const job = await ai.generateImage({
+  profileId, idempotencyKey: operationId, inputs: [],
+  instruction: '生成一张正方形的智能家居产品图，窗外是清晨，室内灯光温暖。',
+});
+for await (const event of ai.generationEvents<AIImage>(job.aiTaskId)) {
+  if (event.type === 'completed') {
+    await ai.deliveries.receive<AIImage>(job.aiTaskId, async ({deliveryId, result}) => {
+      const png = await ai.readImage(job.aiTaskId);
+      // 应用实现 saveOnce，在业务文件和索引都保存后才返回，以 deliveryId 去重。
+      await saveOnce(deliveryId, png, result.value);
+    });
+  }
+  if (event.type === 'failed' || event.type === 'unknown') console.error(event.task.error);
+}
+```
+
+Runtime 在任务成功前已单独持久保存 PNG。任务和收稿结果的 `value` 含 mediaType、width、height、size 和原图 sha256。外层结果摘要校验元数据。读取、下载与收稿重试均沿用原任务。任务共享连接队列和并发上限，SDK 只派发一次。超时、取消或结果未知时核对原任务，不要换幂等键自动重发。图片输出接受单张非交错 8 位 RGB / RGBA PNG，最大 12 MiB，宽高均不超过 4096 像素。
+
+独立改图使用 `generateImage({ ...request, referenceTaskId })`。Context Builder 的 `previewContext` 和 Session 的 `previewTurn` 均可用以下输出配置。明确选择同应用已成功的图片任务，服务会核验该版本并附上原图。仅引用会话历史或普通结果块时，传入的是文字和元数据。每次改图使用新业务操作 ID，保留原图。
+
+```ts
+const preview = await ai.sessions.previewTurn(sessionId, {
+  instruction: '保留构图，把窗外改成傍晚。', blocks: [],
+}, {
+  profileId, idempotencyKey: nextOperationId,
+  outputSpec: {format: 'image', referenceTaskId: job.aiTaskId},
+});
+const revision = await ai.submitContext<AIImage>(preview);
+```
+
+网页通过应用后端按任务 ID 读取。后端仅为本应用的授权业务对象转发 `ai.readImageChunk(id, offset)`，不要暴露磁盘路径或通用服务转发接口。前端复用同一个读取函数，按段取回并核对整图摘要，切换任务或卸载时取消观察。
+
+```tsx
+import {createAIImageReader, type AIImageChunk} from '@ksf/sdk/ai-tasks';
+import {AIResultPreview} from '@ksf/sdk/ai-result-preview';
+
+const loadImage = createAIImageReader((id, offset) =>
+  sdk.call<AIImageChunk>('imageChunk', {id, offset}));
+const previewNode = <AIResultPreview task={task} loadImage={loadImage} imageAlt="智能家居产品图" />;
+```
+
+AI-12 支持查看、重新读取与下载原图。页面也可通过任务状态、上下文预览和流式输出组件展示阶段，生图期间不会收到图片正文增量。活动监视器显示任务类型、执行状态和尺寸等摘要。此入口不接受任意文件路径，不生成视频和音频。
+
+### 受管生成的恢复与容量
+
+- 提交和 lookup 使用相同的业务幂等键。长度为 1 至 256 个 UTF-16 代码单元，保留大小写、中文与冒号。关闭页面后按原键取回任务。不要用新键重试未知结果。
+- describe() 的 Codex 配置返回 limits.maxInputBytes 与 limits.maxPromptChars。前者限制指令和材料原始字节，后者限制最终输入的 Unicode 码点数，包含固定说明、材料名和 JSON 转义。当前最多 1,048,576 个码点。超限在入队前返回 AI_INPUT_TOO_LARGE。上传材料的容量另计，模型上下文仍受 Token 限制。
+- 正文超过配置时返回 AI_OUTPUT_INVALID。协议单帧过大返回 AI_CLI_FRAME_LIMIT，累计协议开销或未分类消息超限返回 AI_CLI_STREAM_LIMIT。应用应保留原任务编号和诊断，不自动重发。
+- 尝试记录的 turnCompletedAt 是收到轮次终态的 Unix 毫秒时间，completedInTime 表示按时收到成功终态。进程回收可能晚于生成时限，仍需等待停止确认及结果校验。主动取消优先，以任务最终状态为准。
+
+- Codex 配置拒绝 maxOutputTokens。maxOutputBytes 只限制接收结果的字节数，无法控制实际 Token 消耗。
+- JSON 重复字段返回 AI_OUTPUT_DUPLICATE_KEY。超出安全整数范围、非有限值及十进制数值无法往返时返回 AI_OUTPUT_NUMBER_PRECISION。需要精确保留的长编号或金额请在 schema 中声明为字符串。
+- watch 和 generationEvents 收到 AbortSignal 后正常结束，丢弃迟到响应和同批剩余事件。需要终止后台任务时显式调用 cancel。
+- 重启后 get、lookup 和 events 的快照从同一个结果文件恢复，readResult 复核任务、尝试、格式和摘要。遇到 AI_STORAGE_INVALID 时保留原记录供核对。
+
+### Context Builder 与 Session
+
+从 `@ksf/sdk/ai-tasks` 导入 `createAIClient`、`createContextBuilder` 和 `draftFromSnapshot`。在受管应用后端调用，先检查 `describe().features` 包含 `context-session-v1`。以下示例使用虚构底稿和已启用的 Codex 配置。应用负责保存业务键和会话编号，每次新操作使用新键。
+
+```ts
+const ai = createAIClient(ctx)
+const draft = createContextBuilder('改写开头，保持产品事实')
+  .add({kind:'text',role:'base',source:'稿件A',version:'2',text:'A2 原文'})
+  .add({kind:'text',role:'reference',source:'稿件B',version:'1',range:'首段',text:'B 的开头'})
+const saved = draft.export()
+const {sessionId} = await ai.sessions.create()
+const opts = (idempotencyKey:string) => ({
+  profileId:'copy',idempotencyKey,outputSpec:{format:'text' as const}
+})
+const first = await ai.sessions.previewTurn(sessionId,saved,opts('稿A:修改:1'))
+// 展示 first.prompt、blocks、remainingBytes 并由应用确认
+const job = await ai.submitContext(first)
+for await (const e of ai.generationEvents(job.aiTaskId)) {
+  if (e.type === 'completed') break
+  if (e.type === 'failed' || e.type === 'cancelled' || e.type === 'unknown')
+    throw new Error(e.task.error?.message ?? e.type)
+}
+const snapshot = await ai.contextSnapshot(job.aiTaskId)
+const next = await ai.sessions.previewTurn(sessionId,
+  {instruction:'缩短到两句',blocks:[]},opts('稿A:修改:2'))
+// next 带入上一轮。只有调用 submitContext(next) 才会启动该轮。
+
+// 应用确认结论后单独登记。独立重写只选 A2 和这条结论。
+const state = await ai.sessions.note(sessionId,
+  {kind:'conclusion',throughTurn:1,text:'保留原题'})
+const rewrite = createContextBuilder('重新写一版').add(saved.blocks[0])
+  .add({kind:'session',sessionId,select:'conclusions',ids:[state.notes.at(-1)!.id]})
+const independent = await ai.previewContext(rewrite.export(),opts('稿A:重写:1'))
+const candidate = await ai.submitContext(independent)
+```
+
+- 草稿由应用保存。用 `createContextBuilder(saved)` 重建，`changes({'稿件A':'3'})` 比对应用提供的当前版本。保留旧内容或调用 `replace(index,block)` 后重新预览。应用负责按范围读取正文，range 是范围说明，不会替应用裁切文件。
+- `draftFromSnapshot(snapshot)` 将实际选入的内容固定为文本。用新业务键重发。续写使用 `previewTurn` 和本轮新增材料，避免再次附加整个旧快照。续写每轮重建成功历史，超限时改选消息或摘要做独立调用。768 KiB 请求与 64 项限制包含历史，配置的字节限制另计。
+- 历史结果用 `{kind:'result',aiTaskId}`。会话材料用 `{kind:'session',sessionId,select:'history'}`。指定消息用 `select:'messages'` 和 `history(sessionId)` 中的消息 ids。摘要用 `select:'summary'` 和一个摘要编号。可先调用 `sessions.previewSummary(sessionId,options)` 并独立提交，核对结果后用 `sessions.note` 记录 summary，throughTurn 取该预览首块的覆盖轮次。无摘要时明确报错。
+- `sessions.list/get/history` 用于恢复。成功轮次的消息保留角色和顺序，失败与取消可查任务。关页后用 lookup 找回。停止订阅、cancel 当前任务和 sessions.end 结束会话各自独立。结束后历史保留，仍可引用。清理和删除由后续存储治理处理。
+- 同会话有未完成任务时返回 AI_SESSION_BUSY。预览过期返回 AI_CONTEXT_CHANGED，请重新展示。已受理请求的相同业务键和原预览重复提交会找回原任务，换内容会冲突。模型生成结果可能不同，快照只固定输入。
+- 预览对象及内层材料、请求均只读。编辑原草稿后重新预览。序列化与复制会丢失运行时冻结属性，应用应始终展示原预览。
+- sessions.note 的会话编号以第一个参数为准。意见或摘要夹带冲突编号会返回 AI_SESSION_CONFLICT。多条结论的 throughTurn 取选中范围的最大覆盖轮次。
+- 取消后如尚未确认退出，会话仍有 activeTaskId。此时不能继续或结束该会话，返回 AI_SESSION_BUSY。请先核对原任务的 stopState，未知时不要自动重发。
+
+### 结果交付与关页恢复
+
+先用 `describe()` 核对 `delivery-v1`。已生成的任务含 `delivery`。提交后保存业务幂等键，即使页面没有拿到回执也可用 `lookup(key)` 查询。关闭页面不取消模型调用。
+
+后台应用在启动时注册接收器，提交时把同一目标写入 `context.deliveryTarget`。后台未启动期间，Runtime 保留待交付项。用持久库唯一键在一次事务内保存候选和交付编号。保存失败应抛错，若同一编号已保存则核对原件后正常返回。SDK 在回调成功后确认，可能重复调用回调。
+
+```ts
+const stop = ai.deliveries.startReceiver<string>(
+  {target:'copy', onError:(error,id)=>console.error(id,error)},
+  async ({deliveryId,context,result})=>{
+    await candidateStore.insertOnce(deliveryId,context.parentVersion,result.value)
+  }
+)
+const task = await ai.generate({
+  idempotencyKey:businessKey, profileId, instruction:'生成三版候选', inputs,
+  outputSpec:{format:'text'},context:{deliveryTarget:'copy',parentVersion:'A2'}
+})
+// 应用后台停机时 await stop()，不要把接收器绑定到网页生命周期。
+```
+
+页面也可用 `ai.deliveries.pending({target,after})` 查询，按任务 ID 排序，每次最多 50 项，after 传上一页最后一项的 aiTaskId。省略 target 将列出本应用所有待交付项。用 `claim(aiTaskId)` 读取结果和交付编号，保存后 `acknowledge(item)`，或用 `receive(aiTaskId,save)` 串联两步。领取不独占，重复确认保留首次确认时间。应用自行记录是否采用。确认结果不会重跑模型或结束会话。
+
+## 模型调用控件（AI-05 至 AI-13）
+
+后台继续从 `@ksf/sdk/ai-tasks` 导入 `createAIClient`。应用后台通过受管服务桥发起调用，页面通过应用自己的接口读取任务和事件。保持调用方身份由宿主提供。下面的控件按需导入，在 KSF View 下使用。它们不访问账号、读写业务文件或自行生成内容。
+
+| 入口（均以 `@ksf/sdk/` 开头） | 导出 | 应用提供 |
+|---|---|---|
+| ai-model-select | AIModelSelect | models、inherited、value、onChange |
+| ai-effort-select | AIEffortSelect | model、inherited、value、onChange |
+| ai-material-list | AIMaterialList | items 来自快照 blocks，issues 按 block.index 映射，onLocate 定位原材料 |
+| ai-context-preview | AIContextPreview | snapshot 接受预览或已保存快照，issues 和 onLocate 可选 |
+| ai-run-button | AIRunButton | task、onRun 和可选 disabled。回调返回提交中的 Promise |
+| ai-task-status | AITaskStatus | task 原始快照，保留受理时配置 |
+| ai-task-controls | AITaskControls | task、onStop、onCheck、onRetry |
+| ai-result-preview | AIResultPreview | task、adopted、onAdopt。采用标志按任务编号保存 |
+| ai-stream-output | AIStreamOutput | task、preview。仅显示匹配当前任务及尝试编号的增量 |
+
+先用 describe 取得可用配置。应用将系统值和应用默认值合成 inherited，本轮 value 为 undefined 表示继承。按选中模型填入 AIModelOption.efforts，未声明时关闭强度选择。切换模型时清除不支持的本轮强度，继承配置不兼容时应阻止提交并调整默认值。任务快照与下一次输入分开保存。
+
+### 共享一个任务
+
+只在应用的提交动作里生成一次。受理前保存业务键，受理后保存返回的 aiTaskId。丢失回执时先 lookup 原键。将下列只读观察器用于页面挂载和切换任务，client 需要提供 SDK 的 watch 接口。观察器会从头读取事件，处理跨页、换尝试和仅最终结果。桥接层需要原样转发含序号的完整事件页。遇到断号或分页游标不前进时按原任务编号重新读取，避免重复生成。用同一个 view 渲染所有控件。
+
+```tsx
+import {useEffect, useState} from 'react';
+import {observeAITask, type AITaskView} from '@ksf/sdk/ai-observe';
+import {AITaskStatus} from '@ksf/sdk/ai-task-status';
+import {AIResultPreview} from '@ksf/sdk/ai-result-preview';
+import {AIStreamOutput} from '@ksf/sdk/ai-stream-output';
+
+export function Output({client, id}: {client: Parameters<typeof observeAITask>[0]; id: string}) {
+  const [view, setView] = useState<AITaskView>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setError('');
+    setView(undefined);
+    observeAITask(client, id, setView, controller.signal).catch(() => {
+      if (!controller.signal.aborted) setError('读取中断，请按原任务编号核对');
+    });
+    return () => controller.abort();
+  }, [client, id]);
+  if (error) return <span role="alert">{error}</span>;
+  if (view?.task.aiTaskId !== id) return <span role="status">正在恢复任务</span>;
+  return <>
+    <AITaskStatus task={view.task}/>
+    <AIStreamOutput task={view.task} preview={view.preview}/>
+    <AIResultPreview task={view.task}/>
+  </>;
+}
+```
+
+保持 client 引用稳定。卸载仅停止观察，用户明确停止才调用 cancel。onCheck 读 get 或重新观察原编号。任务结果未知或停止待确认时只能核对。确认失败或已取消后，用户主动重试使用新业务键。应用按 deliveryId 去重收稿，保存后确认，采用另行记录。
+
+`observeAITask` 的 Promise 在任务事件观察结束时返回。若成功快照仍待收稿，观察器继续监听同一个 client 的收稿确认。为同步其他页面手工收稿或独立后台收稿，待收稿期间还会通过 `get` 核对原任务。如果事件流结束时结果待核对，或任务已取消、失败但执行尚未确认退出，观察器会继续查询同一次尝试，只接受更新的版本。查询从 2 秒逐步延长至 30 秒，不会重新提交。核对完成且无需等待收稿，或调用 `abort()` 后停止。卸载或切换任务时务必调用 `abort()`。
+
+确认后更新的视图标有 `change: 'delivery'`，保留原任务编号、生成结果和事件序号。应用可直接刷新视图。若视图回调还处理生成完成事件，应跳过此类更新，避免重复处理同一结果。收稿不会自动采用。
+
+### 组件库示例
+
+在「AI 交互与应用 → 模型调用」选择 AI-09 一键生成或 AI-08 A 稿多轮修改。示例共用 ai-task-demo 本地模拟桥，使用浏览器本地存储，仅演示预设内容与同源恢复。浏览器禁止读取本地存储时仅在当前挂载期间保留示例，关闭后不恢复。接入业务时把本地生成动作换成 generate 或 sessions.previewTurn 与 submitContext，把底稿版本和采用状态交由应用存储。预览超限且未返回快照时，用应用持有的材料列表展示定位信息，不能静默截断。桌面交接仍使用 AgentSummonButton。

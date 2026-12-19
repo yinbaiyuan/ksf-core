@@ -37,6 +37,13 @@ function setup(t,{completed=false,numbered=false}={}){
  const preview=call('merge-child',data,true);assert.deepEqual(preview.errors,[],JSON.stringify(preview));
  return {...f,ppParent:pp,m2,raw,rawBytes,prose,pack,rp,confirmation,merge:call,data:{...data,ifMatch:preview.data.ifMatch},preview};
 }
+test('merge accepts M0 and checks existing padded milestone numbers by value',t=>{
+ const f=setup(t),data={...f.data,milestones:[{id:'m1',directory:'M0-交付'},{id:'m2',directory:'M1-后续'}]};
+ delete data.ifMatch;
+ assert.deepEqual(f.merge('merge-child',data,true).errors,[]);
+ mkdirSync(join(f.root,'项目/父项/M00-保留'));
+ assert.equal(f.merge('merge-child',data,true).errors[0]?.code,'PROJECT_MERGE_COLLISION');
+});
 test('merge preview is read-only; stable tasks, materials, stage states and notes survive; retries do not duplicate',t=>{
  const f=setup(t),before=content(materialInventory(join(f.root,'项目/子项'))),parentNote=readFileSync(join(f.root,'项目/父项/灵感闪现.md'));
  assert(!existsSync(join(f.root,'档案')));assert(!existsSync(join(f.root,'项目/父项/M5-交付')));

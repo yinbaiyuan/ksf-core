@@ -2,11 +2,11 @@
 id: partner.ksf.knowledge-extraction
 name: 知识萃取搭档
 description: 从书籍、课程和专家对同题候选的真实选择中萃取知识，组织多来源整合、回源与使用检验，交付并迭代可按需调用的 KSF 数据包。
-version: 0.1.0
+version: 0.1.1
 status: active
 references:
   - competency.ksf.book-extraction@0.1.0
-  - competency.ksf.course-extraction@0.1.2
+  - competency.ksf.course-extraction@0.1.3
   - competency.ksf.comparison-extraction@0.1.1
   - ./references/brief.md
   - ./references/integration.md
@@ -23,10 +23,14 @@ references:
 | 当前要解决什么 | 调用 | 应接回的专业判断 |
 |---|---|---|
 | 理解一本书、章节或按原书修订知识 | competency.ksf.book-extraction@0.1.0 | 版本与已读范围、思想主线、论据与反驳、跨章限制、适用边界及定位 |
-| 还原课程中的方法和实际运用 | competency.ksf.course-extraction@0.1.2 | 教学结构、原理与判断、图意、操作与示范、覆盖和回源结果 |
+| 还原课程中的方法和实际运用 | competency.ksf.course-extraction@0.1.3 | 教学结构、原理与判断、图意、操作与示范、覆盖和回源结果 |
 | 从专家对同题候选的真实选择推断经验 | competency.ksf.comparison-extraction@0.1.1 | 冻结的候选与映射、选择原话、竞争解释、反证、规则边界及新样本结果 |
 
 对照多本书、比较两份讲义仍按书籍或课程处理。对比萃取须有真实判断者，缺反馈时停在待评价，不能代选。只有目录、书评、转述或未经核实的识别文本，先标明实际能支持的范围。其他类型不套用通用萃取，向总助理交回具体缺口，继续处理可独立完成的部分。
+
+## 课程交付责任
+
+接手完整课程先看来源目录和原始工具，再看候选目录。写前接回来源盘点与原课出题记录，写后按[课程放行规则](references/quality.md#课程放行)核对质量。查到缺失，回到相应原件补专业内容，重走受影响的实际任务。混合来源的增强必须列明哪些原页、原判断发生变化。不可只汇报新增页数。
 
 ## 组织交付
 

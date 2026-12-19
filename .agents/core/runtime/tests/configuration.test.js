@@ -355,3 +355,47 @@ test('application titlebar glass strength preserves legacy preferences, independ
  assert.equal((await f.service.read('appearance')).effective.settings.windowTitlebarGlassIntensity,.5);
  for(const value of [-.01,2.01,'1',null])await assert.rejects(f.write('appearance',{settings:{...legacy,windowTitlebarGlassIntensity:value}}),{code:'PREFERENCES_INVALID'});
 });
+
+test('P5 fourth: AI check and preview enforce the same connection and profile constraints as save',async t=>{
+ const f=fixture(t),ai=createAITaskService(f.root,{executors:{}});
+ try{
+  const center=createConfigurationService(f.root,{ai});
+  const api={id:'demo',kind:'api',enabled:true,concurrency:1,protocolId:'openai-responses-v1',baseURL:'https://example.invalid/v1',credentialRef:'env:EXAMPLE_KEY'};
+  const cli={id:'demo',kind:'codex',enabled:true,executablePath:process.execPath};
+  const profile={id:'text',executorId:'demo',enabled:true,timeoutMs:5000,maxAttempts:1,retryDelayMs:0,maxInputBytes:4096,maxOutputBytes:4096};
+  const current=await center.perform('ai.connections','write',{ifMatch:'missing',values:{items:[api]}});
+  async function reject(domain,item,ifMatch,code){
+   const values={items:[item]};
+   await assert.rejects(center.check(domain,{values}),{code});
+   for(const dryRun of [true,false])await assert.rejects(center.perform(domain,'write',{values,ifMatch,dryRun}),{code});
+   assert.equal((await center.read(domain)).etag,ifMatch);
+  }
+  await reject('ai.profiles',profile,'missing','AI_REQUEST_INVALID');
+  await center.perform('ai.profiles','write',{ifMatch:'missing',values:{items:[{...profile,model:'demo',maxOutputTokens:128}]}});
+  await reject('ai.connections',cli,current.etag,'AI_CAPABILITY_UNSUPPORTED');
+ }finally{await ai.close()}
+});
+
+test('desktop v4 upgrade preserves v3 and protects window template, default identity and downgrade',async t=>{
+ const f=fixture(t),old=defaultDesktop(),path=join(f.root,'.agents/user-data/desktop.json');
+ await f.write('desktop',{preferences:old});
+ const backup=readFileSync(path,'utf8');assert.equal(JSON.parse(backup).schema_version,2);
+ const preferences={...old,version:4,defaultDesktopId:'home',groups:structuredClone(old.groups)};
+ const slot={slotId:'one',rank:0,appId:'com.ksf.projects',mode:'left',normalRect:{x:0,y:0,width:1,height:1}};
+ preferences.groups[0].windowTemplate={templateId:'test',slots:[slot],splitRatio:.5};
+ await f.write('desktop',{preferences});const snapshot=readFileSync(path,'utf8');
+ assert.equal(JSON.parse(snapshot).schema_version,3);
+ assert.deepEqual((await f.service.read('desktop')).values.preferences,preferences);
+ for(const patch of [{search:'task=never'},{appId:'com.ksf.activity-monitor'},{normalRect:{...slot.normalRect,x:.1}},{mode:'secret'}]){
+  const invalid=structuredClone(preferences);Object.assign(invalid.groups[0].windowTemplate.slots[0],patch);
+  await assert.rejects(f.write('desktop',{preferences:invalid}),{code:'PREFERENCES_INVALID'});
+ }
+ await assert.rejects(f.write('desktop',{preferences:old}),{code:'CONFIG_CONFLICT'});
+ const next={...preferences,activeGroupId:'new',defaultDesktopId:'new',groups:[{id:'new',name:'新桌面',layout:[],icon:'home'}]};
+ await assert.rejects(f.write('desktop',{preferences:next}),{code:'CONFIG_CONFLICT'});
+ assert.equal(readFileSync(path,'utf8'),snapshot);
+ // Offline restore drill only, using an untouched, independent fixture.
+ const copy=fixture(t);copy.put('.agents/user-data/desktop.json',backup);
+ assert.deepEqual((await copy.service.read('desktop')).values.preferences,old);
+ assert.equal(readFileSync(join(copy.root,'.agents/user-data/desktop.json'),'utf8'),backup);
+});

@@ -8,14 +8,17 @@ import {isClock, splitChoices, type Preset} from './summit-model';
 import {DesktopSheets, SplitScreen} from './summit-symbols';
 import {SummitClock} from './summit-clock';
 import {CommandArt} from './summit-menu-art';
+import {desktopWindows,frameBounds,thumbnailBounds,type Area} from './workspace-model';
+import {useWallpaperThumbnail} from '../components/wallpaper';
 import {overlays} from '../overlay-coordinator';
 
 type Page = 'screens'|'split'|'left'|'right'|'presets'|'workbench';
 type Props = {
-  splitAnchor:React.Ref<HTMLButtonElement>;
+  controls?:ReactNode;splitAnchor?:React.Ref<HTMLButtonElement>;
+  toggleDesktop:()=>void;canRestore:boolean;
   logo:ReactNode; appMenu:ReactNode; background:ReactNode;
   groups:DesktopGroup[]; group:DesktopGroup; layout:WidgetLayout[]; pinned:string[];
-  active?:AppWindow; windows:AppWindow[]; desktop:boolean; editing:boolean; focused:boolean;
+  active?:AppWindow; windows:AppWindow[]; area:Area; ratios:ReadonlyMap<string,number>; desktop:boolean; editing:boolean; focused:boolean;
   select:(id:string)=>void; manage:(create:boolean)=>void;
   focus:()=>void; edit:()=>void; library:()=>void; preset:(mode:Preset)=>void;
   openLauncher:()=>void; action:(id:string,kind:string)=>void;
@@ -25,15 +28,32 @@ type Props = {
 function Icon({id}:{id:string}) {
   return <ApplicationIcon appId={id} manifest={appDefinition(id)?.release?.manifest} variant="status"/>;
 }
-function Thumbnail({layout}:{layout:WidgetLayout[]}) {
+type PreviewFrame=Pick<AppWindow,'id'|'appId'|'bounds'|'mode'|'releaseDigest'>;
+export function Thumbnail({groupId,layout,windows,area,ratio,highlight}:{
+  groupId:string;layout:WidgetLayout[];windows:PreviewFrame[];area:Area;ratio:number;highlight?:string;
+}) {
+  const thumbnail=useWallpaperThumbnail(groupId);
+  const stack=windows.slice().reverse();
+  const frames=area.width>0&&area.height>0?thumbnailBounds(stack.map(w=>
+    frameBounds(w,area,ratio,appDefinition(w.appId,w.releaseDigest)?.minSize)),area):[];
   const rows=Math.max(6,...layout.map(v=>v.y+v.h));
-  return <span className="summit-thumb" aria-hidden="true">
+  return <span className="summit-thumb" aria-hidden="true" style={{backgroundImage:thumbnail?'url("'+thumbnail+'")':undefined}}>
     {layout.map(item=><span key={item.i} className="summit-micro" style={{
       left:(3+item.x*94/12)+'%',top:(10+item.y*80/rows)+'%',
       width:item.w*94/12+'%',height:item.h*80/rows+'%'
     }}>
       {isClock(item)?<SummitClock/>:item.kind==='app'?<Icon id={item.appId!}/>:<i/>}
-    </span>)}<span className="micro-dock"/>
+    </span>)}
+    {frames.length>0&&<span className="summit-window-layer">
+      {frames.map((rect,index)=>{
+        const w=stack[index];
+        return <span key={w.id} data-highlight={highlight?w.appId===highlight:undefined} className="summit-window-outline" style={{
+          left:rect.x*100+'%',top:rect.y*100+'%',
+          width:rect.width*100+'%',height:rect.height*100+'%'
+        }}><Icon id={w.appId}/></span>;
+      })}
+    </span>}
+    <span className="micro-dock"/>
   </span>;
 }
 
@@ -54,7 +74,9 @@ export function SummitBar(p:Props) {
     if(p.appMenu && leftOpen)setPage(null);
   },[!!p.appMenu,leftOpen]);
   const [flipped,setFlipped]=useState(false);
-  const split=splitChoices(p.windows,p.pinned,apps.map(app=>app.id));
+  const local=p.windows.filter(w=>w.groupId===p.group.id);
+  const elsewhere=new Set(p.windows.filter(w=>w.groupId!==p.group.id).map(w=>w.appId));
+  const split=splitChoices(local,p.pinned,apps.filter(app=>app.multiInstance||!elsewhere.has(app.id)).map(app=>app.id));
   const pair=choice.length===2 && choice.every(id=>split.ids.includes(id)) ? choice : split.pair;
   const paired=!p.desktop && split.windows && pair.every((id,i)=>id===split.pair[i]);
   const screenOpen=page==='screens'||page==='presets';
@@ -126,7 +148,7 @@ export function SummitBar(p:Props) {
     if(key==='Escape'){
       event.preventDefault();event.stopPropagation();
       if(page==='left'||page==='right')setPage('split');
-      else if(page==='presets')setPage('screens');
+      else if(page==='presets')setPage(p.controls?'workbench':'screens');
       else close();
       return;
     }
@@ -208,7 +230,7 @@ export function SummitBar(p:Props) {
     </div>
     <div className="status-right">
       {p.background}
-      <div className="summit-keys" role="group" aria-label="系统按键">
+      {p.controls??<div className="summit-keys" role="group" aria-label="系统按键">
         <button title={'切换桌面 · '+p.group.name} aria-label="切换桌面" aria-controls={screenOpen?uid:undefined} aria-haspopup="dialog" aria-expanded={screenOpen} onClick={e=>open('screens',e.currentTarget)}>
           <DesktopSheets/>
         </button>
@@ -216,21 +238,30 @@ export function SummitBar(p:Props) {
           aria-controls={splitOpen?uid:undefined} disabled={p.editing} onClick={e=>open('split',e.currentTarget)}>
           <SplitScreen/>
         </button>
+      </div>}
+      <div className="summit-time-tools">
+        <SummitClock status/>
+        <button type="button" className="summit-show-desktop" aria-label="显示桌面" aria-pressed={p.desktop}
+          title={p.canRestore?'恢复窗口':'显示桌面'} onClick={p.toggleDesktop}/>
       </div>
-      <SummitClock status/>
     </div>
     {page&&<div id={uid} className={'summit-panel '+(left!==null?'at-left ':'')+'page-'+page} style={left===null?undefined:{left} as CSSProperties} role="dialog" aria-label={names[page]} ref={panel} onKeyDown={keyNav} onPointerMove={leftOpen?followRow:undefined}>
       {page==='workbench'&&<div className="summit-list">
         {action('整理桌面',p.edit,<CommandArt name="arrange"/>)}
         {action('添加卡片',p.library,<CommandArt name="add"/>)}
+        {p.controls&&<button onClick={()=>setPage('presets')}><LayoutDashboard size={15}/>卡片布局预设</button>}
       </div>}
       {page==='screens'&&<>
         <div className="summit-title"><strong>切换桌面</strong><button disabled={p.editing} onClick={()=>run(()=>p.manage(true))}><Plus size={16}/>新建</button></div>
-        <div className="summit-grid">{p.groups.map(g=><div key={g.id} className={g.id===p.group.id?'is-current':''}>
+        <div className="summit-grid">{p.groups.map(g=>{
+          const frames=desktopWindows(p.windows,g.id);
+          return <div key={g.id} className={g.id===p.group.id?'is-current':''}>
           <button className="summit-choose" aria-label={'切换到'+g.name} title={g.name} aria-pressed={g.id===p.group.id} onClick={()=>run(()=>p.select(g.id))}>
-            <Thumbnail layout={g.id===p.group.id?p.layout:g.layout}/>
-            <span className="summit-label">{g.id===p.group.id&&<Check size={15}/>}<span>{g.name}</span></span>
-          </button></div>)}
+            <Thumbnail groupId={g.id} windows={frames} area={p.area} ratio={p.ratios.get(g.id)??.5} layout={g.id===p.group.id?p.layout:g.layout}/>
+            <span className="summit-label">{g.id===p.group.id&&<Check size={15}/>}<span>{g.name}</span>
+              {!!frames.length&&<small>{frames.length} 窗口</small>}
+            </span>
+          </button></div>;})}
         </div>
         <div className="summit-actions">
           {action('整理桌面',p.edit,<SquarePen size={15}/>)}
@@ -238,7 +269,7 @@ export function SummitBar(p:Props) {
           {action('管理桌面',()=>p.manage(false))}
         </div>
       </>}
-      {page==='presets'&&<>{back('screens')}<div className="summit-list"><p>只调整当前桌面，点「完成」后保存。</p>
+      {page==='presets'&&<>{back(p.controls?'workbench':'screens')}<div className="summit-list"><p>只调整当前桌面，点「完成」后保存。</p>
         {action('登峰 · 卡片靠左',()=>p.preset('summit'))}
         {action('卡片靠右',()=>p.preset('right'))}
         {action('交错摆放',()=>p.preset('mixed'))}

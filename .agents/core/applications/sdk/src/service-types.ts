@@ -1,5 +1,7 @@
+import type {Delivery,DeliveryReceipt,DeliveryQuery} from './ai-delivery';
+import type {ContextRequest,ContextPreview,ContextSnapshot,AISession,SessionTurn,SessionNote} from './ai-context';
 import type {WorkspaceFile,TreeEntry} from './workspace-types';
-import type {AIRequest,AITask,AIResult,AIEvents,AIMaterial,AIServiceDescription} from './ai-tasks';
+import type {AIImageChunk,AIRequest,AITask,AIResult,AIEvents,AIMaterial,AIServiceDescription} from './ai-tasks';
 export interface WorkspaceService {
  tree(path?:string):Promise<{path:string;version:string;entries:TreeEntry[]}>;
  read(path:string):Promise<WorkspaceFile>;
@@ -11,7 +13,20 @@ export interface WorkspaceService {
  upload(input:{path:string;name:string;base64:string}):Promise<{path:string;relativePath:string}>;
 }
 export interface AIService {
+ delivery(action:'pending',input?:DeliveryQuery):Promise<DeliveryReceipt[]>;
+ delivery<T=unknown>(action:'claim',input:{aiTaskId:string}):Promise<Delivery<T>>;
+ delivery(action:'ack',input:{aiTaskId:string;deliveryId:string}):Promise<DeliveryReceipt>;
+ lookup<T=unknown>(key:string):Promise<AITask<T>|null>;
+ previewContext(request:ContextRequest):Promise<Omit<ContextPreview,'request'>>;
+ submitContext<T=unknown>(request:ContextRequest,snapshotId:string):Promise<AITask<T>>;
+ contextSnapshot(id:string):Promise<ContextSnapshot>;
+ session(action:'create'):Promise<AISession>;
+ session(action:'list'):Promise<AISession[]>;
+ session(action:'get'|'end',input:{sessionId:string}):Promise<AISession>;
+ session(action:'history',input:{sessionId:string}):Promise<SessionTurn[]>;
+ session(action:'note',input:{sessionId:string}&Omit<SessionNote,'id'>):Promise<AISession>;
  describe():Promise<AIServiceDescription>;submit<T=unknown>(request:AIRequest):Promise<AITask<T>>;
+ readImageChunk(id:string,offset?:number):Promise<AIImageChunk>;
  get<T=unknown>(id:string):Promise<AITask<T>>;readResult<T=unknown>(id:string):Promise<AIResult<T>>;
  cancel(id:string):Promise<AITask>;events(id:string,afterSeq?:number):Promise<AIEvents>;
  register(metadata:{name:string;mimeType:string},text:string):Promise<AIMaterial>;

@@ -1,3 +1,14 @@
+import source_ai_model_select from '@ksf/sdk/component-examples/ai-model-select?raw';
+import source_ai_effort_select from '@ksf/sdk/component-examples/ai-effort-select?raw';
+import source_ai_material_list from '@ksf/sdk/component-examples/ai-material-list?raw';
+import source_ai_context_preview from '@ksf/sdk/component-examples/ai-context-preview?raw';
+import source_ai_revise from '@ksf/sdk/component-examples/ai-revise?raw';
+import source_ai_run_button from '@ksf/sdk/component-examples/ai-run-button?raw';
+import source_ai_one_click from '@ksf/sdk/component-examples/ai-one-click?raw';
+import source_ai_task_status from '@ksf/sdk/component-examples/ai-task-status?raw';
+import source_ai_task_controls from '@ksf/sdk/component-examples/ai-task-controls?raw';
+import source_ai_result_preview from '@ksf/sdk/component-examples/ai-result-preview?raw';
+import source_ai_stream_output from '@ksf/sdk/component-examples/ai-stream-output?raw';
 import source_SliderRefraction from '@ksf/sdk/component-examples/slider-refraction?raw';
 import source_SwitchRefraction from '@ksf/sdk/component-examples/switch-refraction?raw';
 import source_CheckboxRefraction from '@ksf/sdk/component-examples/checkbox-refraction?raw';
@@ -963,6 +974,17 @@ const sources: Record<string, string> = {
   'calendar.refraction': source_CalendarRefraction,
   'tree-view.refraction': source_TreeViewRefraction,
   'accordion.refraction': source_AccordionRefraction,
+  'task.ai-model-select': source_ai_model_select,
+  'task.ai-effort-select': source_ai_effort_select,
+  'task.ai-material-list': source_ai_material_list,
+  'task.ai-context-preview': source_ai_context_preview,
+  'task.ai-revise': source_ai_revise,
+  'task.ai-run-button': source_ai_run_button,
+  'task.ai-one-click': source_ai_one_click,
+  'task.ai-task-status': source_ai_task_status,
+  'task.ai-task-controls': source_ai_task_controls,
+  'task.ai-result-preview': source_ai_result_preview,
+  'task.ai-stream-output': source_ai_stream_output,
   'ai-prompt.refraction': source_AIPromptRefraction,
   'dialog.refraction': source_DialogRefraction,
   'drawer.refraction': source_DrawerRefraction,

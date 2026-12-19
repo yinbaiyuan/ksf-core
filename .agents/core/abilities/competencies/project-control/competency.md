@@ -5,6 +5,7 @@ description: "恢复真实进展并分阶段引导下一行动、执行交接、
 version: 0.3.5
 status: active
 references:
+  - competency.ksf.project-context-maintenance@0.1.0
   - ./references/document-context.md
   - ./references/professional-handoff.md
   - ../../partners/project-manager/references/governance.md
@@ -19,6 +20,8 @@ references:
 输入：项目入口、当前任务关系、实际成果、变化和有效授权；必要外部操作身份。
 
 ## 执行方法
+
+讨论转向、专业交接、验证、解阻或返工时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
 
 “继续项目／推进里程碑”先恢复其中明确当前任务，没有明确任务或有多个候选时给主建议并等待选择。只有普通接续请求时，任务内连续执行不扩大为整阶段顺序执行；用户明确授权按既定任务顺序推进整阶段时，在该范围内连续执行，仍逐项核对依赖和验收；阶段进展可据实维护，里程碑完成必须交验收基本功取得用户对该阶段的明确确认。
 
@@ -36,7 +39,7 @@ references:
 
 ## 任务文档上下文机制
 
-任务恢复、整理材料或推进文档组前，完整读取[任务文档上下文机制](references/document-context.md)；命名需要选词时再读[命名词表](references/document-names.md)。先读00task.md，再读相关X0统领，最后按需展开子文档；沿编号推导链逐组收口。每轮按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)判定增量与权限。结论形成后立即在授权内局部提炼，先更新事实所在子文档，再汇总X0，必要时更新00task.md的当前判断与阅读入口；上层仅同步影响整体判断的摘要和引用。
+任务恢复、整理材料或推进文档组前，完整读取[任务文档上下文机制](references/document-context.md)；命名需要选词时再读[命名词表](references/document-names.md)。先按任务索引读主文（新建用 task.md，旧 00task.md 沿用原路径），再按需读 00 导读和相关 X0 统领，最后按需展开子文档；沿编号推导链逐组收口。每轮按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)判定增量与权限。结论形成后立即在授权内局部提炼，先更新事实所在子文档，再更新受影响的 X0 统领和已有导读，必要时同步任务主文的当前判断与阅读入口；上层仅同步影响整体判断的摘要和引用。
 
 ## 项目恢复、暂停与检查点
 
@@ -48,7 +51,7 @@ references:
 
 恢复工作时先核对公共上下文的PROJECT_WORK_ARCHIVED提示及项目、祖先的范围。已归档时只读定位原件，停止执行；按最新etag退出受影响绑定，不能凭旧缓存继续。用户要求恢复时交验收基本功处理位置恢复，再核对目标、依赖、证据及下一步。已结束对象不自动重开，暂停对象先核对原环节。
 
-新增或受托改名时，先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度。新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，默认按T00、T01顺排，生成00task.md及索引。旧格式保持原处，不因接续自动迁移。
+新增或受托改名时，先按[任务命名](../../partners/project-manager/references/governance.md#任务命名)核对十字上限与辨识度。新增任务按[治理定义](../../partners/project-manager/references/governance.md)调用公共create-task，不传stage，每个里程碑从 T0、T1 起顺排，不补零，生成 task.md 及索引。已有任务按最大已用序号续排，原路径不变。
 
 ## 项目成果
 

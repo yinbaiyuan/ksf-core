@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useMemo, useRef, useState, type SetStateAction} from 'react';
-import {ArrowUpRight,Columns2,Image,MinusCircle,Monitor,Plus,Settings,SquarePen,Undo2} from 'lucide-react';
+import {ArrowUpRight,Image,MinusCircle,Monitor,Plus,Settings,SquarePen,Undo2} from 'lucide-react';
 import {currentGroup,withGroupLayout,type DesktopPreferences,type WidgetLayout} from '../desktop-model';
 import {overlays} from '../overlay-coordinator';
 import {changedLayouts,dropConflict,transferTile,undoLayouts,type LayoutChange} from './workspace-model';
@@ -147,7 +147,7 @@ type CardCommands={
   openApp?:()=>void;
   remove:()=>void;
 };
-type ContextProps={card?:CardCommands;x:number;y:number;close:()=>void;edit:()=>void;library:()=>void;wallpaper:()=>void;split:()=>void;undo:{label:string;run:()=>void}|null;editing:boolean};
+type ContextProps={card?:CardCommands;x:number;y:number;close:()=>void;edit:()=>void;library:()=>void;wallpaper:()=>void;undo:{label:string;run:()=>void}|null;editing:boolean};
 export function DesktopContext(p:ContextProps) {
   const menu=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -188,7 +188,6 @@ export function DesktopContext(p:ContextProps) {
       {command('移除卡片',<MinusCircle size={16}/>,p.card.remove)}
     </>:<>
       {command('更换壁纸',<Image size={16}/>,p.wallpaper,p.editing)}
-      {command('窗口分屏',<Columns2 size={16}/>,p.split,p.editing)}
     </>}
   </div>;
 }

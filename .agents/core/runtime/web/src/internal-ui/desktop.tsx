@@ -74,10 +74,10 @@ export interface WindowFrameProps extends DivProps {
  windowId:string;label:string;active:boolean;maximized?:boolean;minimized?:boolean;interaction?:'idle'|'moving'|'resizing';closePending?:boolean;closeError?:ReactNode;
  onActivateIntent?:()=>void;onCloseIntent:()=>void;onMinimizeIntent:()=>void;onMaximizeIntent:()=>void;
  appearance?:ReactNode;headerRef?:Ref<HTMLElement>;toolbarRef?:Ref<HTMLDivElement>;contentRef?:Ref<HTMLDivElement>;overlayRef?:Ref<HTMLDivElement>;
- headerClassName?:string;headerStyle?:React.CSSProperties;controlsClassName?:string;toolbarClassName?:string;contentClassName?:string;overlayClassName?:string;bodyClassName?:string;auxiliary?:ReactNode;
+ headerClassName?:string;headerStyle?:React.CSSProperties;controlsClassName?:string;toolbarClassName?:string;contentClassName?:string;overlayClassName?:string;bodyClassName?:string;headingAction?:ReactNode;auxiliary?:ReactNode;
 }
 /** Controlled chrome. Geometry, drag/resize, stacking and close negotiation remain host operations. */
-export function WindowFrame({windowId,label,active,maximized=false,minimized=false,interaction='idle',closePending=false,closeError,onActivateIntent,onCloseIntent,onMinimizeIntent,onMaximizeIntent,appearance,headerRef,toolbarRef,contentRef,overlayRef,headerClassName='',headerStyle,controlsClassName='',toolbarClassName='',contentClassName='',overlayClassName='',bodyClassName='',auxiliary,children,onPointerDownCapture,onFocusCapture,...props}:WindowFrameProps){
+export function WindowFrame({windowId,label,active,maximized=false,minimized=false,interaction='idle',closePending=false,closeError,onActivateIntent,onCloseIntent,onMinimizeIntent,onMaximizeIntent,appearance,headerRef,toolbarRef,contentRef,overlayRef,headerClassName='',headerStyle,controlsClassName='',toolbarClassName='',contentClassName='',overlayClassName='',bodyClassName='',headingAction,auxiliary,children,onPointerDownCapture,onFocusCapture,...props}:WindowFrameProps){
  const {resolved}=useUI();
  return <div {...props} role="region" aria-label={label} data-ksf-component="window-frame" data-window-id={windowId} data-surface-owner={windowId} data-surface-kind="window" data-active={active} data-maximized={maximized} data-minimized={minimized} data-interaction={interaction} data-close-pending={closePending}
   onPointerDownCapture={event=>{onPointerDownCapture?.(event);if(!event.defaultPrevented)onActivateIntent?.();}} onFocusCapture={event=>{onFocusCapture?.(event);if(!event.defaultPrevented)onActivateIntent?.();}}>
@@ -86,6 +86,7 @@ export function WindowFrame({windowId,label,active,maximized=false,minimized=fal
    <WindowControls className={controlsClassName} animate={resolved.animate && !minimized} closePending={closePending} maximized={maximized}
     onCloseIntent={onCloseIntent} onMinimizeIntent={onMinimizeIntent} onMaximizeIntent={onMaximizeIntent}/>
    <div ref={toolbarRef} className={`ksf-window-toolbar-host ${toolbarClassName}`.trim()}/>
+   {headingAction}
   </header>
   {/* WindowControls reflects pending checks without moving or resizing the app. */}
   {closeError&&<div className="window-close-feedback" role="alert">无法关闭：{closeError}</div>}

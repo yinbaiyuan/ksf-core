@@ -36,14 +36,18 @@ export interface WidgetLayout {
 }
 export declare const groupIcons: readonly ['home', 'grid', 'briefcase', 'book', 'star', 'code'];
 export type GroupIcon = typeof groupIcons[number];
+export interface DesktopSlot {slotId:string; appId:string; normalRect:Bounds; mode:'normal'|'max'|'left'|'right'; rank:number}
+export interface WindowTemplate {templateId:string; slots:DesktopSlot[]; splitRatio:number}
 export interface DesktopGroup {
+    windowTemplate?: WindowTemplate;
     id: string;
     name: string;
     icon: GroupIcon;
     layout: WidgetLayout[];
 }
 export interface DesktopPreferences {
-    version: 3;
+    version: 3 | 4;
+    defaultDesktopId?:string;
     grid: typeof SQUARE_GRID.version;
     groups: DesktopGroup[];
     activeGroupId: string;

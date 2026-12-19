@@ -19,6 +19,10 @@ test('HTTP monitor requires session, live lease and explicit permissions without
   assert.equal((await fetch(url+'/api/runtime/monitor')).status,405);assert.equal((await fetch(url+'/api/runtime/monitor',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,403);
   const leases=[];for(const e of entries){await wb.applications.install({trusted:true,sourceId:'builtin',appId:e.manifest.id,version:'1.0.0',digest:e.package.sha256});leases.push(await wb.applications.launch(e.manifest.id,e.package.sha256));}
   assert.equal((await post({operation:'snapshot',instanceId:leases[1].id})).status,403);
+  assert.equal((await post({operation:'aiActivity',instanceId:leases[1].id})).status,403);
+  const report=await (await post({operation:'aiActivity',instanceId:leases[0].id,hours:24})).json();
+  assert.equal(report.data.total.tasks,0);
+  assert.equal((await post({operation:'act',kind:'dispatch',id:'ai',action:'pause',version:report.data.dispatchVersion,instanceId:leases[0].id,operationId:'read-only'})).status,403);
   const allowed=await post({operation:'snapshot',instanceId:leases[0].id});assert.equal(allowed.status,200);assert.equal((await allowed.json()).data.contractVersion,'runtime-monitor-v1');
   assert.equal((await post({operation:'act',instanceId:leases[0].id,kind:'service',id:'service',version:'v',action:'stop',operationId:'must-not-stop'})).status,403);
   await wb.applications.release(leases[0].id);assert.equal((await post({operation:'snapshot',instanceId:leases[0].id})).status,410);await assert.rejects(stat(join(root,'.agents/user-data/ai')),{code:'ENOENT'});

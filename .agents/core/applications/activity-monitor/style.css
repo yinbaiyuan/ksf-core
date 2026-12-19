@@ -12,3 +12,105 @@
 /* Top actions retain their captions at every width. */
 .am-toolbar{flex-wrap:wrap}.am-tools{min-width:0;gap:4px}.activity-monitor .am-tools button{width:auto;min-height:34px;padding:7px 10px;display:inline-flex;align-items:center;gap:6px;font:500 13px/20px system-ui;border:0;background:transparent;color:inherit}.am-tools button svg{width:20px;height:20px;stroke-width:1.75;flex:none}.am-tools button:hover:not(:disabled){background:color-mix(in srgb,currentColor 8%,transparent)}
 @container (max-width:480px){.am-brand{flex:1}.am-tabs{order:3;width:100%}.am-tabs button{flex:1}.am-tools{margin-left:auto}.am-brand>svg,.am-brand div span{display:none}}
+
+.am-ai {
+  container: ai / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px clamp(12px, 2vw, 28px) 24px;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #233d51;
+  background: #fff;
+}
+.am-ai h2 { font-size: 16px; line-height: 1.5; margin: 0 }
+.am-ai p { margin: 6px 0; line-height: 1.65; color: #496174 }
+.am-ai :is(button,select,summary):focus-visible, .am-ai-focus:focus-visible {
+  outline: 2px solid #21679a;
+  outline-offset: 2px;
+}
+.am-ai-line, .am-ai-tools, .am-ai-pool {display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px}
+.am-ai-tools {margin-left: auto; gap: 8px}
+.am-ai-line select {height: 32px; max-width: min(230px,100%); background: white; border: 1px solid #b9c9d7; border-radius: 6px; color: inherit; padding-inline: 9px}
+.am-ai button {min-height: 32px; font-weight: 500}
+.am-ai button.am-ai-resume, .am-ai button.am-ai-resume:hover:not(:disabled) {background: #165c94; color: white}
+.am-ai [role=alert], .am-ai [data-tone=warn] {color: #973b1e}
+.am-ai [role=alert] button {margin-left: 10px}
+.am-ai .am-ai-prompt {background: #fff4df; color: #814205; padding: 8px 12px; margin-top: 8px; border-radius: 6px}
+.am-ai-prompt span {flex: 1 1 260px}
+.am-ai-state {display: inline-flex; align-items: center; gap: 6px; font-weight: 550}
+.am-ai-state::before {content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none}
+.am-ai [data-tone=ok] {color: #086c56}
+.am-ai [data-tone=live] {color: #185f9e}
+.am-ai-capacity {margin-top: 10px}
+.am-ai-capacity meter {width: clamp(64px, 16%, 160px); height: 14px}
+.am-ai-capacity meter::-webkit-meter-optimum-value {background: #1d76ab}
+.am-ai-stamp {margin-left: auto; font-size: 12px; color: #53697b}
+.am-ai-pool {margin-top: 6px; color: #486177; font-size: 12px; gap: 3px 16px}
+.am-ai-range {margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid #dce5ed}
+.am-ai-range h2, .am-ai-tasks h2, .am-ai-focus b {margin-right: auto}
+.am-ai-kpis {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr)) minmax(0,1.6fr);
+  gap: 12px;
+  background: #f1f6fa;
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: #486177;
+  font-size: 12px;
+}
+.am-ai-kpis span {display: flex; flex-direction: column; justify-content: space-between; gap: 4px}
+.am-ai-kpis b {color: #183f58; font-size: 17px; font-weight: 600}
+.am-ai-breakdown {display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px}
+.am-ai-breakdown details {max-width: 100%; min-width: 0}
+.am-ai-breakdown details[open] {flex-basis: 100%}
+.am-ai summary {cursor: pointer; color: #195987; padding: 7px 0; font-weight: 500}
+.am-ai summary:hover {text-decoration: underline; text-underline-offset: 3px}
+.am-ai-tasks {margin-top: 12px}
+.am-ai-tasks [role=group] {display: flex; padding: 3px; background: #edf2f6; border-radius: 7px}
+.am-ai-tasks button {background: transparent; border-color: transparent; min-height: 27px; font-size: 12px}
+.am-ai-tasks button[aria-pressed=true] {background: white; color: #154c77; border-color: #cbd9e5; font-weight: 600}
+.am-ai .am-ai-caption {font-size: 12px; margin: 4px 0 9px}
+.am-ai-scroll {max-width: 100%; overflow: auto; border-block: 1px solid #dee6ec; background: white}
+.am-ai-scroll .am-table {min-width: 100%; width: max-content; font-size: 13px}
+.am-ai-scroll .am-table th {font-size: 12px; color: #435c70; font-weight: 550}
+.am-ai-scroll .am-table td {height: 40px; padding-block: 4px}
+.am-ai-scroll .am-table button {
+  max-width: 100%; padding: 3px 5px; border: none; background: transparent;
+  color: #155c94; text-align: left; white-space: normal; text-decoration: underline;
+  text-decoration-color: #a3bfd4; text-underline-offset: 3px;
+}
+.am-ai-scroll .am-table button:focus-visible {outline-offset: -2px}
+.am-ai-scroll .am-ai-list {width: 100%}
+.am-ai-list td:nth-child(2), .am-ai-list td:nth-child(4) {max-width: 16cqi}
+.am-ai-empty {text-align: center; color: #496174; height: 72px!important; white-space: normal}
+.am-ai-focus {background: #edf5fb; padding: 10px 14px; margin: 0 0 10px; border-radius: 8px}
+.am-ai-focus p {margin: 3px 0}
+@container ai (max-width: 1140px) {
+  .am-ai-kpis {grid-template-columns: repeat(4,minmax(0,1fr))}
+  .am-ai-kpis span:last-child {grid-column: span 2}
+  .am-ai-list :is(td,th) {padding-inline: 8px}
+}
+@container ai (max-width: 970px) {
+  .am-ai-list tr > :is(:nth-child(6),:nth-child(7)) {display: none}
+}
+@container ai (max-width: 780px) {
+  .am-ai-list tr > :nth-child(5) {display: none}
+  .am-ai-kpis span {font-size: 12px}
+  .am-ai-kpis b {font-size: 15px}
+  .am-ai-list td:nth-child(2) {max-width: 21cqi}
+}
+@container ai (max-width: 620px) {
+  .am-ai-kpis {grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; gap: 10px}
+  .am-ai-list tr > :is(:nth-child(4),:nth-child(8)) {display: none}
+  .am-ai-list td:nth-child(2) {max-width: 30cqi}
+  .am-ai-list td:nth-child(3) {white-space: normal}
+  .am-ai-stamp {margin-left: 0}
+  .am-ai-range {gap: 8px}
+  .am-ai-range h2 {width: 100%}
+  .am-ai-range select:first-of-type {max-width: calc(100% - 110px)}
+  .am-ai-tools {margin-left: 0}
+}

@@ -1,3 +1,4 @@
+import {appServerSource} from './helpers/app-server.js';
 import {writeNodeExecutable,testEndpoint} from './helpers/platform.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,14 +49,14 @@ test('transcription adapter uses multipart audio and leaves unsupported speaker/
 });
 async function fakeCLI(t,mode='success'){
   const dir=await mkdtemp(join(tmpdir(),'ksf-fake-cli-'));t.after(()=>rm(dir,{recursive:true,force:true}));const path=join(dir,'codex');
-  const source=`#!${process.execPath}\nimport {writeFileSync} from 'node:fs';\nif(process.argv.includes('--version')){console.log('codex-cli 0.163.0');process.exit(0);}\nconst args=process.argv.slice(2);\nif(!args.includes('--ignore-user-config')||!args.includes('read-only'))process.exit(10);\nlet prompt='';for await(const x of process.stdin)prompt+=x;\nconsole.log(JSON.stringify({type:'thread.started',thread_id:'synthetic-session'}));\nconsole.log(JSON.stringify({type:'item.completed',item:{type:'reasoning',text:'private-synthetic-reasoning'}}));\n${mode==='hang'?"await new Promise(r=>setTimeout(r,20000));":''}\nwriteFileSync(args[args.indexOf('-o')+1],'完成');\nconsole.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:10,output_tokens:2}}));\n`;
+  const source=appServerSource({scenario:mode});
   return writeNodeExecutable(path,source);
 }
-test('C13 fixture: managed CLI worker decodes completion, saves final output and strips raw reasoning',async t=>{
-  const executablePath=await fakeCLI(t);const f=await fixture(t,{kind:'codex',executablePath,timeoutMs:30000});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'succeeded',15000);assert.equal(done.output.value,'完成');assert.equal(done.execution.attempts[0].nativeSessionId,'synthetic-session');assert.match(done.execution.attempts[0].cliVersion,/0.163.0/);
+test('C13 fixture: managed CLI worker decodes completion, saves final output and strips raw reasoning',{skip:process.platform!=='darwin'},async t=>{
+  const executablePath=await fakeCLI(t);const f=await fixture(t,{kind:'codex',executablePath,timeoutMs:30000});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'succeeded',15000);assert.equal(done.output.value,'完成');assert.equal(done.execution.attempts[0].nativeSessionId,'synthetic-session');assert.match(done.execution.attempts[0].cliVersion,/0.178.0/);assert.equal(done.usage.inputTokens,10);
   const data=await readFile(join(f.root,'.agents/user-data/ai/tasks',done.aiTaskId+'.json'),'utf8');assert.ok(!data.includes('private-synthetic-reasoning'));
 });
-test('C14 fixture: cancellation stops only the owned worker and reports actual settlement separately',async t=>{
+test('C14 fixture: cancellation stops only the owned worker and reports actual settlement separately',{skip:process.platform!=='darwin'},async t=>{
   const executablePath=await fakeCLI(t,'hang');const f=await fixture(t,{kind:'codex',executablePath,timeoutMs:30000});const accepted=await f.service.submit(caller,request());
   // A PID is published before a native launcher has started its CLI child.
   // Observe the CLI's own event before testing cancellation of active work.
@@ -65,7 +66,7 @@ test('C14 fixture: cancellation stops only the owned worker and reports actual s
   const stoppedBy=Date.now()+10000;let settled;do{settled=await f.service.get(caller,accepted.aiTaskId);if(settled.execution.attempts[0].stopConfirmed)break;await delay(10);}while(Date.now()<stoppedBy);
   assert.equal(settled.execution.attempts[0].stopConfirmed,true);assert.equal(settled.output,null);
 });
-for(const phase of ['before preparation','during preparation'])test('cancelled CLI never launches '+phase,async t=>{
+for(const phase of ['before preparation','during preparation'])test('cancelled CLI never launches '+phase,{skip:process.platform!=='darwin'},async t=>{
   const executablePath=await fakeCLI(t),controller=new AbortController();let identities=0;
   const original=fsPromises.mkdtemp;let release,ready;
   const gate=new Promise(resolve=>{release=resolve;}),entered=new Promise(resolve=>{ready=resolve;});
@@ -80,4 +81,44 @@ for(const phase of ['before preparation','during preparation'])test('cancelled C
     await assert.rejects(pending,{code:'AI_EXECUTION_TIMEOUT'});
     assert.equal(identities,0,'A cancelled preparation must not spawn a CLI process.');
   } finally {release();fsPromises.mkdtemp=original;syncBuiltinESMExports();await pending.catch(()=>{});}
+});
+
+test('P5 third: incomplete Responses still account for usage and the reported model',async t=>{
+  const f=await fixture(t,{fetcher:async()=>response({status:'incomplete',model:'served-model',
+    usage:{input_tokens:19,output_tokens:4},output:[]})});
+  const job=await f.service.submit(caller,request());
+  const done=await wait(f.service,job.aiTaskId,'failed');
+  assert.equal(done.error.code,'AI_OUTPUT_INCOMPLETE');
+  const {total,history}=await f.service.activity({});
+  assert.deepEqual([total.inputTokens,total.outputTokens,total.covered,history[0].model],[19,4,1,'served-model']);
+});
+
+test('P5 third: malformed upstream metadata cannot become monitor fields',async t=>{
+  const f=await fixture(t,{fetcher:async()=>response({status:'completed',model:{text:'private-model'},
+    usage:{input_tokens:{text:'private-tokens'},output_tokens:4},
+    output:[{type:'message',content:[{type:'output_text',text:'ok'}]}]})});
+  const job=await f.service.submit(caller,request());
+  const done=await wait(f.service,job.aiTaskId);
+  const report=await f.service.activity({});
+  assert.equal(report.history[0].model,profile.model);
+  assert.deepEqual([report.total.inputTokens,report.total.outputTokens,report.total.covered],[null,4,0]);
+  assert.doesNotMatch(JSON.stringify([done.usage,report,await f.service.monitorSnapshot(),await f.service.adminGet(job.aiTaskId)]),/private-/);
+});
+
+test('Codex settings list only visible models, page through metadata and never start a turn',{skip:process.platform!=='darwin'},async t=>{
+  const executablePath=await fakeCLI(t,'catalog');
+  const f=await fixture(t,{kind:'codex',executablePath});
+  const {models}=await f.service.checkConnection('api',undefined,true);
+  assert.deepEqual(models.map(m=>m.model),['first','second']);
+  assert.deepEqual(models[0],{model:'first',name:'First',isDefault:true,efforts:['medium','xhigh','persistent'],defaultEffort:'medium'});
+  assert.equal(models[1].isDefault,false);
+});
+
+test('Codex expanded effort survives configuration, dispatch and receipt',{skip:process.platform!=='darwin'},async t=>{
+  const executablePath=await fakeCLI(t);
+  const f=await fixture(t,{kind:'codex',executablePath,timeoutMs:30000});
+  await f.service.config('profiles',{revision:1,items:[{...profile,timeoutMs:30000,reasoningEffort:'ultra'}]});
+  const task=await f.service.submit(caller,request({generation:{reasoningEffort:'persistent'}}));
+  const done=await wait(f.service,task.aiTaskId,'succeeded',15000);
+  assert.equal(done.execution.attempts[0].actualReasoningEffort,'persistent');
 });

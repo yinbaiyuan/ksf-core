@@ -79,7 +79,7 @@ test('three design packages resolve their resources independently and do not eag
 
 test('manager keeps diagnosis on demand and retired identities are absent from the effective graph',t=>{
   const f=fixture(t),query=read(f.root,'partner.ksf.ability-manager');
-  assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.1');
+  assert.deepEqual(query.errors,[]);assert.equal(query.data.object.version,'0.2.2');
   assert.equal(query.data.expanded,undefined);assert.ok(query.data.references.some(r=>r.id===diagnosis&&r.version==='1.1.1'));
   assert.equal(read(f.root,'partner.ksf.ability-manager','metadata').data.expanded,undefined);
   const c=catalog(f.root);assert.deepEqual(c.errors,[]);
@@ -136,7 +136,7 @@ test('selected manager, design and method resource switch incrementally and rest
   resetWorkContext(o);const base=get();assert.equal(base.active.length,3);accept(base);
   const selected=name=>({ref:'competency.ksf.'+name+'@0.2.1',source:'system'});
   const resource=name=>({path:'.agents/core/abilities/competencies/'+name+'/references/workflow.md',purpose:'current method'});
-  const current={schemaVersion:1,goal:'design current object',status:'active',ownership:{state:'bound',target:{kind:'project',name:'meta',scope:'current'}},executor:{ref:'partner.ksf.ability-manager@0.2.1',source:'system'},methods:[selected(designs[0]),{ref:diagnosis+'@1.1.1',source:'system'}],files:[resource(designs[0])],taskRef:'项目/meta/任务/current.md'};
+  const current={schemaVersion:1,goal:'design current object',status:'active',ownership:{state:'bound',target:{kind:'project',name:'meta',scope:'current'}},executor:{ref:'partner.ksf.ability-manager@0.2.2',source:'system'},methods:[selected(designs[0]),{ref:diagnosis+'@1.1.1',source:'system'}],files:[resource(designs[0])],taskRef:'项目/meta/任务/current.md'};
   bind(current);let p=get();assert.equal(p.complete,true,JSON.stringify(p.errors));
   assert.equal(p.bodies.filter(x=>x.ref===diagnosis+'@1.1.1').length,1);
   assert(p.bodies.some(x=>x.path===resource(designs[0]).path));

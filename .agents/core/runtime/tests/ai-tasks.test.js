@@ -4,7 +4,7 @@ import { mkdtemp, rm, readFile, writeFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createAITaskService } from '../src/ai-tasks/service.js';
-import { fail, sha256, canonical } from '../src/ai-tasks/schema.js';
+import { fail, sha256, canonical, outputValue } from '../src/ai-tasks/schema.js';
 
 const caller={appId:'example.test',version:'1.0.0',releaseDigest:'a'.repeat(64)};
 const connection={id:'api',kind:'api',enabled:true,protocolId:'openai-responses-v1',baseURL:'https://example.invalid/v1',credentialRef:'env:SYNTHETIC_AI_KEY',concurrency:1};
@@ -131,4 +131,112 @@ test('request lookup is read-only, application scoped and does not create a task
  let calls=0;const f=await fixture(t,async()=>{calls++;return{text:'done'};});
  assert.equal(await f.service.lookup(caller,'not-received'),null);assert.equal((await f.service.inspect()).tasks.length,0);assert.equal(calls,0);
  const accepted=await f.service.submit(caller,request());assert.equal((await f.service.lookup(caller,'one')).aiTaskId,accepted.aiTaskId);assert.equal(await f.service.lookup({appId:'other'},'one'),null);assert.equal((await f.service.describe(caller)).features.includes('request-lookup-v1'),true);
+});
+
+test('JSON output rejects lossy numbers and duplicate decoded keys before schema validation',()=>{
+  const parse=(text,type='number')=>outputValue(text,{format:'json',schema:{type:'object',properties:{v:{type}},required:['v'],additionalProperties:false}},4096);
+  for(const n of ['9007199254740993','-9007199254740992','1e-400','1e400','1.00000000000000001','0.10000000000000001'])
+    assert.throws(()=>parse('{"v":'+n+'}','integer'),{code:'AI_OUTPUT_NUMBER_PRECISION'});
+  for(const n of ['0.1','1.2300','1e-7','10e-1','-0.00230','9007199254740991'])
+    assert.equal(parse('{"v":'+n+'}').v,Number(n));
+  for(const text of ['{"v":1,"v":2}','{"v":[{"a":0,"\\u0061":1}]}'])
+    assert.throws(()=>parse(text),{code:'AI_OUTPUT_DUPLICATE_KEY'});
+  assert.equal(parse('{"v":"{9999999999999999999}"}','string').v,'{9999999999999999999}');
+});
+
+test('success restores all views from one verified artifact and refuses conflicting records',async t=>{
+  const f=await fixture(t);
+  const {aiTaskId:id}=await f.service.submit(caller,request());
+  await until(()=>f.get(id),v=>v.status==='succeeded');
+  await f.service.close();
+  const path=dir=>join(f.root,'.agents/user-data/ai',dir,id+'.json');
+  const record=JSON.parse(await readFile(path('tasks'),'utf8'));
+  const artifact=JSON.parse(await readFile(path('results'),'utf8'));
+  assert.ok(!Object.hasOwn(record.output,'value'));
+  const restored=createAITaskService(f.root);f.extra.push(restored);
+  const views=[await restored.get(caller,id),await restored.lookup(caller,'one'),(await restored.events(caller,id)).snapshot];
+  for(const view of views)assert.equal(view.output.value,'完成');
+  assert.equal((await restored.readResult(caller,id)).value,'完成');
+  for(const patch of [{attemptId:'other'},{aiTaskId:'other'},{format:'json'},{value:'other'}]){
+    await writeFile(path('results'),JSON.stringify({...artifact,...patch}));
+    await assert.rejects(restored.readResult(caller,id),{code:'AI_STORAGE_INVALID'});
+  }
+  await restored.close();
+  await writeFile(path('results'),JSON.stringify(artifact));
+  record.output.value='另一版';
+  await writeFile(path('tasks'),JSON.stringify(record));
+  const broken=createAITaskService(f.root);f.extra.push(broken);
+  await assert.rejects(broken.start(),{code:'AI_STORAGE_INVALID'});
+});
+
+test('Codex refuses token caps on profile edits, connection swaps and persisted configuration',async t=>{
+  const f=await fixture(t);
+  const cli={id:'api',kind:'codex',enabled:true,executablePath:process.execPath,concurrency:1};
+  const capped={...profile,maxOutputTokens:256};
+  const unsupported={code:'AI_CAPABILITY_UNSUPPORTED',message:/maxOutputTokens/};
+  await f.service.config('profiles',{revision:1,items:[capped]});
+  await assert.rejects(f.service.config('connections',{revision:1,items:[cli]}),unsupported);
+  await f.service.config('profiles',{revision:2,items:[profile]});
+  await f.service.config('connections',{revision:1,items:[cli]});
+  await assert.rejects(f.service.config('profiles',{revision:3,items:[capped]}),unsupported);
+  await writeFile(join(f.root,'.agents/user-data/ai/profiles.json'),JSON.stringify({schemaVersion:1,revision:4,items:[capped]}));
+  await assert.rejects(f.service.submit(caller,request()),unsupported);
+});
+
+test('P5 fourth: an enabled API profile needs a model on profile save and CLI-to-API change',async t=>{
+  const f=await fixture(t);
+  const {model,...without}=profile;
+  await assert.rejects(f.service.config('profiles',{revision:1,items:[without]}),{code:'AI_REQUEST_INVALID'});
+  await assert.rejects(f.service.config('profiles',{revision:1,items:[{...profile,model:'  '}]}));
+  const cli={id:'api',kind:'codex',enabled:true,executablePath:process.execPath};
+  await f.service.config('connections',{revision:1,items:[cli]});
+  await f.service.config('profiles',{revision:1,items:[without]});
+  await assert.rejects(f.service.config('connections',{revision:2,items:[connection]}),{code:'AI_REQUEST_INVALID'});
+  assert.equal((await f.service.config('connections')).items[0].kind,'codex');
+});
+
+test('P5 fourth: discovery does not advertise a persisted API profile that cannot run',async t=>{
+  const f=await fixture(t);
+  const {model,...without}=profile;
+  await writeFile(join(f.root,'.agents/user-data/ai/profiles.json'),JSON.stringify({schemaVersion:1,revision:2,items:[without,{...profile,id:'usable'}]}));
+  assert.deepEqual((await f.service.describe(caller)).profiles.map(p=>p.id),['usable']);
+  await assert.rejects(f.service.submit(caller,request()),{code:'AI_PROFILE_UNAVAILABLE'});
+});
+
+test('profile IDs accept Chinese names while other identifiers retain their format',async()=>{
+  const {profileIdentifier,identifier,requestContract}=await import('../src/ai-tasks/schema.js');
+  const {profileContract}=await import('../src/ai-tasks/profiles.js');
+  for(const id of ['中文_01','codex-6.3-Astra-中','文'.repeat(128)]){
+    assert.equal(profileIdentifier(id),id);
+    assert.equal(profileContract({...profile,id}).id,id);
+    assert.doesNotThrow(()=>requestContract(request({profileId:id})));
+    assert.throws(()=>identifier(id),{code:'AI_REQUEST_INVALID'});
+  }
+  for(const id of ['',null,123,'中/文','..','-测试','中 文','中\n','文'.repeat(129)]){
+    assert.throws(()=>profileContract({...profile,id}),/方案 ID/);
+    assert.throws(()=>requestContract(request({profileId:id})),/方案 ID/);
+  }
+});
+
+test('removing the last profile preserves queued, running and historical jobs and rejects new work',async t=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const f=await fixture(t,async()=>{await gate;return {text:'done'};});
+  try {
+    const first=await f.service.submit(caller,request());
+    await until(()=>f.get(first.aiTaskId),v=>v.status==='running');
+    const second=await f.service.submit(caller,request({idempotencyKey:'two'}));
+    assert.equal(second.status,'queued');
+    await f.service.config('profiles',{revision:1,items:[]});
+    assert.deepEqual((await f.service.describe(caller)).profiles,[]);
+    assert.deepEqual((await f.service.config('connections')).items,[connection]);
+    await assert.rejects(f.service.submit(caller,request({idempotencyKey:'three'})),{code:'AI_PROFILE_UNAVAILABLE'});
+    release();
+    for(const task of [first,second]){
+      const result=await until(()=>f.get(task.aiTaskId),v=>v.status==='succeeded');
+      assert.equal(result.execution.profileId,profile.id);
+      assert.equal(result.output.value,'done');
+    }
+    assert.equal((await f.service.submit(caller,request())).aiTaskId,first.aiTaskId);
+  } finally { release(); }
 });
