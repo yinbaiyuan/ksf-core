@@ -474,14 +474,14 @@ test('PNG validation rejects invalid framing, CRC and size limits',async()=>{
 
 test('wallpaper SDK job uses an isolated caller, recovers by key, reads PNG and acknowledges delivery',mac,async t=>{
   const {wallpaperRequest}=await import('../src/services/wallpaper-request.js');
-  const {wallpaperPrompt}=await import('../src/services/wallpaper-prompts.js');
+  const {wallpaperSpec}=await import('../src/services/wallpaper-prompts.js');
   const paths={scenario:'image'},ai=await fixture(t,true,paths);
   await enableImages(ai);
   const bytes=await samplePNG();
   await writeFile(join(paths.root,'sample.png'),bytes);
   const sdk=createAIClient({services:{call:(_,method,params)=>wallpaperRequest(ai,{method,params,confirm:method==='submit'})}});
   const profile=(await sdk.describe()).profiles.find(p=>p.capabilities.includes('image'));
-  const input={idempotencyKey:crypto.randomUUID(),profileId:profile.id,inputs:[],instruction:wallpaperPrompt};
+  const input={idempotencyKey:crypto.randomUUID(),profileId:profile.id,inputs:[],instruction:wallpaperSpec};
   const {aiTaskId:id}=await sdk.generateImage(input);
   assert.equal((await sdk.generateImage(input)).aiTaskId,id);
   assert.equal((await sdk.lookup(input.idempotencyKey)).aiTaskId,id);

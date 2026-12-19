@@ -43,7 +43,7 @@ function fixture(t,{shipped=false}={}) {
 test('shipped Core contains valid objects, one total assistant and three protected entries and closed references',t=>{
   const f=fixture(t,{shipped:true}),c=catalog(f.root);
   assert.deepEqual(c.errors,[]);assert.equal(c.rows.filter(r=>r.id==='assistant.ksf.entry').length,1);
-  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}), {assistant:1,partner:6,competency:30});
+  assert.deepEqual(c.rows.reduce((a,r)=>(a[r.type]=(a[r.type]??0)+1,a),{}), {assistant:1,partner:6,competency:31});
   assert.deepEqual(c.rows.filter(row=>row.source==='system' && row.id.split('.')[1]!=='ksf').map(row=>row.id),[]);
   assert.equal(Object.keys(protectedPaths).length,3);
   for(const r of c.rows){assert.deepEqual(r.errors,[],r.path);assert.ok(referenceResults(c,r).every(x=>!x.error),JSON.stringify(referenceResults(c,r)));}
@@ -96,7 +96,7 @@ test('shipped Runtime loads persona files and retains exact route dependencies w
   const f=fixture(t,{shipped:true});
   const expected=[];
   const c=catalog(f.root),runtime=c.rows.find(r=>r.id==='assistant.ksf.entry');
-  assert.equal(runtime.metadata.references.length,8);assert.deepEqual(runtime.metadata.references.slice(0,2),['+/USER.md','+/BOT.md']);assert.ok(runtime.metadata.references.slice(2).every(r=>parseDependencyReference(r).expansion==='none'));
+  assert.equal(runtime.metadata.references.length,9);assert.deepEqual(runtime.metadata.references.slice(0,3),['competency.ksf.project-context-maintenance@0.1.0','+/USER.md','+/BOT.md']);assert.ok(runtime.metadata.references.filter(r=>!r.startsWith('+/')).every(r=>parseDependencyReference(r).expansion==='none'));
   f.put('USER.md','\uFEFF# 用户\r\nUSER_FULL_SENTINEL\r\n');f.put('BOT.md','# BOT\nBOT_FULL_SENTINEL\n');
   const entry=contextEntry(f.root);assert.equal(entry.complete,true,JSON.stringify(entry.context.errors));
   assert.deepEqual(entry.context.items.map(i=>i.key),['runtime']);
