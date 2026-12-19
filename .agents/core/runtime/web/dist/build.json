@@ -1,6 +1,6 @@
 {
   "protocol": "ksf-web-build-v1",
-  "sourceDigest": "14eb45e82cff54f3a5237ea8ee41ec6474bc339a7957b3e82e9ee28908971cb2",
+  "sourceDigest": "2d20bab426023ab6c6e75c6aaa888605e29a5bf714aafeecd964f227caa06b9d",
   "files": {
     "THIRD_PARTY_NOTICES.txt": "4a42e915ab23b36b35732966e76c16bcc7b51049842695a744480349070dbfaf",
     "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
@@ -63,12 +63,12 @@
     "assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
     "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
     "assets/Middleware-DSgfZOmv.js": "10a511d85e0a119d0ee48cc789a340e07232764477b001cdf9afaee189134f59",
-    "assets/ability-store-CsPUJZtw.js": "ebf0b3106cce87c4a14b447c2e0832ca834603366271375f2c63d3369e9134ec",
+    "assets/ability-store-Dy5hJ7xw.js": "6977b4b9c6a5aac954a8243e34d24bb1e117e02bd5d018f67b930a0c64138716",
     "assets/ability-store-bMvAXBYz.css": "92241902fa76e4c92a2877b590cbe797b32b1f98498689a7dff5650a4add43de",
     "assets/abnfDiagram-WEYOIA3C-C0MkZo7o.js": "289e99410cf22a4481d15de33ecdd686baf8721be583e69ed4e61a6c2ce9a31e",
+    "assets/app-store-Cf6y4xO_.js": "d8698375c2082d509a8592932af063fd5494e594740ea51870d8be862702beea",
+    "assets/app-store-CkFWP8sJ.js": "d5d1dae96708b3c3feea4cff9bb17810287419f07e6df789704a7370541bc5b1",
     "assets/app-store-DIeN2EiM.css": "f44d3ea1fdb52fa2b67e9a572f265c2c0a7bcd074d15901407726250118f0905",
-    "assets/app-store-EkBXdTMz.js": "8e40163894dc0b2cbc5dba0f65c8e777289000b2546a7e84352de288455588c3",
-    "assets/app-store-ktgm9HRe.js": "7d51e7cca7c9234934633445ecc8a2e4c8bb510dfb8424113128883241bdcea4",
     "assets/arc-Y1ARJVZ4.js": "9687148ad8d8bb2ddb472484db3bc587c7a7ade22a23780f8dd608620297ab32",
     "assets/architecture-WOLXFQ4H-tER6YKVA.js": "030fe436c2335c299d6d65db8e658ee758866b5ed48426c974604e4858edfb74",
     "assets/architectureDiagram-ZHVYKT53-0pm-SWK5.js": "a162d8fee42dd76047df91eef05f2cbbf20f4ce378ce2fc2874822eb7eaf081f",
@@ -121,12 +121,12 @@
     "assets/chunk-ZCHMQSOR-CIEq-XQH.js": "7a14cffee600d54746df8d3b8658390b03d9c0e6f3ac3a21fff1441ce347f3aa",
     "assets/chunk-ZO67DCNQ-DnpDWW4I.js": "482e23b7d153f3ad897435f44b80572a7a5d86e48aaac28a5a3fb44e68ae0da2",
     "assets/classDiagram-v2-4MYWR3UA-DtqJu7lt.js": "a992ffaf29ebbfab20b4bb2f665123cea17a51e9815346ecd42c51c03ff56922",
+    "assets/cli-document-dialog-CTkcyZ1R.js": "486c4f430a0d60f49fd725cfca5f15f7192bee06c1d60d137ee1196cf61a0696",
     "assets/cli-document-dialog-Chfxf1Z-.css": "e8b5b00c294e150a5f578d0640aa3f42358d8851ece7399904b6616f0fe38870",
-    "assets/cli-document-dialog-DmfeXUSJ.js": "d86aea51d8c8d721d92a32ad101758dac1f54208fc68ee458b955b0c67cf800b",
     "assets/client-PDXZKMoe.js": "0a91ed833fbe21f89984cf87c0acae99239d10578e9ce389f9b679062eb8ab57",
     "assets/clipboard-BhT9_hZ9.js": "b0bb3bb483f58d488d426a2e38558d2c5a482d213e4fddcb09f8b0a529b8f97c",
-    "assets/collaboration-editor-Chm65OIk.js": "ef2e0d2e5248adcf260cf37dead50f8250c7264c3e1a77c6051ba274abc1820f",
     "assets/collaboration-editor-TlQfVQYC.css": "5bbbbc67c8c651f49e79759e44aacecd4321b601cde66fb4be5eca5718ae1eb9",
+    "assets/collaboration-editor-hhKBUNMB.js": "088622ba38215db3ef0d6fe46f6a24e2aa5114be0c43aab0964d0b9286f8f229",
     "assets/coral-D7bl93Ot.jpg": "dd4a3fe0e20ff69f0d76421166e56877c82cbb3372735df6d21dcbeb49869a9a",
     "assets/coral-small-DM2PTKqz.jpg": "33e580b56f5654296afb2779f623e588eb86f15f863637173443549fe63a27ee",
     "assets/cose-bilkent-JH36ORCC--NrVI5Vi.js": "54d8817e6e4f432d29406598745c0df7cdf97d292d2cd53ed1faef014b404752",
@@ -150,7 +150,7 @@
     "assets/dist-CumnGVmJ.js": "613323f3150ce1bafd1af6bf03801a04c764de51e38b100b6df097a4edd6b820",
     "assets/dist-DiPLam8q.js": "f76b7c642ae7f5ad87004e452334664419f005fe6c93f70eb97000403630db63",
     "assets/document-model-B2vmCxaY.js": "81c4b3fa21c1a6ab69aba85b472b7890dfdb305deb10abfad47c755f610039e0",
-    "assets/dropdown-menu-BJ7zQMzI.js": "cd8beed67ae917dc1ae7c914879227dc0e4e6cc450a1b76af976aa3bbaed74b7",
+    "assets/dropdown-menu-BdsUI15E.js": "53158ab10a8deb2b43943ef73b4fbb997878e888c9a0ce6dbb5fdd2d45a47ba4",
     "assets/dropdown-menu-JoxYiDS6.css": "f30fb365dc749079f4924917c58789bdf5d3fec0372cb2ad60f30f25ae863d21",
     "assets/ebnfDiagram-V4P3TTPT-Dx2NWazS.js": "1f820ec3f9710e7c6f5bceb6759adfd02400e96b2daa884bacf0433787c28ec9",
     "assets/echo-BF5OI1D-.jpg": "c2be23ecffa9dd2e76670eb7a51a4d3192a4deb0a299718621e9ebd0f0a899fb",
@@ -190,10 +190,10 @@
     "assets/loom-small-Drb3ttfT.jpg": "11d060013b508e22c7be8f8fb6e1f76c0b990313394d6fbeab64f0a58812f41e",
     "assets/lotus-DTV24aH5.jpg": "b03c13db469db31c5eac329154dcf0f4780ceb200be3ad45b579128e4adaa75a",
     "assets/lotus-small-DXbpAc3z.jpg": "15cb7d8831998f119d85c1062f16c2989440a2386ebe519b1b3f802816d59ac9",
-    "assets/main-BQ-r6e0O.js": "fdbe885af4fb91eec9428ebbee0cc2940f15d55dbda782962b0697d3fc136c35",
-    "assets/main-dWLKWZlh.css": "b0c4e7dab83fdaed95b46840065ac403e56e2846ccbe9f3ea87ee0aaebe6bd18",
+    "assets/main-1SP3bA6N.js": "facbd0d2804c5ccb152ba48d8623c3aec29a7b41f1ec80b992a251b1f91a3b43",
+    "assets/main-Bvcb_Yi_.css": "4b4a848dc76fcfc424b417ebc0e4590c78c689249df881ab5667433ce052c070",
     "assets/mermaid-parser.core-BFL4D_5F.js": "4db58bf6c0ba51c520c770009021ee4c000bf11174d045ea2fef5ee87f79d8cf",
-    "assets/mermaid.core-CKBQOFjB.js": "980dc3210c226f88d5060e45d67d23ff8c7cc0fc2da97c6be42f3d19f75d38d9",
+    "assets/mermaid.core-CPbocUXA.js": "949170ebfbbd6b56963da1975636b6c67c72bf94d53f420328f99a66eff9cd7f",
     "assets/mindmap-definition-6OY57UG3-DzWXxXwI.js": "70f283f1d141b16e69ba4ec30b24505450aea54267fb052f9f5bfcab4f78663d",
     "assets/model-Bl6bOg7u.js": "c2b781a45a841ebdcfacc8d1ceb2173eea6ad1216032f70a0ce4e22d4e2892b7",
     "assets/orbit-CPH9ZnGp.jpg": "39bf447e7b30971abce4559e1a8449f29ff7d175b27fbdfd0eefc00c33176ec4",
@@ -205,10 +205,10 @@
     "assets/pegDiagram-ECIUJNBX-B9__76Bh.js": "54914de68e80a8cf038ee2832d561057896c4756081c424716cca5cda25dab27",
     "assets/pie-XZMESJXO-5MOdYfI0.js": "6f5932d32e70e1a6b1516a016f59317b423b2ae77f89a43189f39e91e6ee416a",
     "assets/pieDiagram-GNMPY74T-BJce4uK_.js": "e4a2d71b86b8e4e625081c06815ff3fbb67bf2f49104c3e147c405f62b8b0553",
+    "assets/position-2aiIeqcl.js": "7f08468e19b8bc083c9116775b05ad04f3d39cab837f5aa32839912ff0fe9063",
     "assets/position-CNLP10KV.css": "3391057ed554428bc0c0fc9bffcf51e46a2bee0288e1ac96a7ff5915e60b816b",
-    "assets/position-CrVK6njg.js": "dbdfdf8999ada18b3aad7f2e1608135c33018a3144d58f1f2042210d3ccdeb53",
     "assets/preload-helper-BLdHbfdN.js": "8aec9ff75ffa86a03d51268b63126abadb3754aa5a6b6c5bb16e4e2446a63dee",
-    "assets/preview-CwCfD5xX.js": "8375654365aae05568d6b63043e4df3279bfa3350c3fbe19a2dfb2be1015f684",
+    "assets/preview-CZEe8HYV.js": "9b2e6ceebf829736ffd49792eda5aec4be1f22e1da4bed253cc2dff5c40b4e7f",
     "assets/purify.es-B9ve_eFf.js": "337a59dd8fb08f8d4ee31cd127ee28992f9d0abbe8a62ce674f348823d161b7f",
     "assets/purify.es-jCOl0DZA.js": "acba768f382ea9cffd0e418d7b15c29f292729902307d464d7842080779a9551",
     "assets/quadrantDiagram-D57K4MC3-CdsF8TBw.js": "a354426e5430e097e9ef29dedbaf084711bea1b5f458195578c6e19b97f66cee",
@@ -219,13 +219,13 @@
     "assets/railroad-peg-JR7BVNR7-B90veE1n.js": "2dfe9ce888b24791fce485b64938251770aee1e8222a615b67f8aa02086e8d9d",
     "assets/railroadDiagram-Y72NRBL7-C7Il5k2s.js": "d56672f05ed57f5276eee2e6d191d022961a92fdbbb0ee54c36a07440e99556e",
     "assets/random-id-Dew5tT4T.js": "4bd116110ff62a16230c1fcd2526425105eaa41fec1ca8fc0eaebc6528a3ffcd",
-    "assets/registry-CK0UcMGr.js": "9d1a842b738611ffa858004ec46486fb9724a3c9bccc8fe67c108560123335c7",
+    "assets/registry-D-wC1Jjl.js": "d670f7e3622c21612f84d446fdb7f87785f26fb337ba6ac11acdfc1a54dae5cb",
     "assets/registry-DQ4Y1TbX.css": "7fb775393a92317d64dc1528372e37a0c9f61edeb62b7d1dc752ba9d1813f3cf",
     "assets/remark-math-CgGm1SPy.js": "5dde6aa5906448a3f477246edf5211d9729a56a7b845df2e805ce8580a5529a4",
     "assets/remark-math-rm-TGNe1.js": "3d9bf81f4880ed22295930362193136fb3d824c0fa35b392efd35758bcc1d6a9",
     "assets/requirementDiagram-EQYSW5RA-DvB6ROqM.js": "1ca47f7cc7717d4e44191da2b6e6a577cb6071c979d59036b338b40aba9ce476",
-    "assets/rich-preview-3XiM3GPA.js": "af8163ef9571264dba50dd62e517850300eabd441d26af432dc836bf1ffd820b",
     "assets/rich-preview-DV0dH1sU.css": "84db86a46a8a1d1f14c6aed953742b1355977ccf37a241e0d1dd529e344b81a9",
+    "assets/rich-preview-rIEzJ2Gi.js": "65dc5c648908652cebef8be77ff6083012546b34948cc61bbfda2903644871bf",
     "assets/ridge-COk4DD6c.jpg": "17699f984d18c87791053c1307ff133dae1b2c41a2f55174da7793e4563f36a8",
     "assets/ridge-small-BvOkkqDE.jpg": "53cd107988433c1a4dff90c97e885401dc53286fc2be5b89a1eb93a6d78757c7",
     "assets/rolldown-runtime-COiEfhsA.js": "174e7e98105b02138bee9b4c62dfc8a01980db395f9e6c916db999c091115562",
@@ -240,8 +240,8 @@
     "assets/surface-context-vU9QnaNe.js": "8e14ab119f8c231a4cb079a03c019ec225c1370768c41a23649b3f13af1ca381",
     "assets/swimlanes-B3ENRKFQ-Ce275wA6.js": "75b7ce564e117c83f926ac8ceac5178c8ab310e67a55778a80f4322456e6e886",
     "assets/swimlanesDiagram-AYQRV4AK-B4bSQKMH.js": "29d517e360bde3b5ee41584af2b7c28522b2a56f41be4b2d904e446ef2aa9014",
+    "assets/time-roam-C4SuvNGC.js": "46f7e38320d90f7109b4c46666e739504e975a77952f2d7b7bf81df30a971823",
     "assets/time-roam-CvomhJ-0.css": "df11645b846934f14ec3f62b8c87f4b4c64efbeb4708ac86e23bb649535e0735",
-    "assets/time-roam-DsJ-mGWd.js": "c086dca38ec3782c81a7efadb0df9dda625f73369b21c41192bd4299d9fc0787",
     "assets/timeline-definition-JXYKGLGB-BPly9sLA.js": "f3c7a4e9b5a3d6fa193130eb3301db2c88d88ad9172b988703a24a301f4dbcde",
     "assets/treeView-D4JQ5SDB-BR1FV1TU.js": "87db1d23db15bb60dc90b6f6bda06abbd28552f73724c38e16509829fff98b94",
     "assets/treemap-SAJKECNS-yO7fe4dH.js": "a38d7a8979dd276af0df61c91015812f89509819d6882702a935e919023cf250",
@@ -252,14 +252,14 @@
     "assets/wardley-7MLQ67FV-CCVlnR9Q.js": "90babe6f62acba9b9d2c5982fed2f1bb3b4276f4c8684698761257d21dc299c6",
     "assets/wardleyDiagram-IVAIDKWA-B9EBXOcR.js": "f5deaceb620bf754ed9de80f373bd96da6e6a61a56af9cff4651c0a2dfb9fa30",
     "assets/window-context-BAhayJHj.js": "34aec7cda16fafc8ac254850b91614a95acf05f1924407d86152fb678b325e28",
-    "assets/window-toolbar-BxI9OK7T.js": "be2882ee70cda55490831eaf52dc96db71900f2002024e691fb3bf0cb29cde82",
+    "assets/window-toolbar-BNvvxnrm.js": "685543e8b2e268e0d49beadd4b8047dcc140f66796d6996bfcadfb084be48db5",
     "assets/x-DPWjnOYc.js": "d84043094328f7cf8193c72cd6c067cb96ae51813db081b9bcda0730704c06e5",
     "assets/xychartDiagram-4URNHDU4-BlnilVdk.js": "3f7ea2776957ef55260e58fc5a9d065e5f4239565374d81a8b4e89ef5849918d",
-    "index.html": "0cbf5196c76a0cac428a3479187f96d808f7ba7b8c5296bf6ed2836d4cfe60e4"
+    "index.html": "fddef75ab61d5da9ce6eb051b02e6d79f68b246e44fed0340d2faf0ae4fa9a76"
   },
   "frontendRuntime": {
     "protocol": "ksf-frontend-runtime-v1",
-    "frontendReleaseId": "96c444d08bd2a520696eaa30377e30fb520ecec8cfd87fdbc0d9fcbcc39bec21",
+    "frontendReleaseId": "ed7c6676f6671c269ca912215026de0cca27456d98739f97d27b1a6531279bad",
     "hostCompatibility": {
       "workbenchContract": "ksf-workbench-v1",
       "minimumCoreVersion": "0.6.0",
@@ -326,16 +326,16 @@
       "assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2": [],
       "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf": [],
       "assets/Middleware-DSgfZOmv.js": [],
-      "assets/ability-store-CsPUJZtw.js": [
+      "assets/ability-store-Dy5hJ7xw.js": [
         "assets/ability-store-bMvAXBYz.css",
-        "assets/app-store-EkBXdTMz.js",
+        "assets/app-store-Cf6y4xO_.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
-        "assets/position-CrVK6njg.js",
+        "assets/position-2aiIeqcl.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
-        "assets/window-toolbar-BxI9OK7T.js",
+        "assets/window-toolbar-BNvvxnrm.js",
         "assets/x-DPWjnOYc.js"
       ],
       "assets/ability-store-bMvAXBYz.css": [],
@@ -349,27 +349,27 @@
         "assets/mermaid-parser.core-BFL4D_5F.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/app-store-DIeN2EiM.css": [],
-      "assets/app-store-EkBXdTMz.js": [
+      "assets/app-store-Cf6y4xO_.js": [
         "assets/app-store-DIeN2EiM.css",
         "assets/jsx-runtime-CldxteV5.js",
-        "assets/position-CrVK6njg.js",
+        "assets/position-2aiIeqcl.js",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
-      "assets/app-store-ktgm9HRe.js": [
-        "assets/app-store-EkBXdTMz.js",
-        "assets/cli-document-dialog-DmfeXUSJ.js",
+      "assets/app-store-CkFWP8sJ.js": [
+        "assets/app-store-Cf6y4xO_.js",
+        "assets/cli-document-dialog-CTkcyZ1R.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
-        "assets/position-CrVK6njg.js",
-        "assets/registry-CK0UcMGr.js",
+        "assets/position-2aiIeqcl.js",
+        "assets/registry-D-wC1Jjl.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
-        "assets/window-toolbar-BxI9OK7T.js",
+        "assets/window-toolbar-BNvvxnrm.js",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/app-store-DIeN2EiM.css": [],
       "assets/arc-Y1ARJVZ4.js": [
         "assets/dist-CumnGVmJ.js",
         "assets/path-fybaL0A-.js"
@@ -659,20 +659,20 @@
         "assets/purify.es-B9ve_eFf.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/cli-document-dialog-Chfxf1Z-.css": [],
-      "assets/cli-document-dialog-DmfeXUSJ.js": [
-        "assets/app-store-EkBXdTMz.js",
+      "assets/cli-document-dialog-CTkcyZ1R.js": [
+        "assets/app-store-Cf6y4xO_.js",
         "assets/cli-document-dialog-Chfxf1Z-.css",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/lib-CEkDufcT.js",
-        "assets/position-CrVK6njg.js",
-        "assets/registry-CK0UcMGr.js",
+        "assets/position-2aiIeqcl.js",
+        "assets/registry-D-wC1Jjl.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/cli-document-dialog-Chfxf1Z-.css": [],
       "assets/client-PDXZKMoe.js": [
         "assets/jsx-runtime-CldxteV5.js",
         "assets/rolldown-runtime-COiEfhsA.js",
@@ -683,24 +683,24 @@
         "assets/preload-helper-BLdHbfdN.js",
         "assets/purify.es-jCOl0DZA.js"
       ],
-      "assets/collaboration-editor-Chm65OIk.js": [
+      "assets/collaboration-editor-TlQfVQYC.css": [],
+      "assets/collaboration-editor-hhKBUNMB.js": [
         "assets/clipboard-BhT9_hZ9.js",
         "assets/collaboration-editor-TlQfVQYC.css",
         "assets/dist-BFB_0bFk.js",
         "assets/dist-CYNV99eL.js",
         "assets/dist-DiPLam8q.js",
         "assets/document-model-B2vmCxaY.js",
-        "assets/dropdown-menu-BJ7zQMzI.js",
+        "assets/dropdown-menu-BdsUI15E.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/model-Bl6bOg7u.js",
         "assets/preload-helper-BLdHbfdN.js",
-        "assets/preview-CwCfD5xX.js",
+        "assets/preview-CZEe8HYV.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
-      "assets/collaboration-editor-TlQfVQYC.css": [],
       "assets/coral-D7bl93Ot.jpg": [],
       "assets/coral-small-DM2PTKqz.jpg": [],
       "assets/cose-bilkent-JH36ORCC--NrVI5Vi.js": [
@@ -831,7 +831,7 @@
       ],
       "assets/dist-DiPLam8q.js": [],
       "assets/document-model-B2vmCxaY.js": [],
-      "assets/dropdown-menu-BJ7zQMzI.js": [
+      "assets/dropdown-menu-BdsUI15E.js": [
         "assets/Middleware-DSgfZOmv.js",
         "assets/dropdown-menu-JoxYiDS6.css",
         "assets/jsx-runtime-CldxteV5.js",
@@ -1077,17 +1077,17 @@
       "assets/loom-small-Drb3ttfT.jpg": [],
       "assets/lotus-DTV24aH5.jpg": [],
       "assets/lotus-small-DXbpAc3z.jpg": [],
-      "assets/main-BQ-r6e0O.js": [
-        "assets/app-store-EkBXdTMz.js",
+      "assets/main-1SP3bA6N.js": [
+        "assets/app-store-Cf6y4xO_.js",
         "assets/arrow-right-BvsczFdM.js",
         "assets/ascent-CI3OUDce.jpg",
         "assets/ascent-small-B8ud_tXV.jpg",
-        "assets/cli-document-dialog-DmfeXUSJ.js",
+        "assets/cli-document-dialog-CTkcyZ1R.js",
         "assets/client-PDXZKMoe.js",
-        "assets/collaboration-editor-Chm65OIk.js",
+        "assets/collaboration-editor-hhKBUNMB.js",
         "assets/coral-D7bl93Ot.jpg",
         "assets/coral-small-DM2PTKqz.jpg",
-        "assets/dropdown-menu-BJ7zQMzI.js",
+        "assets/dropdown-menu-BdsUI15E.js",
         "assets/echo-BF5OI1D-.jpg",
         "assets/echo-small-3EbFW9Yj.jpg",
         "assets/eclipse-R8ler9e6.jpg",
@@ -1102,28 +1102,28 @@
         "assets/loom-small-Drb3ttfT.jpg",
         "assets/lotus-DTV24aH5.jpg",
         "assets/lotus-small-DXbpAc3z.jpg",
-        "assets/main-dWLKWZlh.css",
+        "assets/main-Bvcb_Yi_.css",
         "assets/orbit-CPH9ZnGp.jpg",
         "assets/orbit-small-DYgSrZvu.jpg",
         "assets/overlay-boundary-Dlmiqtbv.js",
-        "assets/position-CrVK6njg.js",
+        "assets/position-2aiIeqcl.js",
         "assets/preload-helper-BLdHbfdN.js",
         "assets/random-id-Dew5tT4T.js",
-        "assets/registry-CK0UcMGr.js",
-        "assets/rich-preview-3XiM3GPA.js",
+        "assets/registry-D-wC1Jjl.js",
+        "assets/rich-preview-rIEzJ2Gi.js",
         "assets/ridge-COk4DD6c.jpg",
         "assets/ridge-small-BvOkkqDE.jpg",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/summit-dawn-CjlLNYcC.jpg",
         "assets/summit-objects-BpzUzEyU.svg",
         "assets/surface-context-vU9QnaNe.js",
-        "assets/time-roam-DsJ-mGWd.js",
+        "assets/time-roam-C4SuvNGC.js",
         "assets/voyage-CI92xDyd.jpg",
         "assets/voyage-small-BbKMQNGq.jpg",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
-      "assets/main-dWLKWZlh.css": [],
+      "assets/main-Bvcb_Yi_.css": [],
       "assets/mermaid-parser.core-BFL4D_5F.js": [
         "assets/architecture-WOLXFQ4H-tER6YKVA.js",
         "assets/chunk-24IY7LWP-DUl0BbtV.js",
@@ -1158,7 +1158,7 @@
         "assets/treemap-SAJKECNS-yO7fe4dH.js",
         "assets/wardley-7MLQ67FV-CCVlnR9Q.js"
       ],
-      "assets/mermaid.core-CKBQOFjB.js": [
+      "assets/mermaid.core-CPbocUXA.js": [
         "assets/Middleware-DSgfZOmv.js",
         "assets/abnfDiagram-WEYOIA3C-C0MkZo7o.js",
         "assets/architectureDiagram-ZHVYKT53-0pm-SWK5.js",
@@ -1272,8 +1272,7 @@
         "assets/path-fybaL0A-.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/position-CNLP10KV.css": [],
-      "assets/position-CrVK6njg.js": [
+      "assets/position-2aiIeqcl.js": [
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/position-CNLP10KV.css",
@@ -1281,8 +1280,9 @@
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/position-CNLP10KV.css": [],
       "assets/preload-helper-BLdHbfdN.js": [],
-      "assets/preview-CwCfD5xX.js": [
+      "assets/preview-CZEe8HYV.js": [
         "assets/diagram-input-CLOS8aWx.js",
         "assets/diagram-style-BGwhlVEA.js",
         "assets/jsx-runtime-CldxteV5.js",
@@ -1290,7 +1290,7 @@
         "assets/katex.min-BEsmDNhS.js",
         "assets/lib-C6FDO6k0.js",
         "assets/lib-CEkDufcT.js",
-        "assets/mermaid.core-CKBQOFjB.js",
+        "assets/mermaid.core-CPbocUXA.js",
         "assets/model-Bl6bOg7u.js",
         "assets/preload-helper-BLdHbfdN.js",
         "assets/purify.es-jCOl0DZA.js",
@@ -1338,17 +1338,17 @@
         "assets/src-UsG7Ncy7.js"
       ],
       "assets/random-id-Dew5tT4T.js": [],
-      "assets/registry-CK0UcMGr.js": [
-        "assets/ability-store-CsPUJZtw.js",
-        "assets/app-store-ktgm9HRe.js",
+      "assets/registry-D-wC1Jjl.js": [
+        "assets/ability-store-Dy5hJ7xw.js",
+        "assets/app-store-CkFWP8sJ.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
         "assets/overlay-boundary-Dlmiqtbv.js",
-        "assets/position-CrVK6njg.js",
+        "assets/position-2aiIeqcl.js",
         "assets/preload-helper-BLdHbfdN.js",
         "assets/random-id-Dew5tT4T.js",
         "assets/registry-DQ4Y1TbX.css",
-        "assets/rich-preview-3XiM3GPA.js",
+        "assets/rich-preview-rIEzJ2Gi.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
@@ -1377,7 +1377,8 @@
         "assets/chunk-ZAUX2LTX-Cjoew9jN.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/rich-preview-3XiM3GPA.js": [
+      "assets/rich-preview-DV0dH1sU.css": [],
+      "assets/rich-preview-rIEzJ2Gi.js": [
         "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
         "assets/KaTeX_AMS-Regular-DMm9YOAa.woff",
         "assets/KaTeX_AMS-Regular-DRggAlZN.ttf",
@@ -1447,7 +1448,7 @@
         "assets/lib-C6FDO6k0.js",
         "assets/lib-CEkDufcT.js",
         "assets/longest-streak-DfhruvP7.js",
-        "assets/mermaid.core-CKBQOFjB.js",
+        "assets/mermaid.core-CPbocUXA.js",
         "assets/preload-helper-BLdHbfdN.js",
         "assets/purify.es-jCOl0DZA.js",
         "assets/random-id-Dew5tT4T.js",
@@ -1455,7 +1456,6 @@
         "assets/rich-preview-DV0dH1sU.css",
         "assets/rolldown-runtime-COiEfhsA.js"
       ],
-      "assets/rich-preview-DV0dH1sU.css": [],
       "assets/ridge-COk4DD6c.jpg": [],
       "assets/ridge-small-BvOkkqDE.jpg": [],
       "assets/rolldown-runtime-COiEfhsA.js": [],
@@ -1544,18 +1544,18 @@
         "assets/chunk-ZAUX2LTX-Cjoew9jN.js",
         "assets/src-UsG7Ncy7.js"
       ],
-      "assets/time-roam-CvomhJ-0.css": [],
-      "assets/time-roam-DsJ-mGWd.js": [
+      "assets/time-roam-C4SuvNGC.js": [
         "assets/arrow-right-BvsczFdM.js",
         "assets/client-PDXZKMoe.js",
         "assets/jsx-runtime-CldxteV5.js",
-        "assets/position-CrVK6njg.js",
-        "assets/registry-CK0UcMGr.js",
+        "assets/position-2aiIeqcl.js",
+        "assets/registry-D-wC1Jjl.js",
         "assets/ridge-COk4DD6c.jpg",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/time-roam-CvomhJ-0.css",
         "assets/x-DPWjnOYc.js"
       ],
+      "assets/time-roam-CvomhJ-0.css": [],
       "assets/timeline-definition-JXYKGLGB-BPly9sLA.js": [
         "assets/arc-Y1ARJVZ4.js",
         "assets/chunk-7S6XSTFO-1e835ctq.js",
@@ -1617,10 +1617,10 @@
         "assets/jsx-runtime-CldxteV5.js",
         "assets/rolldown-runtime-COiEfhsA.js"
       ],
-      "assets/window-toolbar-BxI9OK7T.js": [
-        "assets/app-store-EkBXdTMz.js",
+      "assets/window-toolbar-BNvvxnrm.js": [
+        "assets/app-store-Cf6y4xO_.js",
         "assets/jsx-runtime-CldxteV5.js",
-        "assets/position-CrVK6njg.js",
+        "assets/position-2aiIeqcl.js",
         "assets/rolldown-runtime-COiEfhsA.js",
         "assets/surface-context-vU9QnaNe.js",
         "assets/window-context-BAhayJHj.js",
@@ -1644,7 +1644,7 @@
         "assets/src-UsG7Ncy7.js"
       ]
     },
-    "baseHtmlDigest": "5c64e38e771887db1ed43c2758822b76c6ccdfbff15ab24d122ac330453ca960",
+    "baseHtmlDigest": "9fc4550cdfdd0fb9169699712cc0026c2f915e2a5b4e8d0207ee6145c38cc433",
     "features": [
       "document-boot"
     ]

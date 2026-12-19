@@ -20715,6 +20715,234 @@
         ".agents/core/applications/time-management/backend.mjs",
         ".agents/core/applications/time-management/tools"
       ]
+    },
+    {
+      "id": "web:desktop-windows",
+      "path": ".agents/core/runtime/web/tests/desktop-windows.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
+    },
+    {
+      "id": "web:snap-dividers",
+      "path": ".agents/core/runtime/web/tests/snap-dividers.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
+    },
+    {
+      "id": "web:snap-layout",
+      "path": ".agents/core/runtime/web/tests/snap-layout.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
+    },
+    {
+      "id": "web:wallpaper-composer",
+      "path": ".agents/core/runtime/web/tests/wallpaper-composer.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
+    },
+    {
+      "id": "web:wallpaper-desktops",
+      "path": ".agents/core/runtime/web/tests/wallpaper-desktops.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
+    },
+    {
+      "id": "web:work-records",
+      "path": ".agents/core/runtime/web/tests/work-records.test.ts",
+      "owner": "web",
+      "covers": [
+        "web"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "cacheable": true,
+      "inputs": [
+        ".agents/core/runtime/web",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".agents/core/runtime/src/routing"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 0.45,
+        "win32": 0.45,
+        "linux": 0.5
+      },
+      "timingBasis": "Initial conservative scheduling estimate for desktop model tests.",
+      "verification": {
+        "lane": "shared",
+        "kind": "logic",
+        "reason": "Deterministic model, parser, contract validation or injected service logic; execute once on the baseline host."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/web/src/desktop",
+        ".agents/core/runtime/web/src/components"
+      ]
     }
   ],
   "timingBaseline": {
