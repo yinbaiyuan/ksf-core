@@ -1,0 +1,62 @@
+.ksf-quick {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font: 400 14px/1.75 var(--ksf-font-ui, system-ui);
+  color: var(--ksf-color-foreground);
+  text-align: left;
+}
+.ksf-quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ksf-quick-status {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  margin-right: auto;
+  font-size: 13px;
+}
+.ksf-quick-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: var(--ksf-color-primary);
+}
+.ksf-quick-status[data-done='true'] i {
+  background: #258565;
+}
+.ksf-quick-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: 4px 0 6px 16px;
+  border-left: 3px solid var(--ksf-color-primary);
+}
+.ksf-quick-text b {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  vertical-align: middle;
+  background: var(--ksf-color-primary);
+}
+.ksf-quick [role='alert'] {
+  font-size: 13px;
+  color: var(--ksf-color-danger);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ksf-quick-text b,
+  .ksf-quick-status i[data-moving='true'] {
+    animation: ksf-quick-pulse 0.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes ksf-quick-pulse {
+  to {
+    opacity: 0.32;
+    transform: scale(0.78);
+  }
+}

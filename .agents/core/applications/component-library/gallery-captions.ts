@@ -97,6 +97,7 @@ export const galleryCaptions: Readonly<Record<string, string>> = {
   'task.ai-effort-select': '查看当前模型可用的推理强度',
   'task.ai-material-list': '定位版本变化的底稿段落',
   'task.ai-revise': '查看 A 稿，采用候选后继续修改下一版',
+  'task.ai-project-summary': '生成项目摘要，核对后采用。可模拟回执丢失和写回失败',
   'task.ai-one-click': '生成一句开场白，试试停止和重新生成',
   'task.ai-task-status': '切换排队、等待重试、待核对等状态',
   'task.ai-task-controls': '请求停止，核对退出后重新生成',

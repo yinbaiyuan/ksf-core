@@ -4,6 +4,7 @@ import {BookmarkMinus,BookmarkPlus,Check,Plus,X} from 'lucide-react';
 import {layoutChanges,planLayout,project,pairSize} from './work-records';
 import {frameBounds,thumbnailBounds} from './workspace-model';
 import {desktopStripRange,dockDesktops} from './workspace-model';
+import {usePreviewHighlight} from './preview-highlight';
 import {usePreviewTray} from './preview-tray';
 import {Thumbnail} from './summit-bar';
 import {ordinary,type WorkController} from './work-controller';
@@ -46,8 +47,8 @@ function DeskImage({work,group,area,windows,ratio,highlight}:PreviewProps&{group
 function DeskNumber({index}:{index:number}){
  return <span className="work-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>;
 }
-function CurrentTile({work,group,area,windows,ratio,children,linked,index,jump,editing}:PreviewProps&{
- group:DesktopGroup;children:ReactNode;linked:boolean;index:number;jump:()=>void;editing:boolean;
+function CurrentTile({work,group,area,windows,ratio,children,index,jump,editing}:PreviewProps&{
+ group:DesktopGroup;children:ReactNode;index:number;jump:()=>void;editing:boolean;
 }){
  const [peek,preview]=useState(false),[confirming,ask]=useState('');
  const tile=useRef<HTMLButtonElement>(null);
@@ -72,8 +73,8 @@ function CurrentTile({work,group,area,windows,ratio,children,linked,index,jump,e
  const busy=work.busy||work.restoring(id);
  const show=peek&&!!t&&!same&&!busy&&!confirm;
  const save=()=>{ask('');void work.defaults(id,clear?'clear':'save');};
- return <div className="work-current-tile">
-  <button ref={tile} className="work-tile" aria-current="true" aria-disabled={work.busy} data-linked={linked||undefined}
+ return <div className="work-current-tile" data-group={group.id}>
+  <button ref={tile} className="work-tile" aria-current="true" aria-disabled={work.busy}
    aria-description={'桌面 '+(index+1)} aria-label={'切换到'+group.name} onClick={()=>{if(!work.busy)jump();}}>
    {show?<Thumbnail groupId={id} layout={group.layout} area={area} windows={frames.reverse()} ratio={split??.5}/>:
     <DeskImage group={group} work={work} area={area} windows={windows} ratio={ratio}/>}
@@ -118,12 +119,13 @@ export function WindowPicker({active,items,pick,...preview}:PreviewProps&Pick<Pr
  </button>;
  if(!groups.length)return <div className="work-global">{items.filter(w=>!ordinary(w)).map(row)}</div>;
  const app=appDefinition(items[0].appId)?.name??items[0].appId;
+ const anchor=Math.max(0,groups.findIndex(({group})=>group.id===work.current));
  return <>
   <header><b>{app}</b><small>{items.length} 个窗口</small></header>
-  <div className="work-gallery" data-count={groups.length}>{groups.map(({group:g,local,target})=>{
+  <div className="work-gallery" data-count={groups.length}>{groups.map(({group:g,local,target},index)=>{
    const current=g.id===work.current;
    const note=local.length>1?local.length+' 个窗口':target.minimized?'已最小化':undefined;
-   return <section key={g.id}>
+   return <section key={g.id} style={{animationDelay:Math.min(54,Math.abs(index-anchor)*18)+'ms'}}>
     <button role="menuitem" className="work-tile" aria-current={current||undefined}
       aria-label={g.name+' · '+app+(note?' · '+note:'')} onClick={()=>pick(target.id)}>
      <DeskImage {...preview} group={g} highlight={target.appId}/>
@@ -144,21 +146,18 @@ export function MoveWindow({work,runtime,close}:{work:WorkController;runtime:str
   </>}
  </main></Panel>;
 }
-type Props={work:WorkController;prefs:DesktopPreferences;area:Size;ratio:number|null;
+type Props={work:WorkController;prefs:DesktopPreferences;area:Size;ratio:number|null;motion:boolean;
  windows:AppWindow[];select:(id:string)=>void;pick:(id:string)=>void;editing:boolean};
-export function WorkspaceBar({work,prefs,area,ratio,windows,select,pick,editing}:Props){
+export function WorkspaceBar({work,prefs,area,ratio,windows,select,pick,editing,motion}:Props){
  const trigger=useRef<HTMLDivElement>(null);
  const gallery=useRef<HTMLDivElement>(null);
- const [pointed,point]=useState('');
- const tray=usePreviewTray(trigger,true,'top');
+ const tray=usePreviewTray(trigger,true,'top',motion);
  useEffect(()=>{for(const id of names.keys())if(!windows.some(w=>w.id===id))names.delete(id);},[windows]);
  const open=prefs.groups.filter(g=>work.open.includes(g.id));
  const current=prefs.groups.find(g=>g.id===prefs.activeGroupId)??prefs.groups[0],id=current.id;
  const {start,end}=desktopStripRange(prefs.groups.length,prefs.groups.indexOf(current),area.width);
  const hidden=prefs.groups.length-(end-start);
- useLayoutEffect(()=>{
-  if(tray.open&&pointed)gallery.current?.querySelector('[data-linked=true]')?.scrollIntoView({block:'nearest'});
- },[tray.open,pointed]);
+ usePreviewHighlight(trigger,gallery,tray.open,prefs.groups,id,area.width);
  const index=open.indexOf(current),last=work.history.find(k=>work.open.includes(k));
  const jump=(key?:string,keyboard=false)=>{
   if(!key)return;
@@ -194,13 +193,13 @@ export function WorkspaceBar({work,prefs,area,ratio,windows,select,pick,editing}
       aria-label={'桌面 '+(start+i+1)+' '+g.name} disabled={work.busy}
       aria-haspopup={g.id===id?'dialog':undefined} aria-expanded={g.id===id?tray.open:undefined}
       aria-controls={g.id===id&&tray.open?tray.id:undefined}
-      onPointerEnter={event=>{point(g.id);tray.events.onPointerEnter(event);}} onPointerLeave={()=>point('')}
+      data-group={g.id}
       onClick={event=>g.id===id?tray.show(event.detail===0):jump(g.id,event.detail===0)}>
      <DeskNumber index={start+i}/><span className="work-name">{g.name}</span>
     </button>)}
    {hidden>0&&<button className="work-more" aria-label="切换桌面" aria-description={'当前桌面 '+current.name}
      aria-haspopup="dialog" aria-expanded={tray.open} aria-controls={tray.open?tray.id:undefined}
-     onPointerEnter={tray.events.onPointerEnter} onClick={event=>tray.show(event.detail===0)}>
+     onClick={event=>tray.show(event.detail===0)}>
     +{hidden}
    </button>}
   </div>
@@ -211,9 +210,9 @@ export function WorkspaceBar({work,prefs,area,ratio,windows,select,pick,editing}
      const count=windows.filter(w=>ordinary(w)&&w.groupId===g.id).length;
      const caption=<DeskCaption name={g.name} current={current} index={i} note={opened?(count?count+' 个窗口':undefined):'已关闭'}/>;
      if(current)return <CurrentTile key={g.id} group={g} work={work}
-       area={area} windows={windows} ratio={ratio} editing={editing} index={i} linked={pointed===g.id} jump={()=>jump(g.id)}>{caption}</CurrentTile>;
+       area={area} windows={windows} ratio={ratio} editing={editing} index={i} jump={()=>jump(g.id)}>{caption}</CurrentTile>;
      return <button key={g.id} className="work-tile" aria-current={current||undefined} disabled={work.busy}
-       data-linked={pointed===g.id||undefined} aria-description={'桌面 '+(i+1)}
+       data-group={g.id} aria-description={'桌面 '+(i+1)}
        aria-label={(opened?'切换到':'重新打开')+g.name} onClick={()=>jump(g.id)}>
       <DeskImage group={g} work={work} area={area} windows={windows} ratio={ratio}/>
       {caption}

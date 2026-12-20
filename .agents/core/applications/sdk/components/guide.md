@@ -1590,7 +1590,7 @@ AI搜索输入；沿固定免费原版保留布局、层次和主要交互，业
 - 状态与动作　触发一次应用提交，等待受理和进行中时避免重复操作。
 - 中断与边界　任务身份和快照由应用保存，重挂载按原编号恢复。
 
-推荐先试 [一键生成 · 开场白](../src/component-examples/ai-one-click.tsx)。一键生成 · 开场白。本地模拟，不访问真实账号。
+推荐先试 [一键生成 · 项目摘要](../src/component-examples/ai-project-summary.tsx)。使用模拟项目试用停止、恢复、核对与采用，无真实模型调用。
 
 - `@ksf/sdk/ai-run-button`。渲染、交互、键盘与自身资源清理。
 - 应用负责传入数据、状态、事件处理及业务服务；演示数据不自动连接外部服务。
@@ -1599,6 +1599,7 @@ AI搜索输入；沿固定免费原版保留布局、层次和主要交互，业
 
 - [`task.ai-run-button`](../src/component-examples/ai-run-button.tsx) 提交期间防止重复点击。提交期间防止重复点击。本地模拟，不访问真实账号。
 - [`task.ai-one-click`](../src/component-examples/ai-one-click.tsx) 一键生成 · 开场白。一键生成 · 开场白。本地模拟，不访问真实账号。
+- [`task.ai-project-summary`](../src/component-examples/ai-project-summary.tsx) 一键生成 · 项目摘要。使用模拟项目试用停止、恢复、核对与采用，无真实模型调用。
 
 ### AI-10 · 模型调用状态 / AITaskStatus
 

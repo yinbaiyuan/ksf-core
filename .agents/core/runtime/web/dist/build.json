@@ -1,6 +1,6 @@
 {
   "protocol": "ksf-web-build-v1",
-  "sourceDigest": "2d20bab426023ab6c6e75c6aaa888605e29a5bf714aafeecd964f227caa06b9d",
+  "sourceDigest": "5b372da124608a5111e4f819b91c0dce1afd114957ce18767466121e45334615",
   "files": {
     "THIRD_PARTY_NOTICES.txt": "4a42e915ab23b36b35732966e76c16bcc7b51049842695a744480349070dbfaf",
     "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
@@ -190,8 +190,8 @@
     "assets/loom-small-Drb3ttfT.jpg": "11d060013b508e22c7be8f8fb6e1f76c0b990313394d6fbeab64f0a58812f41e",
     "assets/lotus-DTV24aH5.jpg": "b03c13db469db31c5eac329154dcf0f4780ceb200be3ad45b579128e4adaa75a",
     "assets/lotus-small-DXbpAc3z.jpg": "15cb7d8831998f119d85c1062f16c2989440a2386ebe519b1b3f802816d59ac9",
-    "assets/main-1SP3bA6N.js": "facbd0d2804c5ccb152ba48d8623c3aec29a7b41f1ec80b992a251b1f91a3b43",
-    "assets/main-Bvcb_Yi_.css": "4b4a848dc76fcfc424b417ebc0e4590c78c689249df881ab5667433ce052c070",
+    "assets/main-BCqe3GSC.js": "197e01402aacf34864b96f1bdc9e337a82f9b414c94a2e7f0c61c82b6def531d",
+    "assets/main-TzmGrChK.css": "9c6c9b840844f3d972632563ca82764e2862c43f5ef0be7d70d2a5fb7c0ef6e5",
     "assets/mermaid-parser.core-BFL4D_5F.js": "4db58bf6c0ba51c520c770009021ee4c000bf11174d045ea2fef5ee87f79d8cf",
     "assets/mermaid.core-CPbocUXA.js": "949170ebfbbd6b56963da1975636b6c67c72bf94d53f420328f99a66eff9cd7f",
     "assets/mindmap-definition-6OY57UG3-DzWXxXwI.js": "70f283f1d141b16e69ba4ec30b24505450aea54267fb052f9f5bfcab4f78663d",
@@ -255,11 +255,11 @@
     "assets/window-toolbar-BNvvxnrm.js": "685543e8b2e268e0d49beadd4b8047dcc140f66796d6996bfcadfb084be48db5",
     "assets/x-DPWjnOYc.js": "d84043094328f7cf8193c72cd6c067cb96ae51813db081b9bcda0730704c06e5",
     "assets/xychartDiagram-4URNHDU4-BlnilVdk.js": "3f7ea2776957ef55260e58fc5a9d065e5f4239565374d81a8b4e89ef5849918d",
-    "index.html": "fddef75ab61d5da9ce6eb051b02e6d79f68b246e44fed0340d2faf0ae4fa9a76"
+    "index.html": "ce323e6d4b562508f301476908f1949845ba8259c45614c8a7b2f287de234fe7"
   },
   "frontendRuntime": {
     "protocol": "ksf-frontend-runtime-v1",
-    "frontendReleaseId": "ed7c6676f6671c269ca912215026de0cca27456d98739f97d27b1a6531279bad",
+    "frontendReleaseId": "3f1cf06370780af531c7ed1990c14658a992514b14d80859a56e5b71cd583c08",
     "hostCompatibility": {
       "workbenchContract": "ksf-workbench-v1",
       "minimumCoreVersion": "0.6.0",
@@ -1077,7 +1077,7 @@
       "assets/loom-small-Drb3ttfT.jpg": [],
       "assets/lotus-DTV24aH5.jpg": [],
       "assets/lotus-small-DXbpAc3z.jpg": [],
-      "assets/main-1SP3bA6N.js": [
+      "assets/main-BCqe3GSC.js": [
         "assets/app-store-Cf6y4xO_.js",
         "assets/arrow-right-BvsczFdM.js",
         "assets/ascent-CI3OUDce.jpg",
@@ -1102,7 +1102,7 @@
         "assets/loom-small-Drb3ttfT.jpg",
         "assets/lotus-DTV24aH5.jpg",
         "assets/lotus-small-DXbpAc3z.jpg",
-        "assets/main-Bvcb_Yi_.css",
+        "assets/main-TzmGrChK.css",
         "assets/orbit-CPH9ZnGp.jpg",
         "assets/orbit-small-DYgSrZvu.jpg",
         "assets/overlay-boundary-Dlmiqtbv.js",
@@ -1123,7 +1123,7 @@
         "assets/window-context-BAhayJHj.js",
         "assets/x-DPWjnOYc.js"
       ],
-      "assets/main-Bvcb_Yi_.css": [],
+      "assets/main-TzmGrChK.css": [],
       "assets/mermaid-parser.core-BFL4D_5F.js": [
         "assets/architecture-WOLXFQ4H-tER6YKVA.js",
         "assets/chunk-24IY7LWP-DUl0BbtV.js",
@@ -1644,7 +1644,7 @@
         "assets/src-UsG7Ncy7.js"
       ]
     },
-    "baseHtmlDigest": "9fc4550cdfdd0fb9169699712cc0026c2f915e2a5b4e8d0207ee6145c38cc433",
+    "baseHtmlDigest": "30d259440ba9f9c340d0ebb8c104fe85b55daa598a09b9a173831e2cc5327257",
     "features": [
       "document-boot"
     ]

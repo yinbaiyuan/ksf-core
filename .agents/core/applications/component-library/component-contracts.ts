@@ -5,6 +5,7 @@ import source_ai_context_preview from '@ksf/sdk/component-examples/ai-context-pr
 import source_ai_revise from '@ksf/sdk/component-examples/ai-revise?raw';
 import source_ai_run_button from '@ksf/sdk/component-examples/ai-run-button?raw';
 import source_ai_one_click from '@ksf/sdk/component-examples/ai-one-click?raw';
+import source_ai_project_summary from '@ksf/sdk/component-examples/ai-project-summary?raw';
 import source_ai_task_status from '@ksf/sdk/component-examples/ai-task-status?raw';
 import source_ai_task_controls from '@ksf/sdk/component-examples/ai-task-controls?raw';
 import source_ai_result_preview from '@ksf/sdk/component-examples/ai-result-preview?raw';
@@ -981,6 +982,7 @@ const sources: Record<string, string> = {
   'task.ai-revise': source_ai_revise,
   'task.ai-run-button': source_ai_run_button,
   'task.ai-one-click': source_ai_one_click,
+  'task.ai-project-summary': source_ai_project_summary,
   'task.ai-task-status': source_ai_task_status,
   'task.ai-task-controls': source_ai_task_controls,
   'task.ai-result-preview': source_ai_result_preview,

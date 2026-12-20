@@ -167,7 +167,11 @@ export async function dismissWallpaperJob(){
 export async function deleteWallpaper(id:string){
  if(state.current.id===id||state.pending)return;
  try{
-  if(await removeEntry(id))channel?.postMessage('changed');
+  const removed=await removeEntry(id);
+  if(removed)channel?.postMessage('changed');
   await restore(false);
+  if(!removed&&[...state.choices.values()].includes(id)){
+   publish({error:'有桌面正在使用这张背景，请先更换背景再删除。'});
+  }
  }catch{publish({error:'无法删除背景，请检查浏览器存储权限。'});}
 }
