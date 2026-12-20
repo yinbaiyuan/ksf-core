@@ -36,7 +36,8 @@ function WallpaperGallery(){
   const [draft,setDraft]=useState<Draft>();
   const previous=useRef<Draft|undefined>(undefined);
   const [deleting,setDeleting]=useState<string>();
-  const selected=gallery.find(item=>item.id===deleting&&item.id!==current.id&&!users(item.id).length);
+  const selected=gallery.find(item=>item.id===deleting&&item.id!==current.id);
+  const occupiedBy=selected?users(selected.id):[];
   const cancel=useRef<HTMLButtonElement>(null);
   const file=useRef<HTMLInputElement>(null);
   return <section className="settings-wallpaper-gallery" aria-busy={!!pending||!!progress}>
@@ -70,7 +71,7 @@ function WallpaperGallery(){
           AI · {label}
           {id===current.id&&<span><Check size={13}/></span>}
         </button>
-        {id!==current.id&&!users(id).length&&<Button className="settings-ai-remove" size="small" shape="circle" disabled={!!pending}
+        {id!==current.id&&<Button className="settings-ai-remove" size="small" shape="circle" disabled={!!pending}
           aria-label={'删除背景「'+label+'」'} title="删除这张背景" onClick={()=>setDeleting(id)}><Trash2 size={14}/></Button>}
       </div>)}
     </div>}
@@ -86,10 +87,14 @@ function WallpaperGallery(){
         setDraft(undefined);
         if(instruction)void generateWallpaper(instruction);
       }}/>}
-    {selected&&<Dialog open centered width={380} title={'删除「'+selected.label+'」？'} initialFocus={cancel}
+    {selected&&(occupiedBy.length>0?<Dialog open centered width={380} title="这张背景正在使用中"
+      initialFocus={cancel} onClose={()=>setDeleting(undefined)}
+      footer={<Button ref={cancel} variant="solid" onClick={()=>setDeleting(undefined)}>知道了</Button>}>
+      桌面「{occupiedBy.join('」、「')}」正在使用这张背景。请先为{occupiedBy.length===1?'该桌面':'这些桌面'}更换背景，再删除这张图片。
+    </Dialog>:<Dialog open centered width={380} title={'删除「'+selected.label+'」？'} initialFocus={cancel}
       onClose={()=>setDeleting(undefined)} footer={<>
         <Button ref={cancel} onClick={()=>setDeleting(undefined)}>取消</Button>
         <Button variant="solid" tone="danger" onClick={()=>{setDeleting(undefined);void deleteWallpaper(selected.id);}}>删除</Button>
-      </>}>将从此浏览器的图库删除这张背景，无法撤销。</Dialog>}
+      </>}>将从此浏览器的图库删除这张背景，无法撤销。</Dialog>)}
   </section>;
 }

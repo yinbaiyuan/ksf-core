@@ -114,7 +114,7 @@ export function CatalogPage({
               c.updateFilter('query', 'AI SDK');
               c.selectGroup('ai');
             }}>查看 {aiComponents.length} 个组件</Button>
-            {generate && <Button size="small" onClick={() => c.selectItem(generate, 'task.ai-one-click')}>一键生成</Button>}
+            {generate && <Button size="small" onClick={() => c.selectItem(generate, 'task.ai-project-summary')}>一键生成</Button>}
             {revise && <Button size="small" onClick={() => c.selectItem(revise, 'task.ai-revise')}>A 稿多轮修改</Button>}
           </nav>
         )}

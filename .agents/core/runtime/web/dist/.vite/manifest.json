@@ -911,7 +911,7 @@
     ]
   },
   "index.html": {
-    "file": "assets/main-1SP3bA6N.js",
+    "file": "assets/main-BCqe3GSC.js",
     "name": "main",
     "src": "index.html",
     "isEntry": true,
@@ -938,7 +938,7 @@
       "src/desktop/collaboration-editor.tsx"
     ],
     "css": [
-      "assets/main-Bvcb_Yi_.css"
+      "assets/main-TzmGrChK.css"
     ],
     "assets": [
       "assets/ridge-COk4DD6c.jpg",

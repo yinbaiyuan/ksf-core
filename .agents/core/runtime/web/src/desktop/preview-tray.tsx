@@ -3,32 +3,42 @@ import {createPortal} from 'react-dom';
 import {dockPreviewColumns,dockPreviewLeft} from './workspace-model';
 
 type Side='top'|'dock';
-let dismissPrevious:(()=>void)|undefined;
+let visible:{side:Side;tray:RefObject<HTMLDivElement|null>;hide:()=>void}|undefined;
 
 // The trigger and the tray live in different DOM trees. Keep the space between
 // them traversable, without introducing an invisible hit area over nearby icons.
-export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boolean,side:Side){
+export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boolean,side:Side,motion:boolean){
   const id=useId();
   const tray=useRef<HTMLDivElement>(null);
   const timer=useRef<number|undefined>(undefined);
   const keyboard=useRef(false);
+  const previous=useRef<DOMRect|null>(null);
   const [open,setOpen]=useState(false);
   const focusTrigger=useCallback(()=>{
     const anchor=trigger.current;
     (anchor?.querySelector<HTMLElement>('button[aria-current=true]')??anchor)?.focus({preventScroll:true});
   },[trigger]);
-  const cancel=()=>window.clearTimeout(timer.current);
+  const cancel=()=>{
+    window.clearTimeout(timer.current);
+    tray.current?.removeAttribute('data-leaving');
+  };
   const hide=useCallback(()=>{
     cancel();
     keyboard.current=false;
     setOpen(false);
-    if(dismissPrevious===hide)dismissPrevious=undefined;
+    if(visible?.hide===hide)visible=undefined;
   },[]);
   const show=(focus=false)=>{
     cancel();
     if(!enabled||!trigger.current)return;
-    if(dismissPrevious!==hide)dismissPrevious?.();
-    dismissPrevious=hide;
+    if(visible?.hide!==hide){
+      // Keep only the outgoing geometry. The old menu loses its hit targets
+      // and keyboard handlers as soon as the new app takes over.
+      previous.current=!focus&&side==='dock'&&visible?.side==='dock'
+        ?visible.tray.current?.getBoundingClientRect()??null:null;
+      visible?.hide();
+      visible={side,tray,hide};
+    }
     keyboard.current=focus;
     setOpen(true);
     if(focus)requestAnimationFrame(()=>{
@@ -38,18 +48,30 @@ export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boole
   };
   const leave=()=>{
     cancel();
-    if(!keyboard.current)timer.current=window.setTimeout(hide,230);
+    if(keyboard.current||!open)return;
+    // Allow diagonal travel. Only pointer dismissal animates, so clicks and
+    // Escape still release the overlay immediately. Re-entry reverses the fade.
+    timer.current=window.setTimeout(()=>{
+      if(!tray.current||!motion||matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return;}
+      tray.current.dataset.leaving='true';
+      timer.current=window.setTimeout(hide,120);
+    },140);
   };
   const enter=(event:PointerEvent)=>{
     if(event.pointerType==='touch'||event.buttons||!enabled)return;
     cancel();
-    if(!open)timer.current=window.setTimeout(()=>show(),160);
+    // A brief dwell filters fly-bys. Once browsing, follow the next icon
+    // before the outgoing preview starts fading.
+    const delay=side==='top'?65:visible?.side==='dock'?32:85;
+    if(!open)timer.current=window.setTimeout(()=>show(),delay);
   };
   useEffect(()=>{if(!enabled)hide();},[enabled,hide]);
-  useEffect(()=>()=>{cancel();if(dismissPrevious===hide)dismissPrevious=undefined;},[hide]);
+  useEffect(()=>()=>{cancel();if(visible?.hide===hide)visible=undefined;},[hide]);
   useLayoutEffect(()=>{
     const el=tray.current,button=trigger.current;
     if(!open||!el||!button)return;
+    const from=previous.current;
+    if(from)el.dataset.follow='true';
     const place=()=>{
       const rect=button.getBoundingClientRect();
       if(side==='top'){
@@ -62,14 +84,29 @@ export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boole
         if(gallery&&active){
           const style=getComputedStyle(gallery);
           const index=[...gallery.querySelectorAll('.work-tile')].indexOf(active);
-          const columns=dockPreviewColumns(Number(style.getPropertyValue('--columns')),index,iconCenter,
+          const limit=Number(style.getPropertyValue('--columns'));
+          const columns=dockPreviewColumns(limit,index,iconCenter,
             innerWidth,parseFloat(style.getPropertyValue('--tile-width')));
-          gallery.style.setProperty('--fit-columns',String(columns));
+          if(columns===limit)gallery.style.removeProperty('--fit-columns');
+          else gallery.style.setProperty('--fit-columns',String(columns));
         }else gallery?.style.removeProperty('--fit-columns');
         const picker=el.getBoundingClientRect();
         const tile=active?.getBoundingClientRect();
-        const center=tile?tile.left-picker.left+tile.width/2:undefined;
-        el.style.left=dockPreviewLeft(iconCenter,picker.width,innerWidth,center)+'px';
+        // ResizeObserver can fire mid-zoom. Use unscaled distances for layout,
+        // then anchor the animation at the icon even when clamped to the edge.
+        const width=el.offsetWidth;
+        const center=tile&&picker.width?(tile.left-picker.left+tile.width/2)*width/picker.width:undefined;
+        const left=dockPreviewLeft(iconCenter,width,innerWidth,center);
+        // Finish measuring before writing placement or animation styles.
+        if(previous.current){
+          const dx=previous.current.left-left;
+          if(Math.abs(previous.current.width-width)<1&&Math.abs(previous.current.height-el.offsetHeight)<1&&Math.abs(dx)<120){
+            el.style.setProperty('--follow-x',dx+'px');
+          }
+          previous.current=null;
+        }
+        el.style.left=left+'px';
+        el.style.setProperty('--dock-origin',iconCenter-left+'px');
         el.style.bottom=innerHeight-rect.top+9+'px';
       }
     };
@@ -78,10 +115,14 @@ export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boole
     observer.observe(el);
     observer.observe(button);
     // Switching or reordering desktops may move the current tile without resizing the picker.
-    const changes=side==='dock'?new MutationObserver(place):null;
+    const changes=side==='dock'?new MutationObserver(records=>{
+      if(records.some(r=>r.type==='attributes'||r.target===el||(r.target as Element).classList.contains('work-gallery')))place();
+    }):null;
     changes?.observe(el,{subtree:true,childList:true,attributeFilter:['aria-current']});
-    const current=el.querySelector<HTMLElement>('[aria-current=true]');
-    current?.scrollIntoView({block:'nearest'});
+    const gallery=el.querySelector<HTMLElement>('.work-gallery');
+    if(gallery&&gallery.scrollHeight>gallery.clientHeight){
+      gallery.querySelector<HTMLElement>('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+    }
     const outside=(event:Event)=>{
       const target=event.target as Node;
       if(!el.contains(target)&&!button.contains(target))hide();
@@ -109,7 +150,7 @@ export function usePreviewTray(trigger:RefObject<HTMLElement|null>,enabled:boole
     };
   },[open,trigger,side,hide,focusTrigger]);
   const render=(title:string,children:ReactNode)=>open&&enabled&&createPortal(
-    <div ref={tray} id={id} role={side==='dock'?'menu':'dialog'} aria-label={title}
+    <div ref={tray} id={id} role={side==='dock'?'menu':'dialog'} aria-label={title} data-motion={motion||undefined}
       className={'work-tray '+(side==='dock'?'work-picker':'work-switcher')}
       onPointerEnter={()=>{keyboard.current=false;cancel();}} onPointerLeave={leave}
       onClick={e=>{if((e.target as Element).closest('button'))hide();}}

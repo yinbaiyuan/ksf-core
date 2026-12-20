@@ -17,7 +17,7 @@ export function DockApp({picker,background,appId,name,count,pinned,dragging,sett
   const trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null),subTrigger=useRef<HTMLButtonElement>(null),subMenu=useRef<HTMLDivElement>(null),focusSub=useRef(false);
   const subCloseTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const id=useId(),[position,setPosition]=useState<MenuPosition|null>(null),[subOpen,setSubOpen]=useState(false),[subPosition,setSubPosition]=useState<SubPosition>({left:8,top:8,stacked:false,compact:false,dense:false});
-  const preview=usePreviewTray(trigger,!!picker&&present&&!dragging&&!settling&&!position,'dock');
+  const preview=usePreviewTray(trigger,!!picker&&present&&!dragging&&!settling&&!position,'dock',settings.motion);
   const tip=useDockTooltip(trigger,name,!!picker||!!position||dragging||settling||!present),tooltipId=tip.id,tooltipVisible=tip.visible;
   const dismiss=(focus=false)=>{clearTimeout(subCloseTimer.current);setPosition(null);setSubOpen(false);if(focus)trigger.current?.focus({preventScroll:true});};
   const closeSub=(focus=false)=>{clearTimeout(subCloseTimer.current);setSubOpen(false);if(focus)requestAnimationFrame(()=>subTrigger.current?.focus({preventScroll:true}));};

@@ -734,7 +734,7 @@ export function Desktop() {
     <DesktopBackdrop><WorkbenchBackdrop /></DesktopBackdrop>
     <TopBar className="os-statusbar">
       <GlassSurface profile="statusbar" mode="native-frost" scaleBlurByIntensity/>
-      <SummitBar controls={<WorkspaceBar work={work} prefs={preferences} area={area} ratio={fitted}
+      <SummitBar controls={<WorkspaceBar work={work} prefs={preferences} area={area} ratio={fitted} motion={material.motion}
         windows={windows} select={selectGroup} pick={pick} editing={editing}/>}
         logo={<SystemMenu open={()=>openSettings()} expanded={settings} anchor={settingsAnchor}/>}
         appMenu={!desktop&&activeWindow&&<ApplicationMenubar key={activeWindow.id} windowId={activeWindow.id} definition={windowDefinition(activeWindow)} menus={menuFor(activeWindow.id)}/>}

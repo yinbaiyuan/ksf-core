@@ -24,7 +24,7 @@ async page => {
       }).filter(rect=>rect[2]>0).sort((a,b)=>a[0]-b[0]);
     });
     // Offscreen frames can satisfy :visible. Check both halves in host coordinates.
-    if(JSON.stringify(positions)!==JSON.stringify([[0,0,794,0],[806,0,794,0]])){
+    if(JSON.stringify(positions)!==JSON.stringify([[0,0,797,0],[803,0,797,0]])){
       throw Error('Unexpected split bounds '+JSON.stringify(positions));
     }
     return positions;
@@ -56,7 +56,25 @@ async page => {
     results.push(await check());
     await page.mouse.move(400,200);
     await tabs.nth(next).hover();
-    await page.locator('.work-switcher .work-tile[aria-current=true] .summit-window-outline').nth(1).waitFor();
+    const tiles=page.locator('.work-switcher .work-tile');
+    await tiles.nth(next).locator('.summit-window-outline').nth(1).waitFor();
+    await tiles.nth(next).and(page.locator('[aria-current=true][data-linked]')).waitFor();
+    await tiles.nth(1-next).hover();
+    await tabs.nth(1-next).and(page.locator('[data-linked]')).waitFor();
+    if(await tabs.nth(next).getAttribute('aria-current')!=='true')throw Error('Hover switched desktops');
+    await page.keyboard.press('Escape');
+    // The Dock keeps desktop order and zooms around the local tile, even
+    // when a different desktop becomes current after a reload.
+    await page.mouse.move(800,949);
+    await project.hover();
+    const picker=page.locator('.work-picker');
+    await picker.locator('.work-tile[aria-current=true]').waitFor();
+    const names=await picker.locator('.work-caption b').allTextContents();
+    const expected=await tabs.locator('.work-name').allTextContents();
+    if(names.length!==2||names.some((name,i)=>name!==expected[i]))throw Error('Dock desktop order changed');
+    const icon=await project.boundingBox();
+    const tile=await picker.locator('.work-tile').nth(next).boundingBox();
+    if(!icon||!tile||Math.abs(tile.x+tile.width/2-icon.x-icon.width/2)>1)throw Error('Dock preview anchor drifted');
     await page.keyboard.press('Escape');
     await select(1-next);
     await check();

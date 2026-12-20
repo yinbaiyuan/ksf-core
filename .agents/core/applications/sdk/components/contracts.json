@@ -28057,11 +28057,35 @@
         "runtimeExports": [
           "AIRunButton"
         ]
+      },
+      {
+        "module": "@ksf/sdk/ai-quick-generate",
+        "exports": [
+          "AIQuickGenerate",
+          "AIQuickGenerateProps"
+        ],
+        "runtimeExports": [
+          "AIQuickGenerate"
+        ]
+      },
+      {
+        "module": "@ksf/sdk/ai-quick-action",
+        "exports": [
+          "createAIQuickAction",
+          "QuickCall",
+          "QuickTransport"
+        ],
+        "runtimeExports": [
+          "createAIQuickAction"
+        ]
       }
     ],
     "sourceFiles": [
       "src/ai-run-button.tsx",
-      "src/ai-task-ui.css"
+      "src/ai-task-ui.css",
+      "src/ai-quick-generate.tsx",
+      "src/ai-quick-action.ts",
+      "src/ai-quick-generate.css"
     ],
     "defaults": {},
     "prerequisites": [
@@ -28085,6 +28109,12 @@
         "type": "AITask? / callback / boolean? / string?",
         "defaultValue": "由应用提供",
         "description": "触发一次应用提交，等待受理和进行中时避免重复操作。"
+      },
+      {
+        "name": "AIQuickGenerate",
+        "type": "scope / version / label / transport / onAdopt?",
+        "defaultValue": "应用提供",
+        "description": "配合后端 createAIQuickAction 生成文本，在原任务上观察、核对与恢复。采用时由应用校验原文版本。"
       }
     ],
     "examples": [
@@ -28101,13 +28131,20 @@
         "file": "src/component-examples/ai-one-click.tsx",
         "effects": "一键生成 · 开场白。本地模拟，不访问真实账号。",
         "group": "组合场景"
+      },
+      {
+        "id": "task.ai-project-summary",
+        "title": "一键生成 · 项目摘要",
+        "file": "src/component-examples/ai-project-summary.tsx",
+        "effects": "使用模拟项目试用停止、恢复、核对与采用，无真实模型调用。",
+        "group": "组合场景"
       }
     ],
     "unsupported": [
       "不自行请求模型或更改业务数据。"
     ],
     "showcase": {
-      "recommended": "task.ai-one-click",
+      "recommended": "task.ai-project-summary",
       "width": "full",
       "settings": []
     },
