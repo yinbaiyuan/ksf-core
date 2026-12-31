@@ -12,9 +12,15 @@
       "versionField": "schema_version",
       "versions": [
         1,
-        2
+        2,
+        3
       ],
-      "recursive": false
+      "recursive": false,
+      "versionPaths": {
+        "3": [
+          "desktop.json"
+        ]
+      }
     },
     {
       "id": "ability-settings",

@@ -46,7 +46,10 @@ export async function inspectCoreDataCompatibility(root,targetCore,{applicationS
           let document;if(owner.versionField==='$bytes'){const stat=await ordinary(root,file);assert(stat.isFile()&&stat.size===owner.byteLength,'CORE_DATA_INVALID','固定格式身份文件长度无效。');document=await readFile(file);}else document=await json(root,file,owner.id==='contribution-plans'?contributionPlanMaxBytes:undefined);filesChecked++;
           const shape=owner.shape?.kind==='git-ledger'?Array.isArray(document)&&document.length<=500&&document.every(item=>typeof item?.requestId==='string'&&typeof item.fingerprint==='string'&&typeof item.operation?.id==='string'&&typeof item.operation.status==='string'):Object.entries(owner.shape??{}).every(([key,type])=>type==='counter'?Number.isSafeInteger(document?.[key])&&document[key]>=0:type==='digest'?typeof document?.[key]==='string'&&/^[a-f0-9]{64}$/.test(document[key]):type==='object'?document?.[key]!==null&&typeof document?.[key]==='object'&&!Array.isArray(document[key]):type==='string'&&typeof document?.[key]==='string');
           const actual=owner.versionField==='$bytes'&&document.length===owner.byteLength||owner.versionField==='$shape'&&shape?1:document?.[owner.versionField];
-          if(!reader||reader.versionField!==owner.versionField||(owner.versionField==='$bytes'&&reader.byteLength!==owner.byteLength)||(owner.versionField==='$shape'&&JSON.stringify(reader.shape)!==JSON.stringify(owner.shape))||!reader.versions.includes(actual))throw problem('CORE_DATA_INCOMPATIBLE','目标 Core 无法读取现有数据格式。',409,{actual});
+          // Legacy updaters read the union in versions. Scope newer revisions
+          // to their declared files when several namespaces share a format.
+          const paths=reader?.versionPaths?.[actual];
+          if((paths!==undefined&&(!Array.isArray(paths)||!paths.includes(name)))||!reader||reader.versionField!==owner.versionField||(owner.versionField==='$bytes'&&reader.byteLength!==owner.byteLength)||(owner.versionField==='$shape'&&JSON.stringify(reader.shape)!==JSON.stringify(owner.shape))||!reader.versions.includes(actual))throw problem('CORE_DATA_INCOMPATIBLE','目标 Core 无法读取现有数据格式。',409,{actual});
         }catch(e){gap(e,file,owner.id);}
       }
     }
