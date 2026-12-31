@@ -57,3 +57,8 @@
 .ksf-md-editor .ksf-md-source{caret-color:var(--ksf-color-primary);tab-size:2}
 .ksf-md-reading .ksf-md-inlinecode{background:var(--ksf-color-surface);border-radius:3px}
 .ksf-md-editor .ksf-md-outline{background:var(--ksf-page)}
+.ksf-md-chrome[data-overflow=menu]{flex-wrap:nowrap;column-gap:8px}
+.ksf-md-chrome[data-overflow=menu] .ksf-md-toolbar{flex-wrap:nowrap}
+.ksf-md-chrome[data-overflow=menu] .ksf-md-tool-separator{flex:none}
+.ksf-md-chrome[data-overflow=menu] .ksf-md-toolbar [data-md-tool]{width:27px;padding-inline:0}
+.ksf-md-chrome[data-overflow=menu] .ksf-md-toolbar [data-md-tool=heading]{width:64px}

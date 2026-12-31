@@ -4859,14 +4859,14 @@ MorphNavigation，参考Kokonut免费组件并沿KSF接口接入。
 - 状态与动作　源码、阅读和预览共享文本，切换保留段落定位。
 - 中断与边界　中文组合输入优先，取消查找回到原编辑位置。
 
-推荐先试 [基础写作与四种模式](../src/component-examples/markdown-editor-basic.tsx)。即时编辑、源码、分栏和阅读共享同一正文与编辑历史。
+推荐先试 [基础写作与四种模式](../src/component-examples/markdown-editor-basic.tsx)。即时编辑、源码、分栏和阅读共享同一正文与编辑历史。缩小窗口可试用三点菜单，撤销和重做保留在最左侧。
 
 - `@ksf/sdk/markdown-editor`。原文编辑、选区、撤销、格式命令、四模式、大纲、查找替换、表格和资源交互。
 - 应用负责数据与并发、版本采用、AI候选、文件导入与存储、关闭保护。
 - 接入前核对 在View或应用主题边界内渲染；pane布局由调用方提供高度。 使用稳定documentId；onChange回填value。保存、版本和关闭保护由应用承担。 图片资源接口仅使用应用授权的目录或服务；失败结果不得伪装成已保存。
 - 能力边界 实时多人协作与编辑器内Agent对话。 任意HTML/脚本执行、合并单元格的无损Markdown表示。 版本采用与业务保存不是编辑器内置行为。
 
-- [`markdown-editor.basic`](../src/component-examples/markdown-editor-basic.tsx) 基础写作与四种模式。即时编辑、源码、分栏和阅读共享同一正文与编辑历史。
+- [`markdown-editor.basic`](../src/component-examples/markdown-editor-basic.tsx) 基础写作与四种模式。即时编辑、源码、分栏和阅读共享同一正文与编辑历史。缩小窗口可试用三点菜单，撤销和重做保留在最左侧。
 - [`markdown-editor.tables`](../src/component-examples/markdown-editor-tables.tsx) 直接编辑Markdown表格。改单元格、行列和对齐；支持表格粘贴与撤销，可查看实际Markdown。
 - [`markdown-editor.images`](../src/component-examples/markdown-editor-images.tsx) 图片失败、取消及文档切换。内存模拟图片导入，提供失败、只读及切换文档的保护示例，不上传。
 - [`markdown-editor.multiple`](../src/component-examples/markdown-editor-multiple.tsx) 多编辑器与只读。同页工作稿与只读内容隔离，快捷键和编辑历史独立。

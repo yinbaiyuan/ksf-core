@@ -1,6 +1,7 @@
 import {forwardRef,lazy,Suspense,useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Bold,Italic,Strikethrough,Code2,List,ListOrdered,ListTodo,Quote,Undo2,Redo2,Link2,Table2,ImagePlus,Search,PanelRight,Maximize2,Minimize2,ChevronDown,Minus,Braces,X} from 'lucide-react';
+import {Bold,Italic,Strikethrough,Code2,List,ListOrdered,ListTodo,Quote,Undo2,Redo2,Link2,Table2,ImagePlus,Search,PanelRight,Maximize2,Minimize2,ChevronDown,Minus,Braces,Ellipsis,Heading,X} from 'lucide-react';
 import {Button} from './button';
+import {markdownToolbar} from './markdown/toolbar';
 import type {ToolbarAction} from './toolbar';
 import {ToggleGroup} from './toggle-group';
 import {DropdownMenu,type MenuItem} from './dropdown-menu';
@@ -39,6 +40,8 @@ export interface MarkdownEditorProps{
  actions?:readonly MarkdownEditorAction[];
  /** Legacy document-action slot displayed below the editor. */
  toolbarExtra?:ReactNode;
+ /** Collapse lower priority actions into one menu when the editor is narrow. */
+ toolbarOverflow?:'wrap'|'menu';
  heading?:ReactNode;
  styleNonce?:string;
  className?:string;
@@ -46,6 +49,7 @@ export interface MarkdownEditorProps{
 type Upload={id:string;file:File;alt:string;state:'queued'|'uploading'|'error';error?:string;controller:AbortController;generation:number};
 const modes:[MarkdownEditorMode,string][]=[['live','即时'],['source','源码'],['split','分栏'],['preview','阅读']];
 const formats:[MarkdownCommand,string,typeof Bold][]=[['bold','加粗',Bold],['italic','斜体',Italic],['strike','删除线',Strikethrough],['code','行内代码',Code2],['bullet','无序列表',List],['ordered','有序列表',ListOrdered],['task','待办项',ListTodo],['quote','引用',Quote],['codeblock','代码块',Braces],['rule','分隔线',Minus],['link','插入链接',Link2],['table','插入表格',Table2]];
+const collapseFormats=markdownToolbar(formats.map(([id])=>id));
 const selectedMark:Partial<Record<MarkdownCommand,string>>={bold:'StrongEmphasis',italic:'Emphasis',strike:'Strikethrough',code:'InlineCode'};
 
 export const MarkdownEditor=forwardRef<MarkdownEditorHandle,MarkdownEditorProps>(function MarkdownEditor(props,ref){
@@ -60,6 +64,22 @@ export const MarkdownEditor=forwardRef<MarkdownEditorHandle,MarkdownEditorProps>
  const actionLock=useRef<symbol|null>(null),formatFocused=useRef(false),[activeViewTool,setActiveViewTool]=useState('search');
  const queue=useRef(Promise.resolve()),focusHeight=useRef(0),converting=useRef(new Set<string>()),[convertingCount,setConvertingCount]=useState(0);
  const frame=useRef<HTMLDivElement>(null),root=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null),searchHost=useRef<HTMLDivElement>(null),preview=useRef<HTMLDivElement>(null),fileInput=useRef<HTMLInputElement>(null),engine=useRef<MarkdownEngine|null>(null),latest=useRef(props),generation=useRef(0),mounted=useRef(true),jobs=useRef(new Map<string,Upload>()),previewScroll=useRef(0),toolbarActive=useRef<string|null>(null),[activeTool,setActiveTool]=useState('undo');latest.current=props;
+ const {toolbarOverflow='menu'}=props;
+ const singleRow=toolbarOverflow==='menu';
+ const compactViews=singleRow&&width<390, compactModes=singleRow&&width<295;
+ const controls=useRef<HTMLDivElement>(null);
+ const [controlWidth,setControlWidth]=useState(264);
+ useLayoutEffect(()=>{
+  const node=controls.current;
+  if(!singleRow||!node)return;
+  const measure=()=>setControlWidth(node.offsetWidth);
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(node);
+  return ()=>observer.disconnect();
+ },[singleRow,compactViews,compactModes]);
+ const collapsed=useMemo(()=>singleRow?collapseFormats(width,controlWidth):new Set<string>(),
+  [singleRow,width,controlWidth]);
  const headings=useMemo(()=>outlineOpen?outline(value):[],[value,outlineOpen]);
  const hasEdit=mode!=='preview'&&(mode!=='split'||width>=900||mobilePane==='edit'),hasPreview=mode==='preview'||mode==='split'&&(width>=900||mobilePane==='preview');
  const composing=!!engine.current?.composing;
@@ -125,7 +145,7 @@ export const MarkdownEditor=forwardRef<MarkdownEditorHandle,MarkdownEditorProps>
  useEffect(()=>{props.onPendingResourcesChange?.(uploads.length>0||!!paste||convertingCount>0||incoming!==null);},[uploads.length,!!paste,convertingCount,incoming,props.onPendingResourcesChange]);
  useLayoutEffect(()=>{if(!root.current)return;const observer=new ResizeObserver(entries=>setWidth(entries[0].contentRect.width));observer.observe(root.current);return()=>observer.disconnect();},[]);
  useLayoutEffect(()=>{const node=root.current,chrome=node?.querySelector<HTMLElement>('.ksf-md-chrome');if(!node||!chrome)return;const fit=()=>{const rect=chrome.getBoundingClientRect(),button=chrome.querySelector<HTMLElement>('[data-md-view-tool=search]')?.getBoundingClientRect();node.style.setProperty('--ksf-md-chrome-height',rect.height+'px');node.style.setProperty('--ksf-md-search-right',Math.max(0,Math.min(button?rect.right-button.right:0,rect.width-Math.min(400,rect.width)))+'px');};fit();const observer=new ResizeObserver(fit);observer.observe(chrome);return()=>observer.disconnect();},[]);
- useLayoutEffect(()=>{const toolbar=root.current?.querySelector('.ksf-md-toolbar');if(!toolbar)return;const buttons=Array.from(toolbar.querySelectorAll<HTMLButtonElement>('[data-md-tool]:not(:disabled)'));if(!buttons.some(b=>b.dataset.mdTool===activeTool)&&buttons[0]){const next=buttons.find(b=>b.dataset.mdTool==='more')??buttons[0];setActiveTool(next.dataset.mdTool!);if(formatFocused.current)next.focus();}},[mode,readOnly,revision]);
+ useLayoutEffect(()=>{const toolbar=root.current?.querySelector('.ksf-md-toolbar');if(!toolbar)return;const buttons=Array.from(toolbar.querySelectorAll<HTMLButtonElement>('[data-md-tool]:not(:disabled)'));if(!buttons.some(b=>b.dataset.mdTool===activeTool)&&buttons[0]){const next=buttons.find(b=>b.dataset.mdTool==='more')??buttons[0];setActiveTool(next.dataset.mdTool!);if(formatFocused.current)next.focus();}},[mode,readOnly,revision,collapsed]);
  useLayoutEffect(()=>{const node=root.current,holder=frame.current;if(!focus||!node||!holder)return;const scope=windowContext.contentHost??windowContext.root?.current??holder.parentElement;if(!scope)return;holder.style.height=(focusHeight.current||node.getBoundingClientRect().height)+'px';let containing:HTMLElement|null=node.parentElement;
   while(containing){const s=getComputedStyle(containing);if(s.transform!=='none'||s.perspective!=='none'||s.filter!=='none'||/(?:layout|paint|strict|content)/.test(s.contain))break;containing=containing.parentElement;}
   const fit=()=>{const r=scope.getBoundingClientRect(),base=containing?.getBoundingClientRect();Object.assign(node.style,{position:'fixed',left:(r.left-(base?.left??0))+'px',top:(r.top-(base?.top??0))+'px',width:r.width+'px',height:r.height+'px',right:'auto',bottom:'auto'});};fit();const observer=new ResizeObserver(fit);observer.observe(scope);window.addEventListener('resize',fit);return()=>{observer.disconnect();window.removeEventListener('resize',fit);holder.style.removeProperty('height');for(const key of ['position','left','top','width','height','right','bottom'])node.style.removeProperty(key);};},[focus,windowContext.contentHost]);
@@ -136,20 +156,43 @@ export const MarkdownEditor=forwardRef<MarkdownEditorHandle,MarkdownEditorProps>
 
  const tool=(id:string,label:string,Icon:typeof Bold,onAction:()=>void,off=false,pressed?:boolean)=><Button key={id} title={label} data-md-tool={id} aria-label={label} aria-pressed={pressed} tabIndex={activeTool===id?0:-1} disabled={off} size="medium" variant={pressed?'soft':'text'} wave={false} icon={<Icon size={16} aria-hidden="true"/>} onMouseDown={e=>e.preventDefault()} onClick={onAction}/>;
  const viewTools=[{id:'search',label:'查找与替换',Icon:Search,pressed:engine.current?.searchOpen??false,action:()=>{if(engine.current?.searchOpen){engine.current.closeSearch();return;}if(mode==='preview')changeMode('source');command('search');}},{id:'outline',label:outlineOpen?'收起大纲':'打开大纲',Icon:PanelRight,pressed:outlineOpen,action:()=>setOutlineOpen(v=>!v)},{id:'focus',label:focus?'退出专注编辑':'专注编辑',Icon:focus?Minimize2:Maximize2,pressed:focus,action:()=>{if(!focus)focusHeight.current=root.current?.getBoundingClientRect().height??0;setFocus(v=>!v);}}];
- const viewControls=<div className="ksf-md-view-controls"><ToggleGroup label="Markdown显示模式" value={mode} options={modes.map(([value,label])=>({value,label}))} size="small" disabled={composing} onValueChange={value=>changeMode(value as MarkdownEditorMode)}/><div className="ksf-md-view-tools" role="toolbar" aria-label="Markdown视图工具" onFocusCapture={event=>{const id=(event.target as HTMLElement).closest<HTMLElement>('[data-md-view-tool]')?.dataset.mdViewTool;if(id)setActiveViewTool(id);}} onKeyDown={event=>{if(event.nativeEvent.isComposing)return;if(event.key==='Escape'){event.preventDefault();engine.current?.view.focus();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));if(!buttons.length)return;event.preventDefault();const index=buttons.indexOf(event.target as HTMLButtonElement),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;buttons[next]?.focus();}}>{viewTools.map(({id,label,Icon,pressed,action})=><Button key={id} title={label} data-md-view-tool={id} aria-label={label} aria-pressed={pressed} tabIndex={activeViewTool===id?0:-1} disabled={composing} size="small" variant={pressed?'soft':'text'} wave={false} icon={<Icon size={15} aria-hidden="true"/>} onMouseDown={event=>event.preventDefault()} onClick={action}/>)}</div></div>;
-const formatToolbar=<div key="format" className="ksf-md-toolbar" role="toolbar" aria-label="Markdown格式" onFocusCapture={event=>{formatFocused.current=true;const id=(event.target as HTMLElement).closest<HTMLElement>('[data-md-tool]')?.dataset.mdTool;if(id){toolbarActive.current=id;setActiveTool(id);}}} onBlurCapture={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget as Node))formatFocused.current=false;}} onKeyDown={event=>{
+ const viewControls=<div ref={controls} className="ksf-md-view-controls">{!compactModes&&<ToggleGroup label="Markdown显示模式" value={mode} options={modes.map(([value,label])=>({value,label}))} size="small" disabled={composing} onValueChange={value=>changeMode(value as MarkdownEditorMode)}/>}{!compactViews&&<div className="ksf-md-view-tools" role="toolbar" aria-label="Markdown视图工具" onFocusCapture={event=>{const id=(event.target as HTMLElement).closest<HTMLElement>('[data-md-view-tool]')?.dataset.mdViewTool;if(id)setActiveViewTool(id);}} onKeyDown={event=>{if(event.nativeEvent.isComposing)return;if(event.key==='Escape'){event.preventDefault();engine.current?.view.focus();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));if(!buttons.length)return;event.preventDefault();const index=buttons.indexOf(event.target as HTMLButtonElement),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;buttons[next]?.focus();}}>{viewTools.map(({id,label,Icon,pressed,action})=><Button key={id} title={label} data-md-view-tool={id} aria-label={label} aria-pressed={pressed} tabIndex={activeViewTool===id?0:-1} disabled={composing} size="small" variant={pressed?'soft':'text'} wave={false} icon={<Icon size={15} aria-hidden="true"/>} onMouseDown={event=>event.preventDefault()} onClick={action}/>)}</div>}</div>;
+ const history:[MarkdownCommand,string,typeof Bold,boolean][]=[
+  ['undo','撤销',Undo2,disabled||!format.undo],['redo','重做',Redo2,disabled||!format.redo]
+ ];
+ const insertImage=()=>fileInput.current?.click();
+ const imageDisabled=disabled||!resources?.uploadImage;
+ const more:MenuItem[]=[];
+ if(collapsed.has('heading'))more.push({id:'heading',label:'段落样式',icon:<Heading size={15}/>,items:headingItems,disabled});
+ for(const [id,label,Icon] of formats)if(collapsed.has(id))
+  more.push({id,label,icon:<Icon size={15}/>,disabled,selected:format.selected.has(selectedMark[id]??''),onAction:()=>command(id)});
+ if(collapsed.has('image'))more.push({id:'image',label:'插入图片',icon:<ImagePlus size={15}/>,disabled:imageDisabled,onAction:insertImage});
+ if(compactViews){
+  more.push({id:'views',type:'separator'});
+  if(compactModes)more.push({id:'mode',label:'显示模式',items:modes.map(([id,label])=>({id,label,checked:mode===id,disabled:composing,onAction:()=>changeMode(id)}))});
+  for(const {id,label,Icon,action,pressed} of viewTools)
+   more.push({id,label,icon:<Icon size={15}/>,selected:pressed,onAction:action});
+ }
+ const formatToolbar=<div key="format" className="ksf-md-toolbar" role="toolbar" aria-label="Markdown格式" onFocusCapture={event=>{formatFocused.current=true;const id=(event.target as HTMLElement).closest<HTMLElement>('[data-md-tool]')?.dataset.mdTool;if(id){toolbarActive.current=id;setActiveTool(id);}}} onBlurCapture={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget as Node))formatFocused.current=false;}} onKeyDown={event=>{
    if(event.nativeEvent.isComposing||(event.target as Element).closest('[role="menu"]'))return;const list=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-md-tool]:not(:disabled)'));
    if(event.key==='Escape'){event.preventDefault();engine.current?.view.focus();return;}
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const at=list.indexOf(event.target as HTMLButtonElement),next=event.key==='Home'?0:event.key==='End'?list.length-1:(at+(event.key==='ArrowRight'?1:-1)+list.length)%list.length;list[next]?.focus();
   }}>
-   {tool('undo','撤销',Undo2,()=>command('undo'),disabled||!format.undo)}{tool('redo','重做',Redo2,()=>command('redo'),disabled||!format.redo)}<span className="ksf-md-tool-separator"/>
-   <DropdownMenu label="段落样式" variant="text" trigger={<>{format.heading?'H'+format.heading:'正文'}<ChevronDown size={12}/></>} triggerProps={{'data-md-tool':'heading',tabIndex:activeTool==='heading'?0:-1} as any} items={headingItems} disabled={disabled}/>
-   <span className="ksf-md-tool-separator"/>{formats.map(([id,title,Icon])=>tool(id,title,Icon,()=>command(id),disabled,selectedMark[id]?format.selected.has(selectedMark[id]!):undefined))}
-   {tool('image','插入图片',ImagePlus,()=>fileInput.current?.click(),disabled||!resources?.uploadImage)}
+   {history.map(([id,label,Icon,off])=>tool(id,label,Icon,()=>command(id),off))}
+   <span className="ksf-md-tool-separator"/>
+   {!collapsed.has('heading')&&<>
+    <DropdownMenu label="段落样式" variant="text" trigger={<>{format.heading?'H'+format.heading:'正文'}<ChevronDown size={12}/></>} triggerProps={{'data-md-tool':'heading',tabIndex:activeTool==='heading'?0:-1} as any} items={headingItems} disabled={disabled}/>
+    <span className="ksf-md-tool-separator"/>
+   </>}
+   {formats.map(([id,title,Icon])=>!collapsed.has(id)&&tool(id,title,Icon,()=>command(id),disabled,selectedMark[id]?format.selected.has(selectedMark[id]!):undefined))}
+   {!collapsed.has('image')&&tool('image','插入图片',ImagePlus,insertImage,imageDisabled)}
+   {more.length>0&&<DropdownMenu label="更多" triggerMode="click" variant="text"
+    trigger={<Ellipsis size={16} aria-hidden="true"/>} items={more} disabled={disabled&&!compactViews}
+    triggerProps={{title:'更多','data-md-tool':'more',tabIndex:activeTool==='more'?0:-1} as any}/>}
   </div>;
  return <div ref={frame} className="ksf-md-editor-host" data-layout={layout}><div ref={root} className={`ksf-md-editor ${className}`} data-layout={layout} data-focused={focus||undefined} aria-label={label+'工作区'} onKeyDown={event=>{if(event.key==='Escape'&&focus&&!event.defaultPrevented&&!event.nativeEvent.isComposing&&!(event.target as Element).closest('[role="menu"]'))setFocus(false);}}>
   {props.heading&&<h2 className="ksf-md-title">{props.heading}</h2>}
-  <div className="ksf-md-chrome">{formatToolbar}{viewControls}<div ref={searchHost} className="ksf-md-search-host"/></div>
+  <div className="ksf-md-chrome" data-overflow={toolbarOverflow}>{formatToolbar}{viewControls}<div ref={searchHost} className="ksf-md-search-host"/></div>
   <input ref={fileInput} hidden type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp" aria-label="选择插入图片" onChange={event=>{addFiles(Array.from(event.target.files??[]));event.target.value='';}}/>
   {error&&<InlineAlert tone="error" heading="编辑操作未完成">{error}<Button variant="text" size="small" onClick={()=>setError('')}>收起</Button></InlineAlert>}
   {incoming!==null&&<InlineAlert tone="warning" heading="组合输入期间收到其他正文">当前输入已保留，请核对后选择。<details><summary>查看外部正文</summary><pre>{incoming}</pre></details><Button size="small" onClick={()=>{latest.current.onChange(engine.current?.text??value);setIncoming(null);}}>保留当前输入</Button><Button size="small" onClick={()=>{if(engine.current?.composing||readOnly)return;engine.current?.setText(incoming);latest.current.onChange(incoming);setIncoming(null);}}>采用外部正文</Button></InlineAlert>}

@@ -1,3 +1,4 @@
+import {imageSource} from '../image.js';
 import { fork,execFile } from 'node:child_process';
 import {promisify} from 'node:util';
 import { join } from 'node:path';
@@ -29,7 +30,7 @@ export async function codexPrompt(task, store) {
 }
 
 const worker = fileURLToPath(new URL('./codex-worker.js', import.meta.url));
-function executionEnvironment(connection,env){
+export function executionEnvironment(connection,env){
   const selected = selectEnvironment(env, ['PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TMPDIR', 'TMP', 'TEMP', 'SYSTEMROOT', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY']);
   if(connection.codexHome)selected.CODEX_HOME=connection.codexHome;return selected;
 }
@@ -57,8 +58,17 @@ function receiptValue(receipt, task, attemptId) {
   }
   return receipt.result;
 }
+// Only ESRCH proves absence. In particular EPERM does not prove a process stopped.
+export function processGone(pid, group = false) {
+  if (!Number.isSafeInteger(pid) || pid <= 0) return false;
+  try { process.kill(group && process.platform !== 'win32' ? -pid : pid, 0); }
+  catch (error) { return error.code === 'ESRCH'; }
+  return false;
+}
+
 export function createCodexExecutor() {
   return {
+    tracksProcess: true,
     async check({connection,env,models=false}){
       const options={env:executionEnvironment(connection,env),encoding:'utf8',timeout:10000,maxBuffer:8192,windowsHide:true};
       const version=await probeCLI(connection.executablePath,['--version'],options).catch(()=>null);
@@ -78,11 +88,20 @@ export function createCodexExecutor() {
       requireAI(!task.request.executionGrant, 'AI_CAPABILITY_UNSUPPORTED', 'App Server 仅接受无工具模型调用。');
       const selected = executionEnvironment(connection,env);
       const spec = { aiTaskId: task.aiTaskId, attemptId, receiptPath, executablePath: connection.executablePath, model: profile.model, reasoningEffort: profile.reasoningEffort, maxOutputBytes: profile.maxOutputBytes, schema: task.request.outputSpec.schema, prompt: await codexPrompt(task, store), generationDeadline };
+      if (profile.extendedContext && task.request.outputSpec.format!=='image' && task.snapshot.contextBudget?.selectedTokens)
+        spec.contextWindowTokens=task.snapshot.contextBudget.selectedTokens;
+      if (task.snapshot.clientTools) {
+        spec.clientTools = task.snapshot.clientTools;
+        spec.prompt = task.request.instruction;
+      }
+      if (task.snapshot.visionImages) spec.vision = task.snapshot.visionImages.map(ref=>({
+        file:imageSource(store.home,ref),value:ref.value
+      }));
       if (task.request.outputSpec.format === 'image') {
         requireAI(profile.imageTimeoutMs,'AI_CAPABILITY_UNSUPPORTED','此方案未开启图片生成。');
         spec.image = true;
         const ref = task.snapshot.imageReference;
-        if (ref) spec.reference = {file:join(store.home,'results',ref.id+'.png'),value:ref.value};
+        if (ref) spec.reference = {file:imageSource(store.home,ref),value:ref.value};
       }
       await atomicJSON(specPath, spec);
       const child = fork(worker, [specPath], { ...platform.supervisorOptions, env: selected, execArgv: [], stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
@@ -96,7 +115,10 @@ export function createCodexExecutor() {
       child.on('message', message => {
         const write = message?.type === 'delta' ? progress?.(message.text)
           : message?.type === 'identity' ? record(message.identity) : null;
-        if (write) writes.push(write.catch(error => { identityError = error; abort(); }));
+        if (write) writes.push(write.then(() => {
+          if (message.identity?.pid && child.connected && !signal.aborted)
+            child.send({ type: 'registered' }, () => {});
+        }).catch(error => { identityError = error; abort(); }));
       });
       try {
         await record({ workerPid: child.pid, receiptName: attemptId + '.receipt.json' });
@@ -110,6 +132,15 @@ export function createCodexExecutor() {
     },
     async recover({ task, attemptId, store }) {
       const receipt = await readReceipt(join(store.runtime, attemptId + '.receipt.json'));
+      const attempt = task.attempts?.at(-1);
+      if (!receipt && attempt?.attemptId === attemptId && attempt.codexTracking === 1 &&
+          (attempt.workerPid === undefined || processGone(attempt.workerPid)) &&
+          (attempt.pid === undefined || processGone(attempt.pid, true))) {
+        return { settled: true, noReceipt: true, read() {
+          throw fail('AI_EXECUTION_UNKNOWN', '原执行已停止，结果未知，不会重新执行。',
+            { outcomeUnknown: true, stopConfirmed: true });
+        }};
+      }
       if(!matchesReceipt(receipt,task,attemptId)||receipt.error?.stopConfirmed===false||
         (receipt.error?.outcomeUnknown&&!receipt.error.stopConfirmed))return null;
       return receipt ? { settled: true, read: () => receiptValue(receipt, task, attemptId) } : null;

@@ -1,15 +1,16 @@
-import type {AIImage,AISelection,AIStatus,AITask,GenerationRequest} from './ai-tasks';
+import type {AIContextBudget,AIImage,AISelection,AIStatus,AITask,GenerationRequest} from './ai-tasks';
 
 export type ContextText = {kind:'text';role:string;source:string;version:string;range?:string;text:string};
 export type ContextBlock = ContextText | {kind:'result';aiTaskId:string} |
-  ({kind:'session';sessionId:string} & ({select:'history'} | {select:'messages'|'conclusions'|'summary';ids:string[]}));
+  ({kind:'session';sessionId:string} & ({select:'history';throughTurn?:number} | {select:'summary-tail';ids:[string];throughTurn?:number} | {select:'messages'|'conclusions'|'summary';ids:string[]}));
 export interface ContextDraft {instruction:string;blocks:ContextBlock[]}
 export type ContextOptions = Omit<GenerationRequest,'instruction'|'inputs'>;
 export interface ContextRequest {
-  draft:ContextDraft; sessionId?:string;
+  draft:ContextDraft; sessionId?:string; summaryId?:string;
   options:Omit<ContextOptions,keyof AISelection> & {generation:AISelection & {defaults?:AISelection}};
 }
 export interface ContextSnapshot {
+  contextBudget?:AIContextBudget;
   outputFormat?:'text'|'json'|'image';imageReference?:{id:string;value:AIImage};
   recovery?:'snapshot-replay';notice?:string;
   snapshotId:string;sessionId?:string;turn?:number;profileId:string;model:string|null;
@@ -64,9 +65,9 @@ export function draftFromSnapshot(snapshot:DeepReadonly<ContextSnapshot>):Contex
 }
 
 export function contextClient(call:<T>(method:string,...params:unknown[])=>Promise<T>,defaults:AISelection) {
-  async function prepare(draft:ContextDraft,{model,reasoningEffort,...options}:ContextOptions,sessionId?:string) {
+  async function prepare(draft:ContextDraft,{model,reasoningEffort,...options}:ContextOptions,sessionId?:string,summaryId?:string) {
     const request:ContextRequest=structuredClone({draft,options:{...options,generation:{defaults,model,reasoningEffort}},
-      ...(sessionId===undefined?{}:{sessionId})});
+      ...(sessionId===undefined?{}:{sessionId}),...(summaryId===undefined?{}:{summaryId})});
     const preview=await call<Omit<ContextPreview,'request'>>('previewContext',request);
     const result:ContextPreview={...preview,request};
     freezePreview(result);
@@ -88,10 +89,17 @@ export function contextClient(call:<T>(method:string,...params:unknown[])=>Promi
         const {kind,text,throughTurn}=note;
         return session<AISession>('note',{sessionId,kind,text,throughTurn});
       },
-      previewSummary:(sessionId:string,options:ContextOptions)=>prepare({
+      previewSummary:(sessionId:string,options:ContextOptions,range:{summaryId?:string;throughTurn?:number}={})=>prepare({
         instruction:'按讨论顺序摘要，分别列出决定、待定问题和已撤回的意见。请勿将模型建议标为用户决定。',
-        blocks:[{kind:'session',sessionId,select:'history'}]
+        blocks:[range.summaryId!==undefined
+          ? {kind:'session',sessionId,select:'summary-tail',ids:[range.summaryId],throughTurn:range.throughTurn}
+          : {kind:'session',sessionId,select:'history',...(range.throughTurn!==undefined?{throughTurn:range.throughTurn}:{})}]
       },options),
+      /** Replace only the covered prefix with a previously saved summary; keep later successful turns. */
+      previewFromSummary:(sessionId:string,summaryId:string,draft:ContextDraft,options:ContextOptions)=>{
+        if(!sessionId?.trim()||!summaryId?.trim())throw Error('请选择当前会话的摘要。');
+        return prepare(draft,options,sessionId,summaryId);
+      },
       previewTurn:async(sessionId:string,draft:ContextDraft,options:ContextOptions)=>{
         if(typeof sessionId!=='string'||!sessionId.trim())
           throw Object.assign(new Error('续写前请先选择会话。'),{code:'AI_SESSION_NOT_FOUND'});

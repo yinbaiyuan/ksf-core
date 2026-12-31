@@ -43,7 +43,7 @@
 .project-title-fallback {font-size:15px;font-weight:650}
 .project-application .project-reader-navigation .project-file-reading-title {font-size:14px}
 .project-application .project-primary-reader {container:project-reader / inline-size}
-.project-simple-section,.project-legacy-actions {max-width:880px;margin-inline:auto}
+.project-simple-section[data-editing],.project-legacy-actions {max-width:880px;margin-inline:auto}
 .project-simple-section .project-section-heading {align-items:center}
 .project-simple-section .project-section-heading>h3 {margin:0;font-size:16px;letter-spacing:.02em}
 .project-simple-section .project-section-heading>h3:before {

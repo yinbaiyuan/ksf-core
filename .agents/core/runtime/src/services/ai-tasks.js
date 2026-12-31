@@ -1,3 +1,4 @@
+import { createAgyExecutor } from '../ai-tasks/executors/agy.js';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAITaskService } from '../ai-tasks/service.js';
@@ -6,7 +7,7 @@ import { createCodexExecutor } from '../ai-tasks/executors/codex.js';
 import { createTranscriptionExecutor } from '../ai-tasks/executors/api-transcription.js';
 
 export function createWorkbenchAI(root, options = {}) {
-  const ai = createAITaskService(root, { ...options, executors: { 'openai-responses-v1': createResponsesExecutor(options), 'openai-transcription-v1':createTranscriptionExecutor(options),codex: createCodexExecutor(), ...options.executors } });
+  const ai = createAITaskService(root, { ...options, executors: { 'openai-responses-v1': createResponsesExecutor(options), 'openai-transcription-v1':createTranscriptionExecutor(options),agy: createAgyExecutor(),codex: createCodexExecutor(), ...options.executors } });
   // A fresh workspace remains untouched until first use. Existing queues resume
   // even when no application window is open.
   if (options.autoStart!==false&&existsSync(join(root, '.agents/user-data/ai'))) void ai.start().catch(() => {});

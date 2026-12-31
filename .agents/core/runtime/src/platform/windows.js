@@ -1,10 +1,19 @@
-import { spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile, spawnSync } from 'node:child_process';
 import {existsSync} from 'node:fs';
 import { win32 } from 'node:path';
 
 export const powershell = (env = process.env) => win32.join(env.SystemRoot || env.SYSTEMROOT || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe');
 export const encodedCommand = script => ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from("$ProgressPreference='SilentlyContinue';"+script, 'utf16le').toString('base64')];
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
+
+const run = promisify(execFile);
+const startCommand = pid => encodedCommand(`$ErrorActionPreference='Stop'; (Get-Process -Id ${Number(pid)}).StartTime.ToUniversalTime().Ticks.ToString()`);
+const startOptions = { encoding: 'utf8', timeout: 10000, windowsHide: true };
+function startTicks(stdout) {
+  if (!/^\d+$/.test(stdout.trim())) throw new Error('Cannot inspect process start identity.');
+  return stdout.trim();
+}
 
 export const windows = {
   terminalLaunch(env = process.env) { const shell=env.ComSpec??env.COMSPEC??win32.join(env.SystemRoot??'C:\\Windows','System32/cmd.exe');return {shell,args:win32.basename(shell).toLowerCase()==='cmd.exe'?['/d','/k','chcp 65001 >nul']:[],env:{...env,TERM:'xterm-256color',COLORTERM:'truecolor'}}; },
@@ -50,9 +59,13 @@ export const windows = {
   },
   openURI: uri => ({ executable: powershell(), args: encodedCommand(`$ErrorActionPreference='Stop'; Start-Process ${quote(uri)}`) }),
   processStart(pid) {
-    const result = spawnSync(powershell(), encodedCommand(`$ErrorActionPreference='Stop'; (Get-Process -Id ${Number(pid)}).StartTime.ToUniversalTime().Ticks.ToString()`), { encoding: 'utf8', timeout: 10000, windowsHide: true });
-    if (result.status !== 0 || !/^\d+$/.test(result.stdout.trim())) throw new Error('Cannot inspect process start identity.');
-    return result.stdout.trim();
+    const result = spawnSync(powershell(), startCommand(pid), startOptions);
+    if (result.status !== 0) throw new Error('Cannot inspect process start identity.');
+    return startTicks(result.stdout);
+  },
+  async processStartAsync(pid) {
+    const { stdout } = await run(powershell(), startCommand(pid), startOptions);
+    return startTicks(stdout);
   },
   terminate(child) {
     // This is called only while the owned child handle is live. Include its descendants.

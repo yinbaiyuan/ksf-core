@@ -4,6 +4,82 @@
 
 ## 发现与提交
 
+### 应用内 Codex Agent（开发版）
+
+应用后端使用 `createAIClient(context).agent`。Manifest 声明 `ai`，用户在「系统设置 → AI 服务 → 已保存的 Codex 连接 → Agent 授权」选择应用。授权按连接和应用分别保存，基础权限允许读取工作区资料和使用工具，写入、联网、加载 KSF 和 Desktop 显示需分别允许。仅有一条可用授权连接时可省略 connectionId，多条可用时须在 agent.create({ connectionId }) 指定。停用或没有启用方案的连接不能创建新会话。会话始终使用所选连接。需要 macOS、已登录的 Codex CLI 0.178.0 和启用的 Codex 方案。省略 profileId 时使用该连接的第一个可用 Codex 方案。不会自动切换到 API 或 Desktop。
+
+`await agent.describe()` 只列出本应用的授权连接。每项包含 connectionId、available、不可用时的 reason、启用的 profileIds 和 write、network、ksf、desktop 四个授权上限。空数组表示尚未授权。仅有基础授权时可按下例只读调用。默认请求不自动降权，拒绝时会列出缺少的权限。应用可提示用户调整请求或授权。
+
+- 连接授权绑定到执行程序和 Codex 登录目录。删除后重建、替换执行环境、旧授权缺少环境记录时均需重新确认。旧会话仍可查历史，环境不匹配时请新建会话。仅改并发数无需重新授权。
+- `agent.describe()` 中的 `limits` 按方案列出 UTF-8 字节限制。`instructionBytes` 限制单次指令，另有 131072 个 UTF-16 码元、整个请求 1 MiB 的限制。`responseBytes` 限制最终 JSON 对象（含包装），取方案输出与 512 KiB 中的较小值。交付文件独立计量。执行与交互超时仍由应用配置。编号和高精度数据用字符串，重复字段和超出安全精度的数字不能作为结构化结果交付。
+- 模型和推理强度分别按单次参数、`createAIClient(context, defaults)`、方案设置依次取值。指定模型须在当前连接有启用方案。
+- 收紧权限只停止当前实际需要这些权限的 Run。原会话配置保持不变，后续调用可显式收紧读写和联网。还保有该连接基础授权时可继续读取原有交付，撤销后不能领取文件。
+- 老会话缺少连接 ID 时仅从唯一确定的历史连接恢复，仍需当前授权。不明确时 list 返回 needsNewSession，续用报 AI_AGENT_SESSION，应用应新建会话。
+
+```ts
+import { createAIClient } from '@ksf/sdk/ai-tasks';
+
+const agent = createAIClient(context).agent;
+const { sessionId } = await agent.create({ readOnly: true, network: false, ksf: false });
+const draft = await agent.run({
+  sessionId, instruction: '根据输入列出三条采购建议',
+  materials: [{ data: { budget: 3500, rooms: 2 } }]
+});
+if (draft.status === 'succeeded') {
+  const next = await agent.run({
+    sessionId, instruction: '从刚才的建议中选一条，说明理由',
+    output: { json: { type: 'object', properties: { reason: { type: 'string' } }, required: ['reason'] } }
+  });
+  if (next.status === 'succeeded') console.log(next.json);
+}
+```
+
+- 会话默认使用本实例根目录，申请读写、联网和 KSF 入口。可指定实例内的 `cwd`，`lookup` 默认 strict 仅检查当前目录，parent 向上找最近的实例。默认 independent 独立执行，reference 只读参考，advance 推进工作，后两者用 `target` 指定工作目录下已有的文件或目录。权限只可临时收紧。盲审建议新建 limited 会话，只提供输入快照，关闭 KSF 注入。显式要求 limited 同时加载 KSF 或读写工作区、参考模式请求读写、独立模式指定关联目标都会被拒绝。
+- 后台调用用 `submit`，保存 runId、sessionId 和稳定的 key。同键同输入取回原执行，同会话忙时拒绝。用 `list`、`history`、`get` 找回进度。`wait(runId,onChange,signal)` 按版本轮询，停止观察不取消执行。可把 Run 传给 `@ksf/sdk/agent-timeline` 的 AgentTimeline。
+- 默认自主执行。`interactive:true` 时 run 或 wait 可能返回 waiting，调用 `answer(runId,question.id,answers)` 后再 wait。可用 `steer(runId,text,materials)` 追加指令和材料，用 `cancel(runId)` 取消。执行与交互默认 30、15 分钟，timeoutMs、interactionMs 为 0 时分别不限时。
+- 关窗后继续托管。宿主重启只重新观察原执行。默认持久保存，设置 `wake:true` 并声明 background 权限，后端可在 `agent.completed` 收到 runId、sessionId 和 status，再用 get 查结果。唤醒失败仍可主动查询。只让 succeeded 进入成功分支。blocked 补齐后再发起新 Run。failed、cancelled 可取合格部分。unknown 禁止自动重跑，应用可用 `evidence(runId,outcome,note)` 留下核对依据。
+- materials 支持 data、url、base64、path 或 {runId,file}。图片标 image。base64 必须使用非空的标准 Base64 编码，非法的必需附件会在受理前被拒绝。路径相对 cwd，默认引用，单文件可指定 sha256。目录或文件可设 snapshot，限定模式和上游引用自动快照。目录拒绝符号链接与私有子目录。请求上限 1 MiB，路径快照单份 32 MiB，合计 128 MiB，最多 2048 个条目。请勿提交凭据。
+- output 可组合 text、json 和 files。按文件名声明 optional、minBytes、maxBytes、sha256、JSON schema 或 PNG 宽高。PDF、Office 和 PNG 只做基础格式检查。默认一次受限纠错，可设 corrections。应用用 `readFile(runId,name)` 或 `readFiles(runId,names)` 取回校验后的字节，保存成功再 `ack(runId,names)`，放弃用 `discard(runId,names)`。省略 names 处理整单，第三参数 true 提前释放。未接管默认 30 天，已接管或放弃默认 7 天。`retain(runId,days)` 把尚未过期或释放的文件保留到至少从现在起指定的天数，以 files 各自的 expiresAt 为准。已处理文件不能改换接管或放弃结论。settledAt 表示整批处理结束，全部接管才有 acceptedAt，混合结果按每个文件的 disposition 判断。
+- 对发单等关键动作，在应用中调用 `agent.once(runId,key,input,perform)`，perform 也应向业务系统传递同一个操作键并返回可序列化的回执。同一应用跨会话复用回执。首轮执行或等待答复时可登记新操作。进入交付校验、纠错、停止或核对时禁止新操作，已登记的操作仍可查回执。下游采用须等到 SDK 返回 succeeded。回执丢失时先查询业务系统，确认后用 `reconcileOperation(runId,key,input,receipt)` 补录。此保护只覆盖经该接口执行的操作，Codex 自行调用外部系统无法保证去重。
+- 活动监视器按需分页读取对话、查看资源用量、停止执行，原执行已停止后可人工结束核对。删除会话需确认且不能有未决任务，文件保留期独立。工具摘要长期保留，脱敏明细保留 7 天。仅授权可信应用。
+
+### Agent 的交互、补读与接管
+
+- 开启交互后，业务确认通过 Codex 的 `request_user_input` 单独提问，问题标识为 `confirm_action`。收到 `question.kind === 'confirmation'` 时调用 `confirm(runId, question.id, true或false)`，普通问题用 `answer`。失效或重复答复会被拒绝。执行预算只在纯等待时暂停。遇到原生命令、文件或权限审批时，处理 `question.kind === 'permission'`。用 `permission(runId, question.id, 'decline')` 拒绝扩权并允许 Codex 寻找替代方案，或用 `'cancel'` 停止并转用户核对。应用不能批准扩权，新增授权由用户在系统设置处理。
+- `get` 和 `history` 每次执行只保留最近 200 条摘要。用 `events(runId, offset)` 每页取回最多 50 条原记录，按 `nextOffset` 翻页。用 `for await (const event of agent.subscribe(runId, lastSeq, signal))` 从已处理的序号之后补读并持续观察，初次传 0。订阅轮询间隔约 750 毫秒，经过等待交互继续观察，执行结束时退出。最终结果仍从 `get` 读取。
+- `blocked` 可读取 `error`、`progress`、`needed` 和合格部分成果。可选材料不可用时查看 `missingMaterials`。取消后工具仍无回执时按 `unknown` 处理。原执行确认停止后，原应用核实业务系统并用 `evidence` 提交明确的 `completed` 或 `not_completed` 及依据。仅在本次已登记的业务操作均已核实且没有矛盾时，SDK 才记为 `resolution.kind === 'verified'` 并允许发起新调用。部分或未知依据继续等待核对。人工结束标记为 `manual`。两种路径均保留原执行的 `unknown`，不自动采用或重发。
+- 初次请求、追加指令和纠错使用相同的输出字段约定。只要求 JSON 时仅返回 json 字段。只要求文件时 Codex 仍须用 `{}` 确认最终交付。仅有草稿、无有效确认时不判成功。文件可用 `{ name: '图{n}.png', purpose: '配图', count: 2 }` 声明，展开为图1.png 和图2.png。可在 output 中写 `optional: ['text']` 或 `['json']`，文件单独设 optional。至少指定一项必需成果。缺失或不合格的可选项列入 `optionalMissing`。PNG 沿用 SDK 的 8 位非交错 RGB/RGBA 限制，最大 12 MiB、4096 × 4096。Office 检查关键部件、引用和校验码，PDF 检查基本结构，业务内容仍需应用核验。
+- 纠错只写独立补交目录，已通过的文件按原摘要复核。补查使用本次输入快照，原件引用尽量转成只读快照。纠错期间禁网、禁止改业务文件。此时 `correction` 为当前纠错序号，同一 Run 可用 steer 追加文字，不接收额外材料。需要联网或再次执行业务动作时，由应用先核对再决定下一步。
+- `copyFiles` 按文件校验再调用应用的保存函数，批量领取先取得 1 小时的临时保留期，保存期间 SDK 每 5 分钟续保整批，保存完再续保一次。应用退出后不会持续续保。其他窗口提前释放时，仍在读取或复制的副本要等最后一次保护期结束才能清理。保存函数须在落盘成功后才返回。确认前若业务保存失败，仍可按同一 Run 重取。长时间处理可用 `retain`。
+
+```ts
+if (run.status === 'succeeded' && run.files?.length) {
+  const names = await agent.copyFiles(run.runId, async (name, bytes) => {
+    await saveToAppStorage(run.runId, name, bytes)
+  })
+  await saveBusinessRecord(run.runId, names)
+  await agent.ack(run.runId, names)
+}
+```
+
+- 本次用量汇总 Codex 报告的各次用量，含纠错。工具详细记录在执行结束 7 天后按清理周期移除，未决执行仍保留对话、工具摘要、核对依据与成果。
+- 执行超时后才返回的已确认交付保留为部分成果，不能直接进入成功分支。未确认停止或业务影响未明时仍需核对。命令、文件及权限审批在交互模式下通过当前 CLI 的功能开关按次启用。
+- `once` 的业务回执推荐提供明确的 `state`（或 `status`）。完成值为 completed、succeeded、success、done，未完成终态为 not_completed、failed、cancelled、canceled、rejected。其他状态、空状态或两字段相互矛盾均报 AI_AGENT_UNKNOWN，保留原操作待核对。旧接口省略两个状态字段时，只接受非空字符串、安全整数或含此类标识的对象（id、以 Id 或 _id 结尾的字段、旧版 order 或 updated）。布尔值、空对象、结果标志矛盾等均需核对。只有业务系统已查明结果才提交回执。未决时不要将未知结果作为完成回执，改在核实后调用 `reconcileOperation`。已登记操作没有回执或与核对结论不一致时，SDK 不自动放行。
+
+### 在 Codex Desktop 中显示同一个 Agent 会话
+
+默认 `desktop: 'off'`。用户在系统 AI 设置里单独允许该应用显示对话后，创建会话时传入 `desktop: 'show'`。需要本机默认 Codex 目录和唯一对应当前实例根目录的 Desktop 项目。
+
+```ts
+const session = await agent.create({ desktop: 'show', readOnly: true, network: false });
+const result = await agent.run({ sessionId: session.sessionId, instruction: '汇总输入中的数量', materials: [{ data: [3, 5] }] });
+```
+
+- SDK 仍负责发起和收稿。项目侧栏标题包含应用、会话短编号及状态，刷新可能滞后。Run 的 desktopThreadId 可定位原会话，时间线提供查看入口。请以 SDK 的状态及校验结果推进下游。
+- 该模式将对话、材料内容及工具记录保存在当前用户的 Codex 历史中。删除 KSF 记录不会删除 Desktop 历史。已有私有会话不能中途切换。
+- 运行期间由 SDK 持有写入连接，其他客户端可读执行记录，尝试接管可能提示占用。执行后使用内置只读配置重新加载。工作区只读与禁止客户端发送消息是两项独立限制。
+- 通过原应用对指定 runId 调用 steer、answer 和 cancel。Desktop 输入框无法保证只允许本轮追加或取消，因此严格 view、intervene 明确报错。检测到最新轮次不符或额外排队消息时停止接续，请核对原会话。
+
 ### 按业务选择执行路径
 
 系统设置的“AI 任务服务”统一展示 API、Codex CLI 和 Codex Desktop。前两者使用任务执行配置；Desktop 使用现有 `codex-conversations-v1` 持久会话。业务自行保存选择，不修改全局连接，也不在路径不可用时自动切换。
@@ -26,7 +102,7 @@ const structured=await aiServices.describe({kind:'task',capabilities:['json']});
 const interactive=await aiServices.describe({kind:'conversation'});
 ```
 
-`targets` 提供稳定 id、kind、provider、名称、capabilities 和 available。任务项还提供 profileId、executorId 和 model；Desktop 项提供 requiresProject 与不可用原因。任务 available 表示已启用并有适配器，不证明供应商账户或模型调用成功。`kind:'task'` 不检查 Desktop，`kind:'conversation'` 不读取任务目录；默认两条契约并行发现，单条失败不隐藏另一条。
+`targets` 提供稳定 id、kind、provider、名称、capabilities 和 available。任务项还提供 profileId、executorId 和 model；Desktop 按创建意图检测，提供 requiresProject、transport 与不可用原因。desktop-queue 可排队创建，实时控制需要 desktop-ipc。需要实时能力时按 interactive 筛选，受限授权仍要求在线。任务 available 表示已启用并有适配器，不证明供应商账户或模型调用成功。`kind:'task'` 不检查 Desktop，`kind:'conversation'` 不读取任务目录；默认两条契约并行发现，单条失败不隐藏另一条。
 
 先在业务数据中保存选择和稳定幂等编号，再按 kind 显式调用：
 

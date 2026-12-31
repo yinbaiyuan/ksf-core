@@ -90,7 +90,19 @@ export async function createAIStore(root,onIndexError) {
   for (const dir of ['tasks', 'materials', 'results']) await safeDirectory(root, join(home, dir));
   const close=await acquireWriter(join(runtime,'writer.lock'));
   try {
-    const tasks = new Map();
+    const tasks = new Map(), live = new Map(), bySession = new Map(), damagedResults = new Set();
+    function remember(task) {
+      const id = task.aiTaskId, session = task.builder?.sessionId;
+      if (session && !tasks.has(id)) {
+        const key = canonical([task.appId,session]);
+        if (!bySession.has(key)) bySession.set(key, []);
+        bySession.get(key).push(id);
+      }
+      tasks.set(id,task);
+      if (!['succeeded','failed','cancelled'].includes(task.status) || task.attempts.at(-1)?.stopConfirmed === false)
+        live.set(id,task);
+      else live.delete(id);
+    }
     for (const name of await readdir(join(home, 'tasks'))) if (name.endsWith('.json')) {
       requireAI(/^[a-f0-9-]{36}\.json$/.test(name), 'AI_STORAGE_INVALID', '未知任务记录，请保留并检查。');
       const task = await readJSON(join(home, 'tasks', name));
@@ -109,21 +121,24 @@ export async function createAIStore(root,onIndexError) {
         'AI_STORAGE_INVALID','任务执行与退出记录不完整。');
       requireAI(!Object.hasOwn(task,'snapshotDigest')||task.snapshotDigest===snapshotDigest(task),
         'AI_STORAGE_INVALID','执行快照摘要不匹配。');
-      tasks.set(task.aiTaskId, task);
+      remember(task);
     }
-    return { root, home, runtime, tasks, close, async save(task) {
-      task.snapshotDigest??=snapshotDigest(task);
-      // Persist the reference only. The in-memory view is hydrated from results on restart.
-      const record = taskRecord(task);
-      await atomicJSON(join(home, 'tasks', task.aiTaskId + '.json'), record);
-      tasks.set(task.aiTaskId, task);
-      try{this.index.save(task)}
-      catch(cause){
-        // The file may already be visible on restart. Never report a clean rejection.
-        const error=fail('AI_INDEX_WRITE_FAILED','任务已落盘，索引写入失败。请修复存储并重启后按原业务键核对。',{cause,outcomeUnknown:true});
-        onIndexError?.(error);
-        throw error;
+    return { root, home, runtime, tasks, live, damagedResults, close,
+      turns:(app,id)=>(bySession.get(canonical([app,id]))??[]).map(key=>tasks.get(key)),
+      async save(task) {
+        task.snapshotDigest??=snapshotDigest(task);
+        // Persist the reference only. The in-memory view is hydrated from results on restart.
+        const record = taskRecord(task);
+        await atomicJSON(join(home, 'tasks', task.aiTaskId + '.json'), record);
+        remember(task);
+        try{this.index.save(task)}
+        catch(cause){
+          // The file may already be visible on restart. Never report a clean rejection.
+          const error=fail('AI_INDEX_WRITE_FAILED','任务已落盘，索引写入失败。请修复存储并重启后按原业务键核对。',{cause,outcomeUnknown:true});
+          onIndexError?.(error);
+          throw error;
+        }
       }
-    } };
+    };
   } catch (error) { await close(); throw error; }
 }

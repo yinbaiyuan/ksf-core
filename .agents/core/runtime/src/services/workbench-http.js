@@ -1,3 +1,4 @@
+import {createLocalKeys} from './local-ai-keys.js';
 import { wallpaperRequest } from './wallpaper-request.js';
 import {gzip} from 'node:zlib';
 import {promisify} from 'node:util';
@@ -36,6 +37,7 @@ const compressAsset=promisify(gzip);
 export function createWorkbenchHTTP(root, options = {}) {
   const host=options.host??createCoreHost(root,options);
   const {files,fileService,activity,applications,ai,codexConversations,communication:communicationReady,control,configuration,git}=host;
+  const localKeys=createLocalKeys(root,ai);
   // Wake authenticated visible pages. No configuration or window contents on this channel.
   const desktopWaiters=new Set();
   let desktopGeneration=0;
@@ -44,6 +46,10 @@ export function createWorkbenchHTTP(root, options = {}) {
   const secureEqual = value => typeof value === 'string' && value.length === token.length && timingSafeEqual(Buffer.from(value), Buffer.from(token));
   const matches = pathname => pathname.startsWith('/api/ability-store/') || (pathname==='/api/config'||pathname.startsWith('/api/config/')) || pathname.startsWith('/api/runtime/') || pathname.startsWith('/api/local/') || pathname.startsWith('/api/communication/') || pathname === '/api/clock/forecast' || pathname === '/api/work-stats' || pathname.startsWith('/api/apps/') || pathname.startsWith('/app-assets/') || pathname.startsWith('/app-store/') || pathname === '/api/workbench/session' || pathname.startsWith('/api/files/') || pathname.startsWith('/api/workspace/') || pathname === '/api/git/repositories' || pathname.startsWith('/api/git/repositories/') || pathname === '/api/git/operations' || pathname.startsWith('/api/git/operations/');
   async function handle(request, url, send, response) {
+    if(url.pathname.startsWith('/v1/')){
+      await localKeys.handle(request,url,send,response,readJSON);
+      return true;
+    }
     if (!matches(url.pathname) && !url.pathname.startsWith('/api/ai/') && !url.pathname.startsWith('/api/ui-runtime/')) return false;
     const json = (status, data) => send(status, JSON.stringify({ ok: true, data }) + '\n');
     try {
@@ -184,7 +190,9 @@ export function createWorkbenchHTTP(root, options = {}) {
           json(201,material);return true;
         }
         const input=await readJSON(request);
-        if(route==='/api/ai/inspect')json(200,{...await ai.inspect(),backgroundErrors:applications.getBackgroundErrors().map(({appId})=>({appId,message:'应用后台异常，请查看应用诊断。'}))});
+        if(route==='/api/ai/local-keys')json(200,await localKeys.manage(input));
+        else if(route==='/api/ai/inspect')json(200,{...await ai.inspect(),backgroundErrors:applications.getBackgroundErrors().map(({appId})=>({appId,message:'应用后台异常，请查看应用诊断。'}))});
+        else if(route==='/api/ai/agent')json(200,await ai.agentAdmin(input));
         else if(route==='/api/ai/desktop'){
           assert(input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).length===0,'INVALID_ARGUMENTS','Desktop 状态检查不接受操作参数。');
           const state=await codexConversations.check({appId:'ksf.workbench'});

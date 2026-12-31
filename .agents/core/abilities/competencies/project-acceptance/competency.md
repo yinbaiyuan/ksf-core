@@ -5,7 +5,7 @@ description: "引导回看目标、逐项核验证据、判断达成与差距、
 version: 0.4.3
 status: active
 references:
-  - competency.ksf.project-context-maintenance@0.1.0
+  - +competency.ksf.project-context-maintenance@0.1.0
   - ../project-control/references/document-context.md
   - ../../partners/project-manager/references/governance.md
 ---
@@ -20,7 +20,11 @@ references:
 
 ## 执行方法
 
+推进具体任务时，按[项目推进时的正文与回复](../project-context-maintenance/competency.md#项目推进时的正文与回复)交付。逐项证据和差距留在原件。分别核对正文是否足以复现判断、待发消息是否直达正文并交代关键限制。给出通过范围与重要未决，技术检查不得替代真实使用。
+
 某版本通过、失败、待体验或旧证据失效时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
+
+涉及完整整理或原文保存时，按[原始内容覆盖检查](../project-context-maintenance/references/coverage.md)逐项核实。缺来源、缺单元或改写未经核对时保留缺口。已登记 retention 的任务用实际正文重验后收口。
 
 任务满足已约定条件时可由 Agent 完成；每个里程碑必须取得用户针对该阶段的明确通过确认。Agent 负责预检、证据与复盘草稿，阶段确认前保持待验收，不把局部成功或停止尝试当作整体验收。
 

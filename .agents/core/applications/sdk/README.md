@@ -320,7 +320,27 @@ const previewNode = <AIResultPreview task={task} loadImage={loadImage} imageAlt=
 
 AI-12 支持查看、重新读取与下载原图。页面也可通过任务状态、上下文预览和流式输出组件展示阶段，生图期间不会收到图片正文增量。活动监视器显示任务类型、执行状态和尺寸等摘要。此入口不接受任意文件路径，不生成视频和音频。
 
+### 任务预检、路由和异常恢复
+
+- 通过 `describe({kind:'task',operation:'generate',capabilities:['text']})` 选路。目标的 `operations` 区分 submit、generate、generateImage、modelOverride、previewTask、previewContext、session。旧服务没有声明时，按操作过滤不会猜测支持。Responses 可直接 generate，使用方案中的模型和强度。转写仍用 submit。agy 只接受独立任务。
+- 若 `tasks.describe().features` 包含 `task-preview-v1`，可以在 generate 前将同一请求交给 `tasks.previewTask(request)`。它不占用幂等键，不派发任务。检查返回的 model、reasoningEffort、limits、capabilities、warnings 和 contextBudget。实际提交会重新校验当时的方案。只换模型仍继承原方案限制，返回 AI_MODEL_OVERRIDE_INHERITS_PROFILE。建议按完整 profileId 选择，设置 strictProfile 为 true 时，模型或强度与该方案有差异会报 AI_PROFILE_MISMATCH。
+- agy 文本和图片理解按最终编码材料预检。contextBudget.encodedBytes 和 plannedSegments 表示分段前正文大小和预计 prompt 次数，不含每段的协议提示及二进制图片。可通过 limits.maxSegments 指定 1 至 10，超出在派发前拒绝。contextParts 为计划总段数，reportedParts 为已收到响应数，failedPart 表示发生错误的段。部分用量标记 partial，未得到的计数为 null。分段确认不占用最终答案的字节限额。
+- 滚动摘要用 `sessions.previewSummary(sessionId,options,{summaryId,throughTurn})`。旧摘要替换已覆盖轮次，其后只加载截至 throughTurn 的成功轮次。两个范围参数均可选。提交并核对草稿后按首块 throughTurn 保存新摘要，原记录保留。
+- 远端结果未知时以 error.outcomeUnknown 为准，即使执行已停止也不要自动重发。HTTP 的 stopConfirmed 只说明本地请求结束。新 agy 任务在交付输入前登记进程，恢复时仍在运行或无法核实时继续保留名额，旧版缺失身份的未决任务需另行核对。大输入预览可能合并多个片段，按游标和已确认正文恢复。
+
+### 本机 OpenAI 兼容接口
+
+- 每次业务操作可显式发送 Idempotency-Key，使用 1 至 256 个可打印非空白 ASCII 字符。按密钥和端点隔离。重发相同 JSON 请求复用原任务，字段顺序无关，内容变化会返回 409。流式重连从头重放预览，客户端须清空旧预览。带键的请求断线后继续执行。带可调用工具的重放会被拒绝，以免再次触发客户端动作。没有稳定键时每次请求独立执行。
+- 普通文本的 stop 支持最多 4 个停止串，响应层截断，不保证提前终止模型计算。CLI 无法保证 max_tokens 或 max_completion_tokens 的硬限制。兼容模式返回 X-KSF-Unsupported-Limits 响应头，传 X-KSF-Strict-Limits 为 1 时明确拒绝此类要求。模型目录 ksf.outputLimits 声明该能力。Claude 消息转换保留停止串并传递限制提示。
+- HTTP 任务的交付回执 channel 为 http-write，只有成功响应写出后确认。不能用该回执推断客户端收到或业务已保存。未写出、旧任务和常规 SDK 应用原有的收稿记录不自动处理。
+
 ### 受管生成的恢复与容量
+
+- 支持 `context-budget-v1` 时，任务目录目标的 contextWindow 和 tasks.describe() 的 profiles[].limits.contextWindow 给出模型默认、最大、选用和有效窗口。Codex 固定模型可在方案中启用 extendedContext，按本机目录选择最大值。目录缺失或跟随默认时保留 CLI 默认。跟随默认的 Codex 方案只参考同一连接和方案版本、同一方案最近 24 小时成功文本任务报告的窗口。此时 source 为 codex-observed，observedModel 和 observedAt 标明上次观测，不保证下一次默认模型不变，不据此扩窗。agy 仅复用相同连接版本和模型上一次成功 ACP 任务报告的窗口。未知值为 null。
+- 本机密钥调用 GET /v1/models 读取 data[].ksf.contextWindow，或 GET /v1/models/{id} 读取 ksf.contextWindow。effectiveTokens 是有效总窗口，inputBudgetTokens 扣除了输出预留，仍受字节和字符限制。以上都不能查询另一个客户端会话的实时余量。
+- tasks 返回的 contextBudget 和预览的同名字段按每 3 字节约 1 token、每张输入图约 1600 tokens 估算，pressure 在任一预算达到 80% 时变为 near，达到上限为 limit。输出预留按 maxOutputBytes / 3 向上取整，最多为已知窗口的四分之一。估算用于提示，非硬性 token 限制或计费依据。CLI 实报值见 execution.attempts[].modelContextWindow。
+- agy 长文本在同一独立 ACP 会话内顺序提交，每段最多 140000 UTF-8 字节，最多 10 段，分段会额外消耗调用。只发布最后一段的答案。中间回执不符立即失败。contextParts 为计划总段数，usage 累加各段，cachedReadTokens 另计。客户端不可向该会话追加历史或工具。
+
 
 - 提交和 lookup 使用相同的业务幂等键。长度为 1 至 256 个 UTF-16 代码单元，保留大小写、中文与冒号。关闭页面后按原键取回任务。不要用新键重试未知结果。
 - describe() 的 Codex 配置返回 limits.maxInputBytes 与 limits.maxPromptChars。前者限制指令和材料原始字节，后者限制最终输入的 Unicode 码点数，包含固定说明、材料名和 JSON 转义。当前最多 1,048,576 个码点。超限在入队前返回 AI_INPUT_TOO_LARGE。上传材料的容量另计，模型上下文仍受 Token 限制。
@@ -330,6 +350,8 @@ AI-12 支持查看、重新读取与下载原图。页面也可通过任务状�
 - Codex 配置拒绝 maxOutputTokens。maxOutputBytes 只限制接收结果的字节数，无法控制实际 Token 消耗。
 - JSON 重复字段返回 AI_OUTPUT_DUPLICATE_KEY。超出安全整数范围、非有限值及十进制数值无法往返时返回 AI_OUTPUT_NUMBER_PRECISION。需要精确保留的长编号或金额请在 schema 中声明为字符串。
 - watch 和 generationEvents 收到 AbortSignal 后正常结束，丢弃迟到响应和同批剩余事件。需要终止后台任务时显式调用 cancel。
+- 使用支持 stream 的方案生成文本时可以传入 `stream: true`。处理完每个 generationEvents 事件后，把它的 afterSeq 连同 aiTaskId、当前 attemptId 和预览内容一起保存。重新连接时传入 `ai.generationEvents(aiTaskId, {afterSeq, signal})`。如果预览丢失，从 0 开始恢复。每次 started 都要清空旧尝试的预览。即使没有增量，也要在 completed 后通过 readResult 读取正式结果。
+- 事件读取遇到 ECONNRESET、ETIMEDOUT、EPIPE、ECONNREFUSED、SERVICE_UNAVAILABLE 时，默认从当前游标退避重试 3 次。可用 reconnectAttempts 设置 0 到 8 次。终态快照在重新订阅时可能再次返回，调用方应按任务编号核对既有交付记录，不能因重连再次执行写操作。读取重试不会提交或取消任务。
 - 重启后 get、lookup 和 events 的快照从同一个结果文件恢复，readResult 复核任务、尝试、格式和摘要。遇到 AI_STORAGE_INVALID 时保留原记录供核对。
 
 ### Context Builder 与 Session
@@ -369,7 +391,7 @@ const candidate = await ai.submitContext(independent)
 ```
 
 - 草稿由应用保存。用 `createContextBuilder(saved)` 重建，`changes({'稿件A':'3'})` 比对应用提供的当前版本。保留旧内容或调用 `replace(index,block)` 后重新预览。应用负责按范围读取正文，range 是范围说明，不会替应用裁切文件。
-- `draftFromSnapshot(snapshot)` 将实际选入的内容固定为文本。用新业务键重发。续写使用 `previewTurn` 和本轮新增材料，避免再次附加整个旧快照。续写每轮重建成功历史，超限时改选消息或摘要做独立调用。768 KiB 请求与 64 项限制包含历史，配置的字节限制另计。
+- `draftFromSnapshot(snapshot)` 将实际选入的内容固定为文本。用新业务键重发。续写使用 `previewTurn` 和本轮新增材料，避免再次附加整个旧快照。续写每轮重建成功历史，可用 sessions.previewFromSummary(sessionId, summaryId, draft, options) 显式替换已确认摘要覆盖的历史，保留后续成功轮次。原会话仍保留全部记录，后续每次续写都应主动指定摘要。4 MiB 请求与 64 项限制包含历史，配置的字节限制另计。
 - 历史结果用 `{kind:'result',aiTaskId}`。会话材料用 `{kind:'session',sessionId,select:'history'}`。指定消息用 `select:'messages'` 和 `history(sessionId)` 中的消息 ids。摘要用 `select:'summary'` 和一个摘要编号。可先调用 `sessions.previewSummary(sessionId,options)` 并独立提交，核对结果后用 `sessions.note` 记录 summary，throughTurn 取该预览首块的覆盖轮次。无摘要时明确报错。
 - `sessions.list/get/history` 用于恢复。成功轮次的消息保留角色和顺序，失败与取消可查任务。关页后用 lookup 找回。停止订阅、cancel 当前任务和 sessions.end 结束会话各自独立。结束后历史保留，仍可引用。清理和删除由后续存储治理处理。
 - 同会话有未完成任务时返回 AI_SESSION_BUSY。预览过期返回 AI_CONTEXT_CHANGED，请重新展示。已受理请求的相同业务键和原预览重复提交会找回原任务，换内容会冲突。模型生成结果可能不同，快照只固定输入。

@@ -67,11 +67,13 @@ export function strictSchema(schema) {
 export function checkIdempotencyKey(value) {
   requireAI(typeof value === 'string' && value.length > 0 && value.length <= 256, 'AI_REQUEST_INVALID', '需要稳定的幂等键。');
 }
+export const maxRequestBytes = 4 * 1024 * 1024;
 export function requestContract(input) {
-  exact(input, ['contractVersion', 'idempotencyKey', 'profileId', 'instruction', 'inputs', 'outputSpec', 'context', 'requirements', 'deadlineAt', 'limits', 'methodRefs','executionGrant','generation']);
+  exact(input, ['strictProfile','contractVersion', 'idempotencyKey', 'profileId', 'instruction', 'inputs', 'visionTaskIds', 'stream', 'outputSpec', 'context', 'requirements', 'deadlineAt', 'limits', 'methodRefs','executionGrant','generation']);
   requireAI(input.contractVersion === 'ai-task-v1', 'AI_REQUEST_INVALID', '不支持的 AI 请求契约版本。');
   checkIdempotencyKey(input.idempotencyKey);
   profileIdentifier(input.profileId);
+  if(input.strictProfile!==undefined) requireAI(typeof input.strictProfile==='boolean','AI_REQUEST_INVALID','strictProfile 必须为布尔值。');
   if (input.generation !== undefined) {
     requireAI(input.executionGrant === undefined, 'AI_CAPABILITY_UNSUPPORTED', '纯模型请求不能携带执行授权。');
     exact(input.generation, ['model','reasoningEffort','defaults']);
@@ -82,13 +84,22 @@ export function requestContract(input) {
         requireAI(reasoningEfforts.includes(selection.reasoningEffort), 'AI_REQUEST_INVALID', '推理强度无效。');
     }
   }
-  requireAI(typeof input.instruction === 'string' && input.instruction.trim().length > 0 && input.instruction.length <= 65536, 'AI_REQUEST_INVALID', '任务指令为空或过长。');
+  requireAI(typeof input.instruction === 'string' && input.instruction.trim().length > 0, 'AI_REQUEST_INVALID', '任务指令为空。');
   requireAI(Array.isArray(input.inputs) && input.inputs.length <= 64, 'AI_REQUEST_INVALID', 'inputs 必须是有界数组。');
   for (const item of input.inputs) {
     exact(item, item?.kind === 'text' ? ['kind', 'name', 'text'] : ['kind', 'materialId', 'sha256']);
     requireAI(item.kind === 'text' ? typeof item.text === 'string' : item.kind === 'material' && /^[a-f0-9]{64}$/.test(item.sha256), 'AI_REQUEST_INVALID', '输入类型或材料摘要无效。');
     if (item.kind === 'material') identifier(item.materialId);
     if (item.name !== undefined) requireAI(typeof item.name === 'string' && item.name.length <= 256, 'AI_REQUEST_INVALID', '材料名无效。');
+  }
+  if (input.stream !== undefined) {
+    requireAI(typeof input.stream === 'boolean','AI_REQUEST_INVALID','stream 必须是布尔值。');
+    requireAI(!input.stream || (input.outputSpec?.format === 'text' && !input.executionGrant),
+      'AI_CAPABILITY_UNSUPPORTED','仅普通文本输出支持增量预览。');
+  }
+  if(input.visionTaskIds!==undefined){
+    requireAI(Array.isArray(input.visionTaskIds)&&input.visionTaskIds.length>0&&input.visionTaskIds.length<=4,'AI_REQUEST_INVALID','需要 1 至 4 个图片任务编号。');
+    input.visionTaskIds.forEach(id=>identifier(id));
   }
   exact(input.outputSpec, input.outputSpec?.format === 'image' ? ['format','referenceTaskId'] : ['format', 'mediaType', 'schema']);
   requireAI(['text', 'json', 'image'].includes(input.outputSpec.format), 'AI_REQUEST_INVALID', '输出格式只支持 text/json/image。');
@@ -103,8 +114,8 @@ export function requestContract(input) {
   // ability routing or root/host conversation is loaded by this service.
   if (input.methodRefs !== undefined) requireAI(Array.isArray(input.methodRefs) && input.methodRefs.length === 0, 'AI_CAPABILITY_UNSUPPORTED', '首版请将明确选定的方法正文作为 text 输入；尚不支持自动解析 methodRefs。');
   if (input.context !== undefined) requireAI(object(input.context) && Buffer.byteLength(JSON.stringify(input.context)) <= 8192, 'AI_REQUEST_INVALID', '业务关联信息过大。');
-  if (input.limits !== undefined) exact(input.limits, ['maxAttempts', 'timeoutMs', 'maxOutputBytes']);
-  requireAI(Buffer.byteLength(JSON.stringify(input)) <= 768 * 1024, 'AI_INPUT_TOO_LARGE', '普通任务请求过大，请登记材料。');
+  if (input.limits !== undefined) exact(input.limits, ['maxAttempts', 'timeoutMs', 'maxOutputBytes','maxSegments']);
+  requireAI(Buffer.byteLength(JSON.stringify(input)) <= maxRequestBytes, 'AI_INPUT_TOO_LARGE', '普通任务请求过大，请登记材料。');
   if(input.executionGrant!==undefined){exact(input.executionGrant,['id','revision','taskId','contentDigest','phase']);requireAI(typeof input.executionGrant.id==='string'&&Number.isSafeInteger(input.executionGrant.revision),'AI_REQUEST_INVALID','执行授权无效。');}
   return clone(input);
 }
@@ -139,11 +150,18 @@ function checkJSONTokens(text) {
   }
 }
 
+export function parseOutputJSON(text) {
+  let value;
+  try { value = JSON.parse(text); }
+  catch { throw fail('AI_OUTPUT_JSON_INVALID', '输出不是完整 JSON。', { retryable: true }); }
+  checkJSONTokens(text);
+  return value;
+}
+
 export function outputValue(text, spec, maxBytes) {
   requireAI(typeof text === 'string' && Buffer.byteLength(text) <= maxBytes, 'AI_OUTPUT_INVALID', '输出缺失或超过大小上限。');
   if (spec.format === 'text') { requireAI(text.trim().length > 0, 'AI_OUTPUT_INVALID', '输出为空。'); return text; }
-  let value; try { value = JSON.parse(text); } catch { throw fail('AI_OUTPUT_JSON_INVALID', '输出不是完整 JSON。', { retryable: true }); }
-  checkJSONTokens(text);
+  const value = parseOutputJSON(text);
   requireAI(matchesSchema(value, spec.schema), 'AI_OUTPUT_SCHEMA_MISMATCH', '输出未满足约定结构。', { retryable: true });
   return value;
 }

@@ -93,7 +93,7 @@ Agent动作：只为真实前置设置depends_on；父子归属不当硬依赖�
 
 引导问题示例：“这一小批先推进哪一项，哪些暂留候选？”
 
-Agent动作：区分candidate/next/now，说明取舍与推迟项。预览保存项目索引、milestone.md和task.md，读回后交管执行。
+Agent动作：区分candidate/next/now，说明取舍与推迟项。预览保存项目索引、milestone.md和task.md，读回后交管执行。涉及具体任务的详细计划和最终消息分别按[项目推进时的正文与回复](../../project-context-maintenance/competency.md#项目推进时的正文与回复)核对。
 
 阶段产物及退出：当前承诺的输入与依赖明确，第一行动具体；后续计划可随结果滚动。
 

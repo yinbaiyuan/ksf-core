@@ -1,7 +1,7 @@
 import type {Delivery,DeliveryReceipt,DeliveryQuery} from './ai-delivery';
 import type {ContextRequest,ContextPreview,ContextSnapshot,AISession,SessionTurn,SessionNote} from './ai-context';
 import type {WorkspaceFile,TreeEntry} from './workspace-types';
-import type {AIImageChunk,AIRequest,AITask,AIResult,AIEvents,AIMaterial,AIServiceDescription} from './ai-tasks';
+import type {AIImageChunk,AITaskPreview,AIRequest,AITask,AIResult,AIEvents,AIMaterial,AIServiceDescription} from './ai-tasks';
 export interface WorkspaceService {
  tree(path?:string):Promise<{path:string;version:string;entries:TreeEntry[]}>;
  read(path:string):Promise<WorkspaceFile>;
@@ -17,6 +17,7 @@ export interface AIService {
  delivery<T=unknown>(action:'claim',input:{aiTaskId:string}):Promise<Delivery<T>>;
  delivery(action:'ack',input:{aiTaskId:string;deliveryId:string}):Promise<DeliveryReceipt>;
  lookup<T=unknown>(key:string):Promise<AITask<T>|null>;
+ previewTask(request:AIRequest):Promise<AITaskPreview>;
  previewContext(request:ContextRequest):Promise<Omit<ContextPreview,'request'>>;
  submitContext<T=unknown>(request:ContextRequest,snapshotId:string):Promise<AITask<T>>;
  contextSnapshot(id:string):Promise<ContextSnapshot>;

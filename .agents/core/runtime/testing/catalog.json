@@ -1726,6 +1726,318 @@
       ]
     },
     {
+      "id": "core:ai-agent",
+      "path": ".agents/core/runtime/tests/ai-agent.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agent.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agent.test.js"
+      ]
+    },
+    {
+      "id": "core:ai-agent-live",
+      "path": ".agents/core/runtime/tests/ai-agent-live.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agent-live.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agent-live.test.js"
+      ]
+    },
+    {
+      "id": "core:ai-agy",
+      "path": ".agents/core/runtime/tests/ai-agy.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agy.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agy.test.js"
+      ]
+    },
+    {
+      "id": "core:ai-agy-image",
+      "path": ".agents/core/runtime/tests/ai-agy-image.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agy-image.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-agy-image.test.js"
+      ]
+    },
+    {
+      "id": "core:ai-claude-messages",
+      "path": ".agents/core/runtime/tests/ai-claude-messages.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-claude-messages.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-claude-messages.test.js"
+      ]
+    },
+    {
+      "id": "core:ai-local-keys",
+      "path": ".agents/core/runtime/tests/ai-local-keys.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-local-keys.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "seconds": {
+        "darwin": 8,
+        "win32": 12
+      },
+      "timingBasis": "Initial native estimates for CLI and server fixtures. Optional live tests require explicit local opt-in.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Real host process, filesystem, CLI, package or transaction integration; keep native execution on each declared target."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/ai-tasks",
+        ".agents/core/runtime/src/services",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/runtime/tools",
+        ".agents/core/runtime/tests/ai-local-keys.test.js"
+      ]
+    },
+    {
       "id": "core:ai-context",
       "path": ".agents/core/runtime/tests/ai-context.test.js",
       "owner": "core",
@@ -12548,6 +12860,57 @@
       "seconds": {
         "darwin": 3,
         "win32": 8
+      }
+    },
+    {
+      "id": "core:project-coverage",
+      "path": ".agents/core/runtime/tests/project-coverage.test.js",
+      "owner": "core",
+      "covers": [
+        "core"
+      ],
+      "suite": "quick",
+      "platforms": [
+        "darwin",
+        "win32"
+      ],
+      "cacheable": false,
+      "inputs": [
+        ".agents/core/runtime/src",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/abilities",
+        ".agents/core/docs",
+        ".agents/core/distribution",
+        ".agents/core/build.json",
+        ".agents/core/applications/sdk/src",
+        ".agents/core/applications/sdk/server",
+        ".github",
+        "AGENTS.md",
+        ".agents/ksf",
+        ".agents/ksf.ps1",
+        ".gitignore",
+        ".gitattributes",
+        "README.md",
+        ".agents/core/runtime/tests/project-coverage.test.js"
+      ],
+      "requirements": [],
+      "timeoutMs": 120000,
+      "timingBasis": "Conservative estimates for temporary project fixtures, source comparisons and conditional writes. Not a CI timing sample.",
+      "verification": {
+        "lane": "native",
+        "kind": "integration",
+        "reason": "Reads current project documents and verifies retention at the native transaction boundary."
+      },
+      "selectionInputs": [
+        ".agents/core/runtime/src/commands/project-governance.js",
+        ".agents/core/runtime/src/projects/governance",
+        ".agents/core/runtime/src/services/project-governance.js",
+        ".agents/core/runtime/tests/helpers",
+        ".agents/core/runtime/tests/project-coverage.test.js"
+      ],
+      "seconds": {
+        "darwin": 3,
+        "win32": 6
       }
     },
     {

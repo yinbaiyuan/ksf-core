@@ -17,14 +17,14 @@ export async function locateCLI() {
   throw failure('CODEX_CLI_MISSING', '未找到 Codex Desktop 随包 CLI。');
 }
 export class AppServer {
-  constructor(executable, cwd, {codexDirectory = codexHome()} = {}) { this.executable = executable; this.cwd = cwd; this.codexDirectory = codexDirectory; this.pending = new Map(); this.next = 0; }
+  constructor(executable, cwd, {codexDirectory = codexHome(), env = process.env, onMessage, args = []} = {}) { this.env=env; this.onMessage=onMessage; this.args=args; this.executable = executable; this.cwd = cwd; this.codexDirectory = codexDirectory; this.pending = new Map(); this.next = 0; }
   async start() {
     if (this.child) return;
-    const env = { ...process.env, CODEX_HOME: this.codexDirectory };
+    const env = { ...this.env, CODEX_HOME: this.codexDirectory };
     // A Web host started from a Codex terminal must not lend its parent chat's
     // native identity to another App Server process.
     delete env.CODEX_THREAD_ID; delete env.CODEX_TURN_ID;
-    const child = spawn(this.executable, ['app-server', '--listen', 'stdio://'], { cwd: this.cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(this.executable, [...this.args, 'app-server', '--listen', 'stdio://'], { cwd: this.cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
     this.child = child; child.stderr.resume();
     this.exited = new Promise(resolve => child.once('close', resolve));
     const fail = () => { for (const p of this.pending.values()) p.reject(failure('CODEX_APP_SERVER', 'Codex App Server 已退出。')); this.pending.clear(); };
@@ -32,6 +32,7 @@ export class AppServer {
     const lines = createInterface({ input: child.stdout });
     lines.on('line', line => {
       let value; try { value = parse(line); } catch { return; }
+      if (value.method) { this.onMessage?.(value); return; }
       const p = this.pending.get(value.id); if (!p) return;
       this.pending.delete(value.id); value.error ? p.reject(failure('CODEX_APP_SERVER', value.error.message)) : p.resolve(value.result);
     });

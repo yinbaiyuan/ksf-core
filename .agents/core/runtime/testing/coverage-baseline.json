@@ -196,8 +196,8 @@
       "title": "'A workflow receives API and CLI adapter results through the same callback contract'",
       "nativePlatforms": [],
       "amendment": {
-        "reason": "API 回调继续验证，App Server 不支持的 CLI 授权在发布时拒绝并核对无执行副作用。",
-        "hash": "f89a148a8cf522619ef0e9f82d920d1bf7da638f727fb2fcdd9927faf45f6df1",
+        "reason": "保留 API 回调断言，CLI 授权在发布时按 AI_CAPABILITY_UNSUPPORTED 错误码核验拒绝，不依赖界面措辞，并核对无执行副作用。",
+        "hash": "95fcc4496753749a64559a379071a5b49dd3231f18d8d2bd8c4872d3f9d812c8",
         "originalAssertions": [
           "39fc1ace7356182ae72f98aba1ac42aa57c3c79a1360c771a8cf2cd8903b6398",
           "66bcbeaeca40dd8c07f78da845141a2b8f3443a4d998fd19b354181b8a73e5ae",
@@ -712,7 +712,14 @@
       "path": ".agents/core/applications/sdk/tests/clients.test.ts",
       "hash": "439b41f1d44e4dbedc06da210a62cb24ec1bf143f90c9b5d8abc72aa307d056c",
       "title": "'AI watch drains all pages after a terminal snapshot'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "SDK 终态分页响应补充对应的任务标识，保留全部页面的断言。",
+        "hash": "6e4034e88b65ab344b50af6ab9cbaefd48dab8d8e960ca1fa8d8090b86507052",
+        "originalAssertions": [
+          "b791910571487422da1d7215810eeeef5e2ef27d62c2ae4b4196264dbe1f3ce3"
+        ]
+      }
     },
     {
       "path": ".agents/core/applications/sdk/tests/clients.test.ts",
@@ -1032,7 +1039,16 @@
       "nativePlatforms": [
         "darwin",
         "win32"
-      ]
+      ],
+      "amendment": {
+        "reason": "丢失 POST 回执时新增结果未知和停止确认断言，继续校验无重复调用和敏感信息保护。",
+        "hash": "47be5944c8ae5b90794fc0c434542268d789758148cc5ac6ea7ca37740ab5d4e",
+        "originalAssertions": [
+          "2fc514c71cf7905a08bbc4234330fcb60f56a515788a6bf5451ae36c9193adaa",
+          "e2b74676052a785bb97c4ff3d5f126142310ce28d5e897d37fe2e261ddf335f5",
+          "54411ee535d897746609f35e1a15b1c6e7eb907d8c45a79883d4d1a0be494a40"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-executors.test.js",
@@ -1240,7 +1256,23 @@
       "path": ".agents/core/runtime/tests/ai-tasks.test.js",
       "hash": "59078016bf1c8d861f410427ef8df9607928916205021063f8f2cca06de10fb0",
       "title": "'C09: missing successful artifacts and future storage versions fail closed'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "contractUpdate": {
+        "reason": "按索引读取后，缺失结果在访问对应任务与重复提交时均须拒绝，不再阻断其他应用启动。以两项存储错误断言替代启动失败断言。",
+        "hash": "af3e11e240f8be86facd15ccabf0b98115bbc79521c994caddb93a70fc29bb8e",
+        "originalAssertions": [
+          "0cd46528af38b316e029716229bff5a3170fc4745f4abeb6290ba4c4b440388f"
+        ],
+        "assertionUpdates": [
+          {
+            "before": "0cd46528af38b316e029716229bff5a3170fc4745f4abeb6290ba4c4b440388f",
+            "after": [
+              "5edde2bfaed5b97b686a7008a0accb173a42dc1974c528d959c41e07fb3128a7",
+              "0d7bf08875efd89fd0c6104146180c0ec89459ae2c309b3ca468cf1af3650a10"
+            ]
+          }
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-tasks.test.js",
@@ -1276,7 +1308,15 @@
       "path": ".agents/core/runtime/tests/ai-tasks.test.js",
       "hash": "0bb89ce88ba6ad0be327adddc6b6a45c9b366c6c03ab94e02f4ab96e346d2046",
       "title": "'terminal event history paginates completely after restart'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "重启后除原有 205 条事件与游标检查外，增加越界游标拒绝检查。",
+        "hash": "2bf4b4e819e253db291e1dece3868ed3377707c8eebd1c7da87dd78a3f44e5a1",
+        "originalAssertions": [
+          "bd27c385150dec4845af80d8b16aa1cf03a1f53b90606532a5c133a6deaffa1c",
+          "0fa7bc270018d4039c07998b800f0cd6458e7079fef288aa04229ee70b753b43"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/tests/ai-tasks.test.js",
@@ -12156,7 +12196,16 @@
       "path": ".agents/core/runtime/web/tests/ai-client.test.ts",
       "hash": "c48d8078da426d8d156f0c0e15ab3e6b90f1dd0924be47dd26a4e8e5de617615",
       "title": "'AI SDK forwards arrays through the managed bridge and resumes polling from the last cursor'",
-      "nativePlatforms": []
+      "nativePlatforms": [],
+      "amendment": {
+        "reason": "轮询响应包含对应任务标识，保留游标、转发参数和服务身份验证。",
+        "hash": "10ad9864f757f8b847fa36c9a0f383d56381534195e31cf67ace7e17646aef94",
+        "originalAssertions": [
+          "7e3abae1fa0e8ff551ef635bbbad7f1bb7765dbdd0abc6aba27bacce69658376",
+          "376410ae50ba7c5becf3703931de0c2017d874585bd1761b6262d2a81a2c988a",
+          "bc546e9e3b718e03d94b1672e565b4edb86fb5d378d259fe014c9244974a6db3"
+        ]
+      }
     },
     {
       "path": ".agents/core/runtime/web/tests/ai-client.test.ts",
@@ -12164,8 +12213,8 @@
       "title": "'stopping a UI subscription does not issue an AI cancellation'",
       "nativePlatforms": [],
       "contractUpdate": {
-        "reason": "终止订阅后迭代正常结束，验证结束前后 done 状态，仍禁止取消后端任务。",
-        "hash": "2c2b43cd81bf0636acbd0dfb51256fcf274cea637d402c5bb04c37755099f659",
+        "reason": "终止订阅后迭代正常结束，验证结束前后 done 状态，仍禁止取消后端任务。运行中快照补全任务标识和游标，保留结束订阅的全部既有断言。",
+        "hash": "b0c09d0447745cb7b994bc6cbfc3ec4864e317946bfcdc224b278d64be2b220b",
         "originalAssertions": [
           "a6318a676dadcac7df7ff2d39c1beb5f5773c3811ab9bd3a3b8fc45d9263b2db",
           "773487567c73fd23566c9cfeabf63620a047f7f3c9262e98f97b9ac56916ed52"

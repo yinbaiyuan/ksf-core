@@ -1,3 +1,5 @@
+import { LocalAIKeys } from './local-ai-keys';
+import { AgentGrants } from './agent-grants';
 import './ai-settings.css';
 import { profileIdError } from '../../../src/ai-tasks/profile-id.js';
 import { SettingsItemIcon } from './settings-icons';
@@ -42,10 +44,13 @@ type Profile = {
   imageTimeoutMs?: number;
   maxAttempts: number;
   retryDelayMs: number;
+  extendedContext?: boolean;
   maxInputBytes: number;
   maxOutputBytes: number;
 };
 const efforts: Record<string, string> = aiEffortLabels;
+const agyLabel = '本机 Antigravity（agy）';
+const connectionLabel = (c: Connection) => c.kind === 'agy' ? agyLabel : codexLabel;
 const inherit = 'follow default';
 const emptyConnection: Connection = {
   id: '',
@@ -75,6 +80,7 @@ export function AISettingsContent() {
     [baseline, setBaseline] = useState(''),
     [title, setTitle] = useState('');
   const [confirmedConnection, setConfirmedConnection] = useState<Connection | null>(null);
+  const [grantConnection, setGrantConnection] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<{ id: string; revision: string } | null>(null);
   const cancelDeletion = useRef<HTMLButtonElement>(null);
   const editingId = useRef<string | undefined>(undefined);
@@ -226,6 +232,7 @@ export function AISettingsContent() {
   const savedConnection =
     editingId.current === connection.id && visible.connections.some((item) => item.id === connection.id);
   const selectedConnection = visible.connections.find((item) => item.id === profile.executorId);
+  const agy = selectedConnection?.kind === 'agy';
   const catalog = useCodexModels(
     mode === 'profile' ? selectedConnection?.id : undefined,
     connectionsMutation.view.committed?.revision,
@@ -248,7 +255,7 @@ export function AISettingsContent() {
       ? '该方案 ID 已被使用，请换一个 ID 或返回列表编辑已有方案。'
       : '');
   const cannotSave =
-    !!idError ||
+    !!idError || (agy && !profile.model) ||
     !selectedConnection ||
     (profile.enabled && (invalidChoice || (locked && !unchangedSelection)));
   const savingConnection = mode === 'connection' && (busy || connectionsMutation.view.status === 'saving');
@@ -277,6 +284,17 @@ export function AISettingsContent() {
       {notice && !dirty && <SettingsStatus>{notice}</SettingsStatus>}
     </>
   );
+  if (grantConnection) {
+    const enabled = visible.connections.some(item => item.id === grantConnection && item.enabled);
+    const plan = visible.profiles.find(item => item.executorId === grantConnection && item.enabled);
+    return (
+      <AgentGrants
+        connectionId={grantConnection}
+        unavailable={!enabled ? '连接已停用或不可用' : !plan ? '没有已启用的调用方案' : undefined}
+        onBack={() => setGrantConnection(null)}
+      />
+    );
+  }
   if (mode === 'connection')
     return (
       <div className="settings-editor ai-editor">
@@ -293,7 +311,9 @@ export function AISettingsContent() {
                 '例如 codex-local',
               )}
               <SettingsField className="settings-field" label={<>接入方式</>}>
-                <SettingsSelect value={connection.kind}>
+                <SettingsSelect value={connection.kind} disabled={editingId.current !== undefined}
+                  onChange={(e) => setConnection({ ...emptyConnection, id:connection.id, kind:e.target.value === 'agy' ? 'agy' : 'codex', concurrency:e.target.value === 'agy' ? 1 : 4 })}>
+                  <option value="agy">{agyLabel}</option>
                   <option value="codex">{codexLabel}</option>
                 </SettingsSelect>
               </SettingsField>
@@ -301,18 +321,18 @@ export function AISettingsContent() {
                 className="settings-field"
                 label={
                   <>
-                    Codex CLI 程序路径<small>填写启动 App Server 的程序绝对路径。</small>
+                    {connection.kind === 'agy' ? <>agy 程序路径<small>填写已登录的 agy 绝对路径，支持独立任务，SDK 生图需在方案中开启。</small></> : <>Codex CLI 程序路径<small>填写启动 App Server 的程序绝对路径。</small></>}
                   </>
                 }
               >
                 <TextField
                   required
                   value={connection.executablePath ?? ''}
-                  placeholder="/path/to/codex"
+                  placeholder={connection.kind === 'agy' ? '/path/to/agy' : '/path/to/codex'}
                   onChange={(event) => setConnection({ ...connection, executablePath: event.target.value })}
                 />
               </SettingsField>
-              <CodexLocalCheck
+              <CodexLocalCheck agy={connection.kind === 'agy'}
                 key={JSON.stringify([connection.id, connectionsMutation.view.committed?.revision, dirty])}
                 executorId={connection.id}
                 revision={
@@ -324,7 +344,7 @@ export function AISettingsContent() {
                 label={
                   <>
                     共享并发上限
-                    <small>可设 1–8，默认 4。共用登录目录的连接取最小上限。</small>
+                    <small>可设 1–8。共用登录目录的连接取最小上限。</small>
                   </>
                 }
               >
@@ -417,14 +437,14 @@ export function AISettingsContent() {
                 <SettingsSelect
                   required
                   value={selectedConnection?.id ?? ''}
-                  onChange={(e) => setProfile({ ...profile, executorId: e.target.value })}
+                  onChange={(e) => setProfile({ ...profile, executorId: e.target.value, extendedContext: undefined, model: undefined, reasoningEffort: undefined, imageTimeoutMs: undefined, maxAttempts: 1 })}
                 >
                   <option value="">
                     {profile.executorId && !selectedConnection ? '未找到 ' + profile.executorId : '选择连接'}
                   </option>
                   {visible.connections.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.id} · 本机 Codex
+                      {item.id} · {item.kind === 'agy' ? 'Antigravity' : '本机 Codex'}
                       {!item.enabled && '（已停用）'}
                     </option>
                   ))}
@@ -439,12 +459,12 @@ export function AISettingsContent() {
                       {!selectedConnection
                         ? '请先选择连接'
                         : loading
-                          ? '正在读取本机 Codex…'
+                          ? '正在读取本机模型…'
                           : catalog.error
                             ? '暂时无法核对模型'
                             : profile.model
                               ? '固定使用所选模型'
-                              : '随 Codex 默认模型更新'}
+                              : agy ? '请选择 Gemini 模型' : '随 Codex 默认模型更新'}
                     </small>
                   </>
                 }
@@ -453,11 +473,11 @@ export function AISettingsContent() {
                   disabled={locked}
                   value={profile.model || inherit}
                   onChange={(e) =>
-                    setProfile({ ...profile, model: e.target.value === inherit ? undefined : e.target.value })
+                    setProfile({ ...profile, extendedContext: undefined, model: e.target.value === inherit ? undefined : e.target.value })
                   }
                 >
-                  <option value={inherit}>
-                    {fallback ? '跟随默认 · ' + fallback.name : '跟随 Codex 默认模型'}
+                  <option value={inherit} disabled={agy}>
+                    {agy ? '请选择 Gemini 模型' : fallback ? '跟随默认 · ' + fallback.name : '跟随 Codex 默认模型'}
                   </option>
                   {missing && (
                     <option disabled value={profile.model}>
@@ -527,7 +547,7 @@ export function AISettingsContent() {
                     <SettingsStatus error>{catalog.error}</SettingsStatus>
                   ) : (
                     <span className="settings-field-note">
-                      本机 Codex 提供 {catalog.models?.length} 个模型
+                      {agy ? 'Antigravity' : '本机 Codex'} 提供 {catalog.models?.length} 个模型
                     </span>
                   )}
                   <Button type="button" variant="text" onClick={catalog.refresh}>
@@ -535,13 +555,30 @@ export function AISettingsContent() {
                   </Button>
                 </div>
               )}
-              {selectedConnection?.kind === 'codex' && (
+              {selectedConnection?.kind === 'codex' && profile.model && (
+                <SettingsField className="settings-checkbox" label={
+                  <>扩展上下文<small>按本机目录使用所选模型的最大窗口。目录缺失时跟随默认窗口，长输入可能消耗更多额度。</small></>
+                }>
+                  <Switch label="扩展上下文" checked={!!profile.extendedContext}
+                    onCheckedChange={(checked) => setProfile({ ...profile, extendedContext: checked || undefined })} />
+                </SettingsField>
+              )}
+              {selectedConnection && (
+                <SettingsField className="settings-field" label={
+                  <>输入上限（字节）<small>{agy ? '长任务按约 14 万字节分段，最多 10 段，每段消耗一次调用。' : '普通任务请求最多 4 MiB，最终提示最多 1,048,576 个字符。'}</small></>
+                }>
+                  <TextField type="number" min={1} max={134217728} required
+                    value={profile.maxInputBytes ? String(profile.maxInputBytes) : ''}
+                    onChange={(e) => setProfile({ ...profile, maxInputBytes: Number(e.target.value) })} />
+                </SettingsField>
+              )}
+              {(selectedConnection?.kind === 'codex' || agy) && (
                 <SettingsField
                   className="settings-checkbox"
                   label={
                     <>
                       允许图片生成
-                      <small>仅应用请求图片时启用。每次生成一张 PNG，消耗 Codex 额度，不自动重试。</small>
+                      <small>仅应用请求图片时启用。每次生成一张 PNG，消耗所选 CLI 额度，不自动重试。</small>
                     </>
                   }
                 >
@@ -723,6 +760,7 @@ export function AISettingsContent() {
   return (
     <>
       {feedback}
+      <LocalAIKeys />
       <Dialog
         open={!!deleting}
         centered
@@ -781,16 +819,16 @@ export function AISettingsContent() {
           </Button>
         }
       >
-        {data && !groups.length && <SettingsEmpty>先连接本机 Codex，再为应用添加调用方案。</SettingsEmpty>}
+        {data && !groups.length && <SettingsEmpty>先连接本机 CLI，再为应用添加调用方案。</SettingsEmpty>}
         {data &&
           groups.map(({ connection: item, profiles: children }) => (
-            <section key={item.id} className="ai-service" aria-label={codexLabel + ' ' + item.id}>
+            <section key={item.id} className="ai-service" aria-label={connectionLabel(item) + ' ' + item.id}>
               <div className="ai-service-head">
                 <span className="settings-link-icon">
                   <SettingsItemIcon kind="connection" />
                 </span>
                 <div className="ai-service-copy">
-                  <strong>{codexLabel}</strong>
+                  <strong>{connectionLabel(item)}</strong>
                   <span>
                     连接 ID　{item.id}　·　共享并发上限 {item.concurrency ?? 4}
                   </span>
@@ -825,6 +863,27 @@ export function AISettingsContent() {
                   还没有方案。新增方案后，应用就可以通过这条连接调用模型。
                 </p>
               )}
+              {item.kind === 'codex' && <div className="ai-plans-head ai-grants-head">
+                <div className="ai-service-copy">
+                  <strong>Agent 授权</strong>
+                  <span>
+                    {!item.enabled
+                      ? '连接已停用'
+                      : children.some((p) => p.enabled)
+                        ? '默认方案 · ' + children.find((p) => p.enabled)?.id
+                        : '请先启用一个调用方案'}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="text"
+                  tone="primary"
+                  data-settings-link={'ai-grants-' + item.id}
+                  onClick={() => navigate(() => setGrantConnection(item.id))}
+                >
+                  管理授权
+                </Button>
+              </div>}
             </section>
           ))}
       </SettingsGroup>

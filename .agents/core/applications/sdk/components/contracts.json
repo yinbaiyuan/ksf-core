@@ -27378,6 +27378,8 @@
       "src/markdown/model.ts",
       "src/markdown/preview.tsx",
       "src/markdown/table-widget.ts",
+      "src/markdown/toolbar.ts",
+      "src/actions/toolbar-model.ts",
       "src/apps/document-model.ts",
       "src/apps/diagram-input.ts",
       "src/apps/diagram-style.ts"
@@ -27448,10 +27450,16 @@
         "description": "文档操作数据；操作显示在编辑区下方，保留键盘及在途防重，不进入编辑工具栏。应用提供保存版本/版本/AI等行为。"
       },
       {
+        "name": "toolbarOverflow",
+        "type": "'menu' | 'wrap'",
+        "defaultValue": "menu",
+        "description": "撤销和重做始终位于最左侧。默认单行显示，空间不足时点击三点图标展开更多工具。选择 wrap 可换行。"
+      },
+      {
         "name": "heading / toolbarExtra",
         "type": "ReactNode",
         "defaultValue": "无",
-        "description": "可选独立大标题位于编辑器上方，兼容文档操作插槽位于下方。模式及格式工具始终直接显示，窄窗换行。查找面板锚定图标下方，替换按需展开，沿CodeMirror查询/替换及撤销。"
+        "description": "可选独立大标题位于编辑器上方，兼容文档操作插槽位于下方。查找面板锚定图标下方，替换按需展开，沿CodeMirror查询/替换及撤销。"
       },
       {
         "name": "label / placeholder / styleNonce / className",
@@ -27465,7 +27473,7 @@
         "id": "markdown-editor.basic",
         "title": "基础写作与四种模式",
         "file": "src/component-examples/markdown-editor-basic.tsx",
-        "effects": "即时编辑、源码、分栏和阅读共享同一正文与编辑历史。",
+        "effects": "即时编辑、源码、分栏和阅读共享同一正文与编辑历史。缩小窗口可试用三点菜单，撤销和重做保留在最左侧。",
         "layout": "wide",
         "group": "基础用法"
       },
@@ -27502,7 +27510,7 @@
         "group": "样式与状态"
       }
     ],
-    "defaults": {},
+    "defaults": {"toolbarOverflow": "menu"},
     "ref": "MarkdownEditorHandle: focus, getSelection, insertText, scrollToHeading",
     "unsupported": [
       "实时多人协作与编辑器内Agent对话。",

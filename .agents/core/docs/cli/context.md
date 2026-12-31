@@ -168,7 +168,9 @@ work、current及对象read保持只读；bind、accept、reset/--reload和hooks
 
 ## 宿主与 SDK
 
-`context hooks --json` 安装独立 UserPromptSubmit/SessionStart 短 Hook，保留其他 Hook。原生身份与本实例由现有转录适配核验；内置工作线程跳过。SessionStart 在 startup/resume/clear/compact/fork 时换代，再提供补读要求，不补造用户轮次。Hook 只提供有效清单与读取要求，不确认正文消费；短清单JSON上限6000字节，超过时明确要求显式读取完整清单；已受该严格预算限制的处理器使用 additionalContextLimit=0，避免宿主把完整控制清单再次转成预览。缺 Hook 或连续性不明时显式 current --reload。
+`context hooks --json` 安装独立 UserPromptSubmit/SessionStart 短 Hook，保留其他 Hook。原生身份与本实例由现有转录适配核验；内置工作线程跳过。SessionStart 在 startup/resume/clear/compact/fork 时换代，再提供补读要求，不补造用户轮次。Hook 提供有效清单、读取要求及适用的任务交付摘要，不确认正文消费；短清单JSON上限6000字节，超过时明确要求显式读取完整清单；已受该严格预算限制的处理器使用 additionalContextLimit=0，避免宿主把完整控制清单再次转成预览。缺 Hook 或连续性不明时显式 current --reload。
+
+当工作绑定为 active、主项目与任务索引核对一致、上下文完整且系统的项目上下文维护基本功作为执行者、持续方法或其展开项载入时，`current` 和短清单可返回 `taskDelivery`，含来源、精确引用和该方法声明的单行 `task_delivery` 摘要（最多 512 字节）。此字段不依赖正文是否已经确认，不将正文写入缓存，亦不表示当前问题已经判定为项目工作。暂停、仅临时查询、无具体任务和退出后不携带。没有此字段时仍按实际能力原件和本次要求处理。
 
 新/变更 Hook 须由 Codex 审查并信任；程序不读写信任数据库。接入与宿主实测分别验收。
 

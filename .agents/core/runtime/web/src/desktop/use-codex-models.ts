@@ -18,7 +18,7 @@ export function useCodexModels(executorId?: string, ifMatch?: string | null) {
     client
       .request<{ models: CodexModel[] }>('/api/ai/models', { executorId, ifMatch }, signal)
       .then(({ models }) => {
-        if (!Array.isArray(models) || !models.length) throw new Error('Codex 未返回可用模型。');
+        if (!Array.isArray(models) || !models.length) throw new Error('CLI 未返回可用模型。');
         if (!signal.aborted) setReply({ key, models });
       })
       .catch((e) => {

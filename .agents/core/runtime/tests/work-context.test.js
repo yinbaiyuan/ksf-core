@@ -229,3 +229,57 @@ test('KSF app development carries only the current short guide across sessions, 
   bindCurrentWork({...other, current, ifMatch:readCurrentWork(other).etag});
   assert.deepEqual(included(currentWorkContext(other)), [source + '\nchanged']);
 });
+
+test('任务交付摘要来自实际系统方法，缓存命中仍可接续，退出或临时支持不残留',async t=>{
+ const f=fixture(t);
+ const {fixture:governanceFixture}=await import('./helpers/governance-fixture.js');
+ const g=governanceFixture(t,'活动');
+ assert.deepEqual(g.initialize().errors,[]);
+ const {cpSync}=await import('node:fs');
+ cpSync(join(g.root,'项目',g.name),join(f.root,'项目',g.name),{recursive:true});
+ const id='competency.ksf.project-context-maintenance';
+ const target={ref:id+'@0.1.0',source:'system'};
+ const install=(summary,source='system')=>{
+   const path=f.add(id,[],'PRIVATE_METHOD_BODY',source);
+   const text=readFileSync(path,'utf8');
+   writeFileSync(path,text.replace('"name":','"task_delivery":'+JSON.stringify(summary)+',"name":'));
+ };
+ const hint='当前交付约定';
+ install(hint);
+ f.add('partner.test.manager',['+'+target.ref]);
+ const work={...f.current(),ownership:{state:'bound',target:{kind:'project',name:g.name,scope:'current'}},
+   executor:{ref:'partner.test.manager@0.1.0',source:'system'},taskRef:g.tp};
+ const path=join(f.root,'case.jsonl');
+ writeFileSync(path,JSON.stringify({type:'session_meta',payload:{id:f.identity.sessionId,cwd:f.root,timestamp:'2026-01-02T00:00:00Z'}})+'\n');
+ const header=()=>{
+   const input={session_id:f.identity.sessionId,transcript_path:path,hook_event_name:'UserPromptSubmit'};
+   const text=workContextHook({root:f.root,input}).hookSpecificOutput.additionalContext;
+   assert.ok(!text.includes('PRIVATE_METHOD_BODY'));
+   const json=text.split('\n')[1];assert.ok(Buffer.byteLength(json)<=6000);
+   return JSON.parse(json);
+ };
+ f.bind(work);
+ const expected={...target,summary:hint};
+ const first=f.get();assert.deepEqual(first.taskDelivery,expected);f.accept(first);
+ assert.equal(f.get().bodies.length,0);
+ assert.equal(header().readRequired,false);
+ assert.deepEqual(header().taskDelivery,expected);
+ f.bind({...work,methods:[target]});
+ assert.deepEqual(f.get().taskDelivery,expected);
+ assert.equal(f.get().active.filter(i=>i.ref===target.ref).length,1);
+ for (const patch of [{status:'paused'},{taskRef:null},{taskRef:g.mp},{ownership:{state:'none'}},{executor:null}]) {
+   f.bind({...work,...patch});assert.equal(header().taskDelivery,undefined);
+ }
+ assert.equal(f.get({extras:[target]}).taskDelivery,undefined);
+ f.bind({...work,executor:null,methods:[target]});
+ install('新约定');
+ assert.deepEqual(header().taskDelivery,{...target,summary:'新约定'});
+ assert.equal(header().readRequired,true);
+ for (const bad of ['无效\n摘要','长'.repeat(180)]) {
+   install(bad);assert.equal(header().taskDelivery,undefined);
+ }
+ install('个人定义','user');install(hint);
+ f.bind({...work,executor:null,methods:[{...target,source:'user'}]});
+ assert.equal(header().taskDelivery,undefined);
+ f.bind(null);assert.equal(header().taskDelivery,undefined);
+});

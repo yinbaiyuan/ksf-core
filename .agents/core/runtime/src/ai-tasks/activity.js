@@ -7,6 +7,7 @@ export function stopVersion(task) {
 
 export function category(t) {
   const code = t.error?.code;
+  if (code === 'AI_STORAGE_INVALID') return '历史成果损坏';
   if (t.error?.outcomeUnknown || t.status === 'reconciling') return '结果待核对';
   if (!code) return null;
   if (/AUTH|LOGIN/.test(code)) return '登录失效';
@@ -215,7 +216,7 @@ export function activityReport(tasks, connections, scheduler, now, { hours = 24,
     const info = {
       id: t.aiTaskId,
       appId: t.appId,
-      version: stopVersion(t),
+      version: t.agentRunId ? String(t.revision) : stopVersion(t),
       status: t.status,
       receivedAt: t.timestamps.receivedAt,
       updatedAt: t.timestamps.updatedAt,

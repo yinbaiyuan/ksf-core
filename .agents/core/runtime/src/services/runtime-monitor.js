@@ -36,8 +36,12 @@ export function createRuntimeMonitor({applications,ai,conversations,service,metr
   }
   function clearCaches(){for(const s of sources.values())s.at=0;}
   async function perform(input){
-    assert(input&&typeof input==='object'&&['snapshot','act','logs','doctor','aiActivity'].includes(input.operation),'MONITOR_ARGUMENT','监控操作无效。');
-    await applications.authorizeMonitor(input.instanceId,input.operation==='act'?'runtime.manage':'runtime.read');
+    assert(input&&typeof input==='object'&&['snapshot','act','logs','doctor','aiActivity','agentReview'].includes(input.operation),'MONITOR_ARGUMENT','监控操作无效。');
+    const caller=await applications.authorizeMonitor(input.instanceId,input.operation==='act'||input.resolve||input.remove?'runtime.manage':'runtime.read');
+    if(input.operation==='agentReview'){
+      assert(caller?.appId==='com.ksf.activity-monitor','APP_PERMISSION_REQUIRED','Agent 对话仅限本机活动监视器。',403);
+      return ai.agentReview(input);
+    }
     if(input.operation==='aiActivity')return ai.activity({hours:input.hours,appId:input.appId});
     if(input.operation==='snapshot')return snapshot();
     if(input.operation==='doctor'){assert(service?.doctor,'SERVICE_UNAVAILABLE','主服务诊断不可用。',503);return service.doctor();}

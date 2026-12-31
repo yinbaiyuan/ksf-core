@@ -5,7 +5,7 @@ description: "恢复真实进展并分阶段引导下一行动、执行交接、
 version: 0.3.5
 status: active
 references:
-  - competency.ksf.project-context-maintenance@0.1.0
+  - +competency.ksf.project-context-maintenance@0.1.0
   - ./references/document-context.md
   - ./references/professional-handoff.md
   - ../../partners/project-manager/references/governance.md
@@ -20,6 +20,8 @@ references:
 输入：项目入口、当前任务关系、实际成果、变化和有效授权；必要外部操作身份。
 
 ## 执行方法
+
+推进具体任务时，按[项目推进时的正文与回复](../project-context-maintenance/competency.md#项目推进时的正文与回复)交付。先确定本次要更新的专题。恢复、插问后续作、纠偏和专业返回都重新核对正文与当次反馈。正文读回后，按[生成项目消息](../project-context-maintenance/competency.md#生成项目消息)调用 `scripts/reply.mjs`。需用户即时操作时交代完整步骤。
 
 讨论转向、专业交接、验证、解阻或返工时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
 
@@ -39,7 +41,7 @@ references:
 
 ## 任务文档上下文机制
 
-任务恢复、整理材料或推进文档组前，完整读取[任务文档上下文机制](references/document-context.md)；命名需要选词时再读[命名词表](references/document-names.md)。先按任务索引读主文（新建用 task.md，旧 00task.md 沿用原路径），再按需读 00 导读和相关 X0 统领，最后按需展开子文档；沿编号推导链逐组收口。每轮按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)判定增量与权限。结论形成后立即在授权内局部提炼，先更新事实所在子文档，再更新受影响的 X0 统领和已有导读，必要时同步任务主文的当前判断与阅读入口；上层仅同步影响整体判断的摘要和引用。
+任务恢复、整理材料或推进文档组前，完整读取[任务文档上下文机制](references/document-context.md)；命名需要选词时再读[命名词表](references/document-names.md)。先按任务索引读主文（新建用 task.md，旧 00task.md 沿用原路径），再按需读 00 导读和相关 X0 统领，最后按需展开子文档；沿编号推导链逐组收口。每轮按[上下文维护](../../partners/project-manager/references/governance.md#主动维护项目上下文)判定增量与权限。对照保存用途，进展就地提炼，已有讨论的整理按原始材料核验，先更新事实所在子文档，再更新受影响的 X0 统领和已有导读，必要时同步任务主文的当前判断与阅读入口；上层仅同步影响整体判断的摘要和引用。
 
 ## 项目恢复、暂停与检查点
 

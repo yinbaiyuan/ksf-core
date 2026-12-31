@@ -1,3 +1,4 @@
+import { AgentHistory } from './agent-history';
 import { aiEffortLabels } from '@ksf/sdk/ai-tasks';
 import { Pause, Play, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -137,6 +138,7 @@ export function AIActivityPanel({
     !!data && !data.held && confirmPause !== undefined && confirmPause === data.dispatchVersion;
   return (
     <section className="am-ai" aria-label="AI 服务活动">
+      <AgentHistory client={client}/>
       <div className="am-ai-line">
         <h2>全局派发</h2>
         {data && (

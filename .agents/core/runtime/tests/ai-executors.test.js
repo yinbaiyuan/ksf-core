@@ -36,7 +36,7 @@ for(const [name,body,code] of [['refusal',{status:'completed',output:[{type:'mes
   test('C11/C12 fixture: '+name+' never becomes an empty success',async t=>{const f=await fixture(t,{fetcher:async()=>response(body)});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'failed');assert.equal(done.error.code,code);assert.equal(done.output,null);});
 }
 test('C12 fixture: lost POST response is unknown and never blindly retried',async t=>{
-  let calls=0;const f=await fixture(t,{fetcher:async()=>{calls++;throw new Error('raw network token=fixture-never-persist');}});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'reconciling');assert.equal(done.error.code,'AI_EXECUTION_UNKNOWN');assert.ok(!JSON.stringify(done).includes('fixture-never-persist'));await delay(50);assert.equal(calls,1);
+  let calls=0;const f=await fixture(t,{fetcher:async()=>{calls++;throw new Error('raw network token=fixture-never-persist');}});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'failed');assert.equal(done.error.outcomeUnknown,true);assert.equal(done.execution.attempts[0].stopConfirmed,true);assert.equal(done.error.code,'AI_EXECUTION_UNKNOWN');assert.ok(!JSON.stringify(done).includes('fixture-never-persist'));await delay(50);assert.equal(calls,1);
 });
 test('API auth failure is known and safe; missing environment credentials cause no network request',async t=>{
   let calls=0;const f=await fixture(t,{environment:{SYNTHETIC_AI_KEY:''},fetcher:async()=>{calls++;return new Response('',{status:401});}});const accepted=await f.service.submit(caller,request());const done=await wait(f.service,accepted.aiTaskId,'failed');assert.equal(done.error.code,'AI_AUTH_REQUIRED');assert.equal(calls,0);assert.equal(done.execution.attempts[0].stopConfirmed,true);
@@ -121,4 +121,18 @@ test('Codex expanded effort survives configuration, dispatch and receipt',{skip:
   const task=await f.service.submit(caller,request({generation:{reasoningEffort:'persistent'}}));
   const done=await wait(f.service,task.aiTaskId,'succeeded',15000);
   assert.equal(done.execution.attempts[0].actualReasoningEffort,'persistent');
+});
+
+test('an unknown 503 releases the only local API slot without retrying the POST',async t=>{
+  let calls=0;
+  const f=await fixture(t,{fetcher:async()=>++calls===1?new Response(null,{status:503}):
+    response({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'ok'}]}]})});
+  const first=await f.service.submit(caller,request());
+  const lost=await wait(f.service,first.aiTaskId,'failed');
+  assert.equal(lost.error.outcomeUnknown,true);
+  assert.equal(lost.execution.attempts[0].stopConfirmed,true);
+  assert.equal((await f.service.submit(caller,request())).aiTaskId,first.aiTaskId);
+  const next=await f.service.submit(caller,request({idempotencyKey:'next'}));
+  assert.equal((await wait(f.service,next.aiTaskId)).status,'succeeded');
+  assert.equal(calls,2);
 });

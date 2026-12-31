@@ -3,7 +3,12 @@ import { atomicJSON } from '../store.js';
 import { runCodex } from './codex-run.js';
 
 const controller = new AbortController();
-process.on('message', message => { if (message?.type === 'cancel') controller.abort(); });
+const registered = Promise.withResolvers();
+controller.signal.addEventListener('abort', () => registered.resolve(false), { once: true });
+process.on('message', message => {
+  if (message?.type === 'cancel') controller.abort();
+  if (message?.type === 'registered') registered.resolve(true);
+});
 process.on('disconnect', () => controller.abort());
 process.on('SIGTERM', () => controller.abort());
 if(!process.connected)controller.abort();
@@ -15,7 +20,10 @@ try {
   const result = await runCodex(spec, {
     signal: controller.signal,
     onDelta: text => { if (process.connected) process.send({ type: 'delta', text }); },
-    onIdentity: async identity => { if (process.connected) process.send({ type: 'identity', identity }); },
+    onIdentity: async identity => {
+      if (process.connected) process.send({ type: 'identity', identity });
+      if (identity.pid && !(await registered.promise)) throw Error('launch cancelled');
+    },
   });
   receipt = { result };
 } catch (error) {

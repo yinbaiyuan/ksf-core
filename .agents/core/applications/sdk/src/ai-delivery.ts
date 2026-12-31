@@ -1,6 +1,7 @@
 import type {AIResult} from './ai-tasks';
 
 export interface DeliveryReceipt {
+  channel?:'http-write';
   aiTaskId:string;
   deliveryId:string;
   status:'pending'|'delivered';

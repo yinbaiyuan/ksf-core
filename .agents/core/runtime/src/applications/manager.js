@@ -543,6 +543,7 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
         if(message.service==='git')assert(runtime.release.manifest.permissions.includes('shell')&&runtime.release.manifest.permissions.includes('filesystem'),'APP_PERMISSION_REQUIRED','此应用没有声明 Git 所需权限。',403);
         if(message.service==='workflows')assert(runtime.release.manifest.permissions.includes('workflows.invoke'),'APP_PERMISSION_REQUIRED','此应用没有声明工作流调用权限。',403);
         if(message.service==='cooperation')assert(runtime.release.manifest.permissions.includes('cooperation.request')&&runtime.release.manifest.workflows?.contractVersion===1,'APP_PERMISSION_REQUIRED','此应用没有声明流程任务发起权限。',403);
+        if(message.service==='ai'&&message.method==='agent')assert(runtime.release.manifest.permissions.includes('ai'),'APP_PERMISSION_REQUIRED','应用需要声明 ai 权限并取得 Agent 授权。',403);
         if(message.service==='codex-conversations')assert(runtime.release.manifest.permissions.includes('codex-conversations'),'APP_PERMISSION_REQUIRED','此应用没有声明 codex-conversations 权限。',403);
         if(['messages','peers'].includes(message.service))assert(runtime.release.manifest.permissions.includes(message.service==='peers'||['send','registerFile','material','status','reconcile','cancel'].includes(message.method)?'messages.send':'messages.receive'),'APP_PERMISSION_REQUIRED','此应用没有声明所需通信权限。',403);
         value=['ai','codex-conversations','messages','peers','terminal','storage','files','workflows','cooperation'].includes(message.service)
@@ -686,6 +687,12 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
   async function invoke(appId,method,params){
     await ensureDefaults();const app=(await readState()).installed[appId];assert(app?.enabled,'APP_NOT_INSTALLED','所需应用尚未安装或已停用。',404);
     const instance=await launch(appId,app.active.digest,{kind:'service'});try{return await call(instance.id,method,params,{maxBytes:30*1024*1024});}finally{await release(instance.id);}
+  }
+  async function wakeAgent(appId,notice){
+    const app=(await readState()).installed[appId];
+    const permissions=app?.active.manifest.permissions??[];
+    assert(app?.enabled&&permissions.includes('ai')&&permissions.includes('background'),'APP_PERMISSION_REQUIRED','唤醒需要 AI 与后台权限。',403);
+    return invoke(appId,'agent.completed',notice);
   }
   async function invokeWorkflow(appId,method,params,origin={}){
     assert(/^workflow\.(list|describe|start|get|reconcile|cancel|signal|request)$/.test(method),'APP_CALL_INVALID','工作流只接受固定接口。');
@@ -831,5 +838,5 @@ export function createApplicationManager(root, { storeDirectory = bundledStore, 
     return withStateLock(async()=>{const value=await readState();const releases=Object.values(value.installed).filter(app=>app.enabled).flatMap(app=>[app.active,app.pending].filter(Boolean));return action(structuredClone(releases));});
   }
   const batchUpdates=createApplicationBatchUpdates(root,{snapshot,detail:storeDetail,install,now});
-  return { desktopStatus, iconLayerAsset:iconLayers.asset, withFrontendConsumers,previewSourceSwitch,previewBatchUpdates:batchUpdates.preview,applyBatchUpdates:batchUpdates.apply,previewIdentityMigration,applyIdentityMigration:identityMigration.apply,resumeIdentityMigration:identityMigration.resume, resolveApplicationId,applicationIdentityMap,authorizeMonitor,monitorSnapshot,monitorCancelTask,monitorCloseTerminal:input=>terminal.monitorClose(input),resume:()=>{accepting=true;},quiesce,runtimeManage,runtimeSnapshot,snapshot, catalog, localApplication, storeDetail,previewInstall,storeVersions, install, prepareImport,installImport,discardImport,invoke,invokeWorkflow, notify, ensureDefaults, startBackground,getBackgroundErrors:()=>structuredClone(backgroundErrors),saveSource, removeSource, asset, launch, call, release, heartbeat, changeApp, storeAsset, media,download,caller,fileCaller,listApplications,cliDocs,cliExec,messageRoute,messageRoutes,deliverMessage,backgroundHolds,communicationPermission,close };
+  return { wakeAgent,desktopStatus, iconLayerAsset:iconLayers.asset, withFrontendConsumers,previewSourceSwitch,previewBatchUpdates:batchUpdates.preview,applyBatchUpdates:batchUpdates.apply,previewIdentityMigration,applyIdentityMigration:identityMigration.apply,resumeIdentityMigration:identityMigration.resume, resolveApplicationId,applicationIdentityMap,authorizeMonitor,monitorSnapshot,monitorCancelTask,monitorCloseTerminal:input=>terminal.monitorClose(input),resume:()=>{accepting=true;},quiesce,runtimeManage,runtimeSnapshot,snapshot, catalog, localApplication, storeDetail,previewInstall,storeVersions, install, prepareImport,installImport,discardImport,invoke,invokeWorkflow, notify, ensureDefaults, startBackground,getBackgroundErrors:()=>structuredClone(backgroundErrors),saveSource, removeSource, asset, launch, call, release, heartbeat, changeApp, storeAsset, media,download,caller,fileCaller,listApplications,cliDocs,cliExec,messageRoute,messageRoutes,deliverMessage,backgroundHolds,communicationPermission,close };
 }
