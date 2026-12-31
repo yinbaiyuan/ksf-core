@@ -99,3 +99,23 @@ test('new contribution plans are bounded by encoded UTF-8 bytes before persisten
  assert.equal(Buffer.byteLength(serializeContributionPlan(exact)),contributionPlanMaxBytes);
  exact.padding+='中';assert.throws(()=>serializeContributionPlan(exact),{code:'CONTRIBUTION_TOO_LARGE'});
 });
+
+test('Desktop schema 3 passes preflight without rewriting preferences or widening other namespaces',async t=>{
+ const f=await fixture(t);
+ const {definition,validateDocument}=await import('../src/user-data/schema.js');
+ const desktop={namespace:'desktop',schema_version:definition('desktop').schemaVersion,revision:1,values:{}};
+ assert.equal(desktop.schema_version,3);
+ validateDocument('desktop',desktop);
+ const path=await f.write('.agents/user-data/desktop.json',desktop), before=await readFile(path,'utf8');
+ assert.equal((await inspectCoreDataCompatibility(f.root,f.candidate)).compatible,true);
+ assert.equal(await readFile(path,'utf8'),before);
+ await f.write('.agents/user-data/settings.json',{...desktop,namespace:'settings'});
+ const report=await inspectCoreDataCompatibility(f.root,f.candidate);
+ assert.deepEqual(report.errors.map(e=>e.path),[join('.agents','user-data','settings.json')]);
+ await f.write('.agents/user-data/settings.json',{...desktop,namespace:'settings',schema_version:1});
+ const prior=structuredClone(original);
+ prior.formats.find(f=>f.id==='namespaces').versions=[1,2];
+ await writeFile(join(f.candidate,'data-compatibility.json'),JSON.stringify(prior));
+ await assert.rejects(assertCoreDataCompatibility(f.root,f.candidate),{code:'CORE_DATA_INCOMPATIBLE'});
+ assert.equal(await readFile(path,'utf8'),before);
+});
