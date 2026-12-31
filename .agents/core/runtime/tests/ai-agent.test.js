@@ -1268,12 +1268,14 @@ test('Worker registration precedes execution and an interrupted launch can be re
   t.after(() => host.close());
   const get = (id) => host.agent({ appId }, 'get', { runId: id });
   const finish = async (id) => {
-    for (let i = 0; i < 250; i++) {
+    // Windows probes process identity via PowerShell (up to 10s) before checking the CLI.
+    const deadline = Date.now() + (process.platform === 'win32' ? 30000 : 10000);
+    while (Date.now() < deadline) {
       const result = await get(id);
       if (result.finishedAt) return result;
       await sleep(20);
     }
-    assert.fail('worker failed to settle');
+    assert.fail('worker failed to settle: ' + JSON.stringify(await get(id)));
   };
   try {
     const unknown = await finish(r.runId);

@@ -196,8 +196,8 @@
       "title": "'A workflow receives API and CLI adapter results through the same callback contract'",
       "nativePlatforms": [],
       "amendment": {
-        "reason": "API 回调继续验证，App Server 不支持的 CLI 授权在发布时拒绝并核对无执行副作用。",
-        "hash": "f89a148a8cf522619ef0e9f82d920d1bf7da638f727fb2fcdd9927faf45f6df1",
+        "reason": "保留 API 回调断言，CLI 授权在发布时按 AI_CAPABILITY_UNSUPPORTED 错误码核验拒绝，不依赖界面措辞，并核对无执行副作用。",
+        "hash": "95fcc4496753749a64559a379071a5b49dd3231f18d8d2bd8c4872d3f9d812c8",
         "originalAssertions": [
           "39fc1ace7356182ae72f98aba1ac42aa57c3c79a1360c771a8cf2cd8903b6398",
           "66bcbeaeca40dd8c07f78da845141a2b8f3443a4d998fd19b354181b8a73e5ae",

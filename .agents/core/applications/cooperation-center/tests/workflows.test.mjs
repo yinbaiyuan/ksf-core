@@ -55,7 +55,7 @@ test('API results resume the original workflow and unsupported CLI grants are bl
   await f.b.ai.config('connections',{revision:0,items:[connection]});await f.b.ai.config('profiles',{revision:0,items:[{id:'writer',executorId:'worker',enabled:true,model:'synthetic',timeoutMs:10000,maxAttempts:1,retryDelayMs:0,maxInputBytes:1048576,maxOutputBytes:4096}]});
   const state=await f.b.applications.call(f.bWindow.id,'offer.list'),offerId=op();const publish=()=>f.b.applications.call(f.bWindow.id,'offer.save',{operationId:op(),ifRevision:state.revision,offerId,name:'Agent 示例',description:'由 Agent 处理',inputs:'目标',outputs:'成果',instructions:'',handling:'auto',delivery:'auto',scope:{capability:'draft',profileId:'writer',shell:false,network:false,writeBack:false},target:{provider},published:true});
   if(provider==='codex-cli'){
-    await assert.rejects(publish(),/App Server|AI_CAPABILITY_UNSUPPORTED/);
+    await assert.rejects(publish(),{code:'AI_CAPABILITY_UNSUPPORTED'});
     const unchanged=await f.b.applications.call(f.bWindow.id,'offer.list');
     assert.equal(unchanged.revision,state.revision);
     assert.equal(calls,0);

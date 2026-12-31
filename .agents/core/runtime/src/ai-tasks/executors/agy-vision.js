@@ -1,3 +1,4 @@
+import { platform } from '../../platform/index.js';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -79,8 +80,7 @@ export async function vision({ task, store, env, signal, content, progress, reco
   function stop() {
     if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
     try {
-      if (grouped) process.kill(-child.pid, 'SIGKILL');
-      else child.kill('SIGKILL');
+      platform.terminate(child, 'SIGKILL');
     } catch (e) {
       if (e.code !== 'ESRCH') child.kill('SIGKILL');
     }

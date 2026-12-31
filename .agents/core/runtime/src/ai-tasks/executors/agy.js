@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {selectEnvironment} from '../../platform/index.js';
+import {platform,selectEnvironment} from '../../platform/index.js';
 import {fail, requireAI} from '../schema.js';
 import {promptInputs} from './api-text.js';
 
@@ -36,8 +36,9 @@ async function invoke({connection,env,signal,record}, args, input, schema, onLin
       function stop(error) {
         if(failure)return;
         failure=error;
-        if(!child.pid)return;
-        try { if(grouped)process.kill(-child.pid,'SIGKILL'); else child.kill('SIGKILL'); }
+        if(!child.pid || child.exitCode!==null || child.signalCode!==null)return;
+        // A Windows launcher may leave a descendant holding stdout open.
+        try { platform.terminate(child,'SIGKILL'); }
         catch(e){ if(e.code!=='ESRCH')failure=fail('AI_EXECUTION_UNKNOWN','无法确认 agy 已退出。',{outcomeUnknown:true,stopConfirmed:false}); }
       }
       const abort=()=>stop(fail('AI_EXECUTION_FAILED','agy 调用中断。'));
