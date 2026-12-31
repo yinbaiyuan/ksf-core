@@ -212,7 +212,7 @@ read 返回 state/path/etag/revision/updatedAt/plan/warnings/projection；projec
 
 ## Markdown治理项目
 
-根卡包含governance_schema时，使用[project governance](../project-management/governance.md)的read/check/apply/migrate/reorganize/recover。它与旧management分别识别原件；旧管理接口对已迁移项目拒绝读写冻结JSON。project check一并核对治理关联。治理业务正文和状态通过apply条件写入，project write仅继续维护routing、repositories、topics、description。reorganize在明确授权下保留持续项目身份、封存旧阶段材料并建立新计划，先预演再执行，支持条件恢复。归档/恢复沿原入口同步重定位结构化引用并保留业务状态，不递归归档子项目。
+根卡包含governance_schema时，使用[project governance](../project-management/governance.md)的 read/check/apply/migrate/reorganize/recover。按原始材料核验已保存的任务专题可用 [review-coverage](../project-management/governance.md#对照原材料核验专题正文)。它与旧management分别识别原件；旧管理接口对已迁移项目拒绝读写冻结JSON。project check一并核对治理关联。治理业务正文和状态通过apply条件写入，project write仅继续维护routing、repositories、topics、description。reorganize在明确授权下保留持续项目身份、封存旧阶段材料并建立新计划，先预演再执行，支持条件恢复。归档/恢复沿原入口同步重定位结构化引用并保留业务状态，不递归归档子项目。
 
 ## schema2项目的条件归档与恢复
 

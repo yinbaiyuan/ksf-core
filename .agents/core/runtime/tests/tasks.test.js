@@ -365,3 +365,57 @@ test('native internal workers are skipped while user-created chat forks remain c
   assert.deepEqual((await f.sync()).errors, []);
   const tasks = listTasks({ root: f.root }); assert.equal(tasks.total, 1); assert.equal(tasks.records[0].title, '真实用户的聊天分支');
 });
+
+test('native follow-ups require the matching thread, turn, tool and envelope and survive cursor replay', async t => {
+  const f=fixture(t);
+  const meta={id:f.env.CODEX_THREAD_ID,cwd:f.root,thread_source:'agent_created_thread'};
+  writeFileSync(f.path,JSON.stringify({type:'session_meta',payload:meta})+'\n');
+  const at='2026-01-03T00:00:00Z';
+  const start=(turn_id,turn_trigger)=>f.append({type:'event_msg',timestamp:at,
+    payload:{type:'task_started',turn_id,turn_attribution:{turn_trigger}}});
+  const send=(id,extra={})=>f.append({type:'response_item',timestamp:at,payload:{
+    type:'function_call_output',id,namespace:'codex_app',name:'send_message_to_thread',
+    output:'<codex_delegation>\n<source_thread_id>source</source_thread_id>\n<input>换成两桌\n保留 <示范>。</input>\n</codex_delegation>',...extra}});
+  start('create','app_tool_create_thread');send('wrong-trigger');
+  start('follow','app_tool_send_message');
+  send('wrong-tool',{name:'create_thread'});send('quoted',{namespace:'other'});
+  send('partial',{output:'<codex_delegation><input>text</input>'});
+  send('none',{output:'<codex_delegation><source_thread_id>source</source_thread_id><input> </input></codex_delegation>'});
+  send('other-kind',{type:'custom_tool_call_output'});send('');send('real');send('real');
+  f.message('answer','assistant','已确认','final_answer');
+  f.append({type:'event_msg',timestamp:at,payload:{type:'task_complete',turn_id:'follow'}});
+  send('after-completion');
+  start('ordinary','user');send('foreign',{internal_chat_message_metadata_passthrough:{turn_id:'follow'}});
+  f.message('own','user','自己的问题');
+  const native=await parseTranscript(f.path,'2026-01-01T00:00:00Z');
+  assert.equal(native.turns.get('follow').inputs.length,0);
+  await f.sync();await f.sync({force:false});
+  assert.equal(f.read('create').messages.length,0);
+  const current=f.read('follow'), inputs=current.messages.filter(m=>m.role==='user');
+  assert.equal(current.status,'completed');assert.equal(inputs.length,1);
+  assert.deepEqual(inputs[0].origin,{kind:'codex-app-send-message',sourceThreadId:'source'});
+  assert.equal(inputs[0].content[0].text,'换成两桌\n保留 <示范>。');
+  assert.equal(current.policyEvidence.inputs.length,1);
+  assert.equal(inputs[0].phase,'delegated_input');
+});
+
+test('a v3 pending follow-up is recovered once, with no retroactive write receipt',async t=>{
+  const f=fixture(t),meta={id:f.env.CODEX_THREAD_ID,cwd:f.root,thread_source:'agent_created_thread'};
+  writeFileSync(f.path,JSON.stringify({type:'session_meta',payload:meta})+'\n');
+  const at='2026-01-02T00:00:00Z';
+  f.append({type:'event_msg',timestamp:at,payload:{type:'task_started',turn_id:'follow',turn_attribution:{turn_trigger:'app_tool_send_message'}}});
+  f.append({type:'response_item',timestamp:at,payload:{type:'function_call_output',namespace:'codex_app',name:'send_message_to_thread',id:'n',
+    output:'<codex_delegation><source_thread_id>source</source_thread_id><input>迟到的输入</input></codex_delegation>'}});
+  f.message('answer','assistant','好了','final_answer');
+  f.append({type:'event_msg',timestamp:at,payload:{type:'task_complete',turn_id:'follow'}});
+  await f.sync();
+  const folder=join(f.root,CAPTURE,'sources'),cursorPath=join(folder,readdirSync(folder)[0]);
+  const cursor=JSON.parse(readFileSync(cursorPath));cursor.adapterVersion=3;writeFileSync(cursorPath,JSON.stringify(cursor));
+  const archive=join(f.root,turnPath(f.id,'follow')),before=JSON.parse(readFileSync(archive));
+  Object.assign(before,{status:'pending',policy:'pending',messages:[],issues:[{code:'TASK_USER_MESSAGE_MISSING'}]});
+  before.policyEvidence.inputs=[];writeFileSync(archive,JSON.stringify(before));
+  assert.equal((await f.sync({force:false})).captured,1);
+  assert.equal(f.read('follow').status,'completed');assert.equal(f.read('follow').messages.length,2);
+  assert.equal(f.read('follow').routeFacts.writes,undefined);
+  assert.equal((await f.sync({force:false})).captured,0);
+});

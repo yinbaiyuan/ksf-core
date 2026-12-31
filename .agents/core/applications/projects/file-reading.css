@@ -13,8 +13,8 @@
 .pg-file-preview-pane:focus-visible {outline:2px solid var(--ksf-color-focus-ring);outline-offset:-2px}
 .project-application .pg-file-preview-pane>.markdown.document-preview,
 .project-application .pg-file-preview-pane>.pg-project-context-text {
- box-sizing:border-box;width:100%;max-width:944px;margin:0 auto;
- padding:clamp(18px,3cqi,32px) clamp(16px,5cqi,48px) 64px;
+ box-sizing:border-box;width:100%;max-width:none;
+ padding:clamp(18px,3cqi,32px) clamp(16px,3cqi,26px) 64px;
  overflow-wrap:anywhere;font-size:15px;line-height:1.85;
 }
 .pg-file-preview-pane>.pg-project-context-text {white-space:pre-wrap}
@@ -38,6 +38,7 @@
 }
 .pg-file-preview-pane .markdown.document-preview :is(pre,.table-scroll) {max-width:100%;overflow:auto}
 .pg-file-preview-pane .markdown.document-preview a {text-underline-offset:3px;text-decoration-thickness:1px}
+:is(.pg-file-preview-pane,.project-document-body) .markdown.document-preview .table-scroll>table {width:100%}
 .pg-file-preview-pane .markdown.document-preview th {background:var(--ksf-color-surface)}
 .pg-file-preview-pane .markdown.document-preview blockquote {
  margin:16px 0;padding:10px 16px;border-left:3px solid var(--ksf-color-primary);background:var(--ksf-page);

@@ -41,7 +41,8 @@ export function connectionContract(item) {
   identifier(item.id); requireAI(typeof item.enabled === 'boolean', 'AI_REQUEST_INVALID', '连接需要 enabled。');
   if(item.kind==='codex'&&item.concurrency===undefined)item={...item,concurrency:4};
   integer(item.concurrency, 1, 8);
-  requireAI(['api', 'codex'].includes(item.kind), 'AI_REQUEST_INVALID', '连接类型只支持 api/codex。');
+  requireAI(['api', 'codex', 'agy'].includes(item.kind), 'AI_REQUEST_INVALID', '连接类型只支持 api/codex/agy。');
+  if (item.kind === 'agy') requireAI(item.codexHome === undefined, 'AI_REQUEST_INVALID', 'agy 使用本机登录。');
   if (item.kind === 'api') {
     requireAI(['openai-responses-v1', 'openai-transcription-v1'].includes(item.protocolId), 'AI_CAPABILITY_UNSUPPORTED', '未知 API 协议。');
     let url; try { url = new URL(item.baseURL); } catch {}
@@ -49,26 +50,32 @@ export function connectionContract(item) {
     requireAI(typeof item.credentialRef === 'string' && /^env:[A-Z_][A-Z0-9_]{0,127}$/.test(item.credentialRef), 'AI_REQUEST_INVALID', '凭据需要 env:变量名 引用。');
     requireAI(item.executablePath === undefined && item.codexHome === undefined, 'AI_REQUEST_INVALID', 'API 连接不能配置 CLI 字段。');
   } else {
-    requireAI(typeof item.executablePath === 'string' && isAbsolute(item.executablePath) && (!item.codexHome || isAbsolute(item.codexHome)), 'AI_REQUEST_INVALID', 'Codex 路径和认证目录需要绝对路径。');
-    requireAI(item.baseURL === undefined && item.credentialRef === undefined && item.protocolId === undefined, 'AI_REQUEST_INVALID', 'Codex 使用运行账号认证目录，不使用 API 连接字段。');
+    requireAI(typeof item.executablePath === 'string' && isAbsolute(item.executablePath) && (!item.codexHome || isAbsolute(item.codexHome)), 'AI_REQUEST_INVALID', 'CLI 路径和认证目录需要绝对路径。');
+    requireAI(item.baseURL === undefined && item.credentialRef === undefined && item.protocolId === undefined, 'AI_REQUEST_INVALID', 'CLI 使用运行账号认证目录，不使用 API 连接字段。');
   }
   return clone(item);
 }
 export function profileContract(item) {
-  exact(item, ['id', 'executorId', 'enabled', 'model', 'timeoutMs', 'maxAttempts', 'retryDelayMs', 'maxInputBytes', 'maxOutputBytes', 'maxOutputTokens', 'reasoningEffort', 'imageTimeoutMs']);
+  exact(item, ['id', 'executorId', 'enabled', 'model', 'timeoutMs', 'maxAttempts', 'retryDelayMs', 'maxInputBytes', 'maxOutputBytes', 'maxOutputTokens', 'reasoningEffort', 'imageTimeoutMs', 'extendedContext']);
   requireAI(!suspendedRoute(item), 'AI_CAPABILITY_UNSUPPORTED', '该模型配置暂不可用。');
   profileIdentifier(item.id); identifier(item.executorId); requireAI(typeof item.enabled === 'boolean', 'AI_REQUEST_INVALID', '配置需要 enabled。');
   requireAI(item.model === undefined || typeof item.model === 'string' && item.model.length > 0 && item.model.length <= 128, 'AI_REQUEST_INVALID', '模型名无效。');
   integer(item.timeoutMs, 1000, 3600000); integer(item.maxAttempts, 1, 5); integer(item.retryDelayMs, 0, 60000);
   integer(item.maxInputBytes, 1, 128 * 1024 * 1024); integer(item.maxOutputBytes, 1, 512 * 1024);
   if (item.maxOutputTokens !== undefined) integer(item.maxOutputTokens, 1, 128000);
+  if (item.extendedContext !== undefined) requireAI(typeof item.extendedContext==='boolean','AI_REQUEST_INVALID','扩展窗口设置无效。');
   if (item.imageTimeoutMs !== undefined) integer(item.imageTimeoutMs, 1000, 3600000);
   if (item.reasoningEffort !== undefined) requireAI(reasoningEfforts.includes(item.reasoningEffort), 'AI_REQUEST_INVALID', '不支持的推理设置。');
   return clone(item);
 }
 export function profileIssue(profile, connection) {
-  if (connection && connection.kind !== 'codex' && profile.imageTimeoutMs !== undefined)
-    return {code:'AI_CAPABILITY_UNSUPPORTED',message:'图片生成仅适用于本机 Codex。'};
+  if (profile.extendedContext && (connection?.kind!=='codex'||!profile.model))
+    return {code:'AI_CAPABILITY_UNSUPPORTED',message:'扩展窗口需要指定 Codex 模型。'};
+  if (connection?.kind === 'agy' && (!/^gemini-[a-z0-9._-]+$/i.test(profile.model ?? '') ||
+      profile.reasoningEffort !== undefined || profile.maxOutputTokens !== undefined || profile.maxAttempts !== 1))
+    return {code:'AI_CAPABILITY_UNSUPPORTED',message:'agy 需要指定 Gemini 模型，使用模型自带强度，仅执行一次。'};
+  if (connection && connection.kind !== 'codex' && !(connection.kind==='agy' && process.platform==='darwin') && profile.imageTimeoutMs !== undefined)
+    return {code:'AI_CAPABILITY_UNSUPPORTED',message:'图片生成仅适用于本机 Codex 或 macOS agy。'};
   if (connection?.kind === 'api' && profile.reasoningEffort !== undefined &&
       !['minimal','low','medium','high'].includes(profile.reasoningEffort))
     return {code:'AI_CAPABILITY_UNSUPPORTED',message:'该推理强度仅适用于 Codex。'};
@@ -109,6 +116,7 @@ export async function writeConfig(home, kind, input,options={}) {
   checkProfileBindings(profiles, connections);
   if(canonical(items)===canonical(current.items)||options.applyOnly)return current;
   const next = { schemaVersion: 1, revision: current.revision + 1, items };
+  if (kind === 'connections') await options.beforePublish?.(items);
   publishConfigFile(root,before,{...next, items:[...items,...reserved]}); return next;
 }
 export function credential(connection, env = process.env) {

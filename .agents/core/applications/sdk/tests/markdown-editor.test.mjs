@@ -15,3 +15,19 @@ test('Markdown表格：单元格源范围、转义分隔、行列及对齐保留
 });
 test('Markdown粘贴：TSV矩形、引号、换行与末尾空行可核对',()=>{assert.deepEqual(tsvRows('标题\t说明\r\nS01\t"带\t制表符"\r\n'),[['标题','说明'],['S01','带\t制表符']]);assert.deepEqual(tsvRows('a\t"b\nc"'),[['a','b\nc']]);assert.equal(tsvRows('普通段落'),null);});
 test('Markdown资源：主动协议、控制字符与不安全图片地址被拒绝',()=>{for(const href of ['javascript:alert(1)','java\nscript:alert(1)','data:text/html,test','file:///etc/passwd','//example.test/a'])assert.equal(safeHref(href),false);assert.equal(safeHref('./素材/截图.png'),true);assert.equal(imageMarkup('./图.png','A[B]'),'![A\\[B\\]](<./图.png>)');assert.throws(()=>imageMarkup('javascript:alert(1)','图'));});
+
+import {markdownToolbar} from '../src/markdown/toolbar.ts';
+test('Markdown 工具栏固定撤销和重做，按剩余空间收纳格式按钮',()=>{
+ const fit=markdownToolbar(['bold','italic','strike','bullet','link']);
+ // 67px reserved for history and divider, 8px before view controls.
+ assert.deepEqual([...fit(102,0)],['heading','bold','italic','strike','bullet','link','image']);
+ for(const controls of [0,172,264]){
+  for(let width=102;width<900;width++){
+   const hidden=fit(width+controls,controls);
+   assert.ok(!hidden.has('undo')&&!hidden.has('redo'));
+   if(hidden.has('bold'))assert.ok(hidden.has('strike'));
+   assert.deepEqual(hidden,fit(width,0));
+  }
+  assert.equal(fit(870,controls).size,0);
+ }
+});

@@ -138,7 +138,28 @@ export async function nativeTurnState(path, activatedAt) {
   return { turnIds: [...ids], current, partial };
 }
 export async function nativeTurnsSince(path, activatedAt) { return (await nativeTurnState(path, activatedAt)).turnIds; }
-export const TRANSCRIPT_ADAPTER_VERSION = 3;
+export const TRANSCRIPT_ADAPTER_VERSION = 4;
+
+// A tool-created conversation receives typed input on both creation and
+// subsequent sends. Never promote arbitrary tool output based on text alone.
+const delegatedTools = new Map([
+  ['app_tool_create_thread', { name:'create_thread', kind:'codex-app-create-thread' }],
+  ['app_tool_send_message', { name:'send_message_to_thread', kind:'codex-app-send-message' }],
+]);
+
+function delegatedMessage(turn, p, at, order) {
+  const tool = delegatedTools.get(turn.delegatedTrigger);
+  if (!tool || p.type !== 'function_call_output' || p.namespace !== 'codex_app' ||
+      p.name !== tool.name || typeof p.output !== 'string' || typeof p.id !== 'string' || !p.id) return;
+  const meta = p.internal_chat_message_metadata_passthrough;
+  if (turn.complete || turn.interrupted || (p.turn_id !== undefined && p.turn_id !== turn.turnId)) return;
+  const match = /^\s*<codex_delegation>\s*<source_thread_id>([^<]+)<\/source_thread_id>\s*<input>([\s\S]*)<\/input>\s*<\/codex_delegation>\s*$/.exec(p.output);
+  if (!match || !isToken(match[1]) || !match[2].trim()) return;
+  return { id:p.id, role:'user', phase:'delegated_input', at:nativeTime(meta?.create_time, at),
+    sourceAt:at, order, origin:{kind:tool.kind, sourceThreadId:match[1]},
+    content:[{type:'input_text', text:match[2]}] };
+}
+
 export async function parseTranscript(path, activatedAt, startOffset = 0, { allowDelegatedInput = false } = {}) {
   const result = { turns: new Map(), issues: [], bytes: startOffset, nextOffset: startOffset };
   const stream = createReadStream(path, { start: startOffset });
@@ -165,7 +186,7 @@ export async function parseTranscript(path, activatedAt, startOffset = 0, { allo
         if (!isToken(active) || !Number.isFinite(Date.parse(start))) fail('TASK_SOURCE_UNSUPPORTED', 'Unknown native turn boundary format.');
         if (isToken(active) && Number.isFinite(Date.parse(start)) && Date.parse(start) > Date.parse(activatedAt) && !get(active))
           result.turns.set(active, { turnId: active, startedAt: start, startOffset: offset, messages: [], inputs: [], outputs: [], questions: new Map(), complete: false, interrupted: false, issues: [],
-            delegatedInput: allowDelegatedInput && p.turn_attribution?.turn_trigger === 'app_tool_create_thread' });
+            delegatedTrigger: allowDelegatedInput ? p.turn_attribution?.turn_trigger : undefined });
         continue;
       }
       if (row.type === 'turn_context' && isToken(p.turn_id)) { active = p.turn_id; continue; }
@@ -195,13 +216,10 @@ export async function parseTranscript(path, activatedAt, startOffset = 0, { allo
           try { turn.questions.set(p.call_id, { name: p.name, questions: JSON.parse(p.arguments ?? p.input).questions, at, order: ++order }); } catch { turn.issues.push({ code: 'TASK_QUESTION_INVALID' }); }
         }
       } else if (['function_call_output', 'custom_tool_call_output'].includes(p.type)) {
-        // This user-owned native thread receives its initial task as a typed
-        // create_thread output. Other tool results and quoted wrappers stay data.
-        if (turn.delegatedInput && p.type === 'function_call_output' && p.namespace === 'codex_app' && p.name === 'create_thread' && typeof p.output === 'string') {
-          const match = /^\s*<codex_delegation>\s*<source_thread_id>([^<]+)<\/source_thread_id>\s*<input>([\s\S]*)<\/input>\s*<\/codex_delegation>\s*$/.exec(p.output);
-          if (match && isToken(match[1]) && match[2].trim() && p.id) addMessage({ id:p.id, role:'user', phase:'delegated_input',
-            at:nativeTime(p.internal_chat_message_metadata_passthrough?.create_time,at), sourceAt:at, order:++order,
-            origin:{kind:'codex-app-create-thread',sourceThreadId:match[1]}, content:[{type:'input_text',text:match[2]}] });
+        const delegated = active === native && delegatedMessage(turn, p, at, order + 1);
+        if (delegated) {
+          addMessage(delegated);
+          continue; // Input text cannot simultaneously be a declaration receipt.
         }
         const encoded = typeof p.output === 'string' ? p.output : JSON.stringify(p.output) ?? '';
         if (encoded.includes('KSF_TASK_RECEIPT:')) turn.outputs.push({ output: p.output, at, order: ++order, inputs: structuredClone(turn.inputs) });

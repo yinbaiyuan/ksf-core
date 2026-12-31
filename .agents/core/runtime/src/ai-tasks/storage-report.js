@@ -45,7 +45,16 @@ export async function storageReport(store, now, verify, expected) {
       const name = entry.name,
         path = join(dir, name);
       if (entry.isDirectory()) {
-        if (kind === 'runtime' && dir === store.runtime && name === 'execution-grants')
+        // Agent files have their own retention rules. Account for their bytes
+        // without adding any path to the general temporary cleanup plan.
+        if (kind === 'runtime' && dir === store.runtime && name === 'agents')
+          await scan(path, kind);
+        else if (kind === 'runtime' && dir === join(store.runtime, 'agents')) {
+          const session = await readJSON(join(path, 'session.json'), null).catch(() => null);
+          await scan(path, kind, session?.sessionId === name ? session.appId : '');
+        } else if (kind === 'runtime' && dir.startsWith(join(store.runtime,'agents')) && owner !== undefined)
+          await scan(path, kind, owner).catch(e=>{if(e.code!=='ENOENT')throw e;});
+        else if (kind === 'runtime' && dir === store.runtime && name === 'execution-grants')
           await scan(path, kind, '');
         else if (kind === 'other' && ['tasks', 'results', 'materials', 'sessions'].includes(name))
           await scan(path, name);

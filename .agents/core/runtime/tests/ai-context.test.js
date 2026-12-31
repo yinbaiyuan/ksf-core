@@ -248,3 +248,63 @@ test('context accepts the SDK empty methodRefs option without enabling method re
   await assert.rejects(ai.previewContext(a,unsupported),{code:'AI_CAPABILITY_UNSUPPORTED'});
   assert.equal((await ai.session(a,'history',{sessionId})).length,1);
 });
+
+test('explicit summary replaces only covered turns and keeps the original history',async t=>{
+  const {ai,sessionId}=await setup(t);
+  await send(ai,input('old',sessionId));
+  const note=await ai.session(a,'note',{sessionId,kind:'summary',text:'pinned',throughTurn:1});
+  await send(ai,input('tail',sessionId));
+  const req={...input('again',sessionId),summaryId:note.notes[0].id};
+  const preview=await ai.previewContext(a,req);
+  assert.match(preview.prompt,/pinned/);
+  assert.match(preview.prompt,/改稿tail/);
+  assert.doesNotMatch(preview.prompt,/改稿old/);
+  assert.equal(preview.contextBudget.source,'unknown');
+  assert.equal(preview.contextBudget.effectiveTokens,null);
+  await assert.rejects(ai.previewContext(a,{...req,summaryId:'missing'}),{code:'AI_CONTEXT_UNAVAILABLE'});
+  await send(ai,req);
+  assert.match((await ai.previewContext(a,input('all',sessionId))).prompt,/改稿old/);
+});
+
+test('summary refresh takes only saved prefix and bounded successful tail',async t=>{
+  const {ai,sessionId}=await setup(t);
+  const {createAIClient}=await import('../../applications/sdk/src/ai-tasks.ts');
+  const client=createAIClient({services:{call:(_,method,params)=>ai[method](a,...JSON.parse(JSON.stringify(params)))}});
+  const opts=idempotencyKey=>({profileId:'base',idempotencyKey,outputSpec:{format:'text'}});
+  const s=client.sessions;
+  const sendPreview=async pre=>done(ai,(await client.submitContext(pre)).aiTaskId);
+  await sendPreview(await s.previewTurn(sessionId,{instruction:'a'.repeat(3000),blocks:[]},opts('first')));
+  const note=(await s.note(sessionId,{kind:'summary',text:'previous',throughTurn:1})).notes[0];
+  for(const key of ['second','third']){
+    await sendPreview(await s.previewFromSummary(sessionId,note.id,{instruction:key+'b'.repeat(1100),blocks:[]},opts(key)));
+  }
+  await assert.rejects(s.previewSummary(sessionId,opts('full')),{code:'AI_INPUT_TOO_LARGE'});
+  const next=await s.previewSummary(sessionId,opts('short'),{summaryId:note.id,throughTurn:2});
+  assert.equal(next.blocks[0].throughTurn,2);
+  assert.match(next.prompt,/previous/);assert.match(next.prompt,/second/);
+  assert.doesNotMatch(next.prompt,/third|aaaaaa/);
+  await assert.rejects(s.previewSummary(sessionId,opts('bad'),{summaryId:note.id,throughTurn:6}),{code:'AI_CONTEXT_UNAVAILABLE'});
+  assert.equal((await s.history(sessionId)).length,3);
+});
+
+test('large streamed inputs preserve durable text without rewriting per fragment',async t=>{
+  const {ai,open}=await setup(t,async({progress})=>{
+    for(let i=0;i<32;i++)await progress('x');
+    return {text:'x'.repeat(32)};
+  });
+  const p=await ai.config('profiles');
+  await ai.config('profiles',{revision:p.revision,items:[{...p.items[0],maxInputBytes:1000000}]});
+  const t1=await ai.submit(a,{contractVersion:'ai-task-v1',profileId:'base',idempotencyKey:'large',
+    stream:true,inputs:[],instruction:'a'.repeat(900000),outputSpec:{format:'text'}});
+  const final=await done(ai,t1.aiTaskId);
+  assert.equal(final.status,'succeeded');
+  await ai.close();
+  const restored=open();
+  try{
+    const page=await restored.events(a,t1.aiTaskId);
+    const items=page.events.filter(e=>e.type==='text-delta');
+    assert.ok(items.length>=2&&items.length<10);
+    assert.equal(items.map(e=>e.text).join(''),final.output.value);
+    assert.equal(page.afterSeq,final.revision);
+  }finally{await restored.close()}
+});

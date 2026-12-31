@@ -96,6 +96,14 @@ export function validateMetadata(d){
   if(m.kind==='milestone'){ref(m.project,'project');refs(m.tasks,'tasks');refs(m.focus_tasks,'focus_tasks');refs(m.depends_on,'depends_on');ref(m.review_ref,'review_ref',true);criteria();}
   if(m.kind==='task'){
     ref(m.project,'project');ref(m.milestone,'milestone');refs(m.depends_on,'depends_on');criteria();
+    const retained=Array.isArray(m.criteria)?m.criteria.filter(c=>c?.retention!==undefined):[];
+    if(retained.length){
+      const r=retained[0].retention;
+      if(retained.length!==1||!['organized','verbatim'].includes(r?.mode)||Object.keys(r).length!==2||!Array.isArray(r.sources)||!r.sources.length||
+         r.sources.some(s=>!identifier(s?.id)||Object.keys(s).length!==2||typeof s.digest!=='string'||!/^[a-f0-9]{64}$/.test(s.digest))||
+         new Set(r.sources.map(s=>s.id)).size!==r.sources.length)
+        add('criteria','保存范围须在一个条件中登记模式及唯一来源 ID、原文 SHA-256。');
+    }
     if(!['candidate','next','now'].includes(m.commitment))add('commitment','未知承诺。');
     if(!['high','normal','low'].includes(m.priority))add('priority','未知优先级。');
     for(const k of ['context_refs','result_refs']){

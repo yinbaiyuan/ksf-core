@@ -14,7 +14,16 @@ report 沿用现有项目、能力规则，记录精确来源、路径、版本�
 
 Hooks 登记原生边界并在完成、中断、压缩前读取可见消息；Web/CLI 补采延迟刷盘。工具输出仅核验回执和读取交互问答，系统/开发指令、隐藏推理与自动注入不归档。先检查策略再存正文；排除清空本轮正文及修订副本并留下 tombstone，补采不跨越排除。最终答复未刷盘时重试，再标待补采，不伪造完成。
 
-原生工具创建的用户所有会话，其首轮任务可能以 codex_app.create_thread 的原生工具回执出现。只有已核对的 agent_created_thread 元信息、app_tool_create_thread 原生边界和完整 codex_delegation 结构共同匹配时，适配器才将原输入按 delegated_input 保存，带来源线程及转发性质；不冒充用户手工输入。普通工具结果、引用相同包装、其他触发或内部 worker 不因此进入用户正文。排除、暂停及启用基线继续优先，解析器升级通过版本化游标重新核对原件，不手工改档案正文。
+用户通过原生工具创建的会话，初始请求与后续转发都可作为带来源的输入。适配器只在经核实的 `agent_created_thread` 内按当前原生轮次识别下面的配对。
+
+|原生触发|工具|归档的 origin.kind|
+|---|---|---|
+|app_tool_create_thread|codex_app.create_thread|codex-app-create-thread|
+|app_tool_send_message|codex_app.send_message_to_thread|codex-app-send-message|
+
+只接受与当前轮次相符的原生 function_call_output，须有消息 ID、完整的 codex_delegation 包装、有效来源标识和非空正文。用 `delegated_input` 保留来源会话与原文，和手工输入区分。同一条输入不兼作声明回执。普通工具结果、引用相同包装、触发不匹配及内部工作进程不据此归档。手工输入仍走原通道。
+
+第 4 版解析器使旧游标失效，下次同步从有效启用边界重新核实。排除、暂停、采集停用窗口与去重规则继续生效。可从真实原件恢复漏识别的输入，历史写入缺少同时期的证明时不会追认。项目文件与输入的对应关系见[项目治理](../project-management/governance.md)。
 
 启用只覆盖未来新轮次，旧 v1 路由不按时间迁移。采集失败不阻断原任务。关闭 Web 后 Hook/CLI 独立工作，没有后台服务或网络上传。
 

@@ -1,6 +1,6 @@
 export type Connection = {
   id: string;
-  kind: 'api' | 'codex';
+  kind: 'api' | 'codex' | 'agy';
   enabled: boolean;
   concurrency: number;
   protocolId?: string;
@@ -13,9 +13,9 @@ export const codexLabel = '本机 Codex（App Server）';
 
 // Only filter the settings view. The full lists remain the source for writes and ID checks.
 export function codexSettings<T extends { executorId: string }>(connections: Connection[], profiles: T[]) {
-  const hidden = new Set(connections.filter((item) => item.kind !== 'codex').map((item) => item.id));
+  const hidden = new Set(connections.filter((item) => item.kind === 'api').map((item) => item.id));
   return {
-    connections: connections.filter((item) => item.kind === 'codex'),
+    connections: connections.filter((item) => item.kind !== 'api'),
     profiles: profiles.filter((item) => !hidden.has(item.executorId)),
   };
 }

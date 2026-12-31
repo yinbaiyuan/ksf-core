@@ -9,6 +9,7 @@ export function scheduler(index,env,now,history=[]){
   let sequence=0;
   // Connection aliases using the same managed authentication directory share a pool.
   function pool(c){
+    if(c.kind==='agy')return 'agy:local';
     if(c.kind!=='codex')return 'api:'+c.id;
     let path=resolve(c.codexHome||resolve(env.HOME||homedir(),'.codex'));
     try{path=realpathSync(path)}catch{ /* An unconfigured home still shares the default pool. */ }

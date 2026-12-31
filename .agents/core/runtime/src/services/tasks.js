@@ -23,7 +23,7 @@ import { turnTargets, ownedTargets, workTargets, targetRelation, targetContext, 
 import { currentTargetKey } from '../objects/legacy.js';
 import { platform } from '../platform/index.js';
 import { installContextHooks } from './context-hook.js';
-import { discardRestrictedWorkChanges, openingWorkRevision, readBoundProject, readRouteSources } from '../task-capture/route-facts.js';
+import { canRecordWorkChange, discardRestrictedWorkChanges, openingWorkRevision, readBoundProject, readRouteSources } from '../task-capture/route-facts.js';
 
 export { declareTask };
 const now = () => new Date().toISOString();
@@ -378,7 +378,7 @@ function mergeTurnUnlocked(root, taskId, source, paused, held, captureAllowed=tr
   }
   return next;
 }
-export async function syncTasks({ root, transcriptPath, env = process.env, force = false, hook } = {}) {
+export async function syncTasks({ root, transcriptPath, env = process.env, force = false, hook, expectedTurn } = {}) {
   const settings = config(root);
   const configurationVersion=sha256(encode(settings));
   if (!settings?.enabled) return { skipped: true, reason: 'disabled', captured: 0, errors: [] };
@@ -391,12 +391,13 @@ export async function syncTasks({ root, transcriptPath, env = process.env, force
       const { meta, stat } = sourceMeta(path);
       if (!belongsToRoot(meta, root)) { if (transcriptPath) fail('TASK_SOURCE_WORKSPACE', 'Transcript does not explicitly belong to this KSF root.'); continue; }
       if (isInternalSession(meta)) { if (transcriptPath) fail('TASK_SOURCE_INTERNAL', 'Internal Codex workers are not user chat tasks.'); continue; }
-      if (hook && hook.session_id !== meta.id) fail('TASK_SOURCE_IDENTITY', 'Hook identity does not match transcript metadata.');
+      if ((hook && hook.session_id !== meta.id) || (expectedTurn && expectedTurn.sessionId !== meta.id))
+        fail('TASK_SOURCE_IDENTITY', 'Session identity does not match transcript metadata.');
       const taskId = sessionKey(root, { host: 'codex', sessionId: meta.id });
       if (!taskId) fail('TASK_KEY_INVALID', 'Missing task identity key.');
       const sourceId = sha256(path), indexPath = `${CAPTURE}/sources/${sourceId}.json`;
       const cursor = readJSON(root, indexPath);
-      if (!force && !hook && cursor?.adapterVersion === TRANSCRIPT_ADAPTER_VERSION && cursor.policyVersion === capturePolicyVersion && cursor.configurationVersion===configurationVersion && cursor.size === stat.size && cursor.mtimeMs === stat.mtimeMs) { sourceIssues.push(...(cursor.sourceIssues ?? []).map(value => ({ taskId, ...value }))); continue; }
+      if (!expectedTurn && !force && !hook && cursor?.adapterVersion === TRANSCRIPT_ADAPTER_VERSION && cursor.policyVersion === capturePolicyVersion && cursor.configurationVersion===configurationVersion && cursor.size === stat.size && cursor.mtimeMs === stat.mtimeMs) { sourceIssues.push(...(cursor.sourceIssues ?? []).map(value => ({ taskId, ...value }))); continue; }
       // Recheck the current native round; completed earlier rounds need not be read again.
       // Full CLI sync, source replacement or shrink rebuilds from the original boundary.
       const resume = !force && !hook && cursor?.adapterVersion === TRANSCRIPT_ADAPTER_VERSION && cursor.policyVersion === capturePolicyVersion && cursor.configurationVersion===configurationVersion && cursor.ino === stat.ino && stat.size > cursor.size && cursor.resumeOffset <= stat.size ? cursor.resumeOffset : 0;
@@ -412,6 +413,13 @@ export async function syncTasks({ root, transcriptPath, env = process.env, force
         for (const turn of parsed.turns.values()) turn.lineage = lineage;
       }
       if (hook) currentInputScope = parsed.turns.get(hook.turn_id)?.inputScope ?? null;
+      if (expectedTurn) {
+        const latest = [...parsed.turns.values()].at(-1);
+        if (!latest || latest.turnId !== expectedTurn.turnId) {
+          fail('TASK_INPUT_UNCONFIRMED', 'The requested turn is not the current native turn.');
+        }
+        currentInputScope = latest.inputScope;
+      }
       if (hook && ['UserPromptSubmit', 'Interrupt'].includes(hook.hook_event_name) && isToken(hook.turn_id)) {
         const turn = parsed.turns.get(hook.turn_id);
         if (turn) turn.interrupted ||= hook.hook_event_name === 'Interrupt';
@@ -456,28 +464,51 @@ export async function syncTasks({ root, transcriptPath, env = process.env, force
       });
     } catch (error) { errors.push(issue(error)); }
   }
-  const result = { skipped: false, captured, errors, sourceIssues, ...(hook ? { inputScope: currentInputScope } : {}), at: now() };
+  const result = { skipped: false, captured, errors, sourceIssues, ...(hook || expectedTurn ? { inputScope: currentInputScope } : {}), at: now() };
   writeJSON(root, `${CAPTURE}/last-sync.json`, result);
   return result;
 }
-// Read the native input boundary without archiving or changing any state.
-export async function readTaskInput({ root, turnId, env = process.env, identity } = {}) {
-  if (!isToken(turnId)) fail('INVALID_ARGUMENTS', 'Supply a native turnId.');
-  const owner = hostIdentity(identity, env), settings = config(root);
-  if (owner.host !== 'codex' || !settings) fail('TASK_INPUT_UNAVAILABLE', 'Native input scope is unavailable.');
+function nativeTaskSource(root, env, owner) {
   const candidates = discover(codexHome(env));
   candidates.sort((a, b) => Number(b.includes(owner.sessionId)) - Number(a.includes(owner.sessionId)));
   for (const path of candidates) {
     let meta;
     try { ({ meta } = sourceMeta(path)); } catch { continue; }
     if (meta.id !== owner.sessionId || !belongsToRoot(meta, root) || isInternalSession(meta)) continue;
-    const parsed = await parseTranscript(path, nativeSessionBaseline(meta, settings.activatedAt), 0, { allowDelegatedInput: meta.thread_source === 'agent_created_thread' });
-    const turn = parsed.turns.get(turnId);
-    if (!turn || !turn.inputs.length || parsed.issues.some(issue => issue.code !== 'TASK_SOURCE_PARTIAL' || !issue.retryable))
-      fail('TASK_INPUT_UNCONFIRMED', 'Input is missing or unreadable; preserve the privacy hold and retry after the native source is flushed.');
-    return { turnId, inputScope: turn.inputScope, readOnly: true };
+    return {path, meta};
   }
   fail('TASK_INPUT_UNAVAILABLE', 'No verified native source belongs to this chat and instance.');
+}
+
+// UserPromptSubmit may precede the first input row. At a real write, let the
+// same capture pipeline catch up for this live chat, even without a Web timer.
+// Never fabricate a prompt, reopen a turn or turn an unavailable receipt into
+// a failed business operation.
+export async function refreshProjectWriteInput({ root, turnId, env = process.env }) {
+  try {
+    const owner = hostIdentity(undefined,env);
+    if (owner.host !== 'codex') return false;
+    const key = sessionKey(root,owner);
+    if (!key || !canRecordWorkChange(root,key,turnId)) return false;
+    const {path} = nativeTaskSource(root,env,owner);
+    const result = await syncTasks({root,env,transcriptPath:path,expectedTurn:{sessionId:owner.sessionId,turnId}});
+    if (!result.inputScope?.count || result.errors.length || result.sourceIssues.length) return false;
+    const inputs = readTurn(root,key,turnId)?.policyEvidence?.inputs;
+    return inputs?.length === result.inputScope.count && scopeMatches(result.inputScope,inputs);
+  } catch { return false; }
+}
+
+// Read the native input boundary without archiving or changing any state.
+export async function readTaskInput({ root, turnId, env = process.env, identity } = {}) {
+  if (!isToken(turnId)) fail('INVALID_ARGUMENTS', 'Supply a native turnId.');
+  const owner = hostIdentity(identity, env), settings = config(root);
+  if (owner.host !== 'codex' || !settings) fail('TASK_INPUT_UNAVAILABLE', 'Native input scope is unavailable.');
+  const {path,meta} = nativeTaskSource(root,env,owner);
+  const parsed = await parseTranscript(path, nativeSessionBaseline(meta, settings.activatedAt), 0, { allowDelegatedInput: meta.thread_source === 'agent_created_thread' });
+  const turn = parsed.turns.get(turnId);
+  if (!turn || !turn.inputs.length || parsed.issues.some(issue => issue.code !== 'TASK_SOURCE_PARTIAL' || !issue.retryable))
+    fail('TASK_INPUT_UNCONFIRMED', 'Input is missing or unreadable; preserve the privacy hold and retry after the native source is flushed.');
+  return { turnId, inputScope: turn.inputScope, readOnly: true };
 }
 export async function taskHook({ root, input, env = process.env }) {
   let captureEnabled = false, captureError = '';

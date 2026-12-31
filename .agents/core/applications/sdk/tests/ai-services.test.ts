@@ -47,7 +47,7 @@ test('generation carries per-field choices and drains the final page before comp
    }
    assert.equal(method,'events');
    const more=params[1]===0;
-   return {afterSeq:more?1:3,hasMore:more,events:more?[{type:'dispatched',attemptId:'try'}]:[{type:'text-delta',text:'x',attemptId:'try'},{type:'succeeded'}],snapshot:{status:'succeeded',revision:3}} as T;
+   return {afterSeq:more?1:3,hasMore:more,events:more?[{seq:1,type:'dispatched',attemptId:'try'}]:[{seq:2,type:'text-delta',text:'x',attemptId:'try'},{seq:3,type:'succeeded'}],snapshot:{aiTaskId:'run',status:'succeeded',revision:3}} as T;
  }}},{model:'a',reasoningEffort:'low'});
  const job=await client.generate({profileId:'base',model:'b',idempotencyKey:'key',instruction:'text',inputs:[],outputSpec:{format:'text'}});
  const types=[];
@@ -57,7 +57,7 @@ test('generation carries per-field choices and drains the final page before comp
 
 test('unknown cancellation stays unknown and final-only output never produces fake deltas',async()=>{
  for(const [snapshot,expected] of [[{status:'failed',error:{outcomeUnknown:true}},'unknown'],[{status:'cancelled',stopState:'unknown'},'unknown'],[{status:'cancelled',stopState:'confirmed',error:{outcomeUnknown:true}},'unknown'],[{status:'succeeded',output:{value:'final'}},'completed']] as const){
-   const client=createAIClient({services:{async call<T>():Promise<T>{return {afterSeq:1,hasMore:false,events:[],snapshot} as T;}}});
+   const client=createAIClient({services:{async call<T>():Promise<T>{return {afterSeq:1,hasMore:false,events:[{seq:1}],snapshot:{...snapshot,revision:1,aiTaskId:'run'}} as T;}}});
    const types=[];
    for await(const event of client.generationEvents('run'))types.push(event.type);
    assert.deepEqual(types,[expected]);
@@ -70,8 +70,8 @@ test('abort stops in-flight, buffered and terminal events without cancelling the
     const client=createAIClient({services:{async call<T>(_service:string,method:string):Promise<T>{
       methods.push(method);
       if(stopAfter===0)controller.abort();
-      return {afterSeq:2,events:[{type:'dispatched',attemptId:'a'},{type:'text-delta',attemptId:'a',text:'x'}],
-        snapshot:{status:'succeeded',revision:2}} as T;
+      return {afterSeq:2,events:[{seq:1,type:'dispatched',attemptId:'a'},{seq:2,type:'text-delta',attemptId:'a',text:'x'}],
+        snapshot:{aiTaskId:'run',status:'succeeded',revision:2}} as T;
     }}});
     for await(const event of client.generationEvents('run',{signal:controller.signal})){
       seen.push(event.type);
@@ -87,7 +87,7 @@ test('abort ends polling cleanly without a second request',async()=>{
   let calls=0;
   const client=createAIClient({services:{async call<T>():Promise<T>{
     calls++;
-    return {afterSeq:1,events:[],snapshot:{status:'running',revision:1}} as T;
+    return {afterSeq:1,events:[{seq:1}],snapshot:{aiTaskId:'run',status:'running',revision:1}} as T;
   }}});
   const watch=client.watch('run',{signal:controller.signal});
   await watch.next();
@@ -149,4 +149,96 @@ test('both preview paths freeze presentation and nested submission data without 
     assert.ok(Object.isFrozen(p.request.options.outputSpec));
   }
   draft.blocks[0].text='新文';
+});
+
+test('Agent once never repeats an operation if the original acknowledgement was lost',async()=>{
+ let pending=false,receipt:unknown,count=0;
+ const {client:{agent}}=fixture((_,method,[action,value])=>{
+  assert.equal(method,'agent');assert.equal(action,'operation');
+  const data=value as {receipt?:unknown};
+  if(data.receipt)receipt=data.receipt;
+  if(receipt)return {state:'done',receipt};
+  if(pending)return {state:'pending'};
+  pending=true;return {state:'reserved'};
+ });
+ const perform=async()=>{count++;throw Error('lost')};
+ await assert.rejects(agent.once('r1','pay',1,perform),/lost/);
+ await assert.rejects(agent.once('r2','pay',1,perform),{code:'AI_AGENT_UNKNOWN'});
+ await agent.reconcileOperation('r2','pay',1,'verified');
+ assert.equal(await agent.once('r3','pay',1,perform),'verified');
+ assert.equal(count,1);
+});
+
+test('generation reconnects at the last consumed event even mid-page and filters overlap',async()=>{
+  const cursors:number[]=[];
+  const snapshot={aiTaskId:'run',revision:4,status:'succeeded'};
+  const client=createAIClient({services:{async call<T>(_s:string,m:string,p:unknown[]=[]){
+    assert.equal(m,'events');
+    cursors.push(p[1] as number);
+    if(cursors.length===2)throw Object.assign(Error('offline'),{code:'ECONNRESET'});
+    return {snapshot,afterSeq:4,events:[{seq:1,type:'dispatched',attemptId:'a'},
+      {seq:2,type:'text-delta',attemptId:'a',text:'a'},{seq:3,type:'text-delta',attemptId:'a',text:'b'},
+      {seq:4,type:'succeeded'}]} as T;
+  }}});
+  let afterSeq=0, text='';
+  for(let n=0;n<2;n++){
+    for await(const e of client.generationEvents('run',{afterSeq})){
+      assert.ok(e.afterSeq>afterSeq);
+      afterSeq=e.afterSeq;
+      if(e.type==='text-delta')text+=e.text;
+      if(!n && text)break;
+    }
+  }
+  assert.deepEqual(cursors,[0,2,2]);
+  assert.equal(afterSeq,4);
+  assert.equal(text,'ab');
+});
+test('abort detaches from a stalled read and a late failure cannot restart it',async()=>{
+  let count=0, reject!:(e:Error)=>void;
+  const c=new AbortController();
+  const client=createAIClient({services:{call<T>(){count++;return new Promise<T>((_,r)=>{reject=r;});}}});
+  const next=client.watch('run',{signal:c.signal}).next();
+  c.abort();
+  assert.equal((await next).done,true);
+  reject(Error('late'));
+  assert.equal(count,1);
+});
+test('watch rejects event gaps, stalls, cross-task replies and non-transient errors',async()=>{
+  const snapshot={aiTaskId:'run',revision:2,status:'succeeded'};
+  for(const patch of [{events:[{seq:2}]},{afterSeq:0,events:[],hasMore:true},
+    {snapshot:{...snapshot,aiTaskId:'other'}},{afterSeq:3},{hasMore:true}]){
+    const client=createAIClient({services:{async call<T>(){return {snapshot,events:[{seq:1},{seq:2}],afterSeq:2,...patch} as T;}}});
+    await assert.rejects(client.watch('run').next(),/任务/);
+  }
+  for(const code of ['AI_ACCESS_DENIED','ETIMEDOUT']){
+    let calls=0;
+    const client=createAIClient({services:{async call<T>():Promise<T>{calls++;throw Object.assign(Error('bad'),{code});}}});
+    await assert.rejects(client.watch('run',{reconnectAttempts:1}).next(),{code});
+    assert.equal(calls,code==='ETIMEDOUT'?2:1);
+  }
+});
+
+test('summary continuation preserves the selected note and stream choice in the sealed request',async()=>{
+  const client=createAIClient({services:{async call<T>(_s:string,m:string,p:unknown[]=[]){
+    assert.equal(m,'previewContext');
+    assert.deepEqual(p[0],{sessionId:'session',summaryId:'note',draft:{instruction:'next',blocks:[]},
+      options:{profileId:'p',idempotencyKey:'k',stream:true,outputSpec:{format:'text'},generation:{defaults:{},model:undefined,reasoningEffort:undefined}}});
+    return {snapshotId:'sealed'} as T;
+  }}});
+  const p=await client.sessions.previewFromSummary('session','note',{instruction:'next',blocks:[]},
+    {profileId:'p',idempotencyKey:'k',stream:true,outputSpec:{format:'text'}});
+  assert.equal(p.request.summaryId,'note');
+  assert.ok(Object.isFrozen(p.request));
+});
+
+test('Desktop creation can queue without reporting real-time IPC',async()=>{
+ const f=fixture((_,method,args)=> {
+   assert.equal(method,'check');
+   assert.deepEqual(args,[{intent:'create'}]);
+   return {available:true,transport:'desktop-queue'};
+ });
+ const result=await f.client.describe({kind:'conversation'});
+ assert.equal(result.targets[0].available,true);
+ assert.equal(result.targets[0].kind==='conversation' && result.targets[0].transport,'desktop-queue');
+ assert.ok(!result.targets[0].capabilities.includes('interactive'));
 });

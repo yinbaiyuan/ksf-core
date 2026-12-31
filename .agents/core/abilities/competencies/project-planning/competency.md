@@ -5,7 +5,7 @@ description: "沿已确认方案分解子项目、里程碑和任务，通过阶
 version: 0.3.4
 status: active
 references:
-  - competency.ksf.project-context-maintenance@0.1.0
+  - +competency.ksf.project-context-maintenance@0.1.0
   - ../project-control/references/document-context.md
   - ../../partners/project-manager/references/governance.md
 ---
@@ -19,6 +19,10 @@ references:
 输入：有效方案、完成条件、现实资源、期限和当前安排。
 
 ## 执行方法
+
+推进具体任务时，按[项目推进时的正文与回复](../project-context-maintenance/competency.md#项目推进时的正文与回复)交付。拆分依据、依赖、备选路径和暂缓理由留在原件，区分建议与承诺。给用户当前建议和计划入口，不重列任务树。
+
+将整理已有讨论或保存原文作为交付目标时，按[保存用途](../project-context-maintenance/competency.md#先按用途决定保留范围)从原始材料登记完成条件。
 
 任务边界、承诺、依赖、取消或延期变化时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。
 

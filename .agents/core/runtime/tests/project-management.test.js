@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,symlinkSync,renameSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {projectManagement,emptyProjectPlan} from '../src/services/project-management.js';
 import {runProjectCommand} from '../src/commands/projects.js';
 
@@ -66,4 +66,80 @@ test('接续、写回和验收使用同一推进复核规则',()=>{
       for(const step of ['restore','save'])assert.match(source.split('## '+step+'：')[1].split('\n## ')[0],/#推进复核/);
     }
   }
+});
+
+test('管理入口把保存已有材料交给同一方法，日常提炼不影响专题正文',()=>{
+  const base=new URL('../../abilities/',import.meta.url);
+  const read=path=>readFileSync(new URL(path,base),'utf8');
+  const method=read('competencies/project-context-maintenance/competency.md');
+  const purpose=method.split('## 先按用途决定保留范围')[1].split('## 识别增量')[0];
+  for(const term of ['进展记录','完整整理','原文保存','用户关键观点与纠偏','案例与反例','完整提示词','review-coverage','retention'])assert.ok(purpose.includes(term),term);
+  for(const file of ['assistants/ksf-entry/assistant.md','partners/project-manager/references/governance.md',
+    'competencies/project-planning/competency.md',
+    'competencies/project-control/references/process.md'])assert.ok(read(file).includes('#先按用途决定保留范围'),file);
+  assert.match(read('competencies/project-acceptance/competency.md'),/project-context-maintenance\/references\/coverage.md/);
+  const guide=read('competencies/project-context-maintenance/references/coverage.md');
+  const request=JSON.parse(guide.split('```json\n')[1].split('\n```')[0]);
+  assert.equal(request.mode,'organized');assert.equal(request.sources[0].units[1].kind,'prompt');
+});
+
+test('项目交付按用途分开正文和当下沟通，首轮与接续共用一份方法',()=>{
+  const base=new URL('../../abilities/',import.meta.url);
+  const method=new URL('competencies/project-context-maintenance/competency.md',base);
+  const source=readFileSync(method,'utf8');
+  const title='项目推进时的正文与回复';
+  const section=source.split('## '+title+'\n')[1].split('\n## ')[0];
+  for(const term of ['实际推进具体项目任务','普通问答、无关插问','尚未定案','编号上下文文档',
+    '正文直达链接','只读','禁存','保存失败','不设行数上限','当场核对','不沿用文章目录'])
+    assert.ok(section.includes(term),term);
+  assert.match(section,/### 先写正文[^]*### 读回核对[^]*### 再组织回复/);
+  assert.doesNotMatch(source,/\d+\s*行|十行/);
+  const summary=source.match(/^task_delivery: "(.+)"$/m)[1];
+  assert.ok(Buffer.byteLength(summary)<=512);
+  for(const term of ['本轮','正文','reply.mjs','按需说全','插问','不限行数'])assert.ok(summary.includes(term),term);
+  for(const path of ['partners/project-manager/partner.md','partners/project-manager/references/governance.md',
+    'competencies/project-control/references/document-context.md','competencies/project-control/references/professional-handoff.md',
+    ...['definition','planning','control','acceptance'].flatMap(stage=>['competency.md','references/process.md'].map(p=>'competencies/project-'+stage+'/'+p))]){
+    const url=new URL(path,base),text=readFileSync(url,'utf8');
+    const refs=[...text.matchAll(/\]\(([^)]+)#项目推进时的正文与回复\)/g)];
+    assert.ok(refs.length && refs.every(([,ref])=>new URL(ref,url).href===method.href),path);
+    if (!path.includes('/references/'))assert.match(text.split('---')[1],/\+competency\.ksf\.project-context-maintenance@/);
+    assert.doesNotMatch(text,/讨论方案在对话呈现|没有明确要求时在对话给出内容|未要求的总结在对话给出|未要求保存时，可以只在对话里给出内容/);
+  }
+});
+
+test('项目消息直接取自当前正文导语，核对索引与版本，不重复正文或接受追加文稿',async t=>{
+  const {fixture:governanceFixture}=await import('./helpers/governance-fixture.js');
+  const {prepareReply}=await import('../../abilities/competencies/project-context-maintenance/scripts/reply.mjs');
+  const {hash}=await import('../src/projects/governance/model.js');
+  const f=governanceFixture(t);
+  assert.deepEqual(f.initialize().errors,[]);
+  const name='10方案：选择 (比较).md',path=dirname(f.tp).replaceAll('\\','/')+'/'+name;
+  const answer='建议选甲，因为满足上限。\n交付日期待确认。';
+  const article='# 方案\n\n> 文档定位\n> 使用方式\n\n'+answer+'\n\n只有原文需要的测算过程\n\n|选项|金额|\n|---|---|\n|甲|170|\n';
+  assert.throws(()=>prepareReply(f.root,f.tp,name),/正文入口/);
+  assert.deepEqual(f.apply([f.change(f.tp,{context_refs:[{path,role:'方案'}]}),{path,ifMatch:'missing',body:article}]).errors,[]);
+  const before=f.read().etag;
+  const {message,digest}=prepareReply(f.root,f.tp,name);
+  assert.equal(digest,hash(article));assert.ok(message.startsWith(answer));
+  assert.match(message,/选择%20%28比较%29\.md\)/);
+  assert.ok(message.endsWith(".md)"));assert.doesNotMatch(message,/测算过程|金额|170/);
+  assert.equal(f.read().etag,before);
+  assert.throws(()=>prepareReply(f.root,f.tp,'../'+name));
+  assert.throws(()=>prepareReply(f.root,f.mp,name));
+  assert.throws(()=>prepareReply(f.root,f.tp,name,'再讲一遍'),/只需要/);
+  for(const lead of ['## 背景','|项目|金额|','- 列表','[看原件](./x)','```sh','> 引用']) {
+    writeFileSync(join(f.root,path),'# 标题\n\n'+lead);
+    assert.throws(()=>prepareReply(f.root,f.tp,name),/导语/);
+  }
+  const updated=Array.from({length:12},(_,i)=>'核实条件 '+(i+1)).join('\r\n');
+  writeFileSync(join(f.root,path),updated+'\r\n\r\n另一个例子');
+  const next=prepareReply(f.root,f.tp,name);
+  assert.notEqual(next.digest,digest);
+  assert.ok(next.message.startsWith(updated.replaceAll('\r','')));
+  assert.doesNotMatch(next.message,/例子/);
+  writeFileSync(join(f.root,path),'   ');
+  assert.throws(()=>prepareReply(f.root,f.tp,name),/正文为空/);
+  rmSync(join(f.root,path));
+  assert.throws(()=>prepareReply(f.root,f.tp,name));
 });

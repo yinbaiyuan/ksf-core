@@ -90,3 +90,9 @@ test('only creation adds a row and edits reject missing or occupied IDs', () => 
   assert.throws(() => saveSettingsItem(items, undefined, { id: 'a' }), /已被使用/);
   assert.throws(() => saveSettingsItem(items, 'gone', { id: 'new' }), /已删除或改名/);
 });
+
+test('agy Gemini profiles remain selectable alongside Codex',()=>{
+  const agy:Connection={id:'agy',kind:'agy',enabled:true,concurrency:1,executablePath:'/example/agy'};
+  const profiles=[{executorId:'agy'}];
+  assert.deepEqual(codexSettings([cli,agy],profiles),{connections:[cli,agy],profiles});
+});

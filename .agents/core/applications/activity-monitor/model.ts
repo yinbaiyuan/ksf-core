@@ -16,6 +16,8 @@ export function needsAttention(t: Pick<AIActivityTask,'status'|'issue'|'stopConf
 
 export function aiIssueHint(issue: string) {
   switch (issue) {
+    case '原连接不可用': return '请恢复原连接，或取消排队后选用其他连接重新提交。';
+    case '历史成果损坏': return '请恢复原任务的结果文件后重启服务，勿重复提交。';
     case '输出校验': return '请在调用应用中核对输出格式和校验规则。';
     case '结果待核对': return '等待原任务回执，确认结果前请勿重复提交。';
     case '图片生成': return '请核对调用方案的图片生成开关、模型权限和额度。';

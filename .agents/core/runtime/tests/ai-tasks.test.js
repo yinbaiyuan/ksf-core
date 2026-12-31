@@ -100,10 +100,13 @@ test('C09: reopening recovers queued data and never blindly replays an unknown e
   let calls=0;const restored=createAITaskService(f.root,{pollMs:10,executors:{'openai-responses-v1':{execute:async()=>{calls++;return{text:'wrong'};}}}});f.extra.push(restored);
   assert.equal((await restored.get(caller,task.aiTaskId)).status,'reconciling');await pause(30);assert.equal(calls,0);
 });
-test('C09: missing successful artifacts and future storage versions fail closed',async t=>{
+test('C09: missing indexed results block adoption and resubmission, not unrelated reads',async t=>{
   const f=await fixture(t);const task=await f.service.submit(caller,request());await until(()=>f.get(task.aiTaskId),v=>v.status==='succeeded');await f.service.close();
   await rm(join(f.root,'.agents/user-data/ai/results',task.aiTaskId+'.json'));
-  const restored=createAITaskService(f.root);f.extra.push(restored);await assert.rejects(restored.start());
+  const restored=createAITaskService(f.root);f.extra.push(restored);await restored.start();
+  await assert.rejects(restored.get(caller,task.aiTaskId),{code:'AI_STORAGE_INVALID'});
+  await assert.rejects(restored.submit(caller,request()),{code:'AI_STORAGE_INVALID'});
+  await restored.describe({appId:'other'});
 });
 test('single writer ownership prevents two services from dispatching the same root',async t=>{
   const f=await fixture(t);const other=createAITaskService(f.root);t.after(()=>other.close());await assert.rejects(other.start(),{code:'AI_SERVICE_BUSY'});
@@ -124,7 +127,7 @@ test('C19: unknown persisted schema is preserved without dispatch or overwrite',
 export { fixture, caller, request, until, connection, profile };
 test('application discovery exposes enabled profile capabilities and limits without credentials or paths',async t=>{const f=await fixture(t);const description=await f.service.describe(caller);assert.equal(description.contractVersion,'ai-task-v1');assert.equal(description.profiles[0].id,'text');assert.equal(description.profiles[0].executorId,'api');assert.equal(description.profiles[0].kind,'api');assert.equal(description.profiles[0].protocolId,'openai-responses-v1');assert.deepEqual(description.profiles[0].capabilities,['text','json']);assert.doesNotMatch(JSON.stringify(description),/credential|SYNTHETIC_AI_KEY|baseURL|executablePath/);await f.service.config('profiles',{revision:1,items:[{...profile,enabled:false}]});assert.equal((await f.service.describe(caller)).profiles.length,0);});
 
-test('terminal event history paginates completely after restart',async t=>{const f=await fixture(t);const task=await f.service.submit(caller,request());const done=await until(()=>f.get(task.aiTaskId),v=>v.status==='succeeded');await f.service.close();const path=join(f.root,'.agents/user-data/ai/tasks',task.aiTaskId+'.json');const saved=JSON.parse(await readFile(path,'utf8'));saved.events=Array.from({length:205},(_,i)=>({seq:i+1,type:'fixture',status:done.status,at:done.timestamps.updatedAt}));saved.revision=205;await writeFile(path,JSON.stringify(saved));const restored=createAITaskService(f.root);f.extra.push(restored);let cursor=0,count=0;for(;;){const page=await restored.events(caller,task.aiTaskId,cursor);cursor=page.afterSeq;count+=page.events.length;if(!page.hasMore)break;}assert.equal(count,205);assert.equal(cursor,205);});
+test('terminal event history paginates completely after restart',async t=>{const f=await fixture(t);const task=await f.service.submit(caller,request());const done=await until(()=>f.get(task.aiTaskId),v=>v.status==='succeeded');await f.service.close();const path=join(f.root,'.agents/user-data/ai/tasks',task.aiTaskId+'.json');const saved=JSON.parse(await readFile(path,'utf8'));saved.events=Array.from({length:205},(_,i)=>({seq:i+1,type:'fixture',status:done.status,at:done.timestamps.updatedAt}));saved.revision=205;await writeFile(path,JSON.stringify(saved));const restored=createAITaskService(f.root);f.extra.push(restored);let cursor=0,count=0;for(;;){const page=await restored.events(caller,task.aiTaskId,cursor);cursor=page.afterSeq;count+=page.events.length;if(!page.hasMore)break;}assert.equal(count,205);assert.equal(cursor,205);await assert.rejects(restored.events(caller,task.aiTaskId,206),{code:"AI_REQUEST_INVALID"});});
 test('material limits reject oversized text and binary streams without leaving partial uploads',async t=>{const f=await fixture(t);await assert.rejects(f.service.register(caller,{name:'large.txt',mimeType:'text/plain'},'x'.repeat(512*1024+1)),{code:'AI_INPUT_TOO_LARGE'});async function* stream(){const chunk=Buffer.alloc(1024*1024);for(let i=0;i<129;i++)yield chunk;}await assert.rejects(f.service.upload(caller,{name:'large.wav',mimeType:'audio/wav'},stream()),{code:'AI_INPUT_TOO_LARGE'});assert.deepEqual(await readdir(join(f.root,'.agents/user-data/ai/materials')),[]);});
 
 test('request lookup is read-only, application scoped and does not create a task for a missing key',async t=>{

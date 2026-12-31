@@ -5,7 +5,7 @@ description: "通过阶段式引导识别真实问题、现状、目标、完成
 version: 0.3.3
 status: active
 references:
-  - competency.ksf.project-context-maintenance@0.1.0
+  - +competency.ksf.project-context-maintenance@0.1.0
   - ../../partners/project-manager/references/governance.md
 ---
 
@@ -18,6 +18,8 @@ references:
 输入：用户原始诉求、已确认项目或明确建档目标、当前事实与来源、有效授权。
 
 ## 执行方法
+
+推进具体任务时，按[项目推进时的正文与回复](../project-context-maintenance/competency.md#项目推进时的正文与回复)交付。完整比较进入任务专题，保留假设、反例和未定取舍。给用户当前主张和选择依据的入口，只提出真正改变方案的问题。
 
 用户改变目标、非目标、范围、成功条件或关键取舍时，在继续下一步前调用共用的[项目上下文维护](../project-context-maintenance/competency.md)，核对变化、受影响原件和旧行动。按[授权边界](../../partners/project-manager/references/governance.md#主动维护项目上下文)维护当前判断。
 

@@ -30,6 +30,9 @@ export interface AIActivity {
 export function createRuntimeMonitorClient(sdk:Pick<ApplicationSDK,'request'|'instanceId'>){
   const request=<T>(input:Record<string,unknown>,signal?:AbortSignal)=>sdk.request<T>('/api/runtime/monitor',{...input,instanceId:sdk.instanceId},signal);
   return {
+    agentRuns:(offset=0)=>request<{appId:string;runId:string;createdAt:number;status:string}[]>({operation:'agentReview',offset}),
+    agentRun:(runId:string,resolve=false,offset=0)=>request<import('./ai-agent').AgentRun & {nextOffset?:number;materials?:unknown[]}>({operation:'agentReview',runId,resolve,offset}),
+    deleteAgentSession:(runId:string)=>request<{deleted:boolean}>({operation:'agentReview',runId,remove:true}),
     aiActivity:(hours:number,appId:string,signal?:AbortSignal)=>request<AIActivity>({operation:'aiActivity',hours,appId},signal),
     dispatch:(action:'pause'|'resume',version:string,operationId:string)=>request<{held:boolean}>({operation:'act',kind:'dispatch',id:'ai',action,version,operationId}),
     snapshot:(signal?:AbortSignal)=>request<RuntimeMonitorSnapshot>({operation:'snapshot'},signal),act:(input:RuntimeMonitorAction)=>request<unknown>({operation:'act',...input}),logs:(kind:'app'|'service',id:string)=>request<{text:string}>({operation:'logs',kind,id}),doctor:()=>request<{health:string;issues:MonitorIssue[];recovery:string}>({operation:'doctor'})};

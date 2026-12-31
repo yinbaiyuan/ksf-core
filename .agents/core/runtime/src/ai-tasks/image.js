@@ -72,7 +72,7 @@ export function decodeImage(encoded, limit = maxImageBytes) {
   };
 }
 
-async function boundedFile(file, limit, offset = 0, expectedSize) {
+export async function boundedFile(file, limit, offset = 0, expectedSize) {
   const fd = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = await fd.stat();
@@ -109,6 +109,11 @@ export async function captureImage(item, home, limit) {
   }
 }
 
+export function imageSource(home,ref) {
+  if(!/^[a-f0-9-]{36}$/.test(ref.id)) throw invalid();
+  return ref.material ? join(home,'materials',ref.id+'.bin') : join(home,'results',ref.id+'.png');
+}
+
 export async function imageBytes(file, value) {
   try {
     const data = await boundedFile(file, maxImageBytes);
@@ -126,7 +131,7 @@ export async function imageBytes(file, value) {
 
 // Authenticate each IPC segment against the sealed result, without reading a
 // multi-megabyte image in full on every request.
-const chunkSize = 384 * 1024;
+export const chunkSize = 384 * 1024;
 export function imageDigests(bytes) {
   const digests = [];
   for (let offset = 0; offset < bytes.length; offset += chunkSize) {

@@ -8,7 +8,8 @@ import {requireAI,terminal,clone,sha256} from './schema.js';
 export function receipt(store,t){
   if(t.status!=='succeeded')return null;
   const confirmedAt=store.index.confirmed(t.aiTaskId)??null;
-  return {aiTaskId:t.aiTaskId,deliveryId:deliveryId(t),confirmedAt,status:confirmedAt?'delivered':'pending'};
+  return {aiTaskId:t.aiTaskId,deliveryId:deliveryId(t),confirmedAt,
+    ...(t.appId.startsWith('ksf.key.')&&t.request.context?.deliveryTarget==='http-write'?{channel:'http-write'}:{}),status:confirmedAt?'delivered':'pending'};
 }
 export function mailbox({start,callerCheck,own,readResult,coordinator,iso,storage}){
   return async (caller,action,input={})=>{

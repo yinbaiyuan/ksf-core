@@ -154,7 +154,7 @@ export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagno
  const category=categories.find(item=>item.id===tab)??supportPages.find(item=>item.id===tab)!;
  const pageTitle=detail?.title??category.name;
  const trail=detail
-  ? [...(detail.parent?[{label:category.name,onClick:()=>choose(tab)}]:[]),
+  ? [...(detail.parent&&!narrow?[{label:category.name,onClick:()=>choose(tab)}]:[]),
      {label:detail.parent??category.name,onClick:()=>navigate(detail.back)}]
   : [{label:'设置',onClick:()=>navigate(()=>setShowCategories(true))}];
  const writing=tab==='instance'&&(detail?.key==='user'||detail?.key==='bot');
@@ -200,7 +200,7 @@ export function SettingsWindow({open,onOpenChange,tab,select,dock,desktop,diagno
   <Dialog ref={confirmationRef} open={!!pending} title="保留当前修改？" onClose={()=>{if(discarding||savingDrafts)return false;setPending(null);setDiscardError('');}} closeOnOutside={false} centered description={unresolved?'有提交结果仍待核实。请核对原请求，再处理当前修改。':saving?'正在保存，请等待当前操作结束。':'此页面有尚未保存的修改。放弃后将读取最新已保存设置。'} footer={<>
    <Button disabled={discarding||savingDrafts} onClick={()=>{setPending(null);setDiscardError('');}}>继续编辑</Button>
    <Button tone="danger" disabled={saving||discarding||savingDrafts||unresolved} loading={discarding} onClick={()=>void discardChanges()}>放弃修改</Button>
-   <Button variant="solid" tone="primary" loading={savingDrafts} disabled={saving||discarding||unresolved||!canSave} onClick={()=>void saveChanges()}>保存后继续</Button>
+   {canSave&&<Button variant="solid" tone="primary" loading={savingDrafts} disabled={saving||discarding||unresolved} onClick={()=>void saveChanges()}>保存后继续</Button>}
   </>}>{!canSave&&!unresolved&&<Text as="p">请先在当前设置页保存此修改，再继续。</Text>}{discardError&&<InlineAlert tone="error" heading="当前页面已保留">{discardError}</InlineAlert>}</Dialog>
  </SettingsContext.Provider></View></WindowContext.Provider></RendererProvider>;
 }

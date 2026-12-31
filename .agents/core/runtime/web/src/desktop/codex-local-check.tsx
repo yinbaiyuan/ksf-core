@@ -30,7 +30,7 @@ function failure(e: unknown) {
 }
 
 // Mounted for one saved connection revision. A draft change or navigation cancels stale feedback.
-export function CodexLocalCheck({ executorId, revision }: { executorId: string; revision?: string | null }) {
+export function CodexLocalCheck({ executorId, revision, agy }: { agy?: boolean; executorId: string; revision?: string | null }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -46,14 +46,14 @@ export function CodexLocalCheck({ executorId, revision }: { executorId: string; 
         { executorId, ifMatch: revision },
         controller.signal,
       );
-      if (!result.ready || result.scope !== 'local-authentication' || !result.cliVersion)
+      if (!result.ready || result.scope !== (agy ? 'local-configuration' : 'local-authentication') || !result.cliVersion)
         throw new Error('未能确认版本和登录状态，请重试。');
       if (!controller.signal.aborted)
         setState({ kind: 'success', version: result.cliVersion.replace(/^codex-cli\s+/i, '') });
     } catch (e) {
       if (controller.signal.reason === 'timeout')
-        setState({ kind: 'error', detail: '检查超时，请确认本机 Codex 能正常启动后重试。' });
-      else if (!controller.signal.aborted) setState({ kind: 'error', detail: failure(e) });
+        setState({ kind: 'error', detail: '检查超时，请确认本机 CLI 能正常启动后重试。' });
+      else if (!controller.signal.aborted) setState({ kind: 'error', detail: agy ? settingsError(e) : failure(e) });
     } finally {
       window.clearTimeout(timeout);
       active.current = null;
@@ -68,12 +68,12 @@ export function CodexLocalCheck({ executorId, revision }: { executorId: string; 
       <div className="ai-check-result" role="status" aria-live="polite" aria-atomic="true">
         <Icon aria-hidden="true" />
         <div>
-          <strong>{success ? '版本兼容，后台账号已登录' : failed ? '检查未通过' : 'Codex 版本与登录'}</strong>
+          <strong>{success ? agy ? '已读取 Gemini 模型列表' : '版本兼容，后台账号已登录' : failed ? '检查未通过' : agy ? 'agy 版本与模型' : 'Codex 版本与登录'}</strong>
           <span>
             {failed
               ? state.detail
               : success
-                ? 'Codex CLI ' + state.version + ' · 未调用模型'
+                ? (agy ? 'agy ' : 'Codex CLI ') + state.version + ' · 未调用模型'
                 : !revision
                   ? '请先保存连接，再检查版本和登录状态。'
                   : checking

@@ -19,6 +19,7 @@ export async function openTaskIndex(store,verifyLinks){
     '任务库身份标记损坏，请恢复同批备份。');
   const stat=await lstat(path).catch(e=>{if(e.code!=='ENOENT')throw e;return null});
   check(stat?stat.isFile():!stamp,'任务索引丢失或无效，请恢复同批备份。');
+  check(stamp || !store.damagedResults.size,'迁移前请先修复损坏的结果。');
   await verifyLinks({migrating:!stamp});
   const db=new DatabaseSync(path);
   const damaged=new Set(),acks=new Map();
@@ -102,6 +103,11 @@ export async function openTaskIndex(store,verifyLinks){
           &&(row.revision<t.revision||(row.status===t.status&&row.attempt===(t.attempts.at(-1)?.attemptId??null))),'任务身份、版本或结果与索引冲突。');
         if(row.turn!==(t.builder?.turn??null))damaged.add(sessionKey(row.app,row.session));
       }
+      for (const id of store.damagedResults) {
+        const row = known.get(id);
+        check(row?.status === 'succeeded' && row.result && !row.exit_pending, '缺少已确认的历史结果索引。');
+        if (row.session) damaged.add(sessionKey(row.app,row.session));
+      }
       const pending=[...store.tasks.values()].filter(t=>known.get(t.aiTaskId)?.revision!==t.revision);
       // Only the final writer can have unindexed changes. Its state lock
       // gives deterministic ordering even if all completions share a timestamp.
@@ -116,9 +122,11 @@ export async function openTaskIndex(store,verifyLinks){
       }
     });
     if(!stamp)await atomicJSON(marker,{version:1,identity});
+    const lookup = db.prepare('SELECT id FROM tasks WHERE app=? AND biz=?');
     return {
+      lookup:(app,key)=>store.tasks.get(lookup.get(app,keyOf(key))?.id),
       save,close:()=>db.close(),
-      incomplete:missing.size>0,
+      incomplete:missing.size>0 || store.damagedResults.size>0,
       missing:(app,key)=>missing.has(canonical([app,keyOf(key)])),
       complete:(app,id)=>!damaged.has(sessionKey(app,id)),
       confirmed:id=>acks.get(id),

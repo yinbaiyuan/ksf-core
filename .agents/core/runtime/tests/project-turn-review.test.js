@@ -12,8 +12,8 @@ import { readTurn, turnPath } from '../src/task-capture/storage.js';
 import { reviewSignals } from '../src/task-capture/project-review.js';
 import { location } from '../src/chat-state/storage.js';
 
-function setup(t) {
-  const f = taskCaptureFixture(t), g = fixture(t, 'primary');
+function setup(t, options) {
+  const f = taskCaptureFixture(t, options), g = fixture(t, 'primary');
   const second = g.tp.replace('T1-验证','T2-复核');
   g.m.tasks.push({id:'t2',path:second});
   assert.deepEqual(g.apply([g.change(g.pp,g.p),g.change(g.mp,g.m),g.change(g.tp,g.task),
@@ -46,7 +46,7 @@ function setup(t) {
     const date = new Date('2026-01-01T01:00:00Z');
     utimesSync(join(f.root,location(f.taskId)),date,date);
   };
-  return {...f,tp:g.tp,second,review,bind,open,close,call,patch,state,initial};
+  return {...f,tp:g.tp,second,review,bind,open,close,call,patch,state,initial,hook};
 }
 
 test('opening binding catches discussion without tools and retains no dialogue in review',async t=>{
@@ -194,4 +194,75 @@ test('a handoff may change through planning, an audit or a concrete proposal wit
   assert.deepEqual(classify('之前的假设不成立。'),['assessment']);
   assert.deepEqual(reviewSignals([{role:'user',content:[{type:'text',text:'我倾向于第三项。'}]}]),['direction']);
   assert.deepEqual(classify('准备盘点。我建议先喝口水。'),[]);
+});
+
+function cliWrite(f,turn,op,flags=[]) {
+  return runProjectGovernanceCommand(['apply','primary','--data',JSON.stringify(op),'--turn',turn,'--json',...flags],f.root,f.env);
+}
+function follow(f,id,text) {
+  f.append({type:'response_item',timestamp:'2026-01-04T00:00:02Z',payload:{type:'function_call_output',
+    namespace:'codex_app',name:'send_message_to_thread',id,
+    internal_chat_message_metadata_passthrough:{turn_id:'two'},
+    output:'<codex_delegation><source_thread_id>source</source_thread_id><input>'+text+'</input></codex_delegation>'}});
+}
+async function pendingFollow(t){
+  const f=setup(t,{metadata:{thread_source:'agent_created_thread'}});
+  f.initial();await f.open();await f.close();
+  f.append({type:'event_msg',timestamp:'2026-01-04T00:00:01Z',payload:{type:'task_started',turn_id:'two',turn_attribution:{turn_trigger:'app_tool_send_message'}}});
+  await f.hook('UserPromptSubmit','two');
+  assert.equal(f.state('two').policyEvidence.inputs.length,0);
+  return f;
+}
+
+test('CLI refreshes a delayed delegated input before the transaction without Web, dry run remains read-only',async t=>{
+  const f=await pendingFollow(t);
+  follow(f,'delegated','我决定取消原来的全场分享');
+  const op=f.patch(f.tp,{metadata:{next_action:'试走两桌分享'}});
+  op.changes.push({path:dirname(f.tp)+'/10方案：现场.md',ifMatch:'missing',body:'改为两桌分享。'});
+  const preview=await cliWrite(f,'two',op,['--dry-run']);
+  assert.equal(preview.exitCode,0);
+  assert.equal(f.state('two').policyEvidence.inputs.length,0);
+  const reply=JSON.parse((await cliWrite(f,'two',op)).stdout);
+  assert.equal(reply.data.writeReceipt.state,'linked');assert.equal(reply.data.writeReceipt.scope.count,1);
+  assert.equal(reply.data.writeReceipt.files.length,2);
+  assert.equal(f.state('two').messages[0].origin.kind,'codex-app-send-message');
+  await f.close('two','已更新。');
+  assert.equal(f.review('two').tasks[0].state,'linked');
+  assert.equal(f.review('two').tasks[0].operations[0].matchesInput,true);
+  assert.equal(f.state('one').routeFacts.writes,undefined);
+});
+
+test('direct typed late inputs join the same turn and the second write covers the new scope',async t=>{
+  const f=setup(t);f.initial();f.start('one');await f.hook('UserPromptSubmit');
+  f.message('u1','user','已决定调整');
+  const apply=async()=>JSON.parse((await cliWrite(f,'one',f.patch())).stdout).data.writeReceipt;
+  assert.equal((await apply()).scope.count,1);
+  f.message('u2','user','另一个修改');
+  assert.equal((await apply()).scope.count,2);
+  assert.deepEqual(f.review().tasks[0].operations.map(o=>o.matchesInput),[false,true]);
+});
+
+test('a delegated recording restriction arriving after the hook prevents a receipt, without cancelling the document edit',async t=>{
+  const f=await pendingFollow(t);
+  follow(f,'hold','这轮不记录对话 PRIVATE_LATE');
+  const out=JSON.parse((await cliWrite(f,'two',f.patch())).stdout);
+  assert.equal(out.data.changed,true);assert.equal(out.data.writeReceipt.state,'unknown');
+  assert.equal(f.state('two').capturePolicyHeld,true);assert.equal(f.state('two').routeFacts.writes,undefined);
+  assert.doesNotMatch(JSON.stringify(f.state('two')),/PRIVATE_LATE/);
+});
+
+test('an unverified native source never links a write against an older archive entry',async t=>{
+  const f=setup(t);f.initial();await f.open();
+  writeFileSync(f.path,JSON.stringify({type:'session_meta',payload:{cwd:f.root,id:'other'}})+'\n');
+  const result=JSON.parse((await cliWrite(f,'one',f.patch())).stdout);
+  assert.equal(result.data.changed,true);assert.equal(result.data.writeReceipt.state,'unknown');
+  assert.equal(f.state().routeFacts.writes,undefined);
+});
+
+test('same session with a different native head cannot borrow the prior turn scope',async t=>{
+  const f=setup(t);f.initial();await f.open();
+  f.start('new','2026-01-05T00:00:00Z');f.message('late','user','另起问题');
+  const out=JSON.parse((await cliWrite(f,'one',f.patch())).stdout);
+  assert.equal(out.data.changed,true);assert.equal(out.data.writeReceipt.state,'unknown');
+  assert.equal(f.state('one').routeFacts.writes,undefined);
 });

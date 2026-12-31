@@ -1089,3 +1089,23 @@ test('P5 fifth: a partial reconciliation cannot erase previously reported counte
   const next=f.open();await next.start();
   assert.equal((await next.activity({})).total.inputTokens,17);
 });
+
+test('Missing indexed artifact isolates one task while retaining the key, receipt and other applications',async t=>{
+  let calls=0;
+  const f=await setup(t,async()=>{calls++;return {text:'ok'}});
+  const c=client(f.ai),job=await finish(c,await c.generate(request('archive')));
+  await c.deliveries.acknowledge(job.delivery);
+  await f.ai.close();
+  const file=join(f.home,'results',job.aiTaskId+'.json');
+  await rename(file,file+'.held');
+  const next=f.open(),owner=client(next);
+  await next.start();
+  await assert.rejects(owner.lookup('archive'),{code:'AI_STORAGE_INVALID'});
+  await assert.rejects(owner.generate(request('archive')),{code:'AI_STORAGE_INVALID'});
+  const other=client(next,b);
+  assert.equal((await finish(other,await other.generate(request('archive')))).status,'succeeded');
+  assert.equal(calls,2);
+  await next.close();
+  await rename(file+'.held',file);
+  assert.equal((await client(f.open()).lookup('archive')).delivery.status,'delivered');
+});

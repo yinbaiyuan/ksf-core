@@ -42,9 +42,11 @@ export function workContextHook({ root, input }) {
       mode: d.mode, goal: d.current?.goal ?? null, status: d.current?.status ?? null, ownership: d.current?.ownership ?? null,
       complete: d.complete, active: d.active.map(short), pending: d.pending.map(i => i.fingerprint), retired: d.retired.map(short),
       executionBlocked:d.executionBlocked===true,execution:null,
+      ...(d.taskDelivery ? { taskDelivery: d.taskDelivery } : {}),
       readRequired: !d.complete || d.pending.length > 0 || d.retired.length > 0, errors: d.errors };
     if (Buffer.byteLength(JSON.stringify(payload)) > 6000) payload = { protocol: payload.protocol, chatId: d.chatId, bindingEtag: d.bindingEtag,
-      generation: d.generation, complete: false, readRequired: true, activeCount: d.active.length, error: 'CONTEXT_HEADER_CAPACITY' };
+      generation: d.generation, complete: false, readRequired: true, activeCount: d.active.length, error: 'CONTEXT_HEADER_CAPACITY',
+      ...(d.taskDelivery ? { taskDelivery: d.taskDelivery } : {}) };
   } catch (error) {
     payload = { protocol: 'ksf-work-context-v1', complete: false, readRequired: true, reloadRequired: true,
       error: error.code ?? 'CONTEXT_HOOK_UNAVAILABLE' };

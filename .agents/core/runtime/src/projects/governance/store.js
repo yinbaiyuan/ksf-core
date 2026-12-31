@@ -9,6 +9,7 @@ import {STATES,LEGACY_STATES,ARCHIVE_STATES,unified,activeStates,initialStates,t
 import {hash,digest,fail,object,safePath,snapshot,encodeDocument,document} from './model.js';
 import {loadGraph,checkGraph,closure,projection} from './graph.js';
 import {documentKind,inspirationPath,resourceOwner} from './layout.js';
+import {requireCoverage} from './coverage.js';
 import {contextEntries} from './contexts.js';
 import {withGovernanceRead} from './read-context.js';
 import {confirmationScope,prepareConfirmation,requireMilestoneConfirmation} from './confirmation.js';
@@ -137,6 +138,7 @@ export function prepareChanges(root,name,scope,data,{allowArchived=false,allowTa
   for(const c of changes){const d=after.graph.docs.get(c.path);if(!d)continue;const old=before.graph.docs.get(c.path)?.metadata,m=d.metadata;
     const problem=transitionProblem(old,m);if(problem)fail('PROJECT_GOVERNANCE_TRANSITION',problem,{target:d.path});
     if(m.kind!=='task')continue;
+    requireCoverage(root,d,old,data.coverage,overlay);
     const previous=old?.status,starting=unified(m)?activeStates(m).includes(m.status)&&(!old||initialStates(old).includes(previous)||previous==='paused'||previous==='cancelled'||previous==='completed'&&m.status!==previous):m.status==='in_progress'&&previous!=='in_progress';
     const p=projection(after.graph,m.project.path,checkAffected({start:m.project.path}),{startingTaskId:starting?m.id:null}),ready=p.readiness.find(x=>x.id===m.id);
     if((!unified(m)&&m.status==='ready'&&previous!=='ready'||starting)&&ready&&!ready.ready)fail('PROJECT_GOVERNANCE_NOT_READY','任务不具备启动条件：'+ready.reasons.join('；'),{target:d.path});

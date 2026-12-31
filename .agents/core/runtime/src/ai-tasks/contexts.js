@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { atomicJSON, readJSON, safeDirectory } from './store.js';
-import { canonical, clone, exact, identifier, requireAI, sha256, terminal } from './schema.js';
+import { maxRequestBytes, canonical, clone, exact, identifier, requireAI, sha256, terminal } from './schema.js';
 
 const recovery = {recovery:'snapshot-replay', notice:'每轮使用独立线程，按顺序重建成功轮次。失败和取消保留记录，不进入续写。'};
 const digest = value => sha256(canonical(value));
@@ -34,7 +34,7 @@ export function sessionFiles(store) {
 
 export function contextService(store, sessions = sessionFiles(store)) {
   function turns(app,id) {
-    return [...store.tasks.values()].filter(t=>t.appId===app && t.builder?.sessionId===id)
+    return store.turns(app,id)
       .sort((a,b)=>a.builder.turn-b.builder.turn);
   }
   // A cancelled turn still owns the session until its executor confirms exit.
@@ -55,7 +55,7 @@ export function contextService(store, sessions = sessionFiles(store)) {
         '会话轮次缺失、重复或引用失效。请核对原记录，恢复前不能续写或引用此会话。'};
   }
   function messages(task) {
-    if (task.status !== 'succeeded') return [];
+    if (task.status !== 'succeeded' || store.damagedResults.has(task.aiTaskId)) return [];
     const {turn,historyCount} = task.builder;
     const base = {turn,aiTaskId:task.aiTaskId};
     return [
@@ -119,16 +119,25 @@ export function contextService(store, sessions = sessionFiles(store)) {
     if (block.kind==='result') {
       exact(block,['kind','aiTaskId']);
       const task = sourceTask(app,block.aiTaskId);
-      requireAI(task.status==='succeeded','AI_CONTEXT_UNAVAILABLE','历史结果尚不可用。');
+      requireAI(task.status==='succeeded'&&!store.damagedResults.has(task.aiTaskId),'AI_CONTEXT_UNAVAILABLE','历史结果尚不可用。');
       return {kind:'result',role:'result',source:task.aiTaskId,version:task.output.artifacts[0].sha256,range:'all',text:asText(task.output.value)};
     }
-    exact(block,['kind','sessionId','select','ids']);
+    exact(block,['kind','sessionId','select','ids','throughTurn']);
+    if(block.throughTurn!==undefined)
+      requireAI(['history','summary-tail'].includes(block.select) && Number.isSafeInteger(block.throughTurn)
+        && turns(app,block.sessionId).some(t=>t.builder.turn===block.throughTurn && t.status==='succeeded'),
+        'AI_CONTEXT_UNAVAILABLE','摘要截止轮次必须是成功轮次。');
     if (block.kind!=='session') invalid('未知材料类型。');
     const record = await sessions.get(app,block.sessionId);
     requireHistory(describe(record));
-    const history = () => turns(app,record.sessionId).flatMap(messages);
+    const history = (after=0) => turns(app,record.sessionId).filter(t=>
+      t.builder.turn>after && (block.throughTurn===undefined||t.builder.turn<=block.throughTurn)).flatMap(messages);
     let selected;
-    if (block.select==='history') {
+    if (block.select==='summary-tail') {
+      const note=record.notes.find(n=>n.kind==='summary' && n.id===block.ids?.[0]);
+      requireAI(note && Array.isArray(block.ids) && block.ids.length===1 && (block.throughTurn===undefined||note.throughTurn<=block.throughTurn),'AI_CONTEXT_UNAVAILABLE','摘要不可用。');
+      selected=[note,...history(note.throughTurn)];
+    } else if (block.select==='history') {
       if (block.ids!==undefined) invalid('完整历史不能指定消息编号。');
       selected = history();
     } else {
@@ -145,20 +154,21 @@ export function contextService(store, sessions = sessionFiles(store)) {
       version:digest(selected),throughTurn:selected.reduce((latest,item)=>Math.max(latest,item.turn??item.throughTurn),0),ids:selected.map(item=>item.id),text:JSON.stringify(selected)};
   }
   async function build(app,input) {
-    exact(input,['draft','options','sessionId']);
+    exact(input,['draft','options','sessionId','summaryId']);
+    if(input.summaryId!==undefined && (!input.sessionId || !label(input.summaryId)))invalid('摘要需属于当前会话。');
     const {draft,options,sessionId} = input;
     exact(draft,['instruction','blocks']);
-    exact(options,['idempotencyKey','profileId','outputSpec','generation','requirements','methodRefs','context','limits','deadlineAt']);
+    exact(options,['strictProfile','idempotencyKey','profileId','outputSpec','generation','requirements','methodRefs','context','limits','deadlineAt','stream']);
     if (!Array.isArray(draft.blocks)) invalid('材料列表格式无效。');
     const blocks = [];
     const request = {...options,generation:options.generation??{},contractVersion:'ai-task-v1',instruction:draft.instruction,inputs:[]};
     let requestBytes = Buffer.byteLength(JSON.stringify(request));
-    requireAI(requestBytes <= 768*1024, 'AI_INPUT_TOO_LARGE','指令和输出配置超过 768 KiB 请求限制。');
+    requireAI(requestBytes <= maxRequestBytes, 'AI_INPUT_TOO_LARGE','指令和输出配置超过 4 MiB 请求限制。');
     function append(block) {
       const item = {kind:'text',name:block.role+' '+block.source,text:block.text};
       requestBytes += Buffer.byteLength(JSON.stringify(item)) + (blocks.length ? 1 : 0);
-      requireAI(requestBytes <= 768*1024, 'AI_INPUT_TOO_LARGE',
-        '上下文超过 768 KiB 请求限制，首次超限来源为 '+block.source);
+      requireAI(requestBytes <= maxRequestBytes, 'AI_INPUT_TOO_LARGE',
+        '上下文超过 4 MiB 请求限制，首次超限来源为 '+block.source);
       request.inputs.push(item);
       blocks.push(block);
     }
@@ -169,7 +179,8 @@ export function contextService(store, sessions = sessionFiles(store)) {
       requireAI(state.status==='open','AI_SESSION_ENDED','会话已结束，可引用历史进行独立生成。');
       requireIdle(state);
       turn = state.turnCount+1;
-      if (turns(app,sessionId).some(t=>t.status==='succeeded'))
+      if(input.summaryId) append(await resolve(app,{kind:'session',sessionId,select:'summary-tail',ids:[input.summaryId]}));
+      else if (turns(app,sessionId).some(t=>t.status==='succeeded'))
         append(await resolve(app,{kind:'session',sessionId,select:'history'}));
     }
     const historyCount = blocks.length;

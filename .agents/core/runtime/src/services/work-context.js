@@ -251,6 +251,19 @@ function fileItem(f, content) {
   const locator = { kind: 'file', source: f.source, path: f.path, ...(f.source_root ? { sourceRoot: f.source_root } : {}), sha256: f.sha256, state: f.state };
   return { ...locator, fingerprint: digest(locator), ...(content ? { file: f } : {}) };
 }
+// The delivery convention belongs to the system method. It is a projection of
+// already resolved input, not a binding, a write permission or a cache entry.
+function projectDelivery(root, project, taskPath, items) {
+  if (!project || !taskPath) return;
+  const method = items.find(item => item.source === 'system' &&
+    item.object?.id === 'competency.ksf.project-context-maintenance' &&
+    item.object.metadata.status === 'active' &&
+    item.purposes.some(p => p === 'executor' || p === 'method'));
+  const summary = method?.object.metadata.task_delivery;
+  if (!text(summary, 512) || /[\r\n]/.test(summary) || !projectTask(root, project, taskPath)) return;
+  return { ref: method.ref, source: method.source, summary };
+}
+
 export function currentWorkContext(options) {
   const { root, manifestOnly = false, baseOnly = false } = options;
   const binding = readCurrentWork(options), before = cache(root, binding.chatId), errors = [], rows = new Map();
@@ -266,6 +279,7 @@ export function currentWorkContext(options) {
     directory: dirname(entry.entry.path), version: entry.entry.version, definition_digest: entry.entry.sha256, metadata: parsed.values, body: parsed.body.toString('utf8') }, true), 'base');
   expanded(entry.context?.expanded, 'base'); errors.push(...entry.context?.errors ?? []);
   const current = binding.current, extras = options.extras ?? [];
+  let project, taskPath;
   if(!baseOnly&&binding.executionBlocked)errors.push(...binding.lifecycle);
   if (!Array.isArray(extras) || extras.length > 32) invalid('Too many turn-local supporting capabilities.');
   if (entry.mode === 'runtime' && !baseOnly) {
@@ -285,7 +299,9 @@ export function currentWorkContext(options) {
       try {
         const f = fileInput(input);if(/^(项目|档案\/项目)\//.test(f.path)){try{f.path=locateProjectResource(root,{path:f.path}).path;}catch(e){if(e.code!=='PROJECT_REFERENCE_MISSING')throw e;}}
         const locator = fileReferenceLocation({ root }, { path: 'AGENTS.md', source: 'user' }, { path: '/' + f.path });
-        add(fileItem(readReferencedFile(locator).view, true), f.purpose);
+        const item = fileItem(readReferencedFile(locator).view, true);
+        add(item, f.purpose);
+        if (item.state === 'present') return item.path;
       } catch (error) { errors.push({ ...issue(error), target: input.path }); }
     };
     if (current) {
@@ -299,11 +315,14 @@ export function currentWorkContext(options) {
         if (target.lifecycle === 'planned') continue;
         try {
           const actual = currentTarget(root, target);
-          if (target === current.ownership.target && actual?.kind === 'project') loadFile({ path: actual.path, purpose: 'project' });
+          if (target === current.ownership.target && actual?.kind === 'project') {
+            project = actual;
+            loadFile({ path: actual.path, purpose: 'project' });
+          }
         } catch (error) { errors.push(issue(error)); }
       }
       for (const f of current.files) loadFile(f);
-      if (current.taskRef) loadFile({ path: current.taskRef, purpose: 'checkpoint' });
+      if (current.taskRef) taskPath = loadFile({ path: current.taskRef, purpose: 'checkpoint' });
     }
     for (const extra of extras) loadAbility(extra, 'turn-support');
   }
@@ -317,10 +336,13 @@ export function currentWorkContext(options) {
   });
   if (readCurrentWork(options).etag !== binding.etag || cache(root, binding.chatId).etag !== before.etag) fail('CHAT_CONFLICT', 'Binding or context generation changed during assembly; read again.');
   const complete = errors.length === 0 && entry.complete;
+  const taskDelivery = complete && current?.status === 'active' && !binding.executionBlocked
+    ? projectDelivery(root, project, taskPath, all) : undefined;
   const delivery = complete && binding.chatId && !manifestOnly ? { bindingEtag: binding.etag, cacheEtag: before.etag,
     generation: before.generation, manifestDigest: digest(active), baseOnly, extras } : null;
   return { complete, mode: entry.mode, chatId: binding.chatId, bindingEtag: binding.etag, current: baseOnly ? null : current,
     execution:binding.execution,executionBlocked:binding.executionBlocked,
+    ...(taskDelivery ? { taskDelivery } : {}),
     generation: before.generation, cacheDiscarded: before.discarded ?? false, active, pending, retired,
     ...(!manifestOnly ? { bodies: all.filter(i => pending.some(p => p.fingerprint === i.fingerprint)), delivery } : {}), errors };
 }

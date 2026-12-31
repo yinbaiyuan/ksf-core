@@ -1,3 +1,4 @@
+import {createAgents} from './agent-service.js';
 import { decodeImage, imageBytes, imageDigests, maxImageBytes, readImagePart } from './image.js';
 import {readConfigFile,expectConfig} from '../configuration/storage.js';
 import {activityReport,activitySelection,category,stopVersion,managementTask,completionTime} from './activity.js';
@@ -6,6 +7,7 @@ import {openTaskIndex} from './task-index.js';
 import {scheduler} from './scheduling.js';
 import {mailbox,receipt,cleanup} from './delivery.js';
 import {contextService} from './contexts.js';
+import {agyPlan} from './executors/agy.js';
 import {codexPrompt, maxPromptChars} from './executors/codex.js';
 import {createExecutionGrants} from './execution-grants.js';
 import { randomUUID } from 'node:crypto';
@@ -14,7 +16,8 @@ import { createCoordinator } from '../services/workbench-common.js';
 import { createAIStore, atomicBytes, atomicJSON, readJSON } from './store.js';
 import { suspendedRoute, readConfig, writeConfig, connectionContract, profileContract, profileIssue, checkProfileCapabilities } from './profiles.js';
 import { registerMaterial, materialSnapshot } from './materials.js';
-import { requestContract, checkIdempotencyKey, outputValue, canonical, clone, sha256, requireAI, fail, terminal, identifier } from './schema.js';
+import { capacity,assess,modelCatalog,observedWindows } from './capacity.js';
+import { maxRequestBytes,requestContract, checkIdempotencyKey, outputValue, canonical, clone, sha256, requireAI, fail, terminal, identifier } from './schema.js';
 
 // Retain historical receipts for their owning app, outside the managed views.
 function visibleTask(task) {
@@ -38,11 +41,13 @@ function taskUsage(attempts) {
 
 function capabilitiesFor(profile, connection) {
   if (connection.protocolId === 'openai-transcription-v1') return ['audio-transcription','json'];
-  return connection.kind === 'codex' && profile.imageTimeoutMs ? ['text','json','image'] : ['text','json'];
+  if (!['codex','agy'].includes(connection.kind)) return ['text','json'];
+  return ['text','json','vision','stream',...(profile.imageTimeoutMs ? ['image','reference_image'] : [])];
 }
 
 async function verifiedResult(store, task, checkImage = true) {
   const id = task.aiTaskId, ref = task.output?.artifacts?.[0];
+  requireAI(!store.damagedResults.has(id),'AI_STORAGE_INVALID','历史成果缺失或损坏，请恢复结果文件后重启。');
   const artifact = await readJSON(join(store.home, 'results', id + '.json'));
   const attemptId = task.attempts.at(-1)?.attemptId;
   requireAI(artifact?.schemaVersion === 1 && artifact.aiTaskId === id && ref?.resultId === id
@@ -82,20 +87,21 @@ async function preparedResult(store,task){
 
 // Only the managed service bridge constructs caller. User parameters are never
 // spread into it; trusted application code is still not an OS security boundary.
-export function createAITaskService(root, { executors = {}, now = Date.now, pollMs = 250, env = process.env, sessionStore } = {}) {
+export function createAITaskService(root, { executors = {}, now = Date.now, pollMs = 250, env = process.env, sessionStore, openAgent, wakeAgent } = {}) {
   const grants=createExecutionGrants(root);
   const coordinator = createCoordinator(), active = new Map();
   let held=false,dispatchVersion=randomUUID();
-  let store, scheduling, contexts, starting, timer, closing = false, paused = false, startupError;
+  let agents, store, scheduling, contexts, starting, timer, closing = false, paused = false, startupError;
   const iso = () => new Date(now()).toISOString();
   function event(task, type, fields = {}) { task.revision++; task.events.push({ ...fields, seq: task.revision, type, status: task.status, at: iso() }); task.timestamps.updatedAt = iso(); }
   function view(task) {
+    requireAI(!store.damagedResults.has(task.aiTaskId),'AI_STORAGE_INVALID','历史成果缺失或损坏，请恢复原件，不能重发。');
     const attempt = task.attempts.at(-1);
     const stopState = task.status !== 'cancelled' ? null : !attempt || attempt.stopConfirmed
       ? 'confirmed' : attempt.executionOutcome === 'unknown' || !active.has(task.aiTaskId) ? 'unknown' : 'pending';
     const validation = task.status === 'succeeded' ? 'passed'
       : task.error?.code?.startsWith('AI_OUTPUT_') ? 'failed' : 'unchecked';
-    return clone({ outputFormat:task.request.outputSpec.format,delivery:receipt(store,task),snapshotId:task.builder?.snapshotId,sessionId:task.builder?.sessionId,turn:task.builder?.turn,stopState, validation, aiTaskId: task.aiTaskId, application:task.caller,status: task.status, revision: task.revision, context: task.request.context ?? {}, output: task.output ?? null, warnings: task.warnings, timestamps: task.timestamps, usage: task.usage ?? null, error: task.error ?? null, execution: { executorId: task.snapshot.connection.id, profileId: task.request.profileId, profileRevision: task.snapshot.profileRevision, connectionRevision: task.snapshot.connectionRevision, model: task.snapshot.profile.model ?? null, reasoningEffort: task.snapshot.profile.reasoningEffort ?? null, attempts: task.attempts } });
+    return clone({ contextBudget:task.snapshot.contextBudget,outputFormat:task.request.outputSpec.format,delivery:receipt(store,task),snapshotId:task.builder?.snapshotId,sessionId:task.builder?.sessionId,turn:task.builder?.turn,stopState, validation, aiTaskId: task.aiTaskId, application:task.caller,status: task.status, revision: task.revision, context: task.request.context ?? {}, output: task.output ?? null, warnings: task.warnings, timestamps: task.timestamps, usage: task.usage ?? null, error: task.error ?? null, execution: { executorId: task.snapshot.connection.id, profileId: task.request.profileId, profileRevision: task.snapshot.profileRevision, connectionRevision: task.snapshot.connectionRevision, model: task.snapshot.profile.model ?? null, reasoningEffort: task.snapshot.profile.reasoningEffort ?? null, attempts: task.attempts } });
   }
   const start=()=>initialize(true);
   async function initialize(autoClean) {
@@ -120,7 +126,16 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
           if(ready)prepared.set(task.aiTaskId,ready);
         }
         if (task.status === 'succeeded') {
-          const artifact = await verifiedResult(store, task, false);
+          let artifact;
+          try { artifact = await verifiedResult(store, task, false); }
+          catch (error) {
+            // Only quarantine a historical artifact, never an unverified task or in-flight attempt.
+            // openTaskIndex must corroborate this exact result before any work may run.
+            if (!['ENOENT','AI_STORAGE_INVALID'].includes(error.code) || !task.output?.artifacts?.[0]?.sha256) throw error;
+            store.damagedResults.add(task.aiTaskId);
+            delete task.output.value;
+            continue;
+          }
           requireAI(!Object.hasOwn(task.output, 'value') || canonical(task.output.value) === canonical(artifact.value),
             'AI_STORAGE_INVALID', '任务中的结果副本与结果文件不一致。');
           task.output.value = artifact.value;
@@ -128,7 +143,8 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       }
 
       store.index=await openTaskIndex(store,contexts.verifyLinks);
-      scheduling=scheduler(store.index,env,now,store.tasks.values());
+      agents=await createAgents(store,coordinator,env,openAgent,wakeAgent,()=>scheduling.nextOrder(),()=>!paused&&!closing);
+      scheduling=scheduler(store.index,env,now,[...store.tasks.values(),...agents.history()]);
       for(const task of store.tasks.values()){
         acknowledgeProbe(task);
         const ready=prepared.get(task.aiTaskId);
@@ -163,28 +179,34 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     return runSubmission(caller,input,undefined,undefined,versions);
   }
   const submit = (caller,input) => runSubmission(caller,input);
+  const previewTask = (caller,input) => runSubmission(caller,input,'estimate');
   const previewContext = (caller,input) => runSubmission(caller,input,'preview');
   const submitContext = (caller,input,seal) => runSubmission(caller,input,'commit',seal);
-  async function runSubmission(caller, input, mode, seal, probeVersions) {
+  // Private HTTP adapter only. Never expose the grant or reference through SDK methods.
+  const submitLocal=(caller,input,grant)=>runSubmission(caller,input,undefined,undefined,undefined,grant);
+  async function runSubmission(caller, input, mode, seal, probeVersions, localGrant) {
     requireAI(!paused,'AI_SERVICE_STOPPING','AI 服务正在停止接收新任务。',{status:409});
     callerCheck(caller);
-    if (mode) checkIdempotencyKey(input?.options?.idempotencyKey);
-    const plain = mode ? null : requestContract(input);
-    if (mode) input = clone(input);
+    const estimate=mode==='estimate';
+    const contextMode=mode==='preview'||mode==='commit';
+    if (contextMode) checkIdempotencyKey(input?.options?.idempotencyKey);
+    const plain = contextMode ? null : requestContract(input);
+    if (contextMode) input = clone(input);
     await start();
     const result = await coordinator.run('state', async () => {
       if(startupError)throw startupError;
-      const key = mode ? input.options.idempotencyKey : plain.idempotencyKey;
+      requireAI(!paused&&!closing,'AI_SERVICE_STOPPING','AI 服务正在停止接收新任务。',{status:409});
+      const key = contextMode ? input.options.idempotencyKey : plain.idempotencyKey;
       requireAI(!store.index.missing(caller.appId,key),'AI_STORAGE_INVALID','原请求的任务文件缺失，请恢复原件，不可重发。');
-      const existing = [...store.tasks.values()].find(task => task.appId === caller.appId && task.request.idempotencyKey === key);
-      const inputDigest = mode ? sha256(canonical(input)) : null;
-      if (existing && mode!=='preview') {
+      const existing = store.index.lookup(caller.appId,key);
+      const inputDigest = contextMode ? sha256(canonical(input)) : null;
+      if (!estimate && existing && mode!=='preview') {
         const same = mode ? existing.builder?.inputDigest===inputDigest && existing.builder?.snapshotId===seal :
           !existing.builder && existing.requestDigest===sha256(canonical(plain));
         requireAI(same, 'AI_IDEMPOTENCY_CONFLICT', '相同幂等键对应不同请求。', { status: 409 });
         return view(existing);
       }
-      const built = mode && await contexts.build(caller.appId,input);
+      const built = contextMode && await contexts.build(caller.appId,input);
       const builder = built?.builder;
       const request = plain ?? requestContract(built.request);
       const requestDigest = sha256(canonical(request));
@@ -200,24 +222,42 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       requireAI(configured?.enabled, 'AI_PROFILE_UNAVAILABLE', '执行配置不存在或已停用。');
       const profile = profileContract(configured), configuredConnection = connections.items.find(item => item.id === profile.executorId);
       requireAI(configuredConnection?.enabled, 'AI_PROFILE_UNAVAILABLE', '执行连接不存在或已停用。');
-      const connection = connectionContract(configuredConnection), kind = connection.kind === 'codex' ? 'codex' : connection.protocolId;
+      const connection = connectionContract(configuredConnection), kind = connection.kind === 'api' ? connection.protocolId : connection.kind;
+      const agyImage=connection.kind==='agy' && localGrant?.allowImage===true && request.outputSpec.format==='image' &&
+        !localGrant.visionImages && !localGrant.stream && !request.outputSpec.referenceTaskId && !request.inputs.length;
+      if(localGrant) requireAI(connection.kind===(localGrant.kind ?? 'codex') &&
+        (connection.kind==='codex' || (connection.kind==='agy' && (agyImage || !localGrant.reference) && !localGrant.clientTools?.length && (agyImage || ['text','json'].includes(request.outputSpec.format)))) &&
+        connection.id===localGrant.executorId &&
+        (profile.model||'ksf-default')===localGrant.model && !request.executionGrant && !request.generation,
+        'AI_LOCAL_SCOPE','本机调用方案已变化。',{status:403});
       checkProfileCapabilities(profile, connection);
       requireAI(executors[kind], 'AI_CAPABILITY_UNSUPPORTED', '此执行适配器未安装。');
-      if (request.generation) {
-        requireAI(connection.kind === 'codex', 'AI_CAPABILITY_UNSUPPORTED', '纯模型入口仅支持 Codex CLI。');
+      if (connection.kind === 'agy') {
+        requireAI(!request.executionGrant && !builder && !request.generation?.reasoningEffort && !request.generation?.defaults?.reasoningEffort,
+          'AI_CAPABILITY_UNSUPPORTED','agy 仅支持独立任务，请通过模型选择推理强度。');
+      }
+      if(request.generation && connection.kind==='api'){
+        const {model,reasoningEffort,defaults={}}=request.generation;
+        requireAI(!builder && connection.protocolId==='openai-responses-v1' &&
+          !model && !reasoningEffort && !defaults.model && !defaults.reasoningEffort,
+          'AI_CAPABILITY_UNSUPPORTED','API 请使用指定方案，模型覆盖和会话需要 CLI。');
+      } else if (request.generation) {
         const { model, reasoningEffort, defaults = {} } = request.generation;
         const selected = model ?? defaults.model ?? profile.model;
         requireAI(selected === undefined || profiles.items.some(p => p.enabled && p.executorId === connection.id && p.model === selected),
           'AI_MODEL_UNAVAILABLE', '请选择此连接下已启用配置中的模型。');
+        requireAI(!request.strictProfile || (selected===profile.model &&
+          (reasoningEffort??defaults.reasoningEffort??profile.reasoningEffort)===profile.reasoningEffort),
+          'AI_PROFILE_MISMATCH','严格模式下模型和强度须匹配原方案，请改选完整方案。');
         if (selected !== undefined) profile.model = selected;
         profile.reasoningEffort = reasoningEffort ?? defaults.reasoningEffort ?? profile.reasoningEffort;
       }
       const capabilities = capabilitiesFor(profile,connection);
       const image = request.outputSpec.format === 'image';
-      let imageReference;
+      let imageReference=localGrant?.reference;
       if (image) {
-        requireAI(capabilities.includes('image'), 'AI_CAPABILITY_UNSUPPORTED','请在本机 Codex 调用方案中开启图片生成。');
-        profile.timeoutMs = profile.imageTimeoutMs;
+        requireAI((localGrant && connection.kind==='agy') ? agyImage : capabilities.includes('image'), 'AI_CAPABILITY_UNSUPPORTED','请在调用方案中开启图片生成。');
+        if (profile.imageTimeoutMs) profile.timeoutMs = profile.imageTimeoutMs;
         profile.maxOutputBytes = maxImageBytes;
         profile.maxAttempts = 1;
         if (request.outputSpec.referenceTaskId !== undefined) {
@@ -229,10 +269,23 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
         }
       }
       requireAI((request.requirements ?? []).every(item => capabilities.includes(item)), 'AI_CAPABILITY_UNSUPPORTED', '执行连接不支持任务要求。');
-      for (const [key, limit] of Object.entries(request.limits ?? {})) requireAI(Number.isSafeInteger(limit) && limit > 0 && limit <= profile[key], 'AI_REQUEST_INVALID', '任务限制只能收紧配置。');
-      Object.assign(profile, request.limits);
+      for (const [key, limit] of Object.entries(request.limits ?? {})) {
+        const ceiling=key==='maxSegments' && connection.kind==='agy' && !image ? 10 : profile[key];
+        requireAI(Number.isSafeInteger(limit) && limit>0 && limit<=ceiling,'AI_REQUEST_INVALID','任务限制只能收紧配置。');
+        if(key!=='maxSegments')profile[key]=limit;
+      }
       const materials = []; let bytes = Buffer.byteLength(request.instruction);
-      for (const input of request.inputs) { if (input.kind === 'material') { const material = await materialSnapshot(store, caller, input); materials.push(material); bytes += material.size; } else bytes += Buffer.byteLength(input.text); }
+      const attachments=[];
+      for (const input of request.inputs) {
+        if (input.kind !== 'material') { bytes+=Buffer.byteLength(input.text); continue; }
+        const material=await materialSnapshot(store,caller,input);
+        materials.push(material);
+        if(material.mimeType!=='image/png') { bytes+=material.size; continue; }
+        requireAI(!localGrant && !builder && !request.executionGrant && !request.visionTaskIds && capabilities.includes('vision') &&
+          attachments.length < (image ? 1 : 4) && !imageReference, 'AI_CAPABILITY_UNSUPPORTED','请选择同一种图片来源，生图限一张参考图，识图最多四张。');
+        attachments.push({material:true,id:material.materialId,value:{mediaType:'image/png',sha256:material.sha256,size:material.size}});
+      }
+      if(image && attachments.length) imageReference=attachments[0];
       if (builder && bytes > profile.maxInputBytes) {
         let total = Buffer.byteLength(request.instruction), cause = '指令';
         for (const block of builder.blocks) {
@@ -248,12 +301,56 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       requireAI(executionGrant?.scope.capability!=='project'&&!executionGrant?.scope.shell&&!executionGrant?.scope.network,'AI_CAPABILITY_UNSUPPORTED','目录、工具或网络授权需要选择 Desktop。');
       if(executionGrant)profile.maxAttempts=1;
       const task = { schemaVersion: 1, aiTaskId: randomUUID(), appId: caller.appId, caller: clone(caller), request, requestDigest, snapshot: { ...(imageReference ? {imageReference} : {}), ...(executionGrant?{executionGrant}:{}), profile, connection, profileRevision: profiles.revision, connectionRevision: connections.revision, materials }, status: 'queued', revision: 0, attempts: [], events: [], warnings: [], timestamps: { receivedAt: iso(), updatedAt: iso() } };
+      if(profile.model!==configured.model)task.warnings.push('AI_MODEL_OVERRIDE_INHERITS_PROFILE');
+      let images = !image && attachments.length ? attachments : localGrant?.visionImages;
+      if (request.visionTaskIds) {
+        requireAI(!localGrant && !builder && !image && !request.executionGrant && capabilities.includes('vision'),
+          'AI_CAPABILITY_UNSUPPORTED','该任务不支持图片理解。');
+        images=[];
+        for (const id of request.visionTaskIds) {
+          const source=own(caller,id);
+          requireAI(source.status==='succeeded' && source.output?.format==='image','AI_CONTEXT_UNAVAILABLE','请选择本应用已经保存的图片。');
+          const {value}=await verifiedResult(store,source);
+          images.push({id:source.aiTaskId,value});
+        }
+      }
+      if (images) {
+        requireAI(!image && capabilities.includes('vision') && Array.isArray(images) && images.length>0 && images.length<=4 &&
+          images.reduce((sum,item)=>sum+item.value.size,0)<=12*1024*1024,
+          'AI_CAPABILITY_UNSUPPORTED','每次最多 4 张图片，转换后合计不超过 12 MiB。');
+        task.snapshot.visionImages=clone(images);
+      }
+      if (request.stream || localGrant?.stream) {
+        requireAI(capabilities.includes('stream') && request.outputSpec.format==='text',
+          'AI_CAPABILITY_UNSUPPORTED','该方案不支持文本增量预览。');
+        task.snapshot.localStream = true;
+      }
+      if (localGrant?.clientTools?.length) {
+        requireAI(connection.kind==='codex' && request.outputSpec.format==='text' &&
+          bytes + Buffer.byteLength(JSON.stringify(localGrant.clientTools)) <= profile.maxInputBytes,
+          'AI_INPUT_TOO_LARGE','工具定义或输入超出方案限制。');
+        task.snapshot.clientTools = clone(localGrant.clientTools);
+      }
+      let prompt;
+      if(connection.kind==='agy'&&!image)requireAI(bytes<=1400000,'AI_INPUT_TOO_LARGE','agy 单任务超过分段上限。');
+      if(connection.kind==='codex')requireAI(bytes<=4*maxPromptChars,'AI_INPUT_TOO_LARGE','输入超过 Codex 字符容量，请缩减材料。');
+      if (connection.kind==='codex' || connection.kind==='agy') {
+        const cap=capacity(profile,connection,await modelCatalog(connection,env),observedWindows(store.tasks,connections.revision,profiles.revision));
+        const tools=task.snapshot.clientTools?Buffer.byteLength(JSON.stringify(task.snapshot.clientTools)):0;
+        prompt=connection.kind==='codex'?await codexPrompt(task,store):null;
+        const plan=connection.kind==='agy'&&!image ? await agyPlan(task,store) : null;
+        const budget=assess(cap,bytes+tools,(prompt===null?(plan?.bytes??bytes):Buffer.byteLength(prompt))+tools,
+          prompt===null?0:[...prompt].length,images?.length??0);
+        if(plan)Object.assign(budget,{plannedSegments:plan.count,encodedBytes:plan.bytes});
+        task.snapshot.contextBudget=budget;
+        if(budget.pressure!=='normal')task.warnings.push('AI_CONTEXT_PRESSURE');
+        if(plan?.count>1)task.warnings.push('AI_CONTEXT_SEGMENTED');
+        if(profile.extendedContext && !cap.selectedTokens)task.warnings.push('AI_CONTEXT_WINDOW_UNKNOWN');
+      }
       if (connection.kind === 'codex') {
-        requireAI(bytes <= 4 * maxPromptChars, 'AI_INPUT_TOO_LARGE', '输入超过 Codex 字符容量，请缩减材料。');
-        const prompt = await codexPrompt(task, store);
         if (builder) {
           const snapshotId = sha256(canonical([caller.appId,inputDigest,requestDigest,builder,task.snapshot,prompt]));
-          const metadata = {...builder,inputDigest,snapshotId,outputFormat:request.outputSpec.format,...(imageReference?{imageReference}:{}),model:profile.model??null,reasoningEffort:profile.reasoningEffort??null,
+          const metadata = {...builder,contextBudget:task.snapshot.contextBudget,inputDigest,snapshotId,outputFormat:request.outputSpec.format,...(imageReference?{imageReference}:{}),model:profile.model??null,reasoningEffort:profile.reasoningEffort??null,
             profileId:profile.id,inputBytes:bytes,remainingBytes:profile.maxInputBytes-bytes,
             promptChars:[...prompt].length,maxPromptChars};
           if (mode==='preview') return {...metadata,prompt,instruction:request.instruction,
@@ -263,24 +360,35 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
           task.builderDigest = sha256(canonical([task.aiTaskId,task.appId,requestDigest,metadata]));
         }
       }
+      if(estimate)return {contextBudget:task.snapshot.contextBudget??null,warnings:task.warnings,
+        model:profile.model??null,reasoningEffort:profile.reasoningEffort??null,profileId:profile.id,limits:{maxInputBytes:profile.maxInputBytes,
+        maxOutputBytes:profile.maxOutputBytes,timeoutMs:profile.timeoutMs},capabilities};
       task.acceptedOrder=scheduling.nextOrder();
       event(task, 'accepted'); await store.save(task); return view(task);
     });
-    if (mode==='preview') return result;
+    if (mode==='preview'||estimate) return result;
     queueMicrotask(() => { void tick().catch(error => { startupError = error; }); }); return result;
   }
-  async function describe(caller){
+  async function describe(caller, options){
     callerCheck(caller);await start();const profiles=await readConfig(store.home,'profiles'),connections=await readConfig(store.home,'connections');
-    return {contractVersion:'ai-task-v1',features:['request-lookup-v1','codex-generation-v1','context-session-v1','delivery-v1','codex-image-v1'],limits:{requestBytes:768*1024,textMaterialBytes:512*1024,uploadBytes:128*1024*1024},profiles:profiles.items.flatMap(profile=>{
+    const catalogs=new Map(),observed=observedWindows(store.tasks,connections.revision,profiles.revision);
+    for (const c of connections.items) if(c.enabled && c.kind==='codex') catalogs.set(c.id,await modelCatalog(c,env));
+    return {contractVersion:'ai-task-v1',features:['task-preview-v1','context-budget-v1','request-lookup-v1','codex-generation-v1','agy-task-v1','vision-task-v1',...(process.platform==='darwin'?['agy-image-v1']:[]),'context-session-v1','delivery-v1','codex-image-v1'],limits:{requestBytes:maxRequestBytes,textMaterialBytes:512*1024,uploadBytes:128*1024*1024},profiles:profiles.items.flatMap(profile=>{
       if (!profile.enabled) return [];
       const connection=connections.items.find(c=>c.id===profile.executorId);
-      if (!connection?.enabled || !executors[connection.kind==='codex'?'codex':connection.protocolId]) return [];
+      if (connection?.kind === 'agy' && options?.agy !== true) return []; // Older bundled clients reject unknown provider kinds.
+      if (!connection?.enabled || !executors[connection.kind === 'api' ? connection.protocolId : connection.kind]) return [];
       if (profileIssue(profile,connection)) return [];
-      return {id:profile.id,executorId:connection.id,kind:connection.kind,...(connection.protocolId?{protocolId:connection.protocolId}:{}),model:profile.model??null,reasoningEffort:profile.reasoningEffort??null,capabilities:capabilitiesFor(profile,connection),limits:{...(profile.imageTimeoutMs?{imageTimeoutMs:profile.imageTimeoutMs,maxImageBytes}:{}),...(connection.kind==='codex'?{maxPromptChars}:{}),maxInputBytes:profile.maxInputBytes,maxOutputBytes:profile.maxOutputBytes,timeoutMs:profile.timeoutMs,maxAttempts:profile.maxAttempts}};
+      const operations=['submit'];
+      if(connection.protocolId!=='openai-transcription-v1')operations.push('generate','previewTask');
+      if(connection.kind!=='api')operations.push('modelOverride');
+      if(connection.kind==='codex')operations.push('session','previewContext');
+      if(capabilitiesFor(profile,connection).includes('image'))operations.push('generateImage');
+      return {operations,id:profile.id,executorId:connection.id,kind:connection.kind,...(connection.protocolId?{protocolId:connection.protocolId}:{}),model:profile.model??null,reasoningEffort:profile.reasoningEffort??null,capabilities:capabilitiesFor(profile,connection),limits:{...(['agy','codex'].includes(connection.kind)?{contextWindow:capacity(profile,connection,catalogs.get(connection.id),observed)}:{}),...(profile.imageTimeoutMs?{imageTimeoutMs:profile.imageTimeoutMs,maxImageBytes}:{}),...(connection.kind==='codex'?{maxPromptChars}:{}),maxInputBytes:profile.maxInputBytes,maxOutputBytes:profile.maxOutputBytes,timeoutMs:profile.timeoutMs,maxAttempts:profile.maxAttempts}};
     })};
   }
   async function get(caller, id) { callerCheck(caller); await start(); return view(own(caller, id)); }
-  async function lookup(caller,idempotencyKey){callerCheck(caller);checkIdempotencyKey(idempotencyKey);await start();requireAI(!store.index.missing(caller.appId,idempotencyKey),'AI_STORAGE_INVALID','原任务文件缺失，请先核对。');const found=[...store.tasks.values()].find(task=>task.appId===caller.appId&&task.request.idempotencyKey===idempotencyKey);return found?view(found):null;}
+  async function lookup(caller,idempotencyKey){callerCheck(caller);checkIdempotencyKey(idempotencyKey);await start();requireAI(!store.index.missing(caller.appId,idempotencyKey),'AI_STORAGE_INVALID','原任务文件缺失，请先核对。');const found=store.index.lookup(caller.appId,idempotencyKey);return found?view(found):null;}
   async function readResult(caller, id) {
     callerCheck(caller); await start();
     const task = own(caller, id);
@@ -298,7 +406,17 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     return readImagePart(join(store.home,'results',id+'.png'),artifact,offset);
   }
   async function adminGet(id){identifier(id);await start();const task=store.tasks.get(id);requireAI(task && visibleTask(task),'AI_TASK_NOT_FOUND','任务不存在。',{status:404});return managementTask(task);}
-  async function events(caller, id, afterSeq = 0) { callerCheck(caller); await start(); requireAI(Number.isSafeInteger(afterSeq) && afterSeq >= 0, 'AI_REQUEST_INVALID', '事件游标无效。'); const task = own(caller, id); const items = task.events.filter(e => e.seq > afterSeq).slice(0, 100); return { events: clone(items), afterSeq: items.at(-1)?.seq ?? afterSeq, hasMore:task.events.some(e=>e.seq>(items.at(-1)?.seq??afterSeq)), snapshot: view(task) }; }
+  async function events(caller, id, afterSeq = 0) {
+    callerCheck(caller);
+    await start();
+    const task = own(caller, id);
+    requireAI(Number.isSafeInteger(afterSeq) && afterSeq >= 0 && afterSeq <= task.revision,
+      'AI_REQUEST_INVALID', '事件游标超出任务范围。');
+    // The store verifies contiguous, one-based sequence numbers on load.
+    const items = task.events.slice(afterSeq, afterSeq + 100);
+    const cursor = items.at(-1)?.seq ?? afterSeq;
+    return { events: clone(items), afterSeq: cursor, hasMore: cursor < task.revision, snapshot: view(task) };
+  }
   async function cancel(caller, id, expectedRevision) {
     callerCheck(caller); await start();
     const result = await coordinator.run('state', async () => {
@@ -322,7 +440,7 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
   function progress(id, attemptId, text) {
     return coordinator.run('state', async () => {
       const current = store.tasks.get(id);
-      if (current.status !== 'running' || current.attempts.at(-1)?.attemptId !== attemptId) return;
+      if (current.request.stream === false || current.status !== 'running' || current.attempts.at(-1)?.attemptId !== attemptId) return;
       const next = clone(current);
       event(next, 'text-delta', {attemptId, text});
       await store.save(next);
@@ -337,7 +455,41 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     }
   }
   async function updateAttempt(id, attemptId, patch) {
-    return coordinator.run('state', async () => { const current = store.tasks.get(id); if (current.attempts.at(-1)?.attemptId !== attemptId) return; const next = clone(current); mergeExecution(next.attempts.at(-1),patch); event(next, 'execution-identity'); await store.save(next); });
+    return coordinator.run('state', async () => { const current = store.tasks.get(id); if (current.attempts.at(-1)?.attemptId !== attemptId) return; const next = clone(current); mergeExecution(next.attempts.at(-1),patch);
+      if (patch.segmentUsage && next.snapshot.connection.kind==='agy')next.usage=patch.segmentUsage;
+      event(next, 'execution-identity'); await store.save(next); });
+  }
+  // Publish the first preview immediately. Coalesce later fragments of large
+  // prompts. Only committed events receive sequence numbers and are replayed.
+  function previews(id,attemptId,task) {
+    const save=text=>progress(id,attemptId,text);
+    if(task.request.stream===false)return {push:async()=>{},finish:async()=>{}};
+    if((task.snapshot.contextBudget?.inputBytes??0)<128*1024)return {push:save,finish:async()=>{}};
+    let first=true, buffer='', timer, failure;
+    let writes=Promise.resolve();
+    function flush(){
+      clearTimeout(timer);
+      timer=undefined;
+      if(!buffer)return writes;
+      const text=buffer;
+      buffer='';
+      writes=writes.then(()=>failure?undefined:save(text)).catch(error=>{failure=error;});
+      return writes;
+    }
+    return {
+      async push(text){
+        buffer+=text;
+        if(first || buffer.length>=8192){
+          first=false;
+          await flush();
+        } else timer??=setTimeout(flush,250);
+        if(failure)throw failure;
+      },
+      async finish(){
+        await flush();
+        if(failure)throw failure;
+      }
+    };
   }
   async function execute(id, attemptId, controller, recovered) {
     const initial = store.tasks.get(id), profile = initial.snapshot.profile;
@@ -345,19 +497,22 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     const budget = Math.min(profile.timeoutMs, remaining);
     const generationDeadline = Date.now() + budget;
     const timeout = setTimeout(() => controller.abort('timeout'), Math.max(1, budget));
-    const executor = executors[initial.snapshot.connection.kind === 'codex' ? 'codex' : initial.snapshot.connection.protocolId];
+    const executor = executors[initial.snapshot.connection.kind === 'api' ? initial.snapshot.connection.protocolId : initial.snapshot.connection.kind];
     let result, error;
+    const preview=previews(id,attemptId,initial);
     try {
       checkProfileCapabilities(initial.snapshot.profile, initial.snapshot.connection);
       if(initial.request.executionGrant)await grants.resolveGrant(initial.caller,initial.request.executionGrant);
-      result = recovered ? await recovered.read() : await executor.execute({ task: clone(initial), attemptId, store, signal: controller.signal, env, generationDeadline, progress: text => progress(id, attemptId, text), record: patch => updateAttempt(id, attemptId, patch) }); }
+      result = recovered ? await recovered.read() : await executor.execute({ task: clone(initial), attemptId, store, signal: controller.signal, env, generationDeadline, progress: preview.push, record: patch => updateAttempt(id, attemptId, patch) }); }
     catch (caught) { error = caught; }
     finally { clearTimeout(timeout); }
+    try { await preview.finish(); }
+    catch(caught) { error??=caught; }
     await coordinator.run('state', async () => {
       const current = store.tasks.get(id); if (current.attempts.at(-1)?.attemptId !== attemptId) return;
       const next = clone(current), attempt = next.attempts.at(-1);
       // On recovery this is when we verified the receipt, not when the worker exited.
-      if (recovered) attempt.recoveredFromReceipt = true;
+      if (recovered && !recovered.noReceipt) attempt.recoveredFromReceipt = true;
       attempt.finishedAt = iso(); attempt.stopConfirmed = error?.stopConfirmed===undefined ? !error?.outcomeUnknown : error.stopConfirmed===true; attempt.executionOutcome = error?.outcomeUnknown ? 'unknown' : error ? 'failed' : 'completed';
       // Keep reported usage and identity even on cancellation, rejection or timeout.
       if(!attempt.stopConfirmed){
@@ -367,7 +522,8 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       const report = result ?? error;
       mergeExecution(attempt,report?.execution);
       // A later receipt can lack counters already observed on this attempt.
-      const priorUsage=attempt.usage;
+      const priorUsage=attempt.usage??attempt.segmentUsage;
+      delete attempt.segmentUsage;
       attempt.usage = report?.usage ?? priorUsage ?? null;
       if (recovered && priorUsage && report?.usage) {
         // These are alternate snapshots of one attempt, not additional usage.
@@ -464,13 +620,13 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     if (closing || paused || !scheduling || startupError) return;
     await coordinator.run('dispatch', async () => {
       if(closing||paused||startupError)return;
-      for (const saved of store.tasks.values()) {
+      for (const saved of store.live.values()) {
         if(saved.request.executionGrant&&!terminal(saved.status)){try{await grants.resolveGrant(saved.caller,saved.request.executionGrant);}catch{await cancel(saved.caller,saved.aiTaskId);continue;}}
         if (closing || paused) return;
         if (active.has(saved.aiTaskId)) continue;
         const attempt = saved.attempts.at(-1);
         if (attempt && !attempt.stopConfirmed && (saved.status === 'reconciling' || terminal(saved.status))) {
-          const executor = executors[saved.snapshot.connection.kind === 'codex' ? 'codex' : saved.snapshot.connection.protocolId];
+          const executor = executors[saved.snapshot.connection.kind === 'api' ? saved.snapshot.connection.protocolId : saved.snapshot.connection.kind];
           const recovered = await executor?.recover?.({ task: clone(saved), attemptId: attempt.attemptId, store });
           if (recovered?.settled) {
             const controller = new AbortController(), entry = { controller }; active.set(saved.aiTaskId, entry);
@@ -481,13 +637,17 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
           continue;
         }
       }
-      if(![...store.tasks.values()].some(t=>t.status==='queued'||t.status==='retry_wait'))return;
+      if(!agents.queue.size&&![...store.live.values()].some(t=>t.status==='queued'||t.status==='retry_wait'))return;
       // Select and reserve from one live queue/configuration under the state lock.
       await coordinator.run('state',async()=>{
         const connections=(await readConfig(store.home,'connections')).items;
-        const available=scheduling.capacity(store.tasks.values(),connections);
-        for(const saved of scheduling.ordered(store.tasks.values())){
+        const available=scheduling.capacity([...store.live.values(),...agents.reservations()],connections);
+        for(const saved of scheduling.ordered([...store.live.values(),...agents.candidates()])){
           if(closing||paused||startupError)return;
+          if(saved.agentRunId){
+            if(!held && await agents.dispatch(saved,available,connections))scheduling.dispatched(saved);
+            continue;
+          }
           if(active.has(saved.aiTaskId))continue;
           if (!visibleTask(saved)) {
             const next=clone(saved);
@@ -503,7 +663,9 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
           if (expired(task)) { task.status = 'failed'; task.error = { code: 'AI_DEADLINE_EXCEEDED', message: '任务在派发前已截止。', outcomeUnknown: false }; task.timestamps.finishedAt = iso(); event(task, 'deadline'); await store.save(task); continue; }
           task.dispatchOrder=scheduling.nextOrder();
           task.status = 'running'; task.error = null; task.timestamps.startedAt ??= iso();
-          const attemptId = randomUUID(); task.attempts.push({ attemptId, startedAt: iso(), stopConfirmed: false, executionOutcome: 'running' }); event(task, 'dispatched', {attemptId}); await store.save(task);
+          const attemptId = randomUUID(); task.attempts.push({ attemptId, startedAt: iso(),
+            ...(task.snapshot.connection.kind==='codex' && executors.codex?.tracksProcess ? {codexTracking:1} : {}),
+            ...(task.snapshot.connection.kind==='agy' && executors.agy?.tracksProcess ? {agyTracking:1} : {}), stopConfirmed: false, executionOutcome: 'running' }); event(task, 'dispatched', {attemptId}); await store.save(task);
           scheduling.dispatched(task);
           const id=task.aiTaskId,controller=new AbortController(),entry={controller};
           active.set(id,entry);
@@ -512,7 +674,7 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       });
     });
   }
-  async function config(kind, input, options={}) { requireAI(['connections', 'profiles'].includes(kind), 'AI_REQUEST_INVALID', '未知配置类型。'); await start(); return coordinator.run('state', () => input === undefined ? readConfig(store.home, kind) : writeConfig(store.home, kind, input,options)); }
+  async function config(kind, input, options={}) { requireAI(['connections', 'profiles'].includes(kind), 'AI_REQUEST_INVALID', '未知配置类型。'); await start(); return coordinator.run('state', () => input === undefined ? readConfig(store.home, kind) : writeConfig(store.home, kind, input,{...options,beforePublish:agents.invalidateGrants})); }
   async function inspect() {
     await start();
     const config=await readConfig(store.home,'connections');
@@ -533,7 +695,7 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
       if(input.published===true&&['plan','auto'].includes(input.handling)&&input.target?.provider!=='codex-desktop'){
         await start();const profiles=await readConfig(store.home,'profiles'),connections=await readConfig(store.home,'connections'),profile=profiles.items.find(p=>p.id===input.scope?.profileId&&p.enabled),connection=connections.items.find(c=>c.id===profile?.executorId&&c.enabled);
         requireAI(profile&&connection,'AI_PROFILE_UNAVAILABLE','请选择可用的 AI 执行配置。');
-        requireAI(connection.kind !== 'codex', 'AI_CAPABILITY_UNSUPPORTED', 'Codex App Server 不接受执行授权，请选择 Desktop 或无工具 API。');
+        requireAI(connection.kind === 'api', 'AI_CAPABILITY_UNSUPPORTED', '本机 CLI 不接受执行授权，请选择 Desktop 或无工具 API。');
         requireAI(!input.target||input.target.provider==='profile'||input.target.provider==='api','AI_PROFILE_UNAVAILABLE','执行配置与所选 API/CLI 方式不一致。');
         requireAI(input.scope.capability!=='project'&&!input.scope.shell&&!input.scope.network,'AI_CAPABILITY_UNSUPPORTED','指定项目、命令工具或工具网络权限需要选择 Desktop。');
       }
@@ -548,12 +710,12 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     if(version!==undefined)expectConfig(before,version);
     const connection=before.document?.items.find(item=>item.id===id);
     requireAI(connection && !suspendedRoute(connection),'AI_PROFILE_UNAVAILABLE','连接不存在或已停用。');
-    const executor=executors[connection.kind==='codex'?'codex':connection.protocolId];
+    const executor=executors[connection.kind === 'api' ? connection.protocolId : connection.kind];
     requireAI(executor?.check,'AI_CAPABILITY_UNSUPPORTED','适配器不提供连接检查。');
     // Do not hold the state lock while an external CLI checks its login.
     try {
       if (!models) return await executor.check({connection,env});
-      requireAI(connection.kind==='codex','AI_CAPABILITY_UNSUPPORTED','请选择本机 Codex 连接。');
+      requireAI(connection.kind!=='api','AI_CAPABILITY_UNSUPPORTED','请选择本机 CLI 连接。');
       const key=JSON.stringify([id,before.etag]);
       if (!modelReads.has(key)) {
         const pending=Promise.resolve().then(()=>executor.check({connection,env,models:true}))
@@ -564,19 +726,23 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     }
     finally { expectConfig(current(),before.etag); }
   }
-  async function register(caller, metadata, text) { callerCheck(caller); requireAI(typeof text === 'string' && Buffer.byteLength(text) <= 512 * 1024, 'AI_INPUT_TOO_LARGE', 'RPC 材料仅支持 512 KiB 文本；录音请用流式入口。'); await start(); return registerMaterial(store, caller, [Buffer.from(text)], metadata); }
+  async function register(caller, metadata, text) { callerCheck(caller); requireAI(typeof text === 'string' && Buffer.byteLength(text) <= 512 * 1024, 'AI_INPUT_TOO_LARGE', 'RPC 材料不超过 512 KiB，较大材料请用流式上传。'); await start();
+    const png=metadata?.mimeType==='image/png', bytes=Buffer.from(text,png?'base64':'utf8');
+    if(png)requireAI(bytes.toString('base64')===text,'AI_MATERIAL_INVALID','图片需要标准 Base64 内容。');
+    return registerMaterial(store,caller,[bytes],metadata); }
   async function upload(caller, metadata, stream) { callerCheck(caller); await start(); return registerMaterial(store, caller, stream, metadata); }
   async function close() {
     if (closing) return; closing = true; clearInterval(timer);
     if (!starting) return; await starting.catch(() => {});
     await coordinator.run('dispatch', async () => {});
+    await agents?.close();
     for (const entry of active.values()) entry.controller.abort('shutdown');
     await Promise.allSettled([...active.values()].map(entry => entry.promise));
     await coordinator.run('state',async()=>{
       try{store?.index?.close()}finally{await store?.close()}
     });
   }
-  const runtimeStatus=()=>({error:startupError?{code:startupError.code??'AI_SERVICE_FAILED',message:'AI 服务初始化或执行恢复失败，请检查受管 AI 数据。'}:null,active:active.size,queued:store?[...store.tasks.values()].filter(task=>['queued','retry_wait'].includes(task.status)).length:0,paused});
+  const runtimeStatus=()=>({error:startupError?{code:startupError.code??'AI_SERVICE_FAILED',message:'AI 服务初始化或执行恢复失败，请检查受管 AI 数据。'}:null,active:active.size+(agents?.reservations().length??0),queued:(agents?.queue.size??0)+(store?[...store.live.values()].filter(task=>['queued','retry_wait'].includes(task.status)).length:0),paused});
   const pauseDispatch=async()=>{paused=true;await coordinator.run('dispatch',async()=>{});};
   const resumeDispatch=()=>{paused=false;void tick().catch(()=>{});};
   async function monitorSnapshot(){
@@ -584,11 +750,11 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     const all=[...store.tasks.values()].filter(visibleTask).sort((a,b)=>b.timestamps.receivedAt.localeCompare(a.timestamps.receivedAt));
     const live=task=>!terminal(task.status)||active.has(task.aiTaskId)||task.attempts.some(a=>!a.stopConfirmed);
     const selected=[...all.filter(live),...all.filter(t=>!live(t)).sort((a,b)=>completionTime(b).localeCompare(completionTime(a))).slice(0,100)];
-    return {tasks:selected.map(task=>{const attempt=task.attempts.at(-1),pending=terminal(task.status)&&attempt&&!attempt.stopConfirmed;
+    return {tasks:agents.monitor().concat(selected.map(task=>{const attempt=task.attempts.at(-1),pending=terminal(task.status)&&attempt&&!attempt.stopConfirmed;
       return {id:'ai:'+task.aiTaskId,nativeId:task.aiTaskId,kind:'ai',appId:task.appId,name:'AI · '+task.request.profileId,status:pending?(task.status==='cancelled'&&active.has(task.aiTaskId)?'cancelling':'unknown'):task.status,version:stopVersion(task),startedAt:task.timestamps.startedAt??task.timestamps.receivedAt,receivedAt:task.timestamps.receivedAt,finishedAt:pending||!terminal(task.status)?null:completionTime(task),...activitySelection(task),error:task.error?{message:category(task)}:null,stopConfirmed:attempt?.stopConfirmed??null,actions:!terminal(task.status)?['stop']:[],resourceNote:task.snapshot.connection.kind==='api'?'远端 API 资源不可统计':'本地受管执行',historyScope:'AI 服务保存的近期记录'};
-    }),owners:all.filter(live).flatMap(t=>{const a=t.attempts.at(-1);return a?.workerPid && !a.stopConfirmed?[{id:'ai:'+t.aiTaskId,pid:a.workerPid}]:[];})};
+    })),owners:agents.owners().concat(all.filter(live).flatMap(t=>{const a=t.attempts.at(-1);return a?.workerPid && !a.stopConfirmed?[{id:'ai:'+t.aiTaskId,pid:a.workerPid}]:[];}))};
   }
-  async function monitorCancel(id,version){requireAI(store?.tasks.has(id),'AI_TASK_NOT_FOUND','AI 任务不存在。',{status:404});const result=await cancel({appId:store.tasks.get(id).appId},id,version);return {status:result.status,stopState:result.stopState};}
+  async function monitorCancel(id,version){if(id.startsWith('agent-'))return agents.stop(id.slice(6),version);requireAI(store?.tasks.has(id),'AI_TASK_NOT_FOUND','AI 任务不存在。',{status:404});const result=await cancel({appId:store.tasks.get(id).appId},id,version);return {status:result.status,stopState:result.stopState};}
   const delivery=mailbox({start,callerCheck,own,readResult,coordinator,iso,storage:()=>store});
   async function cleanTemporary({dryRun=true}={}){
     await initialize(false);
@@ -599,7 +765,9 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     requireAI(!startupError,'AI_SERVICE_FAILED','AI 服务不可用，请检查磁盘空间与 AI 配置。');
     const connections=store?(await readConfig(store.home,'connections')).items:[];
     const free=await space(root);
-    return {...activityReport([...(store?.tasks.values()??[])].filter(visibleTask),connections,scheduling,now(),input,active),
+    const tasks = [...(store?.tasks.values()??[])].filter(visibleTask).map(t =>
+      store.damagedResults.has(t.aiTaskId) ? {...t,status:'failed',error:{code:'AI_STORAGE_INVALID'}} : t);
+    return {...activityReport(tasks.concat(agents?.history()??[]),connections,scheduling,now(),input,active),
       held,dispatchVersion,free,incomplete:!!store?.index.incomplete};
   }
   async function controlDispatch(value,version){
@@ -614,5 +782,8 @@ export function createAITaskService(root, { executors = {}, now = Date.now, poll
     await initialize(false);
     return coordinator.run('state',()=>storageReport(store,now(),verifiedResult,version));
   }
-  return { submitProbe,activity,controlDispatch,storage,delivery,cleanTemporary,session, previewContext, submitContext, contextSnapshot, executionRules:caller=>coordinator.run('execution-grants',()=>grants.read(caller)),configureExecution, monitorSnapshot,monitorCancel,runtimeStatus,pauseDispatch,resumeDispatch,start, describe, submit, get,lookup, readResult,readImageChunk,adminGet,cancel, events, config, inspect, checkConnection,register, upload, close, tick };
+  async function agent(caller,action,input){callerCheck(caller);await start();return agents.call(caller,action,input)}
+  async function agentAdmin(input){await start();return agents.admin(input)}
+  async function agentReview(input){await start();return agents.review(input)}
+  return { agent,agentAdmin,agentReview,submitProbe,submitLocal,activity,controlDispatch,storage,delivery,cleanTemporary,session, previewTask, previewContext, submitContext, contextSnapshot, executionRules:caller=>coordinator.run('execution-grants',()=>grants.read(caller)),configureExecution, monitorSnapshot,monitorCancel,runtimeStatus,pauseDispatch,resumeDispatch,start, describe, submit, get,lookup, readResult,readImageChunk,adminGet,cancel, events, config, inspect, checkConnection,register, upload, close, tick };
 }

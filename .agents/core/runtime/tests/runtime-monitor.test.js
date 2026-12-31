@@ -82,3 +82,19 @@ test('P5: AI dispatch controls are versioned, idempotent and independent of host
   assert.deepEqual(await monitor.perform({...action,action:'resume',version:held.dispatchVersion,operationId:'resume-001'}),{held:false});
   assert.deepEqual(await readdir(root),[]);
 });
+
+test('Agent review and permanent deletion require the activity monitor and the correct grant',async()=>{
+  let appId='com.example.reader';
+  const permissions=[];
+  const {monitor}=monitorFixture({
+    applications:{authorizeMonitor:async(_,permission)=>{permissions.push(permission);return {appId}}},
+    ai:{agentReview:async input=>input.runId}
+  });
+  const input={operation:'agentReview',instanceId:'lease',runId:'one'};
+  await assert.rejects(monitor.perform(input),{code:'APP_PERMISSION_REQUIRED'});
+  appId='com.ksf.activity-monitor';
+  assert.equal(await monitor.perform(input),'one');
+  await monitor.perform({...input,remove:true});
+  await monitor.perform({...input,resolve:true});
+  assert.deepEqual(permissions,['runtime.read','runtime.read','runtime.manage','runtime.manage']);
+});

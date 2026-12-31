@@ -123,7 +123,8 @@
 .ksf-tags-input[data-size=large] {--tag-line:30px;min-height:var(--ksf-size-lg);padding-block:4px;font-size:15px;line-height:22px}
 .ksf-tags-input[data-size] .ksf-input-tag {height:var(--tag-line);min-height:0;line-height:1.3}
 .ksf-tags-input[data-size] .ksf-tags-draft {height:var(--tag-line);min-height:0}
-.ksf-tags-input[data-size] .ksf-input-tag button {position:relative;flex:none}
+.ksf-tags-input[data-size] .ksf-input-tag button {position:relative;flex:none;display:inline-grid;place-items:center;box-sizing:border-box;padding:0;border:0;line-height:0}
+.ksf-tags-input[data-size] .ksf-input-tag button > svg {display:block;pointer-events:none}
 .ksf-tags-input[data-size] .ksf-input-tag button::after {content:"";position:absolute;inset:-5px}
 
 /* Bookcloth / porcelain · V2 */

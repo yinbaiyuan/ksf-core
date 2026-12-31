@@ -1,3 +1,4 @@
+import {reviewCoverage} from '../projects/governance/coverage.js';
 import {reviewProjectTurn} from '../task-capture/project-review.js';
 import {MetadataError} from '../metadata/errors.js';
 import {errorItem} from './projects.js';
@@ -19,6 +20,12 @@ export function projectGovernance({root,name,scope='current',operation='read',da
       return {data:reviewProjectTurn(root,name,hooks.turnId,hooks.taskId,hooks.env),errors:[]};
     }
     if(operation==='read')return {data:publicState(readGovernance(root,name,scope)),errors:[]};
+    if(operation==='review-coverage'){
+      const state=readGovernance(root,name,scope);
+      if(!state.valid)throw new MetadataError('PROJECT_GOVERNANCE_INVALID','请先校验项目目录。',{issues:state.errors});
+      const task=state.documents.find(d=>d.metadata.kind==='task'&&d.metadata.id===data?.taskId&&d.metadata.project?.path===state.path);
+      return reviewCoverage(root,task,data);
+    }
     if(operation==='context-list'){
       const state=readGovernance(root,name,scope);
       if(!state.valid)throw new MetadataError('PROJECT_GOVERNANCE_INVALID','请先校验项目目录。',{issues:state.errors});
