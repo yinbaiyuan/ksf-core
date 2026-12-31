@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
-import { processIdentity, liveIdentity } from '../services/service-lock.js';
+import { platform } from '../platform/index.js';
+import { liveIdentity } from '../services/service-lock.js';
 import { rm, stat } from 'node:fs/promises';
 import { atomicJSON, readJSON } from './store.js';
 import { fail, requireAI } from './schema.js';
@@ -26,13 +27,10 @@ async function worker(root, path, token) {
   const r = await readJSON(path),
     dir = dirname(path),
     sessionPath = join(dirname(dir), 'session.json');
-  if (r.worker !== token || r.dir !== dir || r.status !== 'running' || r.pid !== process.pid)
+  if (r.worker !== token || r.dir !== dir || r.status !== 'running' || r.pid !== process.pid || !r.processStart)
     throw Error('invalid launch');
   const s = await readJSON(sessionPath);
   const job = { controller: new AbortController() };
-  r.pid = process.pid;
-  r.processStart = processIdentity().processStart;
-  await atomicJSON(path, r);
   let writes = Promise.resolve(),
     version = r.version,
     checking = false,
@@ -136,7 +134,14 @@ export async function supervise(r, job, { root, s, env, recover }) {
     // A crash before the durable PID write can never authorize a native turn.
     try {
       if (!child.pid) throw Error('worker unavailable');
+      // Register the child from the host before granting permission. The
+      // worker's restricted execution environment need not run PowerShell.
+      const start = platform.processStartAsync
+        ? await platform.processStartAsync(child.pid)
+        : platform.processStart(child.pid);
+      if (exit || !child.connected) throw Error('worker unavailable');
       r.pid = child.pid;
+      r.processStart = start;
       await atomicJSON(path, r);
       await new Promise((resolve, reject) => child.send(r.worker, (e) => (e ? reject(e) : resolve())));
     } finally {
